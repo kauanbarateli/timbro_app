@@ -74,7 +74,7 @@ struct IntegrationsTab: View {
   private var bridgeTint: Color {
     switch model.status {
     case .installed: SettingsStyle.good
-    case .installedElsewhere, .broken, .foreign: SettingsStyle.warning
+    case .installedElsewhere, .developmentCopy, .broken, .foreign: SettingsStyle.warning
     case .notInstalled: SettingsStyle.neutral
     }
   }

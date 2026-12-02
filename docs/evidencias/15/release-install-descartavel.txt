@@ -1,0 +1,36 @@
+Timbro.app de verdade, compilado em Release (make build CONFIG=Release), instalado e desinstalado
+num destino descartável: TIMBRO_APPLICATIONS_DIR e HOME apontam para uma pasta temporária (<tmp>).
+O /Applications e o host instalado desta máquina não foram tocados.
+
+$ App/Scripts/install-app.sh build/DerivedData/Build/Products/Release/Timbro.app
+Timbro:     <tmp>/Aplicativos/Timbro.app
+Manifesto:  <tmp>/home/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json
+Ponte:      <tmp>/Aplicativos/Timbro.app/Contents/Helpers/timbro-bridge
+Extensão:   timbro@kauanbarateli
+Abra o Timbro de <tmp>/Aplicativos. Com o Firefox já aberto, feche e abra de novo (ou clique em
+Reconectar no popup da extensão) para ele reler o manifesto.
+Para desfazer: make uninstall
+(exit 0)
+
+== o que ficou ==
+CFBundleIdentifier da cópia: com.kauanbarateli.timbro
+ponte executável dentro do app: sim
+cópia idêntica ao timbro-bridge do build: sim
+codesign --verify --deep --strict da cópia: ok
+cópia de desenvolvimento em bin: não existe
+
+manifesto:
+{
+  "name": "com.kauanbarateli.timbro",
+  "description": "Ponte do Timbro",
+  "path": "<tmp>/Aplicativos/Timbro.app/Contents/Helpers/timbro-bridge",
+  "type": "stdio",
+  "allowed_extensions": ["timbro@kauanbarateli"]
+}
+
+$ App/Scripts/uninstall-app.sh
+Removido: <tmp>/home/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json
+Removido: <tmp>/Aplicativos/Timbro.app
+As sessões, as preferências e os arquivos das reuniões ficaram onde estavam.
+(exit 0)
+sobrou algum arquivo? 0 arquivo(s)

@@ -23,12 +23,15 @@ Tudo roda pela raiz com `make`. O `xcode-select` desta máquina aponta para as C
 | `make lint` | `swift format lint --strict`, `tsc --noEmit` e `web-ext lint`. Para formatar: `swift format format --in-place --recursive Packages App/Sources`. |
 | `make run` | Gera o projeto, compila e abre o Timbro, reiniciando se já estiver aberto. A saída do `xcodebuild` vai para `build/xcodebuild.log`. |
 | `make ext-run` | `web-ext run` no `/Applications/Firefox.app`, com a extensão como complemento temporário e perfil novo a cada vez. |
+| `make ext-package` | `web-ext build`: gera `build/extension/timbro-<versão>-sem-assinatura.xpi`. Não precisa de chave. |
+| `make ext-sign` | `web-ext sign --channel=unlisted`: gera `build/extension/timbro-<versão>-assinada.xpi`. Lê as chaves só de `AMO_JWT_ISSUER` e `AMO_JWT_SECRET` do ambiente; sem elas, para com a mensagem. **É do Kauan:** agentes não assinam nem criam chave. |
 | `make signing` | Gera `App/Signing.local.xcconfig` a partir do Personal Team do Xcode. |
 | `make install-host` / `make uninstall-host` | Copia o `timbro-bridge` para `~/Library/Application Support/Timbro/bin/` e registra (ou remove) o manifesto `com.kauanbarateli.timbro` do Firefox. Recusa sobrescrever um manifesto desconhecido. |
-| `make test-host` | Testa esses dois scripts num `HOME` descartável. Já faz parte do `make test`. |
-| `make project` / `make build` / `make clean` | Só gerar o `.xcodeproj`, só compilar, ou apagar o gerado. |
+| `make install` / `make uninstall` | `install`: compila em Release, copia o `Timbro.app` para `/Applications` e registra a ponte apontando para o executável de dentro do app (troca o manifesto de desenvolvimento e apaga a cópia em `bin`); `uninstall` desfaz, sem tocar em sessões. **É do Kauan:** agentes não rodam isto de verdade, só nos testes. |
+| `make test-host` | Testa `install-host`/`uninstall-host` e `install-app`/`uninstall-app` num `HOME` descartável (`TIMBRO_APPLICATIONS_DIR` troca `/Applications`). Já faz parte do `make test`. |
+| `make project` / `make build` / `make clean` | Só gerar o `.xcodeproj`, só compilar (`CONFIG=Release` para o build de instalação), ou apagar o gerado. |
 
-O alvo `install` nasce no ticket 15, com a instalação persistente (o `install-host` já existe desde o ticket 11, só para a ponte). Atualize esta seção quando os comandos mudarem.
+`make install` e `make install-host` não convivem: os dois gravam o manifesto `com.kauanbarateli.timbro`, e vale o último que rodou (o `install` aponta para `/Applications`, o `install-host` para a cópia em `bin`). As chaves da AMO nunca entram em arquivo: ficam em variáveis de ambiente locais ou no Keychain, e os scripts filtram a saída do `web-ext`. Atualize esta seção quando os comandos mudarem.
 
 ### Assinatura
 

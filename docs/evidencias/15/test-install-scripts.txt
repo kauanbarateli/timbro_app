@@ -1,0 +1,55 @@
+install-app em HOME e /Applications vazios
+  ok    instala sem erro
+  ok    copia o app para a pasta de aplicativos
+  ok    a cópia tem o executável da ponte, executável
+  ok    o manifesto aponta para a ponte de dentro do app
+  ok    o manifesto é JSON válido do host do Timbro
+  ok    não deixa cópia de desenvolvimento nem pasta bin
+  ok    não deixa .novo, .antigo nem manifesto temporário
+  ok    o app de origem fica intacto
+  ok    a saída diz como desfazer
+reinstalar com uma versão nova
+  ok    reinstala por cima do que ele mesmo instalou
+  ok    o app instalado é o novo
+  ok    o manifesto continua apontando para o app
+  ok    sem sobras da troca
+troca o manifesto de desenvolvimento e apaga a cópia sem uso
+  ok    (antes) o manifesto aponta para a cópia de desenvolvimento
+  ok    instala sem erro
+  ok    o manifesto passa a apontar para o app
+  ok    a cópia de desenvolvimento some
+  ok    as sessões ficam onde estavam
+troca também o manifesto em outro formato (JSONEncoder do app)
+  ok    troca o manifesto gravado pelo Instalar ponte do app
+substitui o host de TESTE do ticket 12
+  ok    troca o manifesto de teste
+  ok    apaga a pasta ext-test que ficou sem uso
+recusa sobrescrever um manifesto de outra origem, sem copiar nada
+  ok    sai com erro
+  ok    explica que não vai sobrescrever
+  ok    o manifesto não mudou
+  ok    o app não foi copiado
+recusa um app que não é o Timbro
+  ok    sai com erro e não copia nada
+  ok    sem um .app de origem, mostra o uso (código 2)
+  ok    sem argumento, mostra o uso (código 2)
+recusa quando a pasta de aplicativos não aceita escrita
+  ok    sai com erro antes de copiar e não registra a ponte
+recusa instalar com o Timbro aberto
+  ok    sai com erro pedindo para fechar o Timbro
+  ok    o app instalado não foi trocado
+  ok    o uninstall também recusa com o Timbro aberto
+uninstall-app
+  ok    desinstala sem erro
+  ok    remove o app e o manifesto
+  ok    as sessões ficam onde estavam
+  ok    desinstalar de novo não é erro
+uninstall-app não toca no manifesto de desenvolvimento nem num app que não é o Timbro
+  ok    recusa apagar um app com outro identificador
+  ok    mantém o manifesto que aponta para a cópia de desenvolvimento
+nada tocou no /Applications nem no HOME de verdade
+  ok    o manifesto de verdade é o mesmo de antes
+  ok    o /Applications/Timbro.app de verdade é o mesmo de antes
+
+install-app: tudo certo
+exit 0

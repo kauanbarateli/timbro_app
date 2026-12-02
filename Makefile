@@ -11,12 +11,15 @@ KIT       := Packages/TimbroKit
 EXT       := Extension
 PROJECT   := App/Timbro.xcodeproj
 DERIVED   := build/DerivedData
-APP       := $(DERIVED)/Build/Products/Debug/Timbro.app
+# Debug por padrão. `make install` compila em Release por conta própria (CONFIG=Release).
+CONFIG    ?= Debug
+APP       := $(DERIVED)/Build/Products/$(CONFIG)/Timbro.app
+APP_RELEASE := $(DERIVED)/Build/Products/Release/Timbro.app
 SIGNING   := App/Signing.local.xcconfig
 SWIFT_SRC := $(KIT) App/Sources
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-swift test-ext test-host lint lint-swift lint-ext project build run ext-run signing seed-kit seed-app install-host uninstall-host clean
+.PHONY: help test test-swift test-ext test-host lint lint-swift lint-ext project build run ext-run ext-package ext-sign signing seed-kit seed-app install uninstall install-host uninstall-host clean
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -31,8 +34,9 @@ test-swift: seed-kit ## Testes do pacote TimbroKit
 test-ext: $(EXT)/node_modules ## Testes da extensão (vitest)
 	pnpm --dir $(EXT) test
 
-test-host: ## Testes do install-host e do uninstall-host, num HOME descartável
+test-host: ## Testes do install-host, uninstall-host, install-app e uninstall-app, num HOME descartável
 	App/Scripts/test-host-scripts.sh
+	App/Scripts/test-install-scripts.sh
 
 lint: lint-swift lint-ext ## swift-format, tsc e web-ext lint
 
@@ -55,7 +59,7 @@ build: project seed-app ## Compila o app em build/DerivedData
 	fi
 	@mkdir -p build
 	@echo "Compilando o Timbro…"
-	@xcodebuild -project $(PROJECT) -scheme Timbro -configuration Debug \
+	@xcodebuild -project $(PROJECT) -scheme Timbro -configuration $(CONFIG) \
 	  -destination 'platform=macOS,arch=arm64' -derivedDataPath $(DERIVED) build \
 	  > build/xcodebuild.log 2>&1 \
 	  || { grep -E 'error:' build/xcodebuild.log | sort -u; \
@@ -79,7 +83,16 @@ seed-kit:
 seed-app:
 	@App/Scripts/seed-fluidaudio-artifact.sh $(DERIVED)/SourcePackages
 
-# --- Ponte do navegador ------------------------------------------------------------------------
+# --- Instalação estável (ticket 15) ----------------------------------------------------------
+
+install: ## Compila em Release, copia o Timbro.app para /Applications e registra a ponte apontando para lá
+	$(MAKE) build CONFIG=Release
+	App/Scripts/install-app.sh $(APP_RELEASE)
+
+uninstall: ## Remove o Timbro de /Applications e o registro da ponte (não apaga sessões nem preferências)
+	App/Scripts/uninstall-app.sh
+
+# --- Ponte do navegador (desenvolvimento) ------------------------------------------------------
 
 BRIDGE := $(APP)/Contents/Helpers/timbro-bridge
 
@@ -93,6 +106,12 @@ uninstall-host: ## Remove o host registrado por install-host
 
 ext-run: $(EXT)/node_modules ## Abre o Firefox com a extensão carregada (web-ext run)
 	TIMBRO_FIREFOX="$${TIMBRO_FIREFOX:-/Applications/Firefox.app}" pnpm --dir $(EXT) run dev
+
+ext-package: $(EXT)/node_modules ## Empacota a extensão em build/extension/*.xpi, sem assinatura
+	pnpm --dir $(EXT) run package
+
+ext-sign: $(EXT)/node_modules ## Assina a extensão como não listada na AMO (chaves em AMO_JWT_ISSUER e AMO_JWT_SECRET)
+	pnpm --dir $(EXT) run sign
 
 $(EXT)/node_modules: $(EXT)/pnpm-lock.yaml
 	pnpm --dir $(EXT) install --frozen-lockfile
