@@ -1,0 +1,203 @@
+{
+  "duration" : 7.329304874991067,
+  "gaps" : [
+
+  ],
+  "reviewed" : false,
+  "sessionID" : "ADCE82F7-CA3C-414D-860B-6B15EB331653",
+  "sourceLabel" : "Firefox",
+  "speakers" : [
+    {
+      "id" : "voce",
+      "kind" : {
+        "you" : {
+
+        }
+      },
+      "provisionalLabel" : "Você"
+    },
+    {
+      "id" : "participante-1",
+      "kind" : {
+        "voiceGroup" : {
+          "_0" : 1
+        }
+      },
+      "provisionalLabel" : "Participante 1",
+      "suggestion" : {
+        "isAlternative" : true,
+        "isApplied" : false,
+        "name" : "Ana Souza",
+        "origins" : [
+          "speaking",
+          "caption"
+        ],
+        "totalVotes" : 4,
+        "votes" : 4
+      }
+    },
+    {
+      "id" : "participante-2",
+      "kind" : {
+        "voiceGroup" : {
+          "_0" : 2
+        }
+      },
+      "provisionalLabel" : "Participante 2",
+      "suggestion" : {
+        "isAlternative" : false,
+        "isApplied" : true,
+        "name" : "Bruno Lima",
+        "origins" : [
+          "speaking"
+        ],
+        "totalVotes" : 3,
+        "votes" : 3
+      }
+    },
+    {
+      "id" : "participante-3",
+      "kind" : {
+        "voiceGroup" : {
+          "_0" : 3
+        }
+      },
+      "provisionalLabel" : "Participante 3",
+      "suggestion" : {
+        "isAlternative" : true,
+        "isApplied" : false,
+        "name" : "Ana Souza",
+        "origins" : [
+          "speaking"
+        ],
+        "totalVotes" : 3,
+        "votes" : 3
+      }
+    }
+  ],
+  "startedAt" : "2026-12-02T08:45:55Z",
+  "title" : "Reunião de 02-12-2026 05h45",
+  "utterances" : [
+    {
+      "end" : 4,
+      "flags" : [
+
+      ],
+      "id" : "C4DF6C28-1DB2-465A-BE07-2914264F19A2",
+      "speakerID" : "voce",
+      "start" : 1.2,
+      "text" : "Bom dia, vamos começar a reunião."
+    },
+    {
+      "end" : 9,
+      "flags" : [
+
+      ],
+      "id" : "179C9EC7-2FA6-454B-B426-405EA4397E6B",
+      "speakerID" : "voce",
+      "start" : 6.5,
+      "text" : "Preciso falar sobre o orçamento de dezembro."
+    },
+    {
+      "end" : 12,
+      "flags" : [
+
+      ],
+      "id" : "3C75D7EB-BE39-4138-B35B-EF46BFD8700B",
+      "speakerID" : "participante-1",
+      "start" : 9.6,
+      "text" : "Bom dia! Pode falar, estamos ouvindo."
+    },
+    {
+      "end" : 15.4,
+      "flags" : [
+
+      ],
+      "id" : "9ED0A2C3-37C2-49C0-8E60-7F60F3119E5E",
+      "speakerID" : "participante-2",
+      "start" : 12.6,
+      "text" : "Entendido. Vou revisar o orçamento até sexta."
+    },
+    {
+      "end" : 18.6,
+      "flags" : [
+
+      ],
+      "id" : "2939D8A1-872A-440B-BD0C-B9E547ECEAEB",
+      "speakerID" : "participante-1",
+      "start" : 16,
+      "text" : "Perfeito. Mande os números quando tiver."
+    },
+    {
+      "end" : 21.6,
+      "flags" : [
+
+      ],
+      "id" : "224001CA-9DE1-46A8-8339-5B68D3AF746F",
+      "speakerID" : "participante-3",
+      "start" : 19.2,
+      "text" : "Eu também preciso dos dados de novembro."
+    },
+    {
+      "end" : 24.8,
+      "flags" : [
+
+      ],
+      "id" : "32C46EB1-9101-4B7C-A358-5519C88E4317",
+      "speakerID" : "participante-2",
+      "start" : 22.2,
+      "text" : "Posso mandar tudo amanhã de manhã."
+    },
+    {
+      "end" : 28,
+      "flags" : [
+
+      ],
+      "id" : "452795A7-E5F9-4C02-8974-A866A635B174",
+      "speakerID" : "participante-1",
+      "start" : 25.4,
+      "text" : "Ótimo, então fechamos a pauta por hoje."
+    },
+    {
+      "end" : 31,
+      "flags" : [
+
+      ],
+      "id" : "58F35784-B123-42A5-8454-CE10F1D80096",
+      "speakerID" : "participante-3",
+      "start" : 28.6,
+      "text" : "Obrigada a todos, até a próxima."
+    },
+    {
+      "end" : 34,
+      "flags" : [
+
+      ],
+      "id" : "ED65D81C-DB71-4F2B-A02E-45A2A3926C82",
+      "speakerID" : "participante-2",
+      "start" : 31.6,
+      "text" : "Combinado, falamos na quinta."
+    },
+    {
+      "end" : 37,
+      "flags" : [
+
+      ],
+      "id" : "1F57D116-C715-4BE1-8EC1-7A6349EDB6D3",
+      "speakerID" : "participante-1",
+      "start" : 34.6,
+      "text" : "Combinado também, até quinta."
+    },
+    {
+      "end" : 40,
+      "flags" : [
+
+      ],
+      "id" : "3ED768FC-B4A2-48DD-A1FD-53EF9BB451CC",
+      "speakerID" : "participante-3",
+      "start" : 37.6,
+      "text" : "Fica registrado na ata."
+    }
+  ],
+  "version" : 1
+}

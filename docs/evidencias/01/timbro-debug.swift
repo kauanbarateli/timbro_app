@@ -7,6 +7,7 @@
 //   swift timbro-debug.swift session mic-drop|mic-sound|sleep|disk-full|disk-ok   # cenário falso (ticket 07)
 //   swift timbro-debug.swift session diarization-model-missing|diarization-model-present|install-model   # modelo de vozes falso (ticket 09)
 //   swift timbro-debug.swift session diarization-one-voice|diarization-two-voices|set-name:<nome>       # chamada individual (ticket 09)
+//   swift timbro-debug.swift session meet-signals                      # sinais do Meet inventados, durante a gravação (ticket 14)
 //   swift timbro-debug.swift session recover|discard|acknowledge-notice|export-to:<pasta>              # painéis de recuperação, de pasta indisponível e do aviso (ticket 08)
 //   swift timbro-debug.swift session destination-gone|destination-back                                 # a pasta de destino some e volta (ticket 08)
 //   swift timbro-debug.swift session review|review-next|review-previous|review-confirm|review-play|review-save   # janela de revisão (ticket 10)

@@ -1,0 +1,38 @@
+---
+timbro: 1
+sessao: adce82f7-ca3c-414d-860b-6b15eb331653
+data: 2026-12-02T05:45:55-03:00
+duracao: "00:00:07"
+origem: Firefox
+falantes: [Você, Ana Souza, Bruno Lima, Participante 3]
+revisado: true
+versao: 2
+---
+
+# Reunião de 02-12-2026 05h45
+
+## Transcrição
+
+**00:00:01 · Você** Bom dia, vamos começar a reunião.
+
+**00:00:06 · Você** Preciso falar sobre o orçamento de dezembro.
+
+**00:00:09 · Ana Souza** Bom dia! Pode falar, estamos ouvindo.
+
+**00:00:12 · Bruno Lima** Entendido. Vou revisar o orçamento até sexta.
+
+**00:00:16 · Ana Souza** Perfeito. Mande os números quando tiver.
+
+**00:00:19 · Participante 3** Eu também preciso dos dados de novembro.
+
+**00:00:22 · Bruno Lima** Posso mandar tudo amanhã de manhã.
+
+**00:00:25 · Ana Souza** Ótimo, então fechamos a pauta por hoje.
+
+**00:00:28 · Participante 3** Obrigada a todos, até a próxima.
+
+**00:00:31 · Bruno Lima** Combinado, falamos na quinta.
+
+**00:00:34 · Ana Souza** Combinado também, até quinta.
+
+**00:00:37 · Participante 3** Fica registrado na ata.

@@ -14,18 +14,30 @@
     /// Um caminho que não existe: a janela só desenha, e o botão de ouvir mostraria a falha.
     static let remoteTrack = URL(fileURLWithPath: "/tmp/timbro-revisao-exemplo/remoto.caf")
 
-    static func context(withTrack hasTrack: Bool = true) -> ReviewContext {
+    static func context(withTrack hasTrack: Bool = true, withAlternative: Bool = false)
+      -> ReviewContext
+    {
       ReviewContext(
-        document: document(), remoteTrack: hasTrack ? remoteTrack : nil,
-        participants: participants)
+        document: document(withAlternative: withAlternative),
+        remoteTrack: hasTrack ? remoteTrack : nil, participants: participants)
     }
 
-    static func document() -> SessionDocument {
-      let voice1 = Speaker(id: "voz-1", kind: .voiceGroup(1), provisionalLabel: "Participante 1")
+    /// `withAlternative` é o caso do ticket 14: o grupo 2 levou o nome de Bernardo Lima com mais
+    /// votos e o recebeu no `.md`, e o grupo 1, que também passou no limiar com esse nome, o guarda
+    /// só como **alternativa**.
+    static func document(withAlternative: Bool = false) -> SessionDocument {
+      let voice1 = Speaker(
+        id: "voz-1", kind: .voiceGroup(1), provisionalLabel: "Participante 1",
+        suggestion: withAlternative
+          ? Suggestion(
+            name: "Bernardo Lima", votes: 3, totalVotes: 3, origins: [.speaking],
+            isAlternative: true)
+          : nil)
       let voice2 = Speaker(
         id: "voz-2", kind: .voiceGroup(2), provisionalLabel: "Participante 2",
         suggestion: Suggestion(
-          name: "Bernardo Lima", votes: 6, totalVotes: 7, origins: [.caption, .speaking]))
+          name: "Bernardo Lima", votes: 6, totalVotes: 7, origins: [.caption, .speaking],
+          isApplied: withAlternative))
       let voice3 = Speaker(id: "voz-3", kind: .voiceGroup(3), provisionalLabel: "Participante 3")
 
       func line(
