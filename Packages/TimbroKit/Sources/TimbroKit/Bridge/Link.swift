@@ -42,6 +42,23 @@ public struct AcceptedSignal: Equatable, Sendable {
     case speaking(name: String, state: SpeakingState)
     case caption(name: String, text: String?)
     case participants(names: [String])
+
+    /// `speaking`, `caption` ou `participants`, como no contrato.
+    var kind: String {
+      switch self {
+      case .speaking: "speaking"
+      case .caption: "caption"
+      case .participants: "participants"
+      }
+    }
+
+    /// Quem ou quantos o sinal cita, para o log privado. Nunca o texto da legenda.
+    var subject: String {
+      switch self {
+      case .speaking(let name, _), .caption(let name, _): name
+      case .participants(let names): "\(names.count) nomes"
+      }
+    }
   }
 
   public var seq: Int64
@@ -83,6 +100,11 @@ public final class Link {
 
   /// Para onde vão as mensagens que o app envia sem que a extensão tenha perguntado.
   @ObservationIgnored public var send: (@MainActor ([Outbound]) -> Void)?
+
+  /// Chamada com cada sinal aceito, na ordem, junto com o `linkId` do vínculo que o enviou. A
+  /// `Session` liga aqui a gravação do `sinais.jsonl`.
+  @ObservationIgnored public var onSignalAccepted:
+    (@MainActor (_ signal: AcceptedSignal, _ linkID: String) -> Void)?
 
   @ObservationIgnored private let clock: any SessionClock
   @ObservationIgnored private var phase: AppPhase = .idle
@@ -149,6 +171,13 @@ public final class Link {
     let outcome = handle(BridgeCodec.decodeIncoming(frame), from: connection, at: nowMilliseconds())
     if let reason = outcome.dropped {
       BridgeLog.link.debug("Descartado: \(reason.rawValue, privacy: .public)")
+    }
+    for signal in outcome.accepted {
+      // Nomes só como dado privado. O texto da legenda nunca vai ao log (especificação, 12).
+      BridgeLog.link.debug(
+        "Sinal aceito: \(signal.payload.kind, privacy: .public) \(signal.seq, privacy: .public) \(signal.payload.subject, privacy: .private)"
+      )
+      if let linkID = current?.linkID { onSignalAccepted?(signal, linkID) }
     }
     if !outcome.replies.isEmpty { send?(outcome.replies) }
   }

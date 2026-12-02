@@ -1,0 +1,5 @@
+{"kind":"speaking","linkId":"6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d","name":"Ana Teste","observedAt":1796144603900,"receivedAt":1796144604000,"seq":1,"state":"start","timelineAt":1.9,"v":1}
+{"kind":"caption","linkId":"6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d","name":"Ana Teste","observedAt":1796144604000,"receivedAt":1796144604000,"seq":2,"text":"Bom dia a todos.","timelineAt":2,"v":1}
+{"kind":"participants","linkId":"6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d","names":["Ana Teste","Bruno Teste","Bruno Teste"],"observedAt":1796144603950,"receivedAt":1796144604000,"seq":3,"timelineAt":1.95,"v":1}
+{"kind":"speaking","linkId":"6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d","name":"Bruno Teste","observedAt":1796144611100,"receivedAt":1796144611000,"seq":4,"state":"end","timelineAt":5.1,"v":1}
+{"kind":"caption","linkId":"6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d","name":"Bruno Teste","observedAt":1796144611200,"receivedAt":1796144611000,"seq":5,"text":"Combinado, envio amanhã.","timelineAt":5.2,"v":1}

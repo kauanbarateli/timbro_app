@@ -2,7 +2,7 @@
 // Os listeners são registrados na hora, como o Firefox exige de uma event page; o controlador sobe em seguida.
 
 import { LinkController, type ControllerDeps, type NativePort, type Persisted, type ToContent } from "./link/controller";
-import { isFromContent, isFromPopup, type Broadcast } from "./messages";
+import { isFromContent, isFromPopup, parseSignalDraft, type Broadcast } from "./messages";
 
 const MEET_ORIGINS = ["https://meet.google.com/*"];
 const STORAGE_KEY = "timbro.links";
@@ -68,6 +68,12 @@ browser.runtime.onMessage.addListener((message: unknown, sender) => {
   }
   if (isFromContent(message) && sender.tab?.id !== undefined) {
     const tabId = sender.tab.id;
+    if (message.type === "content.signal") {
+      const draft = parseSignalDraft(message.draft);
+      // `sendSignal` recusa o que não pode seguir: aba sem vínculo, coleta suspensa, ponte caída.
+      if (draft) void ready.then(() => controller.sendSignal(tabId, draft));
+      return undefined;
+    }
     return ready.then(() => controller.contentReady(tabId, { url: message.url, namesObserver: message.namesObserver }));
   }
   return undefined;
