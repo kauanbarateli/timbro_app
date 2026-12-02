@@ -1,6 +1,6 @@
 # 11 · Ponte nativa e vínculo no app
 
-**Status:** a fazer
+**Status:** em andamento
 
 Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
