@@ -1,0 +1,7 @@
+{
+  "v": 1,
+  "type": "link.request",
+  "tabId": 42,
+  "meetingCode": "abc-defg-hij",
+  "observedAt": 1764612345678
+}

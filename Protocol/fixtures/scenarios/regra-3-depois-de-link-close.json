@@ -1,0 +1,84 @@
+{
+  "id": "regra-3-depois-de-link-close",
+  "rule": "8.3-3",
+  "basis": "spec",
+  "description": "link.close do vínculo atual o encerra sem resposta e os sinais seguintes são descartados. link.close de outro linkId é ignorado.",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": {
+      "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+      "lastSeq": 0
+    }
+  },
+  "steps": [
+    {
+      "at": 1764612001000,
+      "send": {
+        "v": 1,
+        "type": "link.close",
+        "linkId": "a3b8d1c2-5e6f-4a70-8b9c-0d1e2f3a4b5c",
+        "reason": "user"
+      },
+      "replies": [],
+      "accepted": []
+    },
+    {
+      "at": 1764612001100,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612001050,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 1,
+          "observedAt": 1764612001050,
+          "receivedAt": 1764612001100,
+          "timelineAt": 1.05,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001200,
+      "send": {
+        "v": 1,
+        "type": "link.close",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "reason": "tab_closed"
+      },
+      "replies": [],
+      "accepted": []
+    },
+    {
+      "at": 1764612001300,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 2,
+        "observedAt": 1764612001250,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "end"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "link_mismatch"
+    }
+  ]
+}

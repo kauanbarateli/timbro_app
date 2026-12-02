@@ -1,0 +1,79 @@
+{
+  "id": "regra-3-link-ou-sessao-diferente",
+  "rule": "8.3-3",
+  "basis": "spec",
+  "description": "Sinal com linkId ou sessionId diferente do vínculo atual é descartado, inclusive sem vínculo nenhum.",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": {
+      "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+      "lastSeq": 0
+    }
+  },
+  "steps": [
+    {
+      "at": 1764612001000,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "a3b8d1c2-5e6f-4a70-8b9c-0d1e2f3a4b5c",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612000900,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "link_mismatch"
+    },
+    {
+      "at": 1764612001100,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "c0ffee00-1111-4222-8333-444455556666",
+        "seq": 1,
+        "observedAt": 1764612001000,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "session_mismatch"
+    },
+    {
+      "at": 1764612001200,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612001100,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 1,
+          "observedAt": 1764612001100,
+          "receivedAt": 1764612001200,
+          "timelineAt": 1.1,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "start"
+        }
+      ]
+    }
+  ]
+}

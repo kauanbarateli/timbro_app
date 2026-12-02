@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://timbro.local/protocol/timbro-bridge.v1.schema.json",
+  "title": "Timbro · contrato da ponte v1",
+  "description": "Mensagens trocadas entre a extensão, o timbro-bridge e o app (especificação, seção 8.2). Este esquema descreve o que um REMETENTE conforme envia. As regras de tolerância do app (seção 8.3) vivem em fixtures/scenarios.",
+  "oneOf": [
+    { "$ref": "#/$defs/fromExtension" },
+    { "$ref": "#/$defs/fromApp" }
+  ],
+  "$defs": {
+    "fromExtension": {
+      "title": "Extensão para o app",
+      "oneOf": [
+        { "$ref": "#/$defs/hello" },
+        { "$ref": "#/$defs/linkRequest" },
+        { "$ref": "#/$defs/signal" },
+        { "$ref": "#/$defs/linkClose" },
+        { "$ref": "#/$defs/ping" }
+      ]
+    },
+    "fromApp": {
+      "title": "App (ou ponte) para a extensão",
+      "oneOf": [
+        { "$ref": "#/$defs/status" },
+        { "$ref": "#/$defs/linkAck" },
+        { "$ref": "#/$defs/linkReject" },
+        { "$ref": "#/$defs/collect" },
+        { "$ref": "#/$defs/linkRevoked" },
+        { "$ref": "#/$defs/pong" },
+        { "$ref": "#/$defs/bridgeError" }
+      ]
+    },
+
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    },
+    "nullableUuid": {
+      "oneOf": [{ "$ref": "#/$defs/uuid" }, { "type": "null" }]
+    },
+    "epochMillis": {
+      "description": "Date.now() na página: milissegundos desde 1970, inteiro seguro em JavaScript.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "name": {
+      "description": "Nome de exibição já normalizado pelo remetente: de 1 a 100 caracteres (pontos de código Unicode), sem espaço nas pontas e sem caracteres de controle.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f](?:[^\\u0000-\\u001f\\u007f-\\u009f]*[^\\s\\u0000-\\u001f\\u007f-\\u009f])?$"
+    },
+
+    "hello": {
+      "type": "object",
+      "required": ["v", "type", "browser", "extensionVersion"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "hello" },
+        "browser": { "enum": ["firefox", "chrome", "chromium"] },
+        "extensionVersion": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+){1,3}$" }
+      }
+    },
+    "linkRequest": {
+      "type": "object",
+      "required": ["v", "type", "linkId", "tabId", "meetingCode", "observedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "link.request" },
+        "linkId": { "$ref": "#/$defs/uuid" },
+        "tabId": { "type": "integer", "minimum": 0 },
+        "meetingCode": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$" },
+        "meetingTitle": { "type": "string", "maxLength": 200 },
+        "observedAt": { "$ref": "#/$defs/epochMillis" }
+      }
+    },
+    "signal": {
+      "description": "Sinal observado na aba vinculada. Cada kind tem seus campos e nenhum outro.",
+      "oneOf": [
+        { "$ref": "#/$defs/signalSpeaking" },
+        { "$ref": "#/$defs/signalCaption" },
+        { "$ref": "#/$defs/signalParticipants" }
+      ]
+    },
+    "signalSpeaking": {
+      "type": "object",
+      "required": ["v", "type", "linkId", "sessionId", "seq", "observedAt", "kind", "name", "state"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "signal" },
+        "linkId": { "$ref": "#/$defs/uuid" },
+        "sessionId": { "$ref": "#/$defs/uuid" },
+        "seq": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "observedAt": { "$ref": "#/$defs/epochMillis" },
+        "kind": { "const": "speaking" },
+        "name": { "$ref": "#/$defs/name" },
+        "state": { "enum": ["start", "end"] }
+      }
+    },
+    "signalCaption": {
+      "type": "object",
+      "required": ["v", "type", "linkId", "sessionId", "seq", "observedAt", "kind", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "signal" },
+        "linkId": { "$ref": "#/$defs/uuid" },
+        "sessionId": { "$ref": "#/$defs/uuid" },
+        "seq": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "observedAt": { "$ref": "#/$defs/epochMillis" },
+        "kind": { "const": "caption" },
+        "name": { "$ref": "#/$defs/name" },
+        "text": { "type": "string", "maxLength": 500 }
+      }
+    },
+    "signalParticipants": {
+      "type": "object",
+      "required": ["v", "type", "linkId", "sessionId", "seq", "observedAt", "kind", "names"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "signal" },
+        "linkId": { "$ref": "#/$defs/uuid" },
+        "sessionId": { "$ref": "#/$defs/uuid" },
+        "seq": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "observedAt": { "$ref": "#/$defs/epochMillis" },
+        "kind": { "const": "participants" },
+        "names": {
+          "description": "Pode repetir nomes: homônimos são pessoas distintas.",
+          "type": "array",
+          "maxItems": 100,
+          "items": { "$ref": "#/$defs/name" }
+        }
+      }
+    },
+    "linkClose": {
+      "type": "object",
+      "required": ["v", "type", "linkId", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "link.close" },
+        "linkId": { "$ref": "#/$defs/uuid" },
+        "reason": { "enum": ["tab_closed", "navigated", "user"] }
+      }
+    },
+    "ping": {
+      "type": "object",
+      "required": ["v", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "ping" }
+      }
+    },
+
+    "status": {
+      "type": "object",
+      "required": ["v", "type", "app", "sessionId", "linkId"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "status" },
+        "app": { "enum": ["idle", "recording", "paused", "processing"] },
+        "sessionId": { "$ref": "#/$defs/nullableUuid" },
+        "linkId": { "$ref": "#/$defs/nullableUuid" }
+      }
+    },
+    "linkAck": {
+      "type": "object",
+      "required": ["v", "type", "linkId", "sessionId", "collect", "captionText"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "link.ack" },
+        "linkId": { "$ref": "#/$defs/uuid" },
+        "sessionId": { "$ref": "#/$defs/uuid" },
+        "collect": { "type": "boolean" },
+        "captionText": { "type": "boolean" }
+      }
+    },
+    "linkReject": {
+      "type": "object",
+      "required": ["v", "type", "linkId", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "link.reject" },
+        "linkId": {
+          "description": "Eco do linkId do pedido. Nulo quando a mensagem recusada não tinha linkId, como um hello de outra versão.",
+          "$ref": "#/$defs/nullableUuid"
+        },
+        "reason": { "enum": ["no_session", "version"] }
+      }
+    },
+    "collect": {
+      "type": "object",
+      "required": ["v", "type", "linkId", "enabled"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "collect" },
+        "linkId": { "$ref": "#/$defs/uuid" },
+        "enabled": { "type": "boolean" }
+      }
+    },
+    "linkRevoked": {
+      "type": "object",
+      "required": ["v", "type", "linkId", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "link.revoked" },
+        "linkId": { "$ref": "#/$defs/uuid" },
+        "reason": { "enum": ["session_ended", "relinked_elsewhere"] }
+      }
+    },
+    "pong": {
+      "type": "object",
+      "required": ["v", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "pong" }
+      }
+    },
+    "bridgeError": {
+      "description": "Gerada pela ponte, nunca pelo app.",
+      "type": "object",
+      "required": ["v", "type", "code"],
+      "additionalProperties": false,
+      "properties": {
+        "v": { "const": 1 },
+        "type": { "const": "bridge.error" },
+        "code": { "enum": ["app_closed"] }
+      }
+    }
+  }
+}

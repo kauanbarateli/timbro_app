@@ -1,0 +1,629 @@
+{
+  "descricao": "Fixtures de mensagem do contrato v1. Cada arquivo é a mensagem como trafega, sem envelope. Os testes leem este manifesto.",
+  "campos": {
+    "id": "nome único, igual ao arquivo sem extensão",
+    "file": "caminho relativo a esta pasta",
+    "direction": "extension_to_app ou app_to_extension (a bridge.error é do segundo)",
+    "expect": "valid: conforme o esquema. invalid: o remetente não é conforme",
+    "rule": "só em invalid: a regra do esquema que a fixture quebra",
+    "parse": "false quando o arquivo não é JSON válido",
+    "note": "por que a fixture existe"
+  },
+  "fixtures": [
+    {
+      "id": "hello-firefox",
+      "file": "valid/hello-firefox.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "hello-chrome",
+      "file": "valid/hello-chrome.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": "Chrome entra no ticket 20, depois do piloto."
+    },
+    {
+      "id": "link-request",
+      "file": "valid/link-request.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "link-request-sem-titulo",
+      "file": "valid/link-request-sem-titulo.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": "Sem meetingTitle o app usa \"Reunião de dd-MM-yyyy HHhmm\"."
+    },
+    {
+      "id": "signal-speaking-start",
+      "file": "valid/signal-speaking-start.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "signal-speaking-end",
+      "file": "valid/signal-speaking-end.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "signal-speaking-nome-com-emoji-no-limite",
+      "file": "valid/signal-speaking-nome-com-emoji-no-limite.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": "100 pontos de código, 200 unidades UTF-16: o limite conta pontos de código."
+    },
+    {
+      "id": "signal-caption-com-texto",
+      "file": "valid/signal-caption-com-texto.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "signal-caption-so-nome",
+      "file": "valid/signal-caption-so-nome.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": "Com captionText falso o texto não é enviado, mas o nome continua sendo evidência."
+    },
+    {
+      "id": "signal-caption-texto-no-limite",
+      "file": "valid/signal-caption-texto-no-limite.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "signal-participants",
+      "file": "valid/signal-participants.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "signal-participants-vazia",
+      "file": "valid/signal-participants-vazia.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": "Lista vazia é legítima: a aba ainda não mostra ninguém."
+    },
+    {
+      "id": "signal-participants-homonimos",
+      "file": "valid/signal-participants-homonimos.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": "Homônimos aparecem repetidos. O esquema não exige nomes únicos."
+    },
+    {
+      "id": "link-close-tab-closed",
+      "file": "valid/link-close-tab-closed.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "link-close-navigated",
+      "file": "valid/link-close-navigated.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "link-close-user",
+      "file": "valid/link-close-user.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "ping",
+      "file": "valid/ping.json",
+      "direction": "extension_to_app",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "status-idle",
+      "file": "valid/status-idle.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "status-recording",
+      "file": "valid/status-recording.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "status-recording-vinculado",
+      "file": "valid/status-recording-vinculado.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "status-paused",
+      "file": "valid/status-paused.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "status-processing",
+      "file": "valid/status-processing.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "link-ack",
+      "file": "valid/link-ack.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "link-ack-sem-texto-de-legenda",
+      "file": "valid/link-ack-sem-texto-de-legenda.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "link-ack-em-pausa",
+      "file": "valid/link-ack-em-pausa.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": "Vínculo pedido com a sessão pausada: aceito, com coleta suspensa."
+    },
+    {
+      "id": "link-reject-no-session",
+      "file": "valid/link-reject-no-session.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "link-reject-version",
+      "file": "valid/link-reject-version.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "link-reject-sem-link-id",
+      "file": "valid/link-reject-sem-link-id.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": "Resposta a uma mensagem de outra versão que não trazia linkId, como o hello."
+    },
+    {
+      "id": "collect-false",
+      "file": "valid/collect-false.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "collect-true",
+      "file": "valid/collect-true.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "link-revoked-session-ended",
+      "file": "valid/link-revoked-session-ended.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "link-revoked-relinked-elsewhere",
+      "file": "valid/link-revoked-relinked-elsewhere.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "pong",
+      "file": "valid/pong.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "bridge-error-app-closed",
+      "file": "valid/bridge-error-app-closed.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": ""
+    },
+    {
+      "id": "v-dois",
+      "file": "invalid/v-dois.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "versao",
+      "note": "v diferente de 1. O app responde link.reject version (cenário regra-1)."
+    },
+    {
+      "id": "v-ausente",
+      "file": "invalid/v-ausente.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "versao",
+      "note": "Sem v."
+    },
+    {
+      "id": "v-texto",
+      "file": "invalid/v-texto.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "versao",
+      "note": "v precisa ser o número 1, não a string \"1\"."
+    },
+    {
+      "id": "tipo-desconhecido",
+      "file": "invalid/tipo-desconhecido.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "tipo",
+      "note": "type fora dos tipos do contrato v1."
+    },
+    {
+      "id": "tipo-ausente",
+      "file": "invalid/tipo-ausente.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "tipo",
+      "note": "Sem type."
+    },
+    {
+      "id": "tipo-do-outro-sentido",
+      "file": "invalid/tipo-do-outro-sentido.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "tipo",
+      "note": "link.ack só existe do app para a extensão."
+    },
+    {
+      "id": "hello-sem-browser",
+      "file": "invalid/hello-sem-browser.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-obrigatorio",
+      "note": "hello sem browser."
+    },
+    {
+      "id": "hello-browser-safari",
+      "file": "invalid/hello-browser-safari.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "valor-fechado",
+      "note": "browser fora de firefox, chrome e chromium."
+    },
+    {
+      "id": "hello-versao-da-extensao-vazia",
+      "file": "invalid/hello-versao-da-extensao-vazia.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "tipo-de-dado",
+      "note": "extensionVersion precisa ter o formato 1.2.3."
+    },
+    {
+      "id": "link-request-sem-link-id",
+      "file": "invalid/link-request-sem-link-id.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-obrigatorio",
+      "note": "link.request sem linkId."
+    },
+    {
+      "id": "link-request-link-id-invalido",
+      "file": "invalid/link-request-link-id-invalido.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "tipo-de-dado",
+      "note": "linkId não é um UUID."
+    },
+    {
+      "id": "link-request-tab-id-texto",
+      "file": "invalid/link-request-tab-id-texto.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "tipo-de-dado",
+      "note": "tabId precisa ser inteiro."
+    },
+    {
+      "id": "link-request-observed-at-decimal",
+      "file": "invalid/link-request-observed-at-decimal.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "tipo-de-dado",
+      "note": "observedAt precisa ser inteiro em milissegundos."
+    },
+    {
+      "id": "link-request-observed-at-negativo",
+      "file": "invalid/link-request-observed-at-negativo.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "tipo-de-dado",
+      "note": "observedAt negativo."
+    },
+    {
+      "id": "link-request-campo-extra",
+      "file": "invalid/link-request-campo-extra.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-extra",
+      "note": "Campos fora do contrato são recusados no esquema (o app os ignora ao decodificar)."
+    },
+    {
+      "id": "signal-kind-desconhecido",
+      "file": "invalid/signal-kind-desconhecido.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "valor-fechado",
+      "note": "kind fora de speaking, caption e participants."
+    },
+    {
+      "id": "signal-speaking-estado-invalido",
+      "file": "invalid/signal-speaking-estado-invalido.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "valor-fechado",
+      "note": "state fora de start e end."
+    },
+    {
+      "id": "signal-speaking-sem-nome",
+      "file": "invalid/signal-speaking-sem-nome.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-obrigatorio",
+      "note": "speaking sem name."
+    },
+    {
+      "id": "signal-speaking-sem-estado",
+      "file": "invalid/signal-speaking-sem-estado.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-obrigatorio",
+      "note": "speaking sem state."
+    },
+    {
+      "id": "signal-speaking-com-texto",
+      "file": "invalid/signal-speaking-com-texto.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-extra",
+      "note": "text só existe em caption."
+    },
+    {
+      "id": "signal-caption-com-estado",
+      "file": "invalid/signal-caption-com-estado.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-extra",
+      "note": "state só existe em speaking."
+    },
+    {
+      "id": "signal-participants-sem-names",
+      "file": "invalid/signal-participants-sem-names.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-obrigatorio",
+      "note": "participants sem names."
+    },
+    {
+      "id": "signal-participants-com-name",
+      "file": "invalid/signal-participants-com-name.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-extra",
+      "note": "participants usa names, não name."
+    },
+    {
+      "id": "signal-sem-session-id",
+      "file": "invalid/signal-sem-session-id.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-obrigatorio",
+      "note": "signal sem sessionId."
+    },
+    {
+      "id": "signal-seq-zero",
+      "file": "invalid/signal-seq-zero.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "tipo-de-dado",
+      "note": "seq começa em 1: o último seq aceito de um vínculo novo é 0."
+    },
+    {
+      "id": "signal-seq-decimal",
+      "file": "invalid/signal-seq-decimal.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "tipo-de-dado",
+      "note": "seq precisa ser inteiro."
+    },
+    {
+      "id": "signal-nome-vazio",
+      "file": "invalid/signal-nome-vazio.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "limite-nome",
+      "note": "name vazio."
+    },
+    {
+      "id": "signal-nome-so-espacos",
+      "file": "invalid/signal-nome-so-espacos.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "limite-nome",
+      "note": "name só de espaços. O remetente normaliza antes de enviar."
+    },
+    {
+      "id": "signal-nome-com-espaco-nas-pontas",
+      "file": "invalid/signal-nome-com-espaco-nas-pontas.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "limite-nome",
+      "note": "name com espaço nas pontas. O app faz trim, o remetente já envia limpo (cenário regra-6)."
+    },
+    {
+      "id": "signal-nome-com-caractere-de-controle",
+      "file": "invalid/signal-nome-com-caractere-de-controle.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "limite-nome",
+      "note": "name com caractere de controle (U+0007)."
+    },
+    {
+      "id": "signal-nome-com-101-caracteres",
+      "file": "invalid/signal-nome-com-101-caracteres.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "limite-nome",
+      "note": "name com 101 pontos de código."
+    },
+    {
+      "id": "signal-nome-com-101-emojis",
+      "file": "invalid/signal-nome-com-101-emojis.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "limite-nome",
+      "note": "101 emojis: o limite conta pontos de código, não unidades UTF-16."
+    },
+    {
+      "id": "signal-caption-texto-com-501-caracteres",
+      "file": "invalid/signal-caption-texto-com-501-caracteres.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "limite-texto",
+      "note": "text acima de 500. A extensão corta antes de enviar; o app também corta (cenário regra-6)."
+    },
+    {
+      "id": "signal-participants-101-nomes",
+      "file": "invalid/signal-participants-101-nomes.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "limite-lista",
+      "note": "names com mais de 100 itens."
+    },
+    {
+      "id": "signal-participants-nome-invalido-na-lista",
+      "file": "invalid/signal-participants-nome-invalido-na-lista.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "limite-nome",
+      "note": "Item de names vazio."
+    },
+    {
+      "id": "link-close-motivo-invalido",
+      "file": "invalid/link-close-motivo-invalido.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "valor-fechado",
+      "note": "reason fora de tab_closed, navigated e user."
+    },
+    {
+      "id": "ping-com-campo-extra",
+      "file": "invalid/ping-com-campo-extra.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "campo-extra",
+      "note": "ping não tem campos além de v e type."
+    },
+    {
+      "id": "status-app-invalido",
+      "file": "invalid/status-app-invalido.json",
+      "direction": "app_to_extension",
+      "expect": "invalid",
+      "rule": "valor-fechado",
+      "note": "app fora de idle, recording, paused e processing."
+    },
+    {
+      "id": "status-sem-link-id",
+      "file": "invalid/status-sem-link-id.json",
+      "direction": "app_to_extension",
+      "expect": "invalid",
+      "rule": "campo-obrigatorio",
+      "note": "linkId precisa estar presente, mesmo nulo."
+    },
+    {
+      "id": "link-ack-collect-texto",
+      "file": "invalid/link-ack-collect-texto.json",
+      "direction": "app_to_extension",
+      "expect": "invalid",
+      "rule": "tipo-de-dado",
+      "note": "collect precisa ser booleano."
+    },
+    {
+      "id": "link-ack-sem-caption-text",
+      "file": "invalid/link-ack-sem-caption-text.json",
+      "direction": "app_to_extension",
+      "expect": "invalid",
+      "rule": "campo-obrigatorio",
+      "note": "link.ack sem captionText."
+    },
+    {
+      "id": "link-reject-motivo-invalido",
+      "file": "invalid/link-reject-motivo-invalido.json",
+      "direction": "app_to_extension",
+      "expect": "invalid",
+      "rule": "valor-fechado",
+      "note": "reason fora de no_session e version."
+    },
+    {
+      "id": "collect-sem-enabled",
+      "file": "invalid/collect-sem-enabled.json",
+      "direction": "app_to_extension",
+      "expect": "invalid",
+      "rule": "campo-obrigatorio",
+      "note": "collect sem enabled."
+    },
+    {
+      "id": "link-revoked-motivo-invalido",
+      "file": "invalid/link-revoked-motivo-invalido.json",
+      "direction": "app_to_extension",
+      "expect": "invalid",
+      "rule": "valor-fechado",
+      "note": "reason fora de session_ended e relinked_elsewhere."
+    },
+    {
+      "id": "bridge-error-codigo-invalido",
+      "file": "invalid/bridge-error-codigo-invalido.json",
+      "direction": "app_to_extension",
+      "expect": "invalid",
+      "rule": "valor-fechado",
+      "note": "code fora de app_closed no v1."
+    },
+    {
+      "id": "json-truncado",
+      "file": "invalid/json-truncado.txt",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "json-malformado",
+      "note": "Texto cortado no meio: o decodificador recusa sem derrubar o processo.",
+      "parse": false
+    },
+    {
+      "id": "json-nao-e-objeto",
+      "file": "invalid/json-nao-e-objeto.json",
+      "direction": "extension_to_app",
+      "expect": "invalid",
+      "rule": "json-malformado",
+      "note": "Um array no lugar do objeto. Parseia como JSON, mas não é mensagem."
+    }
+  ]
+}

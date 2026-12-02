@@ -1,0 +1,97 @@
+{
+  "id": "regra-5-sessao-encerrada",
+  "rule": "8.3-5",
+  "basis": "spec",
+  "description": "Encerrar a sessão envia link.revoked session_ended ao vínculo. Sinais seguintes são descartados e um novo pedido recebe no_session.",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": {
+      "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+      "lastSeq": 0
+    }
+  },
+  "steps": [
+    {
+      "at": 1764612001000,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612000900,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 1,
+          "observedAt": 1764612000900,
+          "receivedAt": 1764612001000,
+          "timelineAt": 0.9,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612002000,
+      "event": "end_session",
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.revoked",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "reason": "session_ended"
+        }
+      ],
+      "accepted": []
+    },
+    {
+      "at": 1764612002100,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 2,
+        "observedAt": 1764612002050,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "end"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "link_mismatch"
+    },
+    {
+      "at": 1764612002200,
+      "send": {
+        "v": 1,
+        "type": "link.request",
+        "linkId": "a3b8d1c2-5e6f-4a70-8b9c-0d1e2f3a4b5c",
+        "tabId": 42,
+        "meetingCode": "abc-defg-hij",
+        "meetingTitle": "Revisão de produto",
+        "observedAt": 1764612001000
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.reject",
+          "linkId": "a3b8d1c2-5e6f-4a70-8b9c-0d1e2f3a4b5c",
+          "reason": "no_session"
+        }
+      ],
+      "accepted": [],
+      "dropped": "no_session"
+    }
+  ]
+}

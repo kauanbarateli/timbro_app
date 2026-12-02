@@ -1,0 +1,38 @@
+{
+  "id": "regra-2-sem-sessao-processando",
+  "rule": "8.3-2",
+  "basis": "spec",
+  "description": "Com a sessão já encerrada e em processamento, não há sessão ativa para vincular.",
+  "app": {
+    "state": "processing",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": null
+  },
+  "steps": [
+    {
+      "at": 1764612000000,
+      "send": {
+        "v": 1,
+        "type": "link.request",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "tabId": 42,
+        "meetingCode": "abc-defg-hij",
+        "meetingTitle": "Revisão de produto",
+        "observedAt": 1764612001000
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.reject",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "reason": "no_session"
+        }
+      ],
+      "accepted": [],
+      "dropped": "no_session"
+    }
+  ]
+}

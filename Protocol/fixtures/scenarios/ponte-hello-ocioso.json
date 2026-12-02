@@ -1,0 +1,35 @@
+{
+  "id": "ponte-hello-ocioso",
+  "rule": "8.2",
+  "basis": "spec",
+  "description": "Com o app ocioso, o status traz sessionId nulo.",
+  "app": {
+    "state": "idle",
+    "sessionId": null,
+    "sessionStartedAt": null,
+    "captionText": true,
+    "pauses": [],
+    "link": null
+  },
+  "steps": [
+    {
+      "at": 1764612000000,
+      "send": {
+        "v": 1,
+        "type": "hello",
+        "browser": "firefox",
+        "extensionVersion": "0.1.0"
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "status",
+          "app": "idle",
+          "sessionId": null,
+          "linkId": null
+        }
+      ],
+      "accepted": []
+    }
+  ]
+}

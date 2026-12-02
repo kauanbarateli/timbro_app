@@ -1,0 +1,131 @@
+{
+  "id": "regra-2-pedido-repetido-com-o-mesmo-link-id",
+  "rule": "8.3-2",
+  "basis": "proposta",
+  "description": "Reenviar o link.request com o mesmo linkId (reconexão da porta) responde de novo com link.ack, não revoga nada e preserva o último seq aceito.",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": null
+  },
+  "steps": [
+    {
+      "at": 1764612001000,
+      "send": {
+        "v": 1,
+        "type": "link.request",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "tabId": 42,
+        "meetingCode": "abc-defg-hij",
+        "meetingTitle": "Revisão de produto",
+        "observedAt": 1764612001000
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.ack",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+          "collect": true,
+          "captionText": true
+        }
+      ],
+      "accepted": []
+    },
+    {
+      "at": 1764612001100,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612001050,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 1,
+          "observedAt": 1764612001050,
+          "receivedAt": 1764612001100,
+          "timelineAt": 1.05,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001200,
+      "send": {
+        "v": 1,
+        "type": "link.request",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "tabId": 42,
+        "meetingCode": "abc-defg-hij",
+        "meetingTitle": "Revisão de produto",
+        "observedAt": 1764612001000
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.ack",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+          "collect": true,
+          "captionText": true
+        }
+      ],
+      "accepted": []
+    },
+    {
+      "at": 1764612001300,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612001250,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "end"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "seq_not_increasing"
+    },
+    {
+      "at": 1764612001400,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 2,
+        "observedAt": 1764612001350,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "end"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 2,
+          "observedAt": 1764612001350,
+          "receivedAt": 1764612001400,
+          "timelineAt": 1.35,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "end"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,650 @@
+{
+  "id": "regra-7-limite-de-20-sinais-por-segundo",
+  "rule": "8.3-7",
+  "basis": "spec",
+  "description": "Mais de 20 sinais em 1 s num vínculo: o excedente é descartado. Passado o segundo, os sinais voltam a ser aceitos. A janela é deslizante, contada por receivedAt, sobre os sinais que passaram nas regras 3 a 6.",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": {
+      "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+      "lastSeq": 0
+    }
+  },
+  "steps": [
+    {
+      "at": 1764612001000,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612000980,
+        "kind": "speaking",
+        "name": "Pessoa 1",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 1,
+          "observedAt": 1764612000980,
+          "receivedAt": 1764612001000,
+          "timelineAt": 0.98,
+          "kind": "speaking",
+          "name": "Pessoa 1",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001010,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 2,
+        "observedAt": 1764612000990,
+        "kind": "speaking",
+        "name": "Pessoa 2",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 2,
+          "observedAt": 1764612000990,
+          "receivedAt": 1764612001010,
+          "timelineAt": 0.99,
+          "kind": "speaking",
+          "name": "Pessoa 2",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001020,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 3,
+        "observedAt": 1764612001000,
+        "kind": "speaking",
+        "name": "Pessoa 3",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 3,
+          "observedAt": 1764612001000,
+          "receivedAt": 1764612001020,
+          "timelineAt": 1,
+          "kind": "speaking",
+          "name": "Pessoa 3",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001030,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 4,
+        "observedAt": 1764612001010,
+        "kind": "speaking",
+        "name": "Pessoa 4",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 4,
+          "observedAt": 1764612001010,
+          "receivedAt": 1764612001030,
+          "timelineAt": 1.01,
+          "kind": "speaking",
+          "name": "Pessoa 4",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001040,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 5,
+        "observedAt": 1764612001020,
+        "kind": "speaking",
+        "name": "Pessoa 5",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 5,
+          "observedAt": 1764612001020,
+          "receivedAt": 1764612001040,
+          "timelineAt": 1.02,
+          "kind": "speaking",
+          "name": "Pessoa 5",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001050,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 6,
+        "observedAt": 1764612001030,
+        "kind": "speaking",
+        "name": "Pessoa 6",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 6,
+          "observedAt": 1764612001030,
+          "receivedAt": 1764612001050,
+          "timelineAt": 1.03,
+          "kind": "speaking",
+          "name": "Pessoa 6",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001060,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 7,
+        "observedAt": 1764612001040,
+        "kind": "speaking",
+        "name": "Pessoa 7",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 7,
+          "observedAt": 1764612001040,
+          "receivedAt": 1764612001060,
+          "timelineAt": 1.04,
+          "kind": "speaking",
+          "name": "Pessoa 7",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001070,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 8,
+        "observedAt": 1764612001050,
+        "kind": "speaking",
+        "name": "Pessoa 8",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 8,
+          "observedAt": 1764612001050,
+          "receivedAt": 1764612001070,
+          "timelineAt": 1.05,
+          "kind": "speaking",
+          "name": "Pessoa 8",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001080,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 9,
+        "observedAt": 1764612001060,
+        "kind": "speaking",
+        "name": "Pessoa 9",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 9,
+          "observedAt": 1764612001060,
+          "receivedAt": 1764612001080,
+          "timelineAt": 1.06,
+          "kind": "speaking",
+          "name": "Pessoa 9",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001090,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 10,
+        "observedAt": 1764612001070,
+        "kind": "speaking",
+        "name": "Pessoa 10",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 10,
+          "observedAt": 1764612001070,
+          "receivedAt": 1764612001090,
+          "timelineAt": 1.07,
+          "kind": "speaking",
+          "name": "Pessoa 10",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001100,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 11,
+        "observedAt": 1764612001080,
+        "kind": "speaking",
+        "name": "Pessoa 11",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 11,
+          "observedAt": 1764612001080,
+          "receivedAt": 1764612001100,
+          "timelineAt": 1.08,
+          "kind": "speaking",
+          "name": "Pessoa 11",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001110,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 12,
+        "observedAt": 1764612001090,
+        "kind": "speaking",
+        "name": "Pessoa 12",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 12,
+          "observedAt": 1764612001090,
+          "receivedAt": 1764612001110,
+          "timelineAt": 1.09,
+          "kind": "speaking",
+          "name": "Pessoa 12",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001120,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 13,
+        "observedAt": 1764612001100,
+        "kind": "speaking",
+        "name": "Pessoa 13",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 13,
+          "observedAt": 1764612001100,
+          "receivedAt": 1764612001120,
+          "timelineAt": 1.1,
+          "kind": "speaking",
+          "name": "Pessoa 13",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001130,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 14,
+        "observedAt": 1764612001110,
+        "kind": "speaking",
+        "name": "Pessoa 14",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 14,
+          "observedAt": 1764612001110,
+          "receivedAt": 1764612001130,
+          "timelineAt": 1.11,
+          "kind": "speaking",
+          "name": "Pessoa 14",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001140,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 15,
+        "observedAt": 1764612001120,
+        "kind": "speaking",
+        "name": "Pessoa 15",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 15,
+          "observedAt": 1764612001120,
+          "receivedAt": 1764612001140,
+          "timelineAt": 1.12,
+          "kind": "speaking",
+          "name": "Pessoa 15",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001150,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 16,
+        "observedAt": 1764612001130,
+        "kind": "speaking",
+        "name": "Pessoa 16",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 16,
+          "observedAt": 1764612001130,
+          "receivedAt": 1764612001150,
+          "timelineAt": 1.13,
+          "kind": "speaking",
+          "name": "Pessoa 16",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001160,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 17,
+        "observedAt": 1764612001140,
+        "kind": "speaking",
+        "name": "Pessoa 17",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 17,
+          "observedAt": 1764612001140,
+          "receivedAt": 1764612001160,
+          "timelineAt": 1.14,
+          "kind": "speaking",
+          "name": "Pessoa 17",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001170,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 18,
+        "observedAt": 1764612001150,
+        "kind": "speaking",
+        "name": "Pessoa 18",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 18,
+          "observedAt": 1764612001150,
+          "receivedAt": 1764612001170,
+          "timelineAt": 1.15,
+          "kind": "speaking",
+          "name": "Pessoa 18",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001180,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 19,
+        "observedAt": 1764612001160,
+        "kind": "speaking",
+        "name": "Pessoa 19",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 19,
+          "observedAt": 1764612001160,
+          "receivedAt": 1764612001180,
+          "timelineAt": 1.16,
+          "kind": "speaking",
+          "name": "Pessoa 19",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001190,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 20,
+        "observedAt": 1764612001170,
+        "kind": "speaking",
+        "name": "Pessoa 20",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 20,
+          "observedAt": 1764612001170,
+          "receivedAt": 1764612001190,
+          "timelineAt": 1.17,
+          "kind": "speaking",
+          "name": "Pessoa 20",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001200,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 21,
+        "observedAt": 1764612001180,
+        "kind": "speaking",
+        "name": "Pessoa 21",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "rate_limited"
+    },
+    {
+      "at": 1764612001210,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 22,
+        "observedAt": 1764612001190,
+        "kind": "speaking",
+        "name": "Pessoa 22",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "rate_limited"
+    },
+    {
+      "at": 1764612001220,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 23,
+        "observedAt": 1764612001200,
+        "kind": "speaking",
+        "name": "Pessoa 23",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "rate_limited"
+    },
+    {
+      "at": 1764612001230,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 24,
+        "observedAt": 1764612001210,
+        "kind": "speaking",
+        "name": "Pessoa 24",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "rate_limited"
+    },
+    {
+      "at": 1764612001240,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 25,
+        "observedAt": 1764612001220,
+        "kind": "speaking",
+        "name": "Pessoa 25",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "rate_limited"
+    },
+    {
+      "at": 1764612003000,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 26,
+        "observedAt": 1764612002980,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 26,
+          "observedAt": 1764612002980,
+          "receivedAt": 1764612003000,
+          "timelineAt": 2.98,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "start"
+        }
+      ]
+    }
+  ]
+}
