@@ -1,6 +1,6 @@
 # Timbro · Especificação técnica do piloto
 
-**Versão 0.2 · 01/12/2026 · Q1 a Q4 decididas.** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
+**Versão 0.3 · 02/12/2026 · Q1 a Q4 decididas, captura de duas faixas e ponte integradas (tickets 06 e 11).** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
 
 Marcações: **[prova]** depende das [provas técnicas](PROVAS.md). **[Q1]** a **[Q4]** apontam decisões tomadas em 01/12/2026, registradas na seção 18 e no registro de decisões.
 
@@ -86,7 +86,7 @@ Cada módulo esconde sua complexidade atrás de uma interface pequena. As interf
 | Módulo | Responsabilidade | Interface | Falhas que expõe | O que o teste observa |
 |---|---|---|---|---|
 | **Sessão** | Único dono do estado. Garante uma sessão ativa, liga captura, vínculo, processamento e exportação e persiste o manifesto a cada transição. | `start(source:microphone:)`, `pause()`, `resume()`, `stop()`, `discard()`, `recover(id)`, `state` e `amplitude` observáveis. | Permissão negada, fonte caiu, disco cheio, processo encerrado. | Sequência de estados, manifesto, arquivos da sessão e Markdown final. |
-| **Captura** | Grava as duas faixas com horário de host comum. Emite amplitude, quedas e trocas de dispositivo. | Protocolo `AudioSource`: `start(writer:clock:)`, `pause()`, `resume()`, `stop()` e eventos. Implementações: microfone, tap de processo e ScreenCaptureKit, conforme a prova. Falsa: lê um arquivo. | Dispositivo sumiu, permissão, origem fechou. | Faixas alinhadas na linha do tempo, lacunas registradas. |
+| **Captura** | Grava as duas faixas com horário de host comum. Emite amplitude, quedas e trocas de dispositivo. | Protocolo `AudioSource`: `start(sink:clock:)`, `pause()`, `resume()`, `stop()` e eventos. Cada `AudioChunk` carrega o horário de host do primeiro quadro, e o `TrackPlacer` posiciona as duas faixas pela mesma régua. Implementações: microfone, tap de processo e ScreenCaptureKit, conforme a prova. Falsa: lê um arquivo. | Dispositivo sumiu, permissão, origem fechou. | Faixas alinhadas na linha do tempo, lacunas registradas. |
 | **Linha do tempo** | Converte horário de host e relógio de parede em tempo de gravação, descontando pausas. | Tipo de valor puro. | Nenhuma. | Conversões em testes de tabela. |
 | **Transcrição** | Faixa para trechos com tempo. | Protocolo `Transcriber`: `transcribe(track:language:vocabulary:) async throws -> [Segment]`. | Modelo ausente, idioma sem suporte. | Trechos retornados. |
 | **Diarização** | Faixa remota para turnos por grupo de voz. | Protocolo `Diarizer`: `diarize(track:) async throws -> [VoiceTurn]`. | Modelo ausente. | Turnos retornados. |
@@ -144,7 +144,7 @@ struct Utterance {
 enum SessionState {
   case ready
   case needsPermission(missing: Set<Permission>)          // .microphone, .systemAudio
-  case recording(startedAt: Date, health: SourceHealth)
+  case recording(startedAt: Date)                          // aviso de fonte em Session.warning
   case paused(elapsed: TimeInterval)
   case processing(step: ProcessingStep, progress: Double) // transcribing, separatingVoices, suggestingNames, writingMarkdown
   case saved(file: URL, version: Int, needsReview: Bool)
@@ -164,6 +164,7 @@ enum SessionState {
 | `recording` | Mac entra em repouso | `paused` | Igual a Pausar, com motivo no manifesto. Continuar é manual. |
 | `paused` | Continuar | `recording` | Gravação segue na mesma posição da linha do tempo. |
 | `recording` | Uma fonte para de entregar áudio por 3 s | `recording` | Aviso com o nome da fonte e lacuna registrada. |
+| `recording` | A faixa remota segue sem som 4 s depois de iniciar | `recording` | Aviso **Sem áudio do <app>**, que some quando o som chega. |
 | `recording` | Disco com menos de 200 MB livres | `processing` | Gravação encerrada preservando o trecho, com nota de lacuna. |
 | `recording`, `paused` | Encerrar | `processing` | Faixas fechadas e vínculo encerrado. |
 | `processing` | Concluído | `saved` | Arquivo salvo com nomes e rótulos provisórios. |
@@ -175,13 +176,16 @@ enum SessionState {
 | `saved`, `reviewing` | Fechar ou sair sem revisar | `ready` | Limpeza do áudio conforme a retenção **[Q4]**. |
 | Abertura do app | Sessão no disco em `recording`, `paused` ou `processing` | `interrupted` | **Processar o que foi gravado** ou **Descartar**. |
 
-Regras: **Iniciar** fica desabilitado fora de `ready`. O manifesto é gravado a cada transição. Uma ação inválida no estado atual é ignorada e registrada no log, sem encerrar o app.
+Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`SourceWarning?`, com `onWarningChange`), ao lado de `Session.sourceApp`. **Iniciar** fica desabilitado fora de `ready`. O manifesto é gravado a cada transição. Uma ação inválida no estado atual é ignorada e registrada no log, sem encerrar o app.
 
 ## 6. Captura e linha do tempo
 
 - **Método [prova].** A Prova A decide entre tap de processo do Core Audio e ScreenCaptureKit. A preferência inicial é o tap: ele pede apenas a permissão de gravação do áudio do sistema e permite mirar processos específicos, incluindo, se a prova confirmar, apenas o processo que toca o áudio do Meet. O ScreenCaptureKit captura o áudio por app, então outras abas do Firefox entram. [Core Audio taps](https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps) · [Escopo de áudio no ScreenCaptureKit](https://developer.apple.com/videos/play/wwdc2022/10155/)
 - **Resultado provisório da Prova A (02/12/2026, sem calls).** O Firefox toca todo o áudio por um único processo, então não há isolamento por aba e vale a D13. `tap-app` é o método padrão e `sck` a alternativa, ambos atrás de `AudioSource`. A deriva entre o microfone e o tap ficou abaixo de 0,1 ms por minuto. Os cenários com call podem rever esta decisão.
 - **Microquedas da fonte.** A prova viu quedas de 0,2 a 0,7 s vindas da própria fonte, iguais nos três métodos. Toda inserção de silêncio a partir de 100 ms fica registrada como lacuna no manifesto. O Markdown só anota lacunas a partir de 2 s.
+- **Tipos de lacuna.** O manifesto registra cada lacuna com o tipo `startup` (a fonte começou depois do Iniciar), `interruption` (buffers pararam no meio) ou `tail` (a fonte parou antes do Encerrar).
+- **Origem e método (ticket 06).** O chip **Áudio da reunião** lista os apps com áudio no momento, com os processos auxiliares agrupados pelo `.app` de fora, e **Só o microfone**, que grava sem faixa remota. A escolha fica salva entre execuções. O escopo ("Todo o áudio do Firefox: outras abas com som entram na gravação") aparece no menu do chip e na dica do mouse. Até a tela de Ajustes (ticket 18), o método da D5 troca com `defaults write com.kauanbarateli.timbro capture.method screenCaptureKit`.
+- **Checagem de nível.** Se a faixa remota não tiver som 4 s depois de iniciar, o painel avisa **Sem áudio do <app>**, e o aviso some quando o som chega. Uma reunião que fala e depois cala não gera aviso.
 - **Sem isolamento por aba [Q1].** Se a prova mostrar que só dá para capturar o Firefox inteiro, o piloto grava o Firefox inteiro, e o seletor avisa que outras abas com som entram na gravação.
 - **Microfone.** `AVAudioEngine` no dispositivo escolhido, sem processamento de voz.
 - **Formato.** CAF, PCM 16 bits, mono, 16 kHz, um arquivo por faixa. O CAF continua legível se o processo cair no meio. Uma hora ocupa cerca de 115 MB por faixa.
@@ -194,7 +198,9 @@ Regras: **Iniciar** fica desabilitado fora de `ready`. O manifesto é gravado a 
 
 - **Motor de transcrição [prova].** A Prova A2 compara Apple SpeechTranscriber (macOS 26+, sem dependência, desde que `supportedLocales` inclua pt-BR), WhisperKit e Parakeet v3 via FluidAudio. Vence o de menor dependência que atingir o mínimo da prova. [SpeechAnalyzer](https://developer.apple.com/documentation/speech/speechanalyzer) · [Whisper.cpp](https://github.com/ggml-org/whisper.cpp) · [FluidAudio](https://github.com/FluidInference/FluidAudio)
 - **Motor provisório (ticket 05).** Apple SpeechTranscriber, com pt-BR suportado e já instalado no macOS 27.2.1. A interface `Transcriber` recebe também um retorno de progresso, que alimenta a etapa real do painel. A Prova A2 confirma ou troca o motor.
-- **Diarização [prova].** FluidAudio, offline, só na faixa remota.
+- **Resultado parcial da Prova A2 (02/12/2026, voz sintética).** A Apple ainda não foi medida. WhisperKit `large-v3-v20240930_turbo` e Parakeet v3 passaram com folga (WER de 2 a 8%, 1 hora de áudio em 3 min e em 8 s). O `small` do WhisperKit está descartado. Se a Apple não passar nas faixas reais, entra o WhisperKit completo, com um passo de preparar o modelo na primeira vez (1,6 GB, cerca de 2,5 min), e o Parakeet fica de reserva. Nenhum número com voz sintética vale como resultado: a decisão sai das faixas reais ([RESULTADOS-A2](provas/RESULTADOS-A2.md)).
+- **Diarização [prova].** FluidAudio, offline, só na faixa remota. Com 3 vozes sintéticas, achou 3 grupos e pôs 89,8% da fala no grupo certo, sem nenhum trecho no falante errado. Turnos de menos de 1,2 s ("Sim.", "Fechado.") ficaram sem grupo, e a sobreposição devolveu dois grupos ao mesmo tempo. A atribuição (seção 9) aceita os dois casos e os manda para a revisão.
+- **Antes da diarização (ticket 06).** Toda a faixa remota sai como **Participante 1**, intercalada por tempo com **Você**. `transcricao-bruta.json` guarda `{microphone, remote?}`, e o manifesto ganhou `sourceApp`, `captureMethod` e `gaps`. O progresso da transcrição divide a barra entre as duas faixas.
 - **Montagem.** A faixa do microfone vira falas de **Você**. A faixa remota é transcrita e diarizada. Cada trecho remoto vai para o turno com maior sobreposição. Se o motor der tempo por palavra, o trecho é dividido na fronteira entre turnos. Falas seguidas do mesmo falante com menos de 2 s de intervalo são unidas.
 - **Eco no microfone [prova].** Sem fones, a voz remota vaza para o microfone e apareceria duas vezes. Se a Prova A confirmar o vazamento, a montagem descarta a fala do microfone que se sobrepõe no tempo a uma fala remota com texto parecido (similaridade normalizada de pelo menos 0,6). A recomendação de uso continua sendo gravar com fones.
 - **Instruções no modo Local.** Idioma, nome próprio, nomes e termos preferidos (passados ao motor como vocabulário quando ele aceitar) e formato. A configuração efetiva fica congelada no manifesto ao iniciar.
@@ -295,7 +301,7 @@ Estados do popup, todos novos no design:
 
 O app registra o host por usuário com o manifesto abaixo. Em instalação estável, `path` aponta para o executável dentro de `/Applications/Timbro.app`. **Remover** apaga o arquivo.
 
-O executável da ponte nunca pode ficar em Desktop, Documentos ou Downloads. Na Prova B, com o binário em `~/Desktop`, o Firefox abriu o processo e ele ficou parado ao carregar, provavelmente pela proteção de pastas do macOS. Em desenvolvimento, `make install-host` copia o executável para `~/Library/Application Support/Timbro/bin/` e aponta o manifesto para lá. O manifesto da extensão exige Firefox 140 ou superior (`strict_min_version`).
+O executável da ponte nunca pode ficar em Desktop, Documentos ou Downloads. Na Prova B, com o binário em `~/Desktop`, o Firefox abriu o processo e ele ficou parado ao carregar, provavelmente pela proteção de pastas do macOS. Em desenvolvimento, `make install-host` copia o executável para `~/Library/Application Support/Timbro/bin/` e aponta o manifesto para lá; `make uninstall-host` desfaz. O `install-host` só substitui o manifesto de teste do ticket 12 e recusa sobrescrever outro. Nos testes, `TIMBRO_BRIDGE_SOCKET` troca o caminho do socket no app e na ponte. O manifesto da extensão exige Firefox 140 ou superior (`strict_min_version`).
 
 ```json
 {
@@ -376,7 +382,8 @@ versao: 1
 
 - **Pasta da sessão:** `~/Library/Application Support/Timbro/Sessoes/<id>/` com `manifesto.json`, `microfone.caf`, `remota.caf`, `sinais.jsonl`, `transcricao-bruta.json`, `documento.json` e `exportacoes.json`.
 - **Retenção [Q4].** A pasta da sessão é apagada quando a revisão é salva ou dispensada, salvo com **Manter áudio** ligado (desligado por padrão). Sessões interrompidas, com exportação pendente ou com revisão em aberto ficam até 7 dias e são limpas ao abrir o app, com aviso.
-- **Permissões.** Microfone (`NSMicrophoneUsageDescription`). Áudio do sistema: com tap, a permissão de gravação de áudio do sistema (`NSAudioCaptureUsageDescription`); com ScreenCaptureKit, a de gravação de tela e áudio do sistema. Reconhecimento de fala (`NSSpeechRecognitionUsageDescription`), se o motor exigir, e acesso à pasta Documentos na primeira exportação. Permissão negada leva a `needsPermission` com atalho para o painel certo dos Ajustes.
+- **Permissões.** Microfone (`NSMicrophoneUsageDescription`). Áudio do sistema: com tap, a permissão de gravação de áudio do sistema (`NSAudioCaptureUsageDescription`); com ScreenCaptureKit, a de gravação de tela e áudio do sistema. Reconhecimento de fala (`NSSpeechRecognitionUsageDescription`), se o motor exigir, e acesso à pasta Documentos na primeira exportação. Permissão negada leva a `needsPermission` com atalho para o painel certo dos Ajustes. A permissão do áudio do sistema não tem API pública de consulta: o app usa `TCCAccessPreflight` e `TCCAccessRequest` (D17). Se esses símbolos sumirem, ela fica como não decidida e a checagem de nível cobre o caso.
+- **Licenças.** Se o motor final for WhisperKit ou Parakeet, ou com a diarização do FluidAudio, o app ganha uma tela **Licenças** com as atribuições exigidas pelos pesos em CC-BY-4.0 (NVIDIA, Fluid Inference, pyannote, WeSpeaker).
 - **Assinatura estável.** O macOS associa as permissões à assinatura do app. Com assinatura ad-hoc, cada build pede as permissões de novo. O app usa uma identidade Apple Development, que exige entrar com o Apple ID no Xcode.
 - **Sem App Sandbox e sem notarização no piloto.** Simplifica o socket, os taps e a gravação em qualquer pasta.
 - **Logs.** `os.Logger` com nomes, textos e caminhos marcados como privados. Legenda e transcrição nunca vão para o log.
@@ -432,6 +439,7 @@ As telas novas são implementadas direto em SwiftUI e no popup com a identidade 
 | D14 | Sugestões acima do limiar entram direto no primeiro `.md` **[Q2]**. | Primeiro arquivo só com rótulos provisórios até a revisão. | Menos atrito. A revisão fica para os casos incertos. |
 | D15 | A extensão envia o texto da legenda, ligado por padrão e desligável **[Q3]**. | Desligado por padrão, ou só nome e horário. | É o sinal mais forte de autoria, e o texto não sai do Mac. |
 | D16 | Áudio apagado ao salvar ou dispensar a revisão, pendentes por 7 dias, **Manter áudio** desligado **[Q4]**. | Manter sempre, ou apagar logo após o primeiro arquivo. | Preserva a revisão com trechos de áudio sem acumular gravações. |
+| D17 | Consultar e pedir a permissão do áudio do sistema pelo framework privado TCC (`TCCAccessPreflight`, `TCCAccessRequest`). | Descobrir só pela falha ou pelo silêncio do tap. | Não há API pública. Vale porque o app não vai para a loja (D2). Se os símbolos sumirem, a checagem de nível cobre. |
 
 ## 15. Decisões de teste
 
