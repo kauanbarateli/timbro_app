@@ -1,7 +1,8 @@
 import SwiftUI
 import TimbroKit
 
-/// Configurações › Arquivos: a pasta dos Markdown, a prévia do arquivo e **Manter áudio**.
+/// Configurações › Arquivos: a pasta dos Markdown, **Organizar com o Claude**, **Manter áudio** e a
+/// prévia do arquivo, que vai por último para os controles caberem na janela.
 struct FilesTab: View {
   @Bindable var model: SettingsModel
   var chooseFolder: () -> Void
@@ -35,8 +36,33 @@ struct FilesTab: View {
         }
       }
 
+      SettingsSection(title: "Organização") {
+        SettingsCard {
+          VStack(alignment: .leading, spacing: 12) {
+            SettingsToggleRow(
+              title: "Organizar com o Claude",
+              detail:
+                "Depois de salvar, o texto da reunião vai ao Claude Code deste Mac e o arquivo vira a versão organizada: resumo, decisões, tarefas e falas limpas. O áudio não sai do Mac.",
+              isOn: $model.organizeWithClaude)
+            Rectangle().fill(SettingsStyle.hairline).frame(height: 1)
+            StatusRow(label: "Estado", value: model.claudeCode.statusText, tint: claudeTint)
+          }
+        }
+      }
+
+      SettingsSection(title: "Áudio") {
+        SettingsCard {
+          SettingsToggleRow(
+            title: "Manter áudio",
+            detail:
+              "Guarda o áudio da gravação na pasta da sessão depois de salvar. Desligado, ele é apagado ao salvar.",
+            isOn: $model.keepAudio)
+        }
+      }
+
       SettingsSection(
-        title: "Prévia do Markdown", detail: "Assim fica \(MarkdownPreview.fileName)."
+        title: "Prévia do Markdown",
+        detail: "Assim fica \(MarkdownPreview.fileName), antes de organizar."
       ) {
         // O exemplo de arquivo é escuro nos dois temas (prancha 06).
         SettingsCard(padding: 0) {
@@ -60,16 +86,15 @@ struct FilesTab: View {
         }
         .settingsDarkSurface()
       }
+    }
+  }
 
-      SettingsSection(title: "Áudio") {
-        SettingsCard {
-          SettingsToggleRow(
-            title: "Manter áudio",
-            detail:
-              "Guarda o áudio da gravação na pasta da sessão depois de salvar. Desligado, ele é apagado ao salvar.",
-            isOn: $model.keepAudio)
-        }
-      }
+  private var claudeTint: Color {
+    switch model.claudeCode.status {
+    case .ready: SettingsStyle.good
+    case .loggedOut, .unknown: SettingsStyle.warning
+    case .notFound: SettingsStyle.bad
+    case nil: SettingsStyle.neutral
     }
   }
 

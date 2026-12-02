@@ -336,6 +336,9 @@ final class Bench {
   var attributionRules = AttributionRules()
   var userName: String?
   var keepAudio = false
+  /// O Claude da organização (ticket 24). Sem ele, a sessão não organiza.
+  var claude: (any ClaudeRunning)?
+  var organizesWithClaude = true
   var levelCheck = LevelCheck()
   /// A vigília de quedas confere de hora em hora, ou seja, nunca: os testes de queda a ligam.
   var stallCheck = StallCheck(pollInterval: .seconds(3_600))
@@ -410,7 +413,9 @@ final class Bench {
         storageRoot: sessionsFolder,
         destination: { [destination] in destination },
         timeZone: sessionTimeZone, userName: userName, keepAudio: keepAudio,
-        makeID: idGenerator))
+        makeID: idGenerator,
+        organizer: claude.map { MeetingOrganizer(claude: $0) },
+        organizesWithClaude: { [organizesWithClaude] in organizesWithClaude }))
   }
 
   func sessionFolders() -> [String] {

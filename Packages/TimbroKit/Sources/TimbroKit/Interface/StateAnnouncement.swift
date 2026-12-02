@@ -73,6 +73,22 @@ public struct StateAnnouncement: Equatable, Sendable {
     }
   }
 
+  /// O que mudou na organização pelo Claude da sessão salva (ticket 24), sem transição de estado.
+  /// A falha pede atenção.
+  public static func organization(_ status: OrganizationStatus) -> StateAnnouncement? {
+    switch status {
+    case .off: nil
+    case .organizing:
+      StateAnnouncement(text: "Timbro, organizando com o Claude", key: "organization.organizing")
+    case .organized:
+      StateAnnouncement(text: "Timbro, reunião organizada", key: "organization.organized")
+    case .failed:
+      StateAnnouncement(
+        text: "Timbro, não organizei a reunião. A transcrição está salva.", priority: .high,
+        key: "organization.failed")
+    }
+  }
+
   /// O aviso de que a retenção apagou gravações antigas: aparece com a sessão em `ready`.
   public static func notice(title: String) -> StateAnnouncement {
     StateAnnouncement(text: "Timbro, \(title.lowercasedFirst)", key: "notice.\(title)")

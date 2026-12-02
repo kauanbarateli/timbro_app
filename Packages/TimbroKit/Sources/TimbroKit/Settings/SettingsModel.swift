@@ -56,6 +56,12 @@ public final class SettingsModel {
   public var keepAudio: Bool {
     didSet { preferences.keepAudio = keepAudio }
   }
+  /// **Organizar com o Claude**.
+  public var organizeWithClaude: Bool {
+    didSet { preferences.organizeWithClaude = organizeWithClaude }
+  }
+  /// O Claude Code do Mac: se foi achado e se tem login.
+  public let claudeCode: ClaudeCodeModel
   public var language: String {
     didSet { saveInstructions() }
   }
@@ -89,12 +95,14 @@ public final class SettingsModel {
 
   public init(
     preferences: Preferences = Preferences(),
-    parakeetModel: ModelInstallation = .parakeet()
+    parakeetModel: ModelInstallation = .parakeet(), claudeCode: ClaudeCodeModel = ClaudeCodeModel()
   ) {
     self.preferences = preferences
     self.parakeetModel = parakeetModel
+    self.claudeCode = claudeCode
     destinationFolder = preferences.destinationFolder
     keepAudio = preferences.keepAudio
+    organizeWithClaude = preferences.organizeWithClaude
     let stored = preferences.instructions
     language = stored.language
     ownName = stored.ownName

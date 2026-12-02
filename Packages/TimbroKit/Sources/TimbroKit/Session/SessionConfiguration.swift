@@ -56,6 +56,10 @@ public struct SessionConfiguration: Sendable {
   }
   public var exporter: MarkdownExporter
   public var makeID: @Sendable () -> UUID
+  /// Organiza a reunião salva com o Claude (especificação, seção 11.1). `nil` não organiza.
+  public var organizer: MeetingOrganizer?
+  /// **Organizar com o Claude**, lido quando a reunião é salva e de novo na vez dela.
+  public var organizesWithClaude: @Sendable () -> Bool
 
   public init(
     clock: any SessionClock = SystemClock(),
@@ -84,7 +88,9 @@ public struct SessionConfiguration: Sendable {
     keepAudio: Bool = false,
     keepAudioProvider: (@Sendable () -> Bool)? = nil,
     exporter: MarkdownExporter = MarkdownExporter(),
-    makeID: @escaping @Sendable () -> UUID = { UUID() }
+    makeID: @escaping @Sendable () -> UUID = { UUID() },
+    organizer: MeetingOrganizer? = nil,
+    organizesWithClaude: @escaping @Sendable () -> Bool = { true }
   ) {
     self.clock = clock
     self.permissions = permissions
@@ -110,6 +116,8 @@ public struct SessionConfiguration: Sendable {
     self.keepAudioProvider = keepAudioProvider ?? { keepAudio }
     self.exporter = exporter
     self.makeID = makeID
+    self.organizer = organizer
+    self.organizesWithClaude = organizesWithClaude
   }
 }
 

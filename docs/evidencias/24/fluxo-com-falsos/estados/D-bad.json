@@ -1,0 +1,29 @@
+{
+  "controls": {
+    "canReview": true,
+    "isOpen": true,
+    "screen": "saved"
+  },
+  "organization": {
+    "claude": {
+      "calls": 5,
+      "mode": "bad"
+    },
+    "failure": "rejected.truncated",
+    "note": "Não organizei: a resposta do Claude veio incompleta. A transcrição está salva.",
+    "problem": "",
+    "status": "failed"
+  },
+  "savedNote": "Não organizei: a resposta do Claude veio incompleta. A transcrição está salva.",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "ca72ce58-65cc-4c11-a1c2-537509dd2afc"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "claudeCode": "Claude Code encontrado e com login",
+    "organizeWithClaude": true
+  }
+}

@@ -13,7 +13,7 @@ final class TestDefaults: Sendable {
 @Suite("Preferências")
 struct PreferencesTests {
   @Test(
-    "sem nada guardado: pasta padrão em Documentos/Reuniões, Manter áudio desligado, Abrir ao iniciar sessão ligado, instruções padrão"
+    "sem nada guardado: pasta padrão em Documentos/Reuniões, Manter áudio desligado, Organizar com o Claude e Abrir ao iniciar sessão ligados, instruções padrão"
   )
   func defaults() {
     let store = TestDefaults()
@@ -26,6 +26,7 @@ struct PreferencesTests {
     #expect(
       Preferences.defaultDestination.deletingLastPathComponent().lastPathComponent == "Documents")
     #expect(preferences.keepAudio == false)
+    #expect(preferences.organizeWithClaude)
     #expect(preferences.openAtLogin)
     #expect(preferences.openAtLoginApplied == false)
     #expect(preferences.instructions == LocalInstructions())
@@ -43,6 +44,7 @@ struct PreferencesTests {
     let writer = Preferences(defaults: store.defaults)
     writer.destinationFolder = folder
     writer.keepAudio = true
+    writer.organizeWithClaude = false
     writer.openAtLogin = false
     writer.openAtLoginApplied = true
     writer.instructions = instructions
@@ -51,6 +53,7 @@ struct PreferencesTests {
     #expect(reader.destinationFolder == folder)
     #expect(reader.effectiveDestination == folder)
     #expect(reader.keepAudio)
+    #expect(!reader.organizeWithClaude)
     #expect(!reader.openAtLogin)
     #expect(reader.openAtLoginApplied)
     #expect(reader.instructions == instructions)

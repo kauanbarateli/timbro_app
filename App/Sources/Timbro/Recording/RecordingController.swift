@@ -36,7 +36,16 @@ final class RecordingController {
       storageRoot: sessionsFolder,
       destination: { preferences.effectiveDestination },
       instructions: { preferences.instructions },
-      keepAudioProvider: { preferences.keepAudio })
+      keepAudioProvider: { preferences.keepAudio },
+      // **Organizar com o Claude** (ticket 24): o Claude Code do Mac, com o login da pessoa.
+      organizer: MeetingOrganizer(claude: ClaudeCLI(model: organizationModel)),
+      organizesWithClaude: { preferences.organizeWithClaude })
+  }
+
+  /// O modelo que organiza as reuniões. Ajustes não tem seletor para isto: a troca segue por
+  /// `defaults write com.kauanbarateli.timbro organize.model sonnet`.
+  static var organizationModel: String {
+    UserDefaults.standard.string(forKey: "organize.model") ?? ClaudeCLI.defaultModel
   }
 
   /// O método de captura do áudio da reunião: o tap de processo, a menos que a pessoa troque pelo

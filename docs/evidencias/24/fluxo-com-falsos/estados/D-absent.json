@@ -1,0 +1,29 @@
+{
+  "controls": {
+    "canReview": true,
+    "isOpen": true,
+    "screen": "saved"
+  },
+  "organization": {
+    "claude": {
+      "calls": 8,
+      "mode": "absent"
+    },
+    "failure": "claudeNotFound",
+    "note": "Não organizei: o Claude Code não foi encontrado neste Mac. A transcrição está salva.",
+    "problem": "",
+    "status": "failed"
+  },
+  "savedNote": "Não organizei: o Claude Code não foi encontrado neste Mac. A transcrição está salva.",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "e7596faf-1d50-46be-922f-531e73dcd5e8"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "claudeCode": "Claude Code não encontrado neste Mac",
+    "organizeWithClaude": true
+  }
+}

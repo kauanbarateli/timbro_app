@@ -18,6 +18,8 @@
   ///   Do ticket 22 (conector para o Claude): `claude-refresh` (o que a janela faz ao aparecer),
   ///   `claude-desktop-install`, `claude-code-install` e `claude-remove`. Só agem com a pasta
   ///   pessoal descartável do modo falso (`DebugClaudeConnector`): nunca na configuração de verdade.
+  ///   Do ticket 24 (Organizar com o Claude): `organize` (on/off, o interruptor) e `organize-refresh`
+  ///   (relê o estado do Claude Code, como a abertura da janela).
   ///   Do ticket 23 (motor de transcrição): `engine` (value: apple ou parakeet, age como o clique na
   ///   linha; o Parakeet é recusado sem o modelo), `parakeet-install` (**Baixar**),
   ///   `parakeet-refresh` (o que a abertura da janela faz) e `snapshot-tall` (value: arquivo.png, a
@@ -40,6 +42,8 @@
         model.destinationFolder = URL(fileURLWithPath: value, isDirectory: true)
       case "reset-destination": model.restoreDefaultDestination()
       case "keep-audio": model.keepAudio = (value == "on")
+      case "organize": model.organizeWithClaude = (value == "on")
+      case "organize-refresh": Task { await model.claudeCode.refresh() }
       case "language": model.language = value
       case "own-name": model.ownName = value
       case "terms": model.termsText = value
@@ -192,6 +196,8 @@
           "effectiveDestination": model.effectiveDestination.path,
           "destinationLabel": model.destinationLabel,
           "keepAudio": model.keepAudio,
+          "organizeWithClaude": model.organizeWithClaude,
+          "claudeCode": model.claudeCode.statusText,
           "language": model.language,
           "ownName": model.ownName,
           "termsText": model.termsText,
@@ -206,6 +212,7 @@
         "stored": [
           "destinationFolder": stored.destinationFolder?.path ?? "",
           "keepAudio": stored.keepAudio,
+          "organizeWithClaude": stored.organizeWithClaude,
           "iconStyle": stored.iconStyle.rawValue,
           "openAtLogin": stored.openAtLogin,
           "openAtLoginApplied": stored.openAtLoginApplied,
@@ -382,7 +389,7 @@
         parakeetModel: ModelInstallation = ModelInstallation(
           isInstalled: { false }, installer: { _ in }),
         loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true,
-        claude: ClaudeConnectorModel? = nil
+        connector: ClaudeConnectorModel? = nil, claude: ClaudeStatus = .ready
       ) -> SettingsWindowController {
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let preferences = Preferences(defaults: UserDefaults(suiteName: suite)!)
@@ -404,8 +411,10 @@
         let controller = SettingsWindowController(
           preferences: preferences,
           integrations: IntegrationsModel(
-            link: link, claude: claude ?? claudeModel(home: "\(home)-claude"), installer: installer),
-          loginItem: setting, parakeetModel: parakeetModel)
+            link: link, claude: connector ?? claudeModel(home: "\(home)-claude"),
+            installer: installer),
+          loginItem: setting, parakeetModel: parakeetModel,
+          claudeCode: ClaudeCodeModel(check: { claude }))
         controller.debugAppearance = appearance
         return controller
       }
@@ -416,6 +425,7 @@
       ) async {
         controller.navigation.tab = tab
         await controller.model.loadLanguages()
+        await controller.model.claudeCode.refresh()
         controller.snapshot(to: folder.appending(path: "\(name).png"), scale: scale, height: height)
         controller.window?.orderOut(nil)
       }
@@ -458,6 +468,12 @@
       chosen.model.keepAudio = true
       await capture("02b-arquivos-pasta-escolhida", .files, chosen)
 
+      // **Organizar com o Claude** (ticket 24): sem login, sem o Claude Code, e desligado.
+      await capture("02c-arquivos-claude-sem-login", .files, make(claude: .loggedOut))
+      let organizeOff = make(claude: .notFound)
+      organizeOff.model.organizeWithClaude = false
+      await capture("02d-arquivos-sem-claude-desligado", .files, organizeOff)
+      await capture("02e-arquivos-inteira", .files, make(), height: 840)
       // Integrações, na janela alta: o conector e a ponte cabem juntos.
       let integrationsHeight: CGFloat = 1_000
       await capture(
@@ -481,12 +497,12 @@
       // O conector (ticket 22): sem o Claude Desktop, sem o comando claude e instalado nos dois.
       await capture(
         "03d-conector-sem-claude-desktop", .integrations,
-        make(claude: claudeModel(home: "conector-sem-desktop", desktop: false)),
+        make(connector: claudeModel(home: "conector-sem-desktop", desktop: false)),
         height: integrationsHeight)
       let noCommand = claudeModel(home: "conector-sem-comando", command: false)
       await noCommand.installInCode()
       await capture(
-        "03e-conector-sem-comando-claude", .integrations, make(claude: noCommand),
+        "03e-conector-sem-comando-claude", .integrations, make(connector: noCommand),
         height: integrationsHeight)
       let connected = claudeModel(home: "conector-instalado")
       await connected.installInCode()
@@ -502,11 +518,11 @@
       }
       connected.refresh()
       await capture(
-        "03f-conector-instalado", .integrations, make(claude: connected),
+        "03f-conector-instalado", .integrations, make(connector: connected),
         height: integrationsHeight)
       await connected.remove()
       await capture(
-        "03g-conector-removido", .integrations, make(claude: connected),
+        "03g-conector-removido", .integrations, make(connector: connected),
         height: integrationsHeight)
 
       await capture("04-instrucoes", .instructions, make())

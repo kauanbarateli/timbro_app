@@ -1,0 +1,15 @@
+swift test --package-path Packages/TimbroKit
+◇ Suite "Organização da reunião" started.
+◇ Suite "Claude Code de verdade (opcional)" started.
+◇ Suite "Claude Code, com um claude falso" started.
+✔ Suite "Claude Code de verdade (opcional)" passed after 0.103 seconds.
+✔ Suite "Organização da reunião" passed after 0.183 seconds.
+✔ Suite "Claude Code, com um claude falso" passed after 4.314 seconds.
+✔ Test run with 761 tests in 93 suites passed after 4.315 seconds.
+pnpm --dir Extension test
+ Test Files  10 passed (10)
+      Tests  310 passed (310)
+App/Scripts/test-host-scripts.sh
+host: tudo certo
+App/Scripts/test-install-scripts.sh
+install-app: tudo certo

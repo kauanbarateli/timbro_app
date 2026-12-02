@@ -1,0 +1,30 @@
+{
+  "controls": {
+    "canReview": true,
+    "isOpen": true,
+    "screen": "saved"
+  },
+  "organization": {
+    "claude": {
+      "calls": 1,
+      "mode": "ok"
+    },
+    "failure": "",
+    "note": "",
+    "problem": "",
+    "status": "off"
+  },
+  "savedNote": "As vozes não foram separadas: o modelo ainda não foi baixado.",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "a9ee1f7c-a3c7-4fce-ab82-ac4188629489",
+      "dd1f6c38-d4da-42d4-8c20-cdbcf5e78575"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "claudeCode": "Procurando o Claude Code…",
+    "organizeWithClaude": false
+  }
+}

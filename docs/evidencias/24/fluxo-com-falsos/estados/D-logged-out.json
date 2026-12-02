@@ -1,0 +1,29 @@
+{
+  "controls": {
+    "canReview": true,
+    "isOpen": true,
+    "screen": "saved"
+  },
+  "organization": {
+    "claude": {
+      "calls": 7,
+      "mode": "logged-out"
+    },
+    "failure": "notLoggedIn",
+    "note": "Não organizei: o Claude Code está sem login. A transcrição está salva.",
+    "problem": "",
+    "status": "failed"
+  },
+  "savedNote": "Não organizei: o Claude Code está sem login. A transcrição está salva.",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "57ee43c5-a297-48d3-9b86-272cbadee612"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "claudeCode": "Claude Code encontrado, sem login. No Terminal: claude auth login",
+    "organizeWithClaude": true
+  }
+}

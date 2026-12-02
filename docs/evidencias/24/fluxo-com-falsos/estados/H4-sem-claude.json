@@ -1,0 +1,29 @@
+{
+  "controls": {
+    "canReview": false,
+    "isOpen": false,
+    "screen": "controls"
+  },
+  "organization": {
+    "claude": {
+      "calls": 1,
+      "mode": "absent"
+    },
+    "failure": "",
+    "note": "",
+    "problem": "",
+    "status": "off"
+  },
+  "savedNote": "",
+  "session": {
+    "savedVersion": 0,
+    "sessionFolders": [
+      "dd1f6c38-d4da-42d4-8c20-cdbcf5e78575"
+    ],
+    "state": "ready"
+  },
+  "settings": {
+    "claudeCode": "Claude Code não encontrado neste Mac",
+    "organizeWithClaude": true
+  }
+}

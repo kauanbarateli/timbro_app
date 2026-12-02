@@ -76,6 +76,8 @@ make run
 
 14. **Conector do Claude (ticket 22).** Grave com o `make run` uma reunião de teste de 1 minuto, só com a sua fala. Em Configurações › Integrações, clique **Instalar no Claude Desktop** e confirme no diálogo do Claude; ao voltar ao Timbro, o bloco deve mostrar **Instalado**. No Claude Desktop, peça: "Liste minhas reuniões do Timbro e resuma a mais recente". Se o macOS pedir ao Claude acesso a Documentos, permita. Confira o resumo contra o `.md` e marque o primeiro critério em [docs/tickets/22-modo-harness.md](tickets/22-modo-harness.md). Passo a passo e como desfazer em [docs/evidencias/22/README.md](evidencias/22/README.md#o-que-é-seu).
 
+15. **Organizar com o Claude (ticket 24).** Numa reunião sua, ou 2 minutos falando uma pauta com uma decisão e uma tarefa com prazo. Em Configurações › Arquivos, o **Estado** deve dizer **Claude Code encontrado e com login**. Encerre a gravação: o painel diz **Organizando com o Claude…** e depois **Organizada pelo Claude.**, e o mesmo `.md` vira a versão organizada. Confira se o resumo, as decisões e as tarefas batem com o que foi dito e se nenhuma fala mudou de sentido, e diga se aprova o formato ([o exemplo sintético](evidencias/24/README.md)). Gasta o seu plano. O interruptor vem ligado: vale para toda reunião salva, inclusive a da call da seção 3.
+
 ## 3. Calls do dia
 
 Uma call de 15 minutos com 3 pessoas, **todas com fones**, cobre as provas e os tickets que dependem de voz real. Avise os participantes de que a call será gravada. Gravações, `.md` e sinais de call real ficam em `~/TimbroProvas/`, nunca no git.
@@ -125,4 +127,4 @@ Antes de um `make uninstall`, desligue **Abrir ao iniciar sessão** e use **Remo
 
 ## 6. Decisões que podem esperar
 
-- Formato do modo API (Q5), antes do ticket 21. O Harness (Q6) foi decidido em 02/12: MCP local, que o Claude Desktop ou o Claude Code consomem com o login do Kauan.
+- Modo API com chave (ticket 21), só se um dia fizer falta. Em 02/12 ficaram decididos o conector MCP (Q6, ticket 22) e a organização automática pelo Claude Code logado (Q5 e D19, ticket 24).
