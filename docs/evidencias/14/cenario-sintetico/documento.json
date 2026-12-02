@@ -1,0 +1,222 @@
+{
+  "duration" : 224.79419719485497,
+  "gaps" : [
+
+  ],
+  "reviewed" : false,
+  "sessionID" : "7F9C2E1A-3B4D-4C5E-9F60-1A2B3C4D5E6F",
+  "sourceLabel" : "Google Meet · Firefox",
+  "speakers" : [
+    {
+      "id" : "voce",
+      "kind" : {
+        "you" : {
+
+        }
+      },
+      "provisionalLabel" : "Você"
+    },
+    {
+      "id" : "participante-1",
+      "kind" : {
+        "voiceGroup" : {
+          "_0" : 1
+        }
+      },
+      "provisionalLabel" : "Participante 1"
+    },
+    {
+      "id" : "participante-2",
+      "kind" : {
+        "voiceGroup" : {
+          "_0" : 2
+        }
+      },
+      "provisionalLabel" : "Participante 2"
+    },
+    {
+      "id" : "participante-3",
+      "kind" : {
+        "voiceGroup" : {
+          "_0" : 3
+        }
+      },
+      "provisionalLabel" : "Participante 3"
+    }
+  ],
+  "startedAt" : "2026-12-01T17:03:20Z",
+  "title" : "Reunião sintética",
+  "utterances" : [
+    {
+      "end" : 16.389917445633834,
+      "flags" : [
+
+      ],
+      "id" : "0DB934E8-8E9C-4BD6-9965-7C9F00AFD40A",
+      "speakerID" : "participante-1",
+      "start" : 7.405313375242995,
+      "text" : "Sobre Da Da Que Entrega Projeto Então Contrato Sobre Versão Reunião Bom Fluxo Plano Equipe Entrega Protótipo Equipe Marco Contrato."
+    },
+    {
+      "end" : 29.931826924043996,
+      "flags" : [
+
+      ],
+      "id" : "12EA5FD2-180E-4AAE-9BDA-8392485FA6CE",
+      "speakerID" : "participante-1",
+      "start" : 18.634791334628414,
+      "text" : "Sobre Que Para Risco Meta Projeto Projeto Bom Semana Projeto Plano Tela Agenda Etapa Cliente Fluxo Custo Para Da Revisão Sobre Marco Com Teste Projeto Tela Fluxo."
+    },
+    {
+      "end" : 41.77671638602323,
+      "flags" : [
+
+      ],
+      "id" : "6D36A458-1EDC-48A3-BA8A-843720A580B4",
+      "speakerID" : "participante-3",
+      "start" : 31.277410034045023,
+      "text" : "Teste Ajuste Ajuste Risco Retorno Prazo Fluxo Bom Fluxo Da Projeto Protótipo Para Que Que Que Então Reunião Bom Entrega Agenda Risco Que Risco Fluxo."
+    },
+    {
+      "end" : 58.44112102586613,
+      "flags" : [
+
+      ],
+      "id" : "D572924E-75CB-4506-B803-2F2622491646",
+      "speakerID" : "participante-1",
+      "start" : 43.50079564600631,
+      "text" : "Decisão Fluxo Versão Com Protótipo Entrega Equipe Teste Prazo Sobre Para Retorno Cliente Plano Semana Custo Com Retorno Da Teste Agenda Equipe Ajuste Revisão Teste Ajuste Da Projeto Certo Equipe Versão Reunião."
+    },
+    {
+      "end" : 73.97782229140927,
+      "flags" : [
+
+      ],
+      "id" : "5365D023-8074-4F6A-9448-D4DABC8A8814",
+      "speakerID" : "participante-2",
+      "start" : 59.86738556825836,
+      "text" : "Meta Para Revisão Plano Custo Plano Que Versão Etapa Etapa Entrega Prazo Reunião Fluxo Certo Protótipo Contrato Dados Tela Agenda Da Meta Cliente Para Tela Que Para Custo Etapa Retorno Dados Teste Então."
+    },
+    {
+      "end" : 88.62200725933803,
+      "flags" : [
+
+      ],
+      "id" : "366388D4-1596-4460-A1E7-2492EE98688D",
+      "speakerID" : "participante-3",
+      "start" : 75.97465590378292,
+      "text" : "Contrato Pauta Pauta Etapa Então Bom Revisão Bom Revisão Reunião Bom Protótipo Protótipo Revisão Certo Plano Sobre Entrega Risco Versão Marco Orçamento Sobre Protótipo Para Com Retorno."
+    },
+    {
+      "end" : 103.79675007873024,
+      "flags" : [
+
+      ],
+      "id" : "CA3C3852-34F7-4C7E-B475-B6ECAA2424FF",
+      "speakerID" : "participante-1",
+      "start" : 90.08285005471848,
+      "text" : "Pauta Para Projeto Bom Proposta Marco Que Teste Plano Com Retorno Para Prazo Meta Módulo Então Para Fluxo Que Proposta Para Contrato Da Relatório Retorno Plano Orçamento Prazo Projeto Risco Protótipo."
+    },
+    {
+      "end" : 115.34604863679384,
+      "flags" : [
+        "overlap"
+      ],
+      "id" : "47C80B8A-E47F-47D2-8322-0BAB1BE7EA1F",
+      "speakerID" : "participante-2",
+      "start" : 105.32130113232078,
+      "text" : "Reunião Marco Para Para Orçamento Da Com Protótipo Então Sobre Bom Decisão Protótipo Sobre Da Dados Marco Certo Que Ajuste Que Para Agenda Agenda."
+    },
+    {
+      "end" : 130.835230463257,
+      "flags" : [
+
+      ],
+      "id" : "06D16C06-D13F-453C-AECE-E55034680721",
+      "speakerID" : "participante-1",
+      "start" : 115.98130717972948,
+      "text" : "Decisão Então Proposta Revisão Etapa Sobre Agenda Retorno Semana Bom Bom Revisão Equipe Risco Dados Entrega Equipe Versão Para Orçamento Que Certo Então Então Plano Que Ajuste Semana Da Reunião Versão Risco Equipe."
+    },
+    {
+      "end" : 142.51094591402583,
+      "flags" : [
+
+      ],
+      "id" : "5278181C-F8AB-4BCE-9467-4E6BC06A71FF",
+      "speakerID" : "participante-2",
+      "start" : 131.72834921972262,
+      "text" : "Orçamento Módulo Risco Risco Decisão Módulo Decisão Então Sobre Fluxo Contrato Decisão Módulo Sobre Reunião Dados Orçamento Tela Com Certo Fluxo Certo."
+    },
+    {
+      "end" : 155.23145296961124,
+      "flags" : [
+
+      ],
+      "id" : "7F1DCEC9-4573-482E-BD24-E32DDD1D4000",
+      "speakerID" : "participante-2",
+      "start" : 143.3299571657016,
+      "text" : "Contrato Contrato Da Teste Certo Para Entrega Com Protótipo Que Então Então Plano Ajuste Entrega Da Equipe Ajuste Agenda Que Da Relatório Equipe Versão Revisão Risco Dados."
+    },
+    {
+      "end" : 164.97675679810544,
+      "flags" : [
+
+      ],
+      "id" : "483513E6-B693-4C09-9252-12C4B8B9CF1A",
+      "speakerID" : "participante-3",
+      "start" : 156.3363372751408,
+      "text" : "Ajuste Equipe Protótipo Plano Custo Certo Da Projeto Relatório Semana Risco Dados Orçamento Fluxo Protótipo Entrega Teste."
+    },
+    {
+      "end" : 166.6139186424079,
+      "flags" : [
+
+      ],
+      "id" : "068D1B4D-CB9A-4B3D-BD82-56D0049E675E",
+      "speakerID" : "participante-2",
+      "start" : 165.07675679810544,
+      "text" : "Sim, certo."
+    },
+    {
+      "end" : 179.68433438744975,
+      "flags" : [
+
+      ],
+      "id" : "A0A3A007-1CEC-4D08-8491-93BE90D44DD8",
+      "speakerID" : "participante-2",
+      "start" : 166.88504019372297,
+      "text" : "Meta Agenda Que Com Bom Projeto Para Com Agenda Etapa Ajuste Meta Para Equipe Da Risco Certo Que Módulo Reunião Bom Orçamento Relatório Cliente Sobre Plano Custo Que Versão Que Módulo."
+    },
+    {
+      "end" : 190.79539171516709,
+      "flags" : [
+
+      ],
+      "id" : "12CA92BA-50F1-452F-B138-A648441707D1",
+      "speakerID" : "participante-3",
+      "start" : 180.89492725109218,
+      "text" : "Ajuste Relatório Marco Certo Retorno Decisão Contrato Proposta Equipe Semana Certo Tela Contrato Sobre Decisão Orçamento Tela Etapa Dados Semana."
+    },
+    {
+      "end" : 203.71985145242454,
+      "flags" : [
+
+      ],
+      "id" : "D931E96C-A085-48D1-9F08-AFE80F987665",
+      "speakerID" : "participante-3",
+      "start" : 192.90227692065514,
+      "text" : "Plano Relatório Dados Com Dados Bom Bom Certo Meta Com Então Sobre Agenda Certo Certo Contrato Revisão Dados Etapa Prazo Com Versão Para Fluxo Para Teste."
+    },
+    {
+      "end" : 218.79419719485497,
+      "flags" : [
+
+      ],
+      "id" : "8C83F180-074A-4BF6-B6B6-43FB9EA1CD6D",
+      "speakerID" : "participante-1",
+      "start" : 205.5676981679092,
+      "text" : "Plano Sobre Proposta Tela Reunião Plano Para Bom Plano Decisão Com Projeto Meta Então Revisão Para Decisão Certo Plano Agenda Contrato Marco Módulo Proposta Semana Risco Entrega Para Pauta."
+    }
+  ],
+  "version" : 1
+}

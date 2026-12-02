@@ -73,27 +73,44 @@ public enum SignalKind: String, Sendable, Codable, CaseIterable {
   }
 }
 
-/// Um nome proposto para um grupo de voz (seção 9, regra 3), com a contagem de falas que o
-/// sustentam e a origem dos sinais. A sugestão é do ticket 14; a revisão (ticket 10) só a lê.
+/// Um nome proposto para um grupo de voz (seção 9, regra 3), com as falas que o sustentam e a
+/// origem dos sinais. A sugestão nasce em `NameAttribution` (ticket 14); a revisão (ticket 10) a lê.
 public struct Suggestion: Equatable, Sendable, Codable {
   public var name: String
   /// Falas do grupo em que `name` recebeu voto.
   public var votes: Int
-  /// Votos do grupo inteiro, de qualquer nome.
+  /// Falas do grupo em que alguém, de qualquer nome, recebeu voto. É o "4" de "3 de 4 falas". A
+  /// decisão pesa os votos (a legenda vale mais que o orador em destaque); a contagem mostrada não.
   public var totalVotes: Int
   public var origins: Set<SignalKind>
   /// A sugestão passou no limiar da regra **[Q2]** e entra no `.md` como nome exibido. As que não
   /// passaram só aparecem na revisão.
   public var isApplied: Bool
+  /// O nome passou no limiar do grupo, mas não vale sozinho: outro grupo o levou com mais votos, ou
+  /// há dois participantes com esse nome (seção 9, regra 4). Aparece na revisão como alternativa.
+  public var isAlternative: Bool
 
   public init(
-    name: String, votes: Int, totalVotes: Int, origins: Set<SignalKind>, isApplied: Bool = false
+    name: String, votes: Int, totalVotes: Int, origins: Set<SignalKind>, isApplied: Bool = false,
+    isAlternative: Bool = false
   ) {
     self.name = name
     self.votes = votes
     self.totalVotes = totalVotes
     self.origins = origins
     self.isApplied = isApplied
+    self.isAlternative = isAlternative
+  }
+
+  /// Os documentos gravados antes do ticket 14 não têm `isAlternative`.
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    name = try container.decode(String.self, forKey: .name)
+    votes = try container.decode(Int.self, forKey: .votes)
+    totalVotes = try container.decode(Int.self, forKey: .totalVotes)
+    origins = try container.decode(Set<SignalKind>.self, forKey: .origins)
+    isApplied = try container.decodeIfPresent(Bool.self, forKey: .isApplied) ?? false
+    isAlternative = try container.decodeIfPresent(Bool.self, forKey: .isAlternative) ?? false
   }
 
   /// "legenda e orador em destaque", na ordem fixa dos tipos, para o texto não variar.

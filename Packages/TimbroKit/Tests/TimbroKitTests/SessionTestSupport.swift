@@ -333,6 +333,7 @@ final class Bench {
   var transcriber: ScriptedTranscriber
   var diarizer: ScriptedDiarizer?
   var otherPersonName: String?
+  var attributionRules = AttributionRules()
   var userName: String?
   var keepAudio = false
   var levelCheck = LevelCheck()
@@ -405,6 +406,7 @@ final class Bench {
         transcriber: transcriber,
         diarizer: diarizer,
         otherPersonName: { [otherPersonName] in otherPersonName },
+        attributionRules: attributionRules,
         storageRoot: sessionsFolder,
         destination: { [destination] in destination },
         timeZone: sessionTimeZone, userName: userName, keepAudio: keepAudio,

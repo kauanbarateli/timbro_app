@@ -346,6 +346,26 @@ struct ReviewGroupTests {
     #expect(groups[2].suggestionDescription == nil)
   }
 
+  @Test("a alternativa fraca diz que é alternativa e não se aceita com Confirmar")
+  func alternativeIsNotConfirmable() {
+    var document = reviewDocument()
+    document.speakers[2].suggestion?.isAlternative = true
+
+    let group = Review.groups(in: document)[1]
+
+    #expect(
+      group.suggestionDescription
+        == "Alternativa: Carla · orador em destaque e legenda · 3 de 4 falas")
+    #expect(
+      group.accessibilityLabel
+        == "Grupo 2: Participante 2, 2 falas, alternativa: Carla, 1 fala para conferir")
+    #expect(!group.hasConfirmableSuggestion)
+    #expect(Review.confirm(p2, in: document) == document)
+    // Escolher ou digitar o nome continua valendo.
+    #expect(Review.rename(p2, to: "Carla", in: document).speaker(for: p2)?.confirmedName == "Carla")
+    #expect(Review.groups(in: reviewDocument())[1].hasConfirmableSuggestion)
+  }
+
   @Test("sugestão já confirmada não é mostrada de novo")
   func confirmedSuggestionIsHidden() {
     let document = Review.confirm(p2, in: reviewDocument())
