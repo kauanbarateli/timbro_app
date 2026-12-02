@@ -14,8 +14,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
   let preview = AppearancePreview()
   private(set) var window: NSWindow?
 
-  init(preferences: Preferences, integrations: IntegrationsModel) {
-    model = SettingsModel(preferences: preferences)
+  init(
+    preferences: Preferences, integrations: IntegrationsModel,
+    parakeetModel: ModelInstallation = .parakeet()
+  ) {
+    model = SettingsModel(preferences: preferences, parakeetModel: parakeetModel)
     self.integrations = integrations
     super.init()
   }
@@ -26,6 +29,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     if let tab { navigation.tab = tab }
     let window = makeWindowIfNeeded()
     integrations.refresh()
+    // O modelo do Parakeet pode ter sido apagado (ou copiado à mão) desde a última abertura.
+    model.parakeetModel.refresh()
     NSApp.activate()
     window.makeKeyAndOrderFront(nil)
   }

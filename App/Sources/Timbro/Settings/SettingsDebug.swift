@@ -15,6 +15,12 @@
   ///   gravação**) e `freeze-preview` (value: nível de 0 a 1, ou vazio para soltar; fixa um quadro
   ///   da prévia para o PNG sair igual), `miniaturize` e `deminiaturize` (a janela vai ao Dock e
   ///   volta; a prévia para e retoma).
+  ///   Do ticket 23 (motor de transcrição): `engine` (value: apple ou parakeet, age como o clique na
+  ///   linha; o Parakeet é recusado sem o modelo), `parakeet-install` (**Baixar**),
+  ///   `parakeet-refresh` (o que a abertura da janela faz) e `snapshot-tall` (value: arquivo.png, a
+  ///   aba inteira numa janela alta, para mostrar também **Licenças**). Com `--fake-session`,
+  ///   `timbro-debug.swift session parakeet-model-present|parakeet-model-missing|parakeet-download-fail|
+  ///   parakeet-download-ok` mexem no modelo falso.
   /// - `--render-settings <pasta> [escala]`: desenha as quatro abas, com dados de exemplo e uma
   ///   pasta pessoal descartável para a ponte, e encerra.
   extension SettingsWindowController {
@@ -41,6 +47,11 @@
       case "miniaturize": window?.miniaturize(nil)
       case "deminiaturize": window?.deminiaturize(nil)
       case "snapshot": _ = snapshot(to: URL(fileURLWithPath: value), scale: 2)
+      case "snapshot-tall": _ = snapshot(to: URL(fileURLWithPath: value), scale: 2, height: 1_150)
+      case "engine":
+        if let engine = TranscriptionEngine(rawValue: value) { model.chooseEngine(engine) }
+      case "parakeet-install": model.parakeetModel.install()
+      case "parakeet-refresh": model.parakeetModel.refresh()
       default: Log.ui.error("Ação de Ajustes desconhecida")
       }
     }
@@ -79,6 +90,10 @@
           "termsText": model.termsText,
           "timestamps": model.timestamps,
           "languages": model.languages.map(\.identifier),
+          "engine": model.engine.rawValue,
+          "engineFallsBackToApple": model.engineFallsBackToApple,
+          "canChooseParakeet": model.canChoose(.parakeet),
+          "parakeetModel": Self.describe(model.parakeetModel.state),
         ],
         // Relido do `UserDefaults`: o que a próxima abertura do app vai encontrar.
         "stored": [
@@ -89,6 +104,7 @@
           "ownName": storedInstructions.ownName,
           "terms": storedInstructions.terms,
           "timestamps": storedInstructions.format.timestamps,
+          "engine": storedInstructions.engine.rawValue,
         ],
         "integrations": [
           "status": integrations.status.summary,
@@ -107,10 +123,40 @@
       ]
     }
 
-    /// A janela de verdade, desenhada como está agora, sem a permissão de gravação de tela.
+    static func describe(_ state: ModelInstallation.State) -> String {
+      switch state {
+      case .missing: "missing"
+      case .installing(let progress): "installing:\(String(format: "%.2f", progress))"
+      case .failed(let message): "failed:\(message)"
+      case .installed: "installed"
+      }
+    }
+
+    /// A janela de verdade, desenhada como está agora, sem a permissão de gravação de tela. Com
+    /// `height`, a mesma janela numa altura maior, fora da tela: mostra o que a rolagem esconde.
     @discardableResult
-    func snapshot(to url: URL, scale: Double) -> Bool {
-      guard let view = makeWindowIfNeeded().contentView else { return false }
+    func snapshot(to url: URL, scale: Double, height: CGFloat? = nil) -> Bool {
+      let tall: NSWindow?
+      if let height {
+        let window = NSWindow(
+          contentRect: NSRect(x: 0, y: 0, width: SettingsStyle.windowSize.width, height: height),
+          styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.backgroundColor = NSColor(Palette.panel)
+        window.isReleasedWhenClosed = false
+        let hosting = NSHostingView(
+          rootView: SettingsView(
+            navigation: navigation, model: model, integrations: integrations, preview: preview,
+            chooseFolder: {}))
+        hosting.sizingOptions = []
+        window.contentView = hosting
+        window.setFrame(
+          NSRect(x: 0, y: 0, width: SettingsStyle.windowSize.width, height: height), display: false)
+        tall = window
+      } else {
+        tall = nil
+      }
+      guard let view = (tall ?? makeWindowIfNeeded()).contentView else { return false }
       view.layoutSubtreeIfNeeded()
       let bounds = view.bounds
       guard
@@ -146,6 +192,17 @@
     }
   }
 
+  /// Um interruptor que o instalador falso do `--render-settings` lê de outra thread.
+  private nonisolated final class RenderFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current: Bool
+    init(_ value: Bool) { current = value }
+    var value: Bool {
+      get { lock.withLock { current } }
+      set { lock.withLock { current = newValue } }
+    }
+  }
+
   /// `--render-settings`: cada aba da janela, desenhada fora da tela.
   @MainActor
   enum DebugSettingsRender {
@@ -162,9 +219,11 @@
         isDirectory: true)
       defer { try? FileManager.default.removeItem(at: root) }
 
-      func make(link: TimbroKit.Link = TimbroKit.Link(), home: String = "home")
-        -> SettingsWindowController
-      {
+      func make(
+        link: TimbroKit.Link = TimbroKit.Link(), home: String = "home",
+        parakeetModel: ModelInstallation = ModelInstallation(
+          isInstalled: { false }, installer: { _ in })
+      ) -> SettingsWindowController {
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let preferences = Preferences(defaults: UserDefaults(suiteName: suite)!)
         let homeURL = root.appending(path: home, directoryHint: .isDirectory)
@@ -181,14 +240,17 @@
             socket: root.appending(path: "ponte.sock")))
         return SettingsWindowController(
           preferences: preferences,
-          integrations: IntegrationsModel(link: link, installer: installer))
+          integrations: IntegrationsModel(link: link, installer: installer),
+          parakeetModel: parakeetModel)
       }
 
-      func capture(_ name: String, _ tab: SettingsTab, _ controller: SettingsWindowController) async
-      {
+      func capture(
+        _ name: String, _ tab: SettingsTab, _ controller: SettingsWindowController,
+        height: CGFloat? = nil
+      ) async {
         controller.navigation.tab = tab
         await controller.model.loadLanguages()
-        controller.snapshot(to: folder.appending(path: "\(name).png"), scale: scale)
+        controller.snapshot(to: folder.appending(path: "\(name).png"), scale: scale, height: height)
         controller.window?.orderOut(nil)
       }
 
@@ -237,6 +299,50 @@
       filled.model.termsText = "Bernardo Almeida\nTimbro\nAcme Ltda"
       filled.model.timestamps = false
       await capture("04b-instrucoes-preenchidas", .instructions, filled)
+
+      // O motor de transcrição (ticket 23), na janela alta: mostra a escolha e as Licenças.
+      let tall: CGFloat = 1_150
+      await capture("05-motor-sem-modelo", .instructions, make(), height: tall)
+
+      // Baixando: um instalador que anda até 42% e espera. O progresso chega à janela pelo main actor.
+      let downloading = make(
+        parakeetModel: ModelInstallation(
+          isInstalled: { false },
+          installer: { progress in
+            progress(0.42)
+            try await Task.sleep(for: .seconds(120))
+          }))
+      let download = downloading.model.parakeetModel.install()
+      for _ in 0..<200 where downloading.model.parakeetModel.state != .installing(progress: 0.42) {
+        try? await Task.sleep(for: .milliseconds(10))
+      }
+      await capture("05b-motor-baixando", .instructions, downloading, height: tall)
+      download?.cancel()
+
+      struct RenderFailure: Error {}
+      let failing = make(
+        parakeetModel: ModelInstallation(
+          isInstalled: { false }, installer: { _ in throw RenderFailure() }))
+      await failing.model.parakeetModel.install()?.value
+      await capture("05c-motor-falha-no-download", .instructions, failing, height: tall)
+
+      let installed = make(
+        parakeetModel: ModelInstallation(isInstalled: { true }, installer: { _ in }))
+      await capture("05d-motor-baixado-apple-em-uso", .instructions, installed, height: tall)
+
+      let parakeetChosen = make(
+        parakeetModel: ModelInstallation(isInstalled: { true }, installer: { _ in }))
+      parakeetChosen.model.chooseEngine(.parakeet)
+      await capture("05e-motor-parakeet-escolhido", .instructions, parakeetChosen, height: tall)
+
+      // O Parakeet foi escolhido e o modelo sumiu do disco.
+      let present = RenderFlag(true)
+      let vanished = make(
+        parakeetModel: ModelInstallation(isInstalled: { present.value }, installer: { _ in }))
+      vanished.model.chooseEngine(.parakeet)
+      present.value = false
+      vanished.model.parakeetModel.refresh()
+      await capture("05f-motor-modelo-sumiu", .instructions, vanished, height: tall)
     }
   }
 #endif

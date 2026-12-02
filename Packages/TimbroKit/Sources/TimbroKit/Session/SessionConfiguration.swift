@@ -22,7 +22,11 @@ public struct SessionConfiguration: Sendable {
   /// De quanto em quanto tempo, durante a gravação, o manifesto é regravado com o tempo gravado e
   /// as lacunas até ali. Se o app cair, é o que a recuperação (ticket 08) encontra.
   public var manifestRefresh: Duration
+  /// O motor padrão, a Apple, e o que a sessão usa quando o Parakeet não está disponível.
   public var transcriber: any Transcriber
+  /// O motor Parakeet (ticket 23), usado quando as instruções congeladas da sessão o escolhem. Sem
+  /// ele, ou sem o modelo no disco, a sessão transcreve pela Apple e avisa no painel.
+  public var parakeet: (any Transcriber)?
   /// Separa as vozes da faixa remota (ticket 09). `nil` deixa toda a faixa como **Participante 1**.
   public var diarizer: (any Diarizer)?
   /// O nome da outra pessoa numa chamada individual, lido quando o processamento começa, porque a
@@ -67,6 +71,7 @@ public struct SessionConfiguration: Sendable {
     powerEvents: any PowerEvents = SystemPowerEvents(),
     manifestRefresh: Duration = .seconds(15),
     transcriber: any Transcriber,
+    parakeet: (any Transcriber)? = nil,
     diarizer: (any Diarizer)? = nil,
     otherPersonName: @escaping @Sendable () -> String? = { nil },
     attributionRules: AttributionRules = AttributionRules(),
@@ -92,6 +97,7 @@ public struct SessionConfiguration: Sendable {
     self.powerEvents = powerEvents
     self.manifestRefresh = manifestRefresh
     self.transcriber = transcriber
+    self.parakeet = parakeet
     self.diarizer = diarizer
     self.otherPersonName = otherPersonName
     self.attributionRules = attributionRules

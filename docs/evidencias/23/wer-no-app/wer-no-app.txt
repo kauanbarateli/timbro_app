@@ -1,0 +1,4 @@
+1voz: WER 4.7% (S 6, D 0, I 2, N 169); spike 4.7%
+1voz-ruido: WER 2.4% (S 3, D 0, I 1, N 169); spike 2.4%
+3vozes: WER 4.7% (S 5, D 1, I 2, N 169); spike 4.7%
+3vozes-ruido: WER 7.7% (S 9, D 2, I 2, N 169); spike 7.7%

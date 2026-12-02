@@ -37,6 +37,29 @@
 
     static let voiceSeparation = makeVoiceSeparation()
 
+    /// O modelo do Parakeet falso (ticket 23). Sai **sem baixar**, como o de verdade antes do clique
+    /// em **Baixar**. `parakeet-model-present` e `parakeet-model-missing` mudam isso em tempo real
+    /// (o segundo, com o Parakeet escolhido, é o cenário do modelo que sumiu); `parakeet-download-fail`
+    /// faz o próximo download falhar, para ver **Tentar de novo**.
+    static let parakeetFake = FakeParakeetModel()
+
+    static let parakeetModel = makeParakeetModel()
+
+    private static func makeParakeetModel() -> ModelInstallation {
+      let fake = parakeetFake
+      return ModelInstallation(
+        isInstalled: { fake.isInstalled },
+        installer: { progress in
+          // Um download de mentira, sem rede: oito passos, devagar o bastante para a barra ser vista.
+          for step in 1...8 {
+            try await Task.sleep(for: .milliseconds(250))
+            progress(Double(step) / 8)
+            if fake.failsDownload && step == 5 { throw FakeParakeetModel.DownloadFailure() }
+          }
+          fake.setInstalled(true)
+        })
+    }
+
     private static func makeVoiceSeparation() -> VoiceSeparation {
       let model = voiceModel
       return VoiceSeparation.standIn(
@@ -74,6 +97,8 @@
         powerEvents: DebugPowerEvents(scenario: scenario),
         transcriber: CannedTranscriber(
           requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
+        parakeet: CannedParakeetTranscriber(
+          model: parakeetFake, requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
         diarizer: CannedDiarizer(model: voiceModel),
         otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
         storageRoot: folder.appending(path: "Sessoes", directoryHint: .isDirectory),
@@ -114,6 +139,14 @@
         voiceModel.setInstalled(true)
         voiceSeparation.refresh()
       case "install-model": voiceSeparation.install()
+      case "parakeet-model-missing":
+        parakeetFake.setInstalled(false)
+        parakeetModel.refresh()
+      case "parakeet-model-present":
+        parakeetFake.setInstalled(true)
+        parakeetModel.refresh()
+      case "parakeet-download-fail": parakeetFake.setFailsDownload(true)
+      case "parakeet-download-ok": parakeetFake.setFailsDownload(false)
       case "diarization-one-voice": voiceModel.setOneVoice(true)
       case "diarization-two-voices": voiceModel.setOneVoice(false)
       case _ where action.hasPrefix("set-name:"):
@@ -294,8 +327,85 @@
     fileprivate func log(track: URL, language: Locale, vocabulary: [String]) {
       guard let requestLog else { return }
       let entry: [String: Any] = [
-        "track": track.lastPathComponent, "language": language.identifier(.bcp47),
-        "vocabulary": vocabulary,
+        "engine": "apple", "track": track.lastPathComponent,
+        "language": language.identifier(.bcp47), "vocabulary": vocabulary,
+      ]
+      guard var data = try? JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys])
+      else { return }
+      data.append(0x0A)
+      if let handle = try? FileHandle(forWritingTo: requestLog) {
+        defer { try? handle.close() }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: data)
+      } else {
+        try? data.write(to: requestLog)
+      }
+    }
+  }
+
+  /// Se o modelo do Parakeet "está baixado", no modo falso, e se o próximo download falha.
+  nonisolated final class FakeParakeetModel: Sendable {
+    struct DownloadFailure: Error {}
+    private struct State {
+      var installed = false
+      var failsDownload = false
+    }
+    private let state = Mutex(State())
+    var isInstalled: Bool { state.withLock { $0.installed } }
+    var failsDownload: Bool { state.withLock { $0.failsDownload } }
+    func setInstalled(_ value: Bool) { state.withLock { $0.installed = value } }
+    func setFailsDownload(_ value: Bool) { state.withLock { $0.failsDownload = value } }
+  }
+
+  /// O Parakeet falso: as mesmas conversas de `CannedTranscriber`, com outras palavras, para o
+  /// arquivo dizer qual motor o escreveu, e com o tempo de cada palavra, como o de verdade. Sem o
+  /// modelo falso, falha como o de verdade: `engineModelMissing`, sem rede, e a sessão segue pela
+  /// Apple. Ignora o idioma e o vocabulário, e a linha do log diz isso.
+  nonisolated struct CannedParakeetTranscriber: Transcriber {
+    let model: FakeParakeetModel
+    var requestLog: URL?
+
+    func transcribe(
+      track: URL, language: Locale, vocabulary: [String],
+      progress: @escaping @Sendable (Double) -> Void
+    ) async throws -> [Segment] {
+      guard model.isInstalled else {
+        throw TranscriptionError.engineModelMissing(TranscriptionEngine.parakeet.name)
+      }
+      log(track: track)
+      for step in 0...8 {
+        progress(Double(step) / 8)
+        try await Task.sleep(for: .milliseconds(300))
+      }
+      if track.lastPathComponent == "remota.caf" {
+        if DebugMeetScript.isActive(forTrack: track) { return DebugMeetScript.segments }
+        return [
+          Self.segment(2.4, 5.0, "Bom dia, pessoal. Pode falar, estamos ouvindo."),
+          Self.segment(7.8, 10.5, "Entendido. Vou revisar o orçamento até sexta-feira."),
+        ]
+      }
+      return [
+        Self.segment(1.2, 4.0, "Bom dia a todos. Vamos começar a reunião."),
+        Self.segment(6.5, 9.0, "Preciso falar sobre o orçamento de dezembro."),
+      ]
+    }
+
+    /// Um trecho com as palavras espalhadas por igual entre o começo e o fim.
+    private static func segment(_ start: Double, _ end: Double, _ text: String) -> Segment {
+      let pieces = text.split(separator: " ").map(String.init)
+      let step = (end - start) / Double(max(pieces.count, 1))
+      let words = pieces.enumerated().map { index, piece in
+        Segment.Word(
+          start: start + Double(index) * step, end: start + Double(index + 1) * step,
+          text: index == 0 ? piece : " " + piece)
+      }
+      return Segment(start: start, end: end, text: text, words: words)
+    }
+
+    private func log(track: URL) {
+      guard let requestLog else { return }
+      let entry: [String: Any] = [
+        "engine": "parakeet", "track": track.lastPathComponent, "language": "", "vocabulary": [],
       ]
       guard var data = try? JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys])
       else { return }

@@ -61,4 +61,35 @@ struct LocalInstructionsTests {
     let data = try JSONEncoder().encode(instructions)
     #expect(try JSONDecoder().decode(LocalInstructions.self, from: data) == instructions)
   }
+
+  // MARK: Motor de transcrição (ticket 23)
+
+  @Test("o motor padrão é a Apple: o Parakeet só vale se a pessoa escolher")
+  func defaultEngineIsApple() {
+    #expect(LocalInstructions().engine == .apple)
+    #expect(TranscriptionEngine.default == .apple)
+    #expect(TranscriptionEngine.apple.usesLanguageAndTerms)
+    #expect(!TranscriptionEngine.parakeet.usesLanguageAndTerms)
+  }
+
+  @Test("o motor vai e volta pelo JSON, junto com o resto")
+  func engineRoundTrip() throws {
+    let instructions = LocalInstructions(
+      language: "en-US", ownName: "Kauan", terms: ["Timbro"], engine: .parakeet)
+    let data = try JSONEncoder().encode(instructions)
+    let decoded = try JSONDecoder().decode(LocalInstructions.self, from: data)
+    #expect(decoded == instructions)
+    #expect(decoded.engine == .parakeet)
+  }
+
+  @Test("um manifesto de antes do motor existir lê como Apple, e um motor desconhecido também")
+  func legacyAndUnknownEngine() throws {
+    let legacy = try JSONDecoder().decode(
+      LocalInstructions.self, from: Data(#"{"language":"pt-BR","ownName":"Kauan"}"#.utf8))
+    #expect(legacy.engine == .apple)
+
+    let unknown = try JSONDecoder().decode(
+      LocalInstructions.self, from: Data(#"{"engine":"whisper-do-futuro"}"#.utf8))
+    #expect(unknown.engine == .apple)
+  }
 }

@@ -15,6 +15,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Diz ao VoiceOver cada transição de estado (ticket 19).
   private let announcer = AccessibilityAnnouncer()
 
+  /// O modelo do Parakeet que Configurações mostra: o de verdade, ou o falso do `--fake-session`
+  /// (sem rede), para o mesmo fluxo ser percorrido sem baixar 469 MB.
+  static var parakeetModel: ModelInstallation {
+    #if DEBUG
+      if DebugFakes.isEnabled { return DebugFakes.parakeetModel }
+    #endif
+    return .parakeet()
+  }
+
   func applicationDidFinishLaunching(_ notification: Notification) {
     let microphone = MicrophoneChoice()
     meetingAudio = makeMeetingAudioChoice()
@@ -67,7 +76,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     controlsController.setLink(bridge.link)
     if BridgeController.shouldServe { bridge.start() }
     settings = SettingsWindowController(
-      preferences: AppPreferences.shared, integrations: IntegrationsModel(link: bridge.link))
+      preferences: AppPreferences.shared, integrations: IntegrationsModel(link: bridge.link),
+      parakeetModel: Self.parakeetModel)
     // O formato escolhido em Configurações › Aparência vale na hora, sem reabrir o app.
     settings.model.onIconStyleApplied = { [weak self] style in
       self?.iconController.apply(style: style)
@@ -299,7 +309,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let session = recording.session
     let screen = PanelScreen(
       state: session.state, pauseReason: session.pauseReason,
-      voiceNote: session.voiceSeparationNote, recovery: session.recovery,
+      voiceNote: session.savedNote, recovery: session.recovery,
       retentionNotice: session.retentionNotice)
     controlsController.show(screen: screen)
     if case .notice(let title, _) = screen { announcer.announce(.notice(title: title)) }
@@ -531,6 +541,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           "model": String(describing: VoiceSeparation.shared.modelState),
           "otherPersonName": VoiceSeparation.shared.otherPersonName,
           "note": recording.session.voiceSeparationNote ?? "",
+          "savedNote": recording.session.savedNote ?? "",
+          "engineNote": recording.session.engineNote ?? "",
           "controlsHeight": controlsController.screen.size.height,
         ],
         "settings": settings.debugInfo,

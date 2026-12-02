@@ -8,8 +8,10 @@ import Testing
 struct SettingsModelTests {
   private let store = TestDefaults()
 
-  private func model() -> SettingsModel {
-    SettingsModel(preferences: Preferences(defaults: store.defaults))
+  private func model(parakeetInstalled: Bool = false) -> SettingsModel {
+    SettingsModel(
+      preferences: Preferences(defaults: store.defaults),
+      parakeetModel: ModelInstallation(isInstalled: { parakeetInstalled }, installer: { _ in }))
   }
 
   @Test("cada mudança vai para as preferências na hora, e um modelo novo a encontra")
@@ -92,5 +94,60 @@ struct SettingsModelTests {
   func languageNames() {
     #expect(LanguageChoice("pt-BR").name == "Português (Brasil)")
     #expect(LanguageChoice("en-US").name.hasPrefix("Inglês"))
+  }
+
+  // MARK: Motor de transcrição (ticket 23)
+
+  @Test("sem o modelo baixado, o Parakeet não é escolhível e nada muda")
+  func parakeetNeedsTheModel() {
+    defer { store.cleanUp() }
+    let settings = model(parakeetInstalled: false)
+    #expect(settings.engine == .apple)
+    #expect(settings.canChoose(.apple))
+    #expect(!settings.canChoose(.parakeet))
+
+    #expect(settings.chooseEngine(.parakeet) == false)
+    #expect(settings.engine == .apple)
+    #expect(Preferences(defaults: store.defaults).instructions.engine == .apple)
+  }
+
+  @Test(
+    "com o modelo baixado, escolher o Parakeet vale na hora, fica guardado e entra nas instruções")
+  func chooseParakeet() {
+    defer { store.cleanUp() }
+    let settings = model(parakeetInstalled: true)
+    #expect(settings.canChoose(.parakeet))
+
+    #expect(settings.chooseEngine(.parakeet))
+    #expect(settings.engine == .parakeet)
+    #expect(settings.instructions.engine == .parakeet)
+    #expect(Preferences(defaults: store.defaults).instructions.engine == .parakeet)
+    #expect(model(parakeetInstalled: true).engine == .parakeet)
+
+    #expect(settings.chooseEngine(.apple))
+    #expect(Preferences(defaults: store.defaults).instructions.engine == .apple)
+  }
+
+  @Test("mexer em outro campo não desfaz o motor escolhido")
+  func otherFieldsKeepTheEngine() {
+    defer { store.cleanUp() }
+    let settings = model(parakeetInstalled: true)
+    settings.chooseEngine(.parakeet)
+    settings.language = "en-US"
+    settings.ownName = "Kauan"
+    #expect(Preferences(defaults: store.defaults).instructions.engine == .parakeet)
+  }
+
+  @Test("com o Parakeet escolhido e o modelo sumido, a janela avisa que sai pela Apple")
+  func fallsBackWhenTheModelVanished() {
+    defer { store.cleanUp() }
+    let first = model(parakeetInstalled: true)
+    first.chooseEngine(.parakeet)
+    #expect(!first.engineFallsBackToApple)
+
+    // O app reabre e o modelo não está mais no disco.
+    let reopened = model(parakeetInstalled: false)
+    #expect(reopened.engine == .parakeet)
+    #expect(reopened.engineFallsBackToApple)
   }
 }

@@ -1,0 +1,39 @@
+Timbro com --fake-session e --preferences-suite, macOS 27.2.1
+
+== A · a escolha na janela ==
+  ok      o padrão é a Apple, e o Parakeet não é escolhível sem o modelo
+  ok      pedir o Parakeet sem o modelo é recusado, e nada é guardado
+  ok      o download falho vira mensagem e deixa tentar de novo
+  ok      baixando: o progresso é real e o Parakeet ainda não é escolhível
+  ok      depois do download, o Parakeet é escolhível, mas a Apple segue em uso
+  ok      escolher o Parakeet vale na hora e fica guardado
+  ok      reaberto, o app encontra o Parakeet escolhido (e o modelo falso de volta ao começo)
+
+== B · o Parakeet congela ao iniciar ==
+  ok      com o modelo de volta, não há mais aviso na janela
+  ok      o manifesto guarda o Parakeet, escolhido ao iniciar
+  ok      o Markdown é o do Parakeet, mesmo com a Apple escolhida no meio
+  ok      nenhum aviso de motor no painel de arquivo salvo
+  ok      o pedido ao motor foi do Parakeet, e a Apple não foi chamada
+
+== C · a Apple congela ao iniciar ==
+  ok      a janela já está com a Apple (trocada no cenário B)
+  ok      o manifesto guarda a Apple
+  ok      o Markdown é o da Apple, mesmo com o Parakeet escolhido no meio
+  ok      o pedido ao motor foi da Apple: nenhuma linha nova do Parakeet
+
+== D · o modelo some com o Parakeet escolhido ==
+  ok      a janela avisa: Parakeet escolhido, modelo ausente, a Apple vai transcrever
+  ok      a sessão não falhou: salvou
+  ok      o painel de arquivo salvo avisa que o texto saiu pela Apple
+  ok      o Markdown é o da Apple
+  ok      o manifesto continua com o Parakeet: foi a escolha, e o modelo pode voltar
+
+== E · kill -9 com o Parakeet congelado, Apple escolhida ao reabrir ==
+>> kill -9 (PID 90429)
+  ok      reaberto com a Apple escolhida em Configurações
+  ok      a recuperação salvou
+  ok      o Markdown recuperado é o do Parakeet, o motor do manifesto
+  ok      o manifesto guarda o Parakeet
+
+Tudo certo.
