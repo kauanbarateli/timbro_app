@@ -8,10 +8,13 @@ Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [b
 
 **Bloqueado por.** 03, 05. **Trilha 2 · AFK · 1,5 dia.** **Toca:** Protocolo (Swift), ponte, Vínculo (app), linha de vínculo no painel.
 
-- [ ] Testes de contrato com as fixtures compartilhadas e de enquadramento com leitura parcial e limite de tamanho.
-- [ ] Socket com permissão `0600` e conexão de outro uid recusada.
-- [ ] Com o app fechado, a ponte responde `app_closed`.
-- [ ] Regras de validação da especificação, seção 8.3, testadas na costura.
-- [ ] Um cliente de teste que fala Native Messaging vincula, e o painel muda.
+- [x] Testes de contrato com as fixtures compartilhadas e de enquadramento com leitura parcial e limite de tamanho.
+- [x] Socket com permissão `0600` e conexão de outro uid recusada. (O teste injeta o uid esperado, porque o agente não abre conexão como outro usuário sem `sudo`.)
+- [x] Com o app fechado, a ponte responde `app_closed`.
+- [x] Regras de validação da especificação, seção 8.3, testadas na costura.
+- [x] Um cliente de teste que fala Native Messaging vincula, e o painel muda.
+- [x] Funciona com a extensão real, num Firefox de perfil novo, contra o app (e2e, 49 verificações).
+- [ ] Captura do painel com "Meet vinculado" aprovada por você.
+- [ ] Vínculo conferido no seu Firefox de verdade, com um Meet real (roteiro em `docs/evidencias/11/README.md`).
 
-**Evidência.** Testes verdes e captura do painel com "Meet vinculado".
+**Evidência.** Testes verdes e captura do painel com "Meet vinculado". Em [`docs/evidencias/11/`](../evidencias/11/): resultado do e2e, imagens do painel (sem gravação de tela, que o agente não tem), imagens do popup durante o e2e, saída de `make test`, `make lint` e `make build`, e o roteiro da manhã.

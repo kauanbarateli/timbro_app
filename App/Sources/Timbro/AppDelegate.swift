@@ -141,6 +141,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "bridge": [
           "presence": String(describing: bridge.link.presence),
           "signals": bridge.link.signals.count,
+          "panelLine": LinkRow.text(for: bridge.link.presence).line,
         ],
         "fakeWorkFolder": DebugFakes.isEnabled ? DebugFakes.workFolder.path : "",
       ]
