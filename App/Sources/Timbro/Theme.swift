@@ -7,6 +7,8 @@ enum Palette {
   static let panel = Color(hex: 0x151515)
   /// Fundo do ícone redondo.
   static let floatingIcon = Color(hex: 0x1A1A1A)
+  /// O balão do formato Timbro: o grafite da marca (prancha 05, o ícone sobre a tela clara).
+  static let bubble = Color(hex: 0x151515)
   /// Chips e botão de ajustes.
   static let control = Color(hex: 0x222222)
   static let controlHover = Color(hex: 0x2C2C2C)
@@ -37,11 +39,9 @@ extension Color {
 
 enum Metrics {
   enum Icon {
-    /// Diâmetro do círculo.
-    static let diameter: CGFloat = 46
-    /// Espaço transparente em volta do círculo para a sombra caber na janela.
+    /// Espaço transparente em volta do ícone para a sombra caber na janela. O tamanho do corpo
+    /// depende do formato (`IconStyle.bodySize`).
     static let shadowInset: CGFloat = 14
-    static let windowSide = diameter + shadowInset * 2
     /// Quanto o ponteiro precisa andar para o clique virar arraste.
     static let dragThreshold: CGFloat = 3
   }

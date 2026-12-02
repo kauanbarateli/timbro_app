@@ -70,6 +70,13 @@ public final class SettingsModel {
   public var timestamps: Bool {
     didSet { saveInstructions() }
   }
+  /// O formato do ícone flutuante que vale agora, o que a pessoa aplicou (ticket 17).
+  public private(set) var iconStyle: IconStyle
+  /// O cartão marcado em Aparência, ainda sem aplicar: é o formato que a prévia mostra.
+  public var previewStyle: IconStyle
+  /// Chamada quando **Usar este formato** aplica um formato, para o ícone flutuante se trocar.
+  @ObservationIgnored
+  public var onIconStyleApplied: (@MainActor (IconStyle) -> Void)?
   /// Os idiomas oferecidos. Começa só com o português e cresce quando o motor responde.
   public private(set) var languages: [LanguageChoice] = [
     LanguageChoice(LocalInstructions.defaultLanguage)
@@ -84,6 +91,19 @@ public final class SettingsModel {
     ownName = stored.ownName
     termsText = stored.termsText
     timestamps = stored.format.timestamps
+    iconStyle = preferences.iconStyle
+    previewStyle = preferences.iconStyle
+  }
+
+  /// O formato marcado ainda não é o que vale.
+  public var canApplyPreviewStyle: Bool { previewStyle != iconStyle }
+
+  /// **Usar este formato**: guarda o formato marcado e avisa o ícone flutuante.
+  public func applyPreviewStyle() {
+    guard canApplyPreviewStyle else { return }
+    iconStyle = previewStyle
+    preferences.iconStyle = previewStyle
+    onIconStyleApplied?(previewStyle)
   }
 
   /// As instruções como a janela as mostra agora.

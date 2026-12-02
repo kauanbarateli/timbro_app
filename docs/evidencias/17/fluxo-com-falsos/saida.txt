@@ -1,0 +1,72 @@
+Timbro com --fake-session e --preferences-suite, macOS 27.2.1
+
+== A · formatos: marcar não aplica, aplicar troca no lugar e guarda ==
+  ok      formato padrão Redondo, em repouso, janela de 74 × 74 pt
+  ok      o Redondo parado não tem relógio
+  ok      o mouse responde no centro e na borda, não no canto nem fora
+  ok      parado, o Redondo não desenha quadros
+  ok      Aparência abre com o formato em uso marcado e nada a aplicar
+  ok      marcar o Orbe só muda a prévia: o ícone e a preferência continuam Redondo
+  ok      Usar este formato troca o ícone e guarda a escolha
+  ok      o ícone fica no mesmo lugar (o centro não anda)
+  ok      o Orbe parado não tem relógio
+  ok      parado, o Orbe não desenha quadros
+  ok      a Pílula muda a janela para 106 × 70 pt e responde na borda comprida
+  ok      o Quadrado responde até perto do canto, que é arredondado
+  ok      o Timbro é o balão de 46 × 46 pt, sem relógio parado
+  ok      a escolha final ficou nas preferências
+  ok      reabrir o app encontra o Timbro
+
+== B · poses ao vivo no formato orb ==
+  ok      em repouso
+  ok      gravando: pose recording e relógio a 30 quadros por segundo
+  ok      o nível da captura chega ao ícone (alvo e nível suavizado acima de zero)
+  ok      o ícone desenha quadros gravando (pelo menos 20 em 1 s)
+  ok      pausado: pose paused e sem relógio
+  ok      pausado, o ícone não desenha quadros
+  ok      retomado: volta a gravar
+   poses vistas depois de Parar: processing done
+  ok      depois de Parar, o ícone chega a done
+  ok      salvo dura um instante: o ícone volta ao repouso com a sessão ainda salva
+  ok      falta de permissão: pose failed
+  ok      depois de resolver, o ícone volta ao repouso
+
+== B · poses ao vivo no formato round ==
+  ok      em repouso
+  ok      gravando: pose recording e relógio a 30 quadros por segundo
+  ok      o nível da captura chega ao ícone (alvo e nível suavizado acima de zero)
+  ok      o ícone desenha quadros gravando (pelo menos 20 em 1 s)
+  ok      pausado: pose paused e sem relógio
+  ok      pausado, o ícone não desenha quadros
+  ok      retomado: volta a gravar
+   poses vistas depois de Parar: processing done
+  ok      depois de Parar, o ícone chega a done
+  ok      salvo dura um instante: o ícone volta ao repouso com a sessão ainda salva
+  ok      falta de permissão: pose failed
+  ok      depois de resolver, o ícone volta ao repouso
+
+== C · a prévia de Aparência para quando sai de vista ==
+  ok      simulando, a prévia está à vista e desenha quadros (pelo menos 20 em 1 s)
+  ok      o ícone flutuante não é a prévia: continua Redondo, parado
+  ok      janela fechada: a prévia sai de vista e para
+  ok      janela reaberta: a prévia volta a desenhar
+  ok      janela minimizada: a prévia para
+  ok      janela de volta do Dock: a prévia retoma
+  ok      em outra aba, a prévia não desenha
+  ok      Orbe em repouso na prévia: nenhum quadro
+
+== D · com Reduzir Movimento ==
+  ok      orb: Reduzir Movimento está valendo e o repouso não tem relógio
+  ok      orb: em repouso, nenhum quadro
+  ok      orb: gravando, a pose é fixa e sem relógio
+  ok      orb: gravando, o ícone não redesenha com o nível
+  ok      timbro: Reduzir Movimento está valendo e o repouso não tem relógio
+  ok      timbro: em repouso, nenhum quadro
+  ok      timbro: gravando, a pose é fixa e sem relógio
+  ok      timbro: gravando, o ícone não redesenha com o nível
+  ok      round: Reduzir Movimento está valendo e o repouso não tem relógio
+  ok      round: em repouso, nenhum quadro
+  ok      round: gravando, a pose é fixa e sem relógio
+  ok      round: gravando, o ícone não redesenha com o nível
+
+Tudo conferido.
