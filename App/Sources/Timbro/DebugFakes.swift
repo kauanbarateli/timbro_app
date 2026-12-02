@@ -8,11 +8,21 @@
   /// para uma pasta temporária, que `dump-state` informa. O cenário (permissão do áudio do sistema,
   /// faixa remota muda ou caída, microfone caído, repouso do Mac e disco cheio) muda em tempo real
   /// pelos ganchos `session <ação>`.
+  ///
+  /// `TIMBRO_FAKE_FOLDER=/caminho` fixa a pasta de trabalho, em vez de uma nova por processo: um
+  /// Timbro falso aberto depois de um `kill -9` encontra a gravação que o anterior deixou
+  /// (ticket 08, `docs/evidencias/08/`).
   enum DebugFakes {
     static var isEnabled: Bool { CommandLine.arguments.contains("--fake-session") }
 
-    static let workFolder = FileManager.default.temporaryDirectory.appending(
-      path: "TimbroDebug-\(ProcessInfo.processInfo.processIdentifier)", directoryHint: .isDirectory)
+    static let workFolder: URL = {
+      if let path = ProcessInfo.processInfo.environment["TIMBRO_FAKE_FOLDER"], !path.isEmpty {
+        return URL(fileURLWithPath: path, isDirectory: true)
+      }
+      return FileManager.default.temporaryDirectory.appending(
+        path: "TimbroDebug-\(ProcessInfo.processInfo.processIdentifier)",
+        directoryHint: .isDirectory)
+    }()
 
     /// A origem escolhida de saída no modo falso: o Firefox, como na verificação da manhã.
     static let sourceApp = SourceApp(bundleID: "org.mozilla.firefox", name: "Firefox")
@@ -63,7 +73,15 @@
         diarizer: CannedDiarizer(model: voiceModel),
         otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
         storageRoot: folder.appending(path: "Sessoes", directoryHint: .isDirectory),
-        destination: { folder.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory) })
+        // `destination-gone` faz a pasta sumir como um volume removido, e `destination-back` a traz
+        // de volta: o cenário do painel **Pasta indisponível**.
+        destination: {
+          scenario.destinationAvailable
+            ? folder.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory)
+            : folder.appending(path: "Volumes/Externo/Reuniões", directoryHint: .isDirectory)
+        },
+        // **Manter áudio** do modo falso: `TIMBRO_FAKE_KEEP_AUDIO=1` na abertura.
+        keepAudio: scenario.keepAudio)
     }
 
     /// Muda o cenário. Devolve `false` se a ação não é de cenário.
@@ -79,6 +97,8 @@
       case "sleep": scenario.sleepNow()
       case "disk-full": scenario.setFreeBytes(150_000_000)
       case "disk-ok": scenario.setFreeBytes(50_000_000_000)
+      case "destination-gone": scenario.setDestinationAvailable(false)
+      case "destination-back": scenario.setDestinationAvailable(true)
       case "diarization-model-missing":
         voiceModel.setInstalled(false)
         voiceSeparation.refresh()
@@ -113,6 +133,7 @@
       var remote = RemoteBehavior.speaking
       var microphone = RemoteBehavior.speaking
       var freeBytes: Int64 = 50_000_000_000
+      var destinationAvailable = true
       var sleepObservers: [AsyncStream<Void>.Continuation] = []
     }
     private let state = Mutex(State())
@@ -121,10 +142,16 @@
     var remote: RemoteBehavior { state.withLock { $0.remote } }
     var microphone: RemoteBehavior { state.withLock { $0.microphone } }
     var freeBytes: Int64 { state.withLock { $0.freeBytes } }
+    var destinationAvailable: Bool { state.withLock { $0.destinationAvailable } }
+    /// **Manter áudio** do modo falso: vem de `TIMBRO_FAKE_KEEP_AUDIO=1`, na abertura.
+    var keepAudio: Bool { ProcessInfo.processInfo.environment["TIMBRO_FAKE_KEEP_AUDIO"] == "1" }
     func setSystemAudio(_ status: PermissionStatus) { state.withLock { $0.systemAudio = status } }
     func setRemote(_ behavior: RemoteBehavior) { state.withLock { $0.remote = behavior } }
     func setMicrophone(_ behavior: RemoteBehavior) { state.withLock { $0.microphone = behavior } }
     func setFreeBytes(_ bytes: Int64) { state.withLock { $0.freeBytes = bytes } }
+    func setDestinationAvailable(_ value: Bool) {
+      state.withLock { $0.destinationAvailable = value }
+    }
 
     /// O Mac "vai dormir": avisa a sessão como a notificação de verdade.
     func sleepNow() {

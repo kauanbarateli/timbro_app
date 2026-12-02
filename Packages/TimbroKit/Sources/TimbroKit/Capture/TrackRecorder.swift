@@ -95,6 +95,10 @@ public final class TrackRecorder: @unchecked Sendable {
   /// entregou nenhum. É o que a vigília de quedas compara com o relógio.
   public var lastDeliveryEnd: TimeInterval? { flags.withLock { $0.lastDeliveryEnd } }
 
+  /// Os silêncios que o gravador já inseriu, como `finish` os devolverá. A sessão os leva ao
+  /// manifesto durante a gravação, para uma queda do app não perdê-los.
+  public var gapsSoFar: [TrackGap] { queue.sync { gaps } }
+
   /// Chamada pela fonte, de qualquer thread.
   public func deliver(_ chunk: AudioChunk) {
     let end = chunk.hostTime + Double(chunk.samples.count) / chunk.sampleRate

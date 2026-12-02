@@ -26,6 +26,13 @@ public final class Session {
   /// baixado, falha do diarizador), ou `nil`. O painel de resultado mostra o texto.
   public private(set) var voiceSeparationNote: String?
 
+  /// A gravação interrompida que o painel oferece processar ou descartar, enquanto o estado é
+  /// `interrupted`.
+  public private(set) var recovery: RecoverySummary?
+  /// Diz que a retenção apagou sessões com mais de 7 dias ao abrir o app. Fica até a pessoa ler
+  /// (`acknowledgeRetentionNotice`).
+  public private(set) var retentionNotice: String?
+
   /// A origem do áudio da reunião da gravação em andamento, ou `nil` quando grava só o microfone.
   public var sourceApp: SourceApp? { active?.sourceApp }
 
@@ -60,6 +67,10 @@ public final class Session {
   /// Pausas e retomadas das fontes, uma depois da outra, na ordem em que a pessoa pediu.
   @ObservationIgnored private var sourceControl: Task<Void, Never>?
   @ObservationIgnored private var warningFlags = WarningFlags()
+  /// Sessões que o app encontrou ao abrir e ainda não ofereceu, a seguinte primeiro.
+  @ObservationIgnored private var pendingSessions: [StoredSession] = []
+  /// A sessão interrompida que o painel está oferecendo agora.
+  @ObservationIgnored private var offered: StoredSession?
 
   /// O que cada vigília já viu, para o aviso ser o mais importante entre eles.
   private struct WarningFlags {
@@ -89,7 +100,23 @@ public final class Session {
     var document: SessionDocument?
     var exportedFile: String?
 
+    // O que uma sessão recuperada do disco traz no lugar das fontes e do relógio da gravação.
+    var recoveredFiles: [TrackFile] = []
+    var recoveredPauses: [SessionManifest.Pause]?
+    var recoveredCaptureMethod: CaptureMethod?
+
     var manifestURL: URL { folder.appending(path: "manifesto.json") }
+
+    /// Os arquivos das faixas, gravadas agora ou recuperadas.
+    var trackFiles: [TrackFile] {
+      tracks.isEmpty
+        ? recoveredFiles : tracks.map { TrackFile(role: $0.role, url: $0.recorder.url) }
+    }
+  }
+
+  private struct TrackFile {
+    let role: TrackRole
+    let url: URL
   }
 
   public init(configuration: SessionConfiguration) {
@@ -108,6 +135,8 @@ public final class Session {
     }
     isStarting = true
     defer { isStarting = false }
+    // Quem começa a gravar já seguiu em frente: o aviso da retenção não volta mais.
+    retentionNotice = nil
     lastMicrophoneUID = microphone
     lastSourceApp = sourceApp
 
@@ -383,7 +412,7 @@ public final class Session {
     switch state {
     case .needsPermission:
       await start(microphone: lastMicrophoneUID, sourceApp: lastSourceApp)
-    case .failed(_, recoverable: true):
+    case .failed(_, recoverable: true), .exportPending:
       await process()
     default:
       Log.session.notice("Tentar novamente ignorado no estado \(self.state.kind, privacy: .public)")
@@ -391,22 +420,197 @@ public final class Session {
   }
 
   /// Fecha o painel de resultado e volta a `ready`. Depois de salvo, a faixa e os arquivos da
-  /// sessão são apagados, salvo com **Manter áudio**. Uma falha recuperável guarda a sessão.
+  /// sessão são apagados (retenção da D16), salvo com **Manter áudio**. Uma falha recuperável ou
+  /// uma exportação pendente guarda a sessão: ela volta a ser oferecida ao abrir o app, por até
+  /// 7 dias. Se ao abrir o app havia mais de uma sessão a resolver, a seguinte aparece.
   public func dismiss() {
     switch state {
     case .saved:
-      if let active, !configuration.keepAudio {
-        try? FileManager.default.removeItem(at: active.folder)
+      if let active {
+        if configuration.keepAudio {
+          saveManifest(stateName: SessionManifest.keptState)
+        } else {
+          try? FileManager.default.removeItem(at: active.folder)
+        }
       }
       active = nil
       voiceSeparationNote = nil
-      transition(to: .ready)
-    case .failed, .needsPermission:
+      finishAndPresentNext()
+    case .failed, .needsPermission, .exportPending:
       active = nil
-      transition(to: .ready)
+      finishAndPresentNext()
     default:
       Log.session.notice("Fechar ignorado no estado \(self.state.kind, privacy: .public)")
     }
+  }
+
+  /// Volta a `ready`, a menos que ainda haja uma sessão encontrada ao abrir o app para oferecer.
+  private func finishAndPresentNext() {
+    if !presentNextPending() { transition(to: .ready) }
+  }
+
+  // MARK: Ao abrir o app
+
+  /// Ao abrir o app (ticket 08; especificação, seções 5, 11 e 12):
+  /// 1. apaga as sessões pendentes com mais de 7 dias, e `retentionNotice` avisa;
+  /// 2. tenta de novo as exportações que ficaram pendentes: `saved`, ou `exportPending` se a pasta
+  ///    ainda não serve;
+  /// 3. oferece a gravação que parou no meio (`interrupted`): `recover(_:)` ou `discard()`.
+  /// Com mais de uma sessão a resolver, a seguinte aparece quando a anterior se resolve. Ignorada
+  /// fora de `ready`.
+  public func resumePendingSessions() {
+    guard case .ready = state else {
+      Log.session.notice(
+        "Retomar sessões ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    let store = SessionStore(root: configuration.storageRoot)
+    let removed = store.removeExpired(at: configuration.clock.now())
+    if !removed.isEmpty { retentionNotice = RetentionNotice.message(removed: removed.count) }
+
+    let found = store.sessions()
+    // As exportações pendentes primeiro: se a pasta voltou, resolvem sem perguntar nada.
+    pendingSessions =
+      found.filter { $0.fate == .exportPending } + found.filter { $0.fate == .interrupted }
+    presentNextPending()
+  }
+
+  /// **Processar o que foi gravado**: transcreve as faixas e o manifesto que sobraram e salva o
+  /// Markdown. As pausas e lacunas já registradas valem; o documento já processado, se a queda foi
+  /// durante a gravação do arquivo, não é refeito.
+  public func recover(_ id: UUID) async {
+    guard case .interrupted(let current) = state, current == id, let stored = offered,
+      stored.id == id, let session = makeActive(from: stored)
+    else {
+      Log.session.notice("Recuperar ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    offered = nil
+    recovery = nil
+    resetRecordingFeedback()
+    stopReason = stored.manifest?.endReason.flatMap(StopReason.init(rawValue:))
+    active = session
+    await process()
+  }
+
+  /// **Descartar**: apaga a pasta da gravação interrompida.
+  public func discard() {
+    guard case .interrupted(let id) = state, let stored = offered, stored.id == id else {
+      Log.session.notice("Descartar ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    do {
+      try FileManager.default.removeItem(at: stored.folder)
+    } catch {
+      Log.session.error("Descartar: \(error.localizedDescription, privacy: .private)")
+    }
+    offered = nil
+    recovery = nil
+    finishAndPresentNext()
+  }
+
+  /// **Escolher outro local**: exporta o documento já processado para `folder`, sem reprocessar.
+  /// Só vale em `exportPending`. Se a pasta também falhar, a sessão continua pendente.
+  public func export(to folder: URL) {
+    guard case .exportPending = state, let session = active, let document = session.document else {
+      Log.session.notice("Escolher local ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    exportDocument(document, of: session, to: folder)
+  }
+
+  /// A pessoa leu o aviso de que sessões antigas foram apagadas.
+  public func acknowledgeRetentionNotice() {
+    retentionNotice = nil
+  }
+
+  /// Apresenta a próxima sessão que o app encontrou ao abrir. Devolve falso se não há mais nada.
+  @discardableResult
+  private func presentNextPending() -> Bool {
+    while !pendingSessions.isEmpty {
+      let stored = pendingSessions.removeFirst()
+      switch stored.fate {
+      case .exportPending:
+        if let session = makeActive(from: stored), let document = session.document {
+          active = session
+          exportDocument(
+            document, of: session, to: configuration.destination(), persistFailure: false)
+          return true
+        }
+        // O documento não abre: vale como uma gravação interrompida, e reprocessa.
+        if offer(stored) { return true }
+      case .interrupted:
+        if offer(stored) { return true }
+      case .finished, .unreadable:
+        continue
+      }
+    }
+    return false
+  }
+
+  /// Mostra **Gravação interrompida** para a sessão. Não mexe no manifesto: ele segue dizendo onde
+  /// a gravação parou, e o prazo de 7 dias continua contando do que foi escrito por último.
+  private func offer(_ stored: StoredSession) -> Bool {
+    guard let manifest = stored.manifest else { return false }
+    offered = stored
+    recovery = RecoverySummary(
+      sessionID: stored.id, startedAt: manifest.startedAt,
+      recordedDuration: Self.recordedDuration(of: stored), sourceName: manifest.sourceApp?.name)
+    transition(to: .interrupted(sessionID: stored.id))
+    return true
+  }
+
+  /// Segundos de áudio que a sessão tem no disco: o da faixa mais longa. Se a gravação chegou a ser
+  /// encerrada, vale a duração que o manifesto guardou.
+  private static func recordedDuration(of stored: StoredSession) -> TimeInterval {
+    guard let manifest = stored.manifest else { return 0 }
+    if manifest.endedAt != nil, let duration = manifest.duration { return duration }
+    return manifest.tracks.values.map {
+      TrackFileProbe.duration(of: stored.folder.appending(path: $0))
+    }.max() ?? 0
+  }
+
+  /// Remonta a sessão a partir da pasta, sem fontes nem relógio: só o que o processamento usa.
+  private func makeActive(from stored: StoredSession) -> ActiveSession? {
+    guard let manifest = stored.manifest else { return nil }
+    var files: [TrackFile] = []
+    var reports: [TrackRole: TrackReport] = [:]
+    for role in [TrackRole.microphone, .remote] {
+      guard let name = manifest.tracks[role.rawValue] else { continue }
+      let url = stored.folder.appending(path: name)
+      guard FileManager.default.fileExists(atPath: url.path) else { continue }
+      files.append(TrackFile(role: role, url: url))
+      let frames = TrackFileProbe.frames(of: url)
+      reports[role] = TrackReport(
+        fileName: name, frames: frames, duration: Double(frames) / TrackFormat.sampleRate,
+        gaps: (manifest.gaps ?? []).filter { $0.track == role.rawValue }.map {
+          TrackGap(kind: $0.kind, start: $0.start, duration: $0.duration)
+        }, resyncs: 0, heardSound: true)
+    }
+
+    var session = ActiveSession(
+      id: stored.id, folder: stored.folder, startedAt: manifest.startedAt,
+      microphoneUID: manifest.microphoneUID, sourceApp: manifest.sourceApp, tracks: [],
+      timeline: Timeline(startHost: 0, startWallClock: manifest.startedAt))
+    session.reports = reports
+    session.recoveredFiles = files
+    session.recoveredPauses = manifest.pauses
+    session.recoveredCaptureMethod = manifest.captureMethod
+    session.endedAt = manifest.endedAt ?? manifest.updatedAt
+    session.duration = Self.recordedDuration(of: stored)
+    session.exportedFile = manifest.exportedFile
+    session.document = Self.loadDocument(in: stored.folder)
+    return session
+  }
+
+  /// O `documento.json` que o processamento deixou na pasta, se está inteiro.
+  private static func loadDocument(in folder: URL) -> SessionDocument? {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .iso8601
+    guard let data = try? Data(contentsOf: folder.appending(path: "documento.json")) else {
+      return nil
+    }
+    return try? decoder.decode(SessionDocument.self, from: data)
   }
 
   // MARK: Processamento
@@ -418,9 +622,10 @@ public final class Session {
       transition(to: .processing(step: .transcribing, progress: 0))
       var transcripts: [TrackRole: [Segment]] = [:]
       do {
-        for (index, track) in session.tracks.enumerated() {
-          transcripts[track.role] = try await transcribe(
-            track.recorder.url, trackIndex: index, of: session.tracks.count)
+        let files = session.trackFiles
+        for (index, file) in files.enumerated() {
+          transcripts[file.role] = try await transcribe(
+            file.url, trackIndex: index, of: files.count)
         }
       } catch {
         Log.session.error("Transcrição: \(error.localizedDescription, privacy: .private)")
@@ -457,13 +662,29 @@ public final class Session {
     }
 
     guard let document = session.document else { return }
+    exportDocument(document, of: session, to: configuration.destination())
+  }
+
+  /// Grava o documento já processado em `folder` e conclui: `saved`, `exportPending` se a pasta não
+  /// serve (o texto fica guardado, sem reprocessar) ou `failed` para o que não se previu. O
+  /// exportador lembra o hash em `exportacoes.json`, na pasta da sessão.
+  private func exportDocument(
+    _ document: SessionDocument, of session: ActiveSession, to folder: URL,
+    persistFailure: Bool = true
+  ) {
+    var session = session
     do {
       let result = try configuration.exporter.export(
-        document, to: configuration.destination(), timeZone: configuration.timeZone)
+        document, to: folder, sessionFolder: session.folder, timeZone: configuration.timeZone)
       session.exportedFile = result.url.lastPathComponent
       active = session
       transition(
-        to: .saved(file: result.url, version: document.version, needsReview: false))
+        to: .saved(file: result.url, version: result.version, needsReview: false))
+    } catch let error as ExportError {
+      Log.session.error("Exportação: \(String(describing: error), privacy: .private)")
+      // Uma nova tentativa ao abrir o app que falha de novo não regrava o manifesto: o prazo de
+      // 7 dias conta da última vez que a sessão mudou de verdade.
+      transition(to: .exportPending(reason: ExportFailure(error)), persist: persistFailure)
     } catch {
       Log.session.error("Exportação: \(error.localizedDescription, privacy: .private)")
       transition(to: .failed(reason: .export(Self.describe(error)), recoverable: true))
@@ -504,12 +725,12 @@ public final class Session {
     voiceSeparationNote = nil
     // Uma faixa remota sem nenhuma fala transcrita não tem vozes para separar.
     guard let diarizer = configuration.diarizer, !(transcript ?? []).isEmpty,
-      let remote = session.tracks.first(where: { $0.role == .remote })
+      let remote = session.trackFiles.first(where: { $0.role == .remote })
     else { return nil }
 
     transition(to: .processing(step: .separatingVoices, progress: 0))
     do {
-      return try await diarizer.diarize(track: remote.recorder.url)
+      return try await diarizer.diarize(track: remote.url)
     } catch {
       Log.session.error("Separação de vozes: \(error.localizedDescription, privacy: .private)")
       voiceSeparationNote = Self.describeSeparationFailure(error)
@@ -537,6 +758,7 @@ public final class Session {
     let clock = configuration.clock
     let stall = configuration.stallCheck
     let disk = configuration.diskCheck
+    let refresh = configuration.manifestRefresh
     // O fluxo nasce já, e não dentro da tarefa: um repouso logo depois de iniciar não se perde.
     let sleeps = configuration.powerEvents.willSleep()
 
@@ -567,6 +789,15 @@ public final class Session {
           await self.pause(reason: .systemSleep)
         }
       },
+      // Manifesto: a cada intervalo leva o tempo gravado e as lacunas até agora ao disco. É o que
+      // a recuperação encontra se o app cair no meio da gravação.
+      Task { [weak self] in
+        while !Task.isCancelled {
+          try? await Task.sleep(for: refresh)
+          guard !Task.isCancelled, let self else { return }
+          self.refreshManifest()
+        }
+      },
     ]
   }
 
@@ -595,6 +826,14 @@ public final class Session {
       }
     }
     refreshWarning()
+  }
+
+  /// Regrava o manifesto durante a gravação. Só vale gravando ou pausada.
+  private func refreshManifest() {
+    switch state {
+    case .recording, .paused: saveManifest()
+    default: break
+    }
   }
 
   private func diskIsLow() -> Bool {
@@ -680,16 +919,22 @@ public final class Session {
     }
   }
 
-  private func saveManifest() {
+  /// `stateName` troca o nome do estado que o manifesto grava (`kept`, depois de fechar uma sessão
+  /// salva com **Manter áudio**).
+  private func saveManifest(stateName: String? = nil) {
     guard let session = active else { return }
     var manifest = SessionManifest(
-      id: session.id, state: state.kind, startedAt: session.startedAt,
-      endedAt: session.endedAt, duration: session.duration,
+      id: session.id, state: stateName ?? state.kind, startedAt: session.startedAt,
+      endedAt: session.endedAt, duration: session.duration ?? liveDuration(of: session),
       tracks: Dictionary(
-        uniqueKeysWithValues: session.tracks.map { ($0.role.rawValue, $0.role.fileName) }),
+        uniqueKeysWithValues: session.trackFiles.map {
+          ($0.role.rawValue, $0.url.lastPathComponent)
+        }
+      ),
       microphoneUID: session.microphoneUID, sourceApp: session.sourceApp,
-      captureMethod: session.sourceApp == nil ? nil : configuration.captureMethod,
-      gaps: session.reports.isEmpty ? nil : Self.manifestGaps(session.reports),
+      captureMethod: session.sourceApp == nil
+        ? nil : session.recoveredCaptureMethod ?? configuration.captureMethod,
+      gaps: Self.manifestGaps(session),
       pauses: Self.manifestPauses(session), endReason: stopReason?.rawValue,
       exportedFile: session.exportedFile, version: session.document?.version,
       updatedAt: configuration.clock.now())
@@ -717,13 +962,35 @@ public final class Session {
     }
   }
 
+  /// Enquanto grava, o tempo gravado até agora, para o manifesto dizer algo se o app cair.
+  private func liveDuration(of session: ActiveSession) -> TimeInterval? {
+    switch state {
+    case .recording, .paused:
+      session.timeline.recordingTime(atHost: configuration.clock.hostTime())
+    default: nil
+    }
+  }
+
   private static func manifestPauses(_ session: ActiveSession) -> [SessionManifest.Pause]? {
-    guard !session.timeline.pauses.isEmpty else { return nil }
+    guard !session.timeline.pauses.isEmpty else { return session.recoveredPauses }
     return zip(session.timeline.pauses, session.pauseReasons).map { pause, reason in
       SessionManifest.Pause(
         start: session.timeline.recordingTime(atHost: pause.start),
         duration: pause.end.map { $0 - pause.start }, reason: reason.rawValue)
     }
+  }
+
+  /// As lacunas da sessão: as do relatório de cada faixa depois de encerrada, ou, durante a
+  /// gravação, as que o gravador já registrou.
+  private static func manifestGaps(_ session: ActiveSession) -> [SessionManifest.Gap]? {
+    if !session.reports.isEmpty { return manifestGaps(session.reports) }
+    let live = session.tracks.sorted { $0.role.rawValue < $1.role.rawValue }.flatMap { track in
+      track.recorder.gapsSoFar.map {
+        SessionManifest.Gap(
+          track: track.role.rawValue, kind: $0.kind, start: $0.start, duration: $0.duration)
+      }
+    }
+    return live.isEmpty ? nil : live
   }
 
   private static func manifestGaps(_ reports: [TrackRole: TrackReport]) -> [SessionManifest.Gap] {

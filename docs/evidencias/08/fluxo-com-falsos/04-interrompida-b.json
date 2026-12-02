@@ -1,0 +1,102 @@
+{
+  "activationPolicy" : "regular",
+  "appIsActive" : false,
+  "bridge" : {
+    "panelLine" : "Sem extensão",
+    "presence" : "none",
+    "signals" : 0
+  },
+  "controls" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "contentSize" : "{317, 198}",
+    "frame" : "{{1087, 83}, {389, 270}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isOpen" : true,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "screen" : "interrupted"
+  },
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.e7NSt3ejwM\/fake",
+  "icon" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{1380, 46}, {74, 74}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true
+  },
+  "mainMenuTitles" : [
+    "Timbro"
+  ],
+  "session" : {
+    "exportPending" : {
+
+    },
+    "levels" : {
+      "microphone" : 0,
+      "remote" : 0
+    },
+    "meetingAudio" : {
+      "active" : "",
+      "selected" : "Firefox",
+      "subtitle" : "Microfone ativo",
+      "warning" : ""
+    },
+    "missingPermissions" : [
+
+    ],
+    "pauseReason" : "",
+    "recovery" : {
+      "message" : "O Timbro fechou durante a gravação de 02\/12, às 03h09. Há menos de 1 min de áudio para processar.",
+      "recordedSeconds" : 5.4533125,
+      "sessionID" : "24d78c80-e134-420b-9068-b184dbd74721",
+      "source" : "Firefox"
+    },
+    "retentionNotice" : "",
+    "sessionFolders" : [
+      "24d78c80-e134-420b-9068-b184dbd74721"
+    ],
+    "state" : "interrupted",
+    "step" : "",
+    "stopReason" : "",
+    "usingFakes" : true
+  },
+  "statusItem" : {
+    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "hasImage" : true,
+    "isVisible" : true,
+    "menuItems" : [
+      "Abrir controles",
+      "Resolver gravação interrompida…",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  },
+  "voices" : {
+    "controlsHeight" : 198,
+    "model" : "missing",
+    "note" : "",
+    "otherPersonName" : ""
+  }
+}

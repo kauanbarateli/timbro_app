@@ -2,7 +2,9 @@ import SwiftUI
 import TimbroKit
 
 /// Painel de aviso no layout da prancha 02 · Permissão de áudio (Figma 6-109): ícone de atenção,
-/// texto e **Tentar novamente**. Serve à permissão do microfone e às falhas.
+/// texto e **Tentar novamente**. Serve à permissão do microfone, às falhas e, no ticket 08, à
+/// gravação interrompida, à pasta indisponível e ao aviso de sessões apagadas: esses três não
+/// existem nos quadros e seguem o layout da permissão (decisão D10).
 struct NoticeScreen: View {
   struct Content {
     var title: String
@@ -12,11 +14,14 @@ struct NoticeScreen: View {
     var showsClose: Bool
     /// Atalho para os Ajustes do Mac, quando a permissão só muda lá.
     var settingsLinkTitle: String?
+    /// Segunda ação, em texto, ao lado da principal (**Descartar**, **Agora não**).
+    var secondaryTitle: String?
   }
 
   let content: Content
   let height: CGFloat
   let primary: Action
+  var secondary: Action = {}
   let close: Action
   let openSystemSettings: Action
 
@@ -59,6 +64,17 @@ struct NoticeScreen: View {
           Text(content.primaryTitle)
         }
         .buttonStyle(PrimaryButtonStyle())
+
+        if let secondaryTitle = content.secondaryTitle {
+          Button(action: secondary) {
+            Text(secondaryTitle)
+              .font(.system(size: PanelStyle.compact.buttonFontSize, weight: .medium))
+              .foregroundStyle(.white)
+              .padding(.horizontal, 14)
+              .frame(height: PanelStyle.compact.buttonHeight)
+          }
+          .buttonStyle(ControlButtonStyle())
+        }
 
         if content.showsClose {
           Button(action: close) {
@@ -122,6 +138,29 @@ extension NoticeScreen.Content {
   /// gravação mais precisa.
   static func firstMissing(_ missing: Set<Permission>) -> Permission? {
     [Permission.microphone, .systemAudio, .screenRecording].first { missing.contains($0) }
+  }
+
+  /// Ao abrir o app havia uma gravação que parou no meio.
+  static func interrupted(message: String) -> Self {
+    NoticeScreen.Content(
+      title: "Gravação interrompida", message: message,
+      primaryTitle: "Processar o que foi gravado", showsClose: false, settingsLinkTitle: nil,
+      secondaryTitle: "Descartar")
+  }
+
+  /// A pasta de destino não serve: o texto está guardado, e a pessoa escolhe onde salvar.
+  static func exportPending(message: String) -> Self {
+    NoticeScreen.Content(
+      title: "Pasta indisponível", message: message,
+      primaryTitle: "Escolher outro local", showsClose: false, settingsLinkTitle: nil,
+      secondaryTitle: "Agora não")
+  }
+
+  /// Um aviso que só precisa ser lido.
+  static func notice(title: String, message: String) -> Self {
+    NoticeScreen.Content(
+      title: title, message: message, primaryTitle: "Entendi", showsClose: false,
+      settingsLinkTitle: nil)
   }
 
   static func failure(title: String, message: String, canRetry: Bool) -> Self {

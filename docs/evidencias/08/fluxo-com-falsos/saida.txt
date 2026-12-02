@@ -1,0 +1,64 @@
+Timbro (macOS 27.2.1) com --fake-session e TIMBRO_FAKE_FOLDER
+Origem escolhida no modo falso: Firefox
+
+== A · kill -9 com 65 s de gravação, uma pausa e uma queda do microfone ==
+00 gravando:                 sessão=recording | tela=recording | pastas=1
+   arquivos da sessão no disco:  manifesto.json microfone.caf remota.caf 
+   estado no manifesto:          recording
+>> kill -9 (PID 44515)
+   estado no manifesto depois:   recording  (ninguém gravou o fim)
+01 reaberto:                sessão=interrupted | tela=interrupted | pastas=1 | resumo="O Timbro fechou durante a gravação de 02/12, às 03h08. Há 1 min de áudio para processar."
+   ✔ estado interrupted, painel da gravação interrompida
+   ✔ o resumo diz 1 min de áudio
+   ✔ nada foi exportado ainda
+02 recuperada:              sessão=saved | tela=saved | pastas=1
+   ✔ o .md tem a lacuna do microfone registrada antes do kill
+   ✔ o .md tem a duração de cerca de 1 min, sem a pausa
+   ✔ o manifesto guarda a pausa registrada antes do kill
+03 fechada:                 sessão=ready | tela=controls | pastas=0
+   ✔ fechar apaga a pasta da sessão
+
+== B · kill -9 e Descartar ==
+04 reaberto:                sessão=interrupted | tela=interrupted | pastas=1 | resumo="O Timbro fechou durante a gravação de 02/12, às 03h09. Há menos de 1 min de áudio para processar."
+05 descartada:              sessão=ready | tela=controls | pastas=0
+   ✔ Descartar apaga a pasta da sessão
+   ✔ nada foi exportado
+   ✔ a sessão volta a ready, com os controles
+
+== C · pasta de destino indisponível e Escolher outro local ==
+06 pasta indisponível:      sessão=exportPending | tela=exportPending | pastas=1 | painel="Não encontrei Externo / Reuniões. A transcrição está guardada, e o Timbro tenta de novo ao abrir."
+   ✔ exportPending, com o painel da pasta indisponível
+   ✔ a pasta ausente não foi criada
+   ✔ o texto processado ficou guardado na sessão
+   ✔ o manifesto diz exportPending
+07 outro local:             sessão=saved | tela=saved | pastas=1
+   ✔ o .md está na pasta escolhida
+   ✔ nenhum .md em Documentos
+   ✔ fechar apaga a pasta da sessão
+
+== D · Agora não; ao reabrir com a pasta de volta, exporta sozinho ==
+08 Agora não:               sessão=ready | tela=controls | pastas=1
+   ✔ a sessão fica guardada
+09 reaberto, salvo:          sessão=saved | tela=saved | pastas=1
+   ✔ o .md saiu em Documentos/Reuniões, sem transcrever de novo
+   ✔ fechar apaga a pasta da sessão
+
+== E · retenção de 7 dias ==
+   pastas antes de abrir: 11111111-1111-4111-8111-111111111111 22222222-2222-4222-8222-222222222222 33333333-3333-4333-8333-333333333333 
+10 reaberto:                sessão=interrupted | tela=interrupted | pastas=2 | aviso="Apaguei 1 gravação que estava guardada havia mais de 7 dias." | resumo="O Timbro fechou durante a gravação de 02/12, às 03h10. Há menos de 1 min de áudio para processar."
+   ✔ a de 8 dias foi apagada, a de 6 e a guardada ficaram
+   ✔ o aviso conta 1 gravação apagada
+   ✔ a de 6 dias é oferecida como interrompida
+11 depois de Descartar:      sessão=ready | tela=notice | pastas=1 | aviso="Apaguei 1 gravação que estava guardada havia mais de 7 dias."
+   ✔ o painel mostra o aviso da retenção
+12 Entendi:                 sessão=ready | tela=controls | pastas=1
+   ✔ o aviso some e a pasta guardada continua
+
+== F · Manter áudio ==
+13 fechada com Manter áudio: sessão=ready | tela=controls | pastas=1
+   ✔ a pasta ficou, com as faixas
+   ✔ o manifesto diz kept
+14 reaberta 30 dias depois:  sessão=ready | tela=controls | pastas=1
+   ✔ a pasta guardada continua e não há aviso
+
+Tudo conferido.

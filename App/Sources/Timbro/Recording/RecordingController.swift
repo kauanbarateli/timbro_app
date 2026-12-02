@@ -28,7 +28,15 @@ final class RecordingController {
       diarizer: FluidAudioDiarizer(models: VoiceSeparation.shared.models),
       otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
       storageRoot: sessionsFolder,
-      destination: { exportFolder })
+      destination: { exportFolder },
+      keepAudio: keepAudio)
+  }
+
+  /// **Manter áudio** (D16): guarda a pasta da sessão depois de salvar. Desligado por padrão, e
+  /// sem tela até as Configurações (ticket 18): `defaults write com.kauanbarateli.timbro
+  /// retention.keepAudio -bool true`, e o Timbro precisa ser aberto de novo.
+  static var keepAudio: Bool {
+    UserDefaults.standard.bool(forKey: "retention.keepAudio")
   }
 
   /// O método de captura do áudio da reunião: o tap de processo, a menos que a pessoa troque pelo
@@ -55,7 +63,7 @@ final class RecordingController {
   func start() {
     // Depois de um resultado, **Iniciar gravação** da barra de menus abre uma sessão nova.
     switch session.state {
-    case .saved, .failed: session.dismiss()
+    case .saved, .failed, .exportPending: session.dismiss()
     default: break
     }
     let uid = microphone.effectiveUID
@@ -77,6 +85,27 @@ final class RecordingController {
 
   func retry() {
     Task { await session.retry() }
+  }
+
+  /// **Processar o que foi gravado**, no painel da gravação interrompida.
+  func recover() {
+    guard case .interrupted(let id) = session.state else { return }
+    Task { await session.recover(id) }
+  }
+
+  /// **Descartar**, no mesmo painel.
+  func discard() {
+    session.discard()
+  }
+
+  /// **Escolher outro local**: exporta o documento já processado para a pasta escolhida.
+  func export(to folder: URL) {
+    session.export(to: folder)
+  }
+
+  /// A pessoa leu o aviso de sessões antigas apagadas.
+  func acknowledgeRetentionNotice() {
+    session.acknowledgeRetentionNotice()
   }
 
   func dismiss() {
