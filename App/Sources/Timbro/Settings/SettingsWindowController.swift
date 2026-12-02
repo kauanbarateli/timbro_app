@@ -36,6 +36,15 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
   var isOpen: Bool { window?.isVisible == true }
 
   func show(tab: SettingsTab? = nil) {
+    let window = prepare(tab: tab)
+    NSApp.activate()
+    window.makeKeyAndOrderFront(nil)
+  }
+
+  /// O que a janela faz ao abrir, sem trazê-la para a frente: escolhe a aba e relê o que pode ter
+  /// mudado por fora.
+  @discardableResult
+  func prepare(tab: SettingsTab? = nil) -> NSWindow {
     if let tab { navigation.tab = tab }
     let window = makeWindowIfNeeded()
     integrations.refresh()
@@ -44,8 +53,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     model.parakeetModel.refresh()
     // O login do Claude Code pode ter mudado no Terminal. Conferir não gasta o plano.
     Task { [claude = model.claudeCode] in await claude.refresh() }
-    NSApp.activate()
-    window.makeKeyAndOrderFront(nil)
+    return window
   }
 
   func close() {

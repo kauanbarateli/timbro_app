@@ -31,12 +31,15 @@
   ///   `login-item` (value: approval, allow, removed ou fail, muda o registrador falso como o macOS
   ///   mudaria o de verdade) e `login-item-settings` (**Abrir Ajustes do Mac**). Os três últimos só
   ///   agem com o registrador falso (`--fake-session` ou `--preferences-suite`): nunca no macOS.
+  ///   Do ticket 25 (distribuição): `tab` (value: como em `open`) escolhe a aba e relê o estado sem
+  ///   mostrar a janela nem ativar o app, para um teste não tomar o teclado de quem usa o Mac.
   /// - `--render-settings <pasta> [escala]`: desenha as abas, com dados de exemplo e uma pasta
   ///   pessoal descartável para a ponte, em `<pasta>/claro` e `<pasta>/escuro`, e encerra.
   extension SettingsWindowController {
     func debugAction(_ action: String, value: String) {
       switch action {
       case "open": show(tab: SettingsTab.named(value))
+      case "tab": prepare(tab: SettingsTab.named(value))
       case "close": close()
       case "set-destination":
         model.destinationFolder = URL(fileURLWithPath: value, isDirectory: true)
@@ -235,6 +238,7 @@
           },
           "canInstall": integrations.canInstall,
           "canRemove": integrations.canRemove,
+          "placeAdvice": integrations.placeAdvice ?? "",
           "claude": claudeInfo,
         ],
       ]
@@ -389,7 +393,8 @@
         parakeetModel: ModelInstallation = ModelInstallation(
           isInstalled: { false }, installer: { _ in }),
         loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true,
-        connector: ClaudeConnectorModel? = nil, claude: ClaudeStatus = .ready
+        connector: ClaudeConnectorModel? = nil, claude: ClaudeStatus = .ready,
+        appBundle: URL? = nil
       ) -> SettingsWindowController {
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let preferences = Preferences(defaults: UserDefaults(suiteName: suite)!)
@@ -403,7 +408,7 @@
         chmod(bundled.path(percentEncoded: false), 0o755)
         let installer = BridgeInstaller(
           locations: .init(
-            home: homeURL, bundledBridge: bundled, appBundle: app,
+            home: homeURL, bundledBridge: bundled, appBundle: appBundle ?? app,
             socket: root.appending(path: "ponte.sock")))
         let setting = LoginItemSetting(
           preferences: preferences, registrar: loginItem, isInstalled: isInstalled)
@@ -468,8 +473,11 @@
       chosen.model.keepAudio = true
       await capture("02b-arquivos-pasta-escolhida", .files, chosen)
 
-      // **Organizar com o Claude** (ticket 24): sem login, sem o Claude Code, e desligado.
-      await capture("02c-arquivos-claude-sem-login", .files, make(claude: .loggedOut))
+      // **Organizar com o Claude** (ticket 24): sem login, sem o Claude Code, e desligado (o
+      // padrão desde a D20, que as outras capturas de Arquivos mostram).
+      let organizeOn = make(claude: .loggedOut)
+      organizeOn.model.organizeWithClaude = true
+      await capture("02c-arquivos-claude-sem-login", .files, organizeOn)
       let organizeOff = make(claude: .notFound)
       organizeOff.model.organizeWithClaude = false
       await capture("02d-arquivos-sem-claude-desligado", .files, organizeOff)
@@ -493,6 +501,19 @@
       await broken.integrations.test()
       await capture(
         "03c-integracoes-com-falha", .integrations, broken, height: integrationsHeight)
+
+      // De onde o app foi aberto (ticket 25): as capturas acima são de um app fora de /Applications.
+      await capture(
+        "03h-integracoes-em-aplicativos", .integrations,
+        make(home: "home-aplicativos", appBundle: URL(filePath: "/Applications/Timbro.app")),
+        height: integrationsHeight)
+      await capture(
+        "03i-integracoes-copia-isolada", .integrations,
+        make(
+          home: "home-isolada",
+          appBundle: URL(
+            filePath: "/private/var/folders/x/T/AppTranslocation/0/d/Timbro.app")),
+        height: integrationsHeight)
 
       // O conector (ticket 22): sem o Claude Desktop, sem o comando claude e instalado nos dois.
       await capture(

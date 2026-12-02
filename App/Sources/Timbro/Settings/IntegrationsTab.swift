@@ -50,6 +50,10 @@ struct IntegrationsTab: View {
                 tint: model.link.presence == .none ? SettingsStyle.neutral : SettingsStyle.good)
             }
 
+            if let advice = model.placeAdvice {
+              PlaceNotice(text: advice)
+            }
+
             HStack(spacing: 8) {
               SettingsButton(title: "Instalar ponte", kind: .primary) { model.install() }
                 .disabled(!model.canInstall)
@@ -218,6 +222,25 @@ private struct HarnessSection: View {
     case .outdated, .installedElsewhere, .broken, .foreign: SettingsStyle.warning
     case .notInstalled: SettingsStyle.neutral
     }
+  }
+}
+
+/// O app está fora de Aplicativos: mova-o antes de instalar a ponte (ticket 25).
+private struct PlaceNotice: View {
+  var text: String
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Image(systemName: "exclamationmark.triangle.fill")
+        .font(.system(size: 11.5))
+        .foregroundStyle(SettingsStyle.warning)
+        .accessibilityHidden(true)
+      Text(text)
+        .font(.system(size: 11.5))
+        .foregroundStyle(SettingsStyle.secondaryText)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .accessibilityElement(children: .combine)
   }
 }
 

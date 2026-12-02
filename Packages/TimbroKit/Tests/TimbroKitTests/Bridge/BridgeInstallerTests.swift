@@ -402,6 +402,71 @@ struct BridgeInstallerTests {
   }
 }
 
+@Suite("De onde o app foi aberto")
+struct BridgeInstallerPlaceTests {
+  /// Onde o macOS põe o app baixado que alguém abre sem mover pelo Finder (App Translocation).
+  private static let isolated = URL(
+    filePath:
+      "/private/var/folders/ab/cdefgh/T/AppTranslocation/1B2C3D4E-0000-4000-8000-000000000000/d/Timbro.app"
+  )
+
+  @Test("em /Applications não há o que dizer")
+  func applications() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer(appBundle: URL(filePath: "/Applications/Timbro.app"))
+    #expect(installer.appPlace == .applications)
+    #expect(installer.appPlace.advice == nil)
+  }
+
+  @Test("fora de /Applications, como em Downloads, pede para mover o Timbro para Aplicativos")
+  func elsewhere() throws {
+    let bench = try InstallBench(appFolder: "Downloads")
+    defer { bench.cleanUp() }
+    let installer = bench.installer()
+    #expect(installer.appPlace == .elsewhere)
+    let advice = try #require(installer.appPlace.advice)
+    #expect(advice.contains("mova o Timbro para Aplicativos"))
+    #expect(advice.contains("Antes de instalar a ponte"))
+    #expect(!advice.contains("cópia isolada"))
+  }
+
+  @Test("aberto numa cópia isolada pelo macOS, diz isso e pede para mover antes de instalar")
+  func isolatedByMacOS() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer(appBundle: Self.isolated)
+    #expect(installer.appPlace == .isolatedByMacOS)
+    let advice = try #require(installer.appPlace.advice)
+    #expect(advice.contains("cópia isolada"))
+    #expect(advice.contains("mova o Timbro para Aplicativos"))
+  }
+
+  @Test("numa cópia isolada, Instalar ponte é recusado e nada é gravado")
+  func refusesToInstallFromTheIsolatedCopy() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer(appBundle: Self.isolated)
+
+    #expect(throws: BridgeInstaller.InstallError.appIsolated) { try installer.install() }
+
+    #expect(!FileManager.default.fileExists(atPath: installer.manifestURL.path))
+    #expect(!FileManager.default.fileExists(atPath: bench.supportBin.path))
+    #expect(
+      BridgeInstaller.InstallError.appIsolated.message.contains("mova o Timbro para Aplicativos"))
+  }
+
+  @Test("sem saber onde o app está, vale como fora de Aplicativos")
+  func unknownBundle() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = BridgeInstaller(
+      locations: .init(
+        home: bench.home, bundledBridge: bench.bundledBridge, appBundle: nil, socket: bench.socket))
+    #expect(installer.appPlace == .elsewhere)
+  }
+}
+
 @Suite("Textos da ponte")
 struct BridgeInstallerTextTests {
   @Test("cada estado tem uma linha que a pessoa entende")
