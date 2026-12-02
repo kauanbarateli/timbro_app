@@ -29,8 +29,10 @@ struct ControlsActions {
   var discardInterrupted: Action = {}
   /// **Escolher outro local**, no painel de pasta indisponível.
   var chooseOtherFolder: Action = {}
-  /// **Entendi**, no aviso de sessões antigas apagadas.
+  /// **Entendi**, no aviso de sessões antigas apagadas ou de uma organização que falhou.
   var acknowledgeNotice: Action = {}
+  /// **Tentar de novo**, na organização pelo Claude que falhou (ticket 24).
+  var retryOrganization: Action = {}
   /// Fecha a tela de resultado e volta aos controles.
   var dismiss: Action = {}
   var revealDestination: Action = {}
@@ -62,9 +64,10 @@ struct PanelScreenView: View {
         PausedScreen(elapsed: elapsed, reason: reason, actions: actions)
       case .preparing(let step, let progress):
         PreparingScreen(step: step, progress: progress)
-      case .saved(let fileName, let folder, let note, let canReview):
+      case .saved(let fileName, let folder, let note, let canReview, let canRetryOrganization):
         SavedScreen(
-          fileName: fileName, folder: folder, note: note, canReview: canReview, actions: actions)
+          fileName: fileName, folder: folder, note: note, canReview: canReview,
+          canRetryOrganization: canRetryOrganization, actions: actions)
       case .permission(let missing):
         NoticeScreen(
           content: .permission(missing: missing), height: screen.size.height,
@@ -93,6 +96,11 @@ struct PanelScreenView: View {
           content: .notice(title: title, message: message), height: screen.size.height,
           primary: actions.acknowledgeNotice, close: actions.acknowledgeNotice,
           openSystemSettings: {})
+      case .organizationFailed(let message):
+        NoticeScreen(
+          content: .organizationFailed(message: message), height: screen.size.height,
+          primary: actions.retryOrganization, secondary: actions.acknowledgeNotice,
+          close: actions.acknowledgeNotice, openSystemSettings: {})
       }
     }
     .background(Palette.panel, in: .rect(cornerRadius: screen.cornerRadius))

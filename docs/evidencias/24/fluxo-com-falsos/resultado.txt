@@ -18,40 +18,56 @@ Cópia isolada do Timbro com --fake-session e o Claude falso, macOS 27.2.1
 
 == C · limite do plano e Tentar de novo ==
   ok      a falha tem nome e o painel diz que a transcrição está salva
+  ok      o painel salvo oferece Tentar de novo, e abriu sozinho sem tomar o teclado
+  ok      o botão Tentar de novo está na árvore que o VoiceOver lê
+     Button: Tentar de novo
+     Button: Revisar falantes
+     Button: Ver destino
+     Button: Fechar
   ok      o .md da transcrição ficou como estava
   ok      a falha fica anotada na pasta da sessão
-  ok      Tentar de novo organizou o mesmo arquivo
+  ok      o botão chama o Claude de novo; falhando, o botão volta, com o painel aberto
+  ok      enquanto tenta, o painel diz que está organizando e o botão some
+  ok      e o botão sai da árvore de acessibilidade
+  ok      Tentar de novo no painel salvo organiza, e o botão não volta
+  ok      no mesmo arquivo
 
 == D · os outros jeitos de falhar ==
      bad: Não organizei: a resposta do Claude veio incompleta. A transcrição está salva.
-  ok      bad → rejected.truncated, com o motivo no painel
+  ok      bad → rejected.truncated, com o motivo e Tentar de novo no painel
   ok      bad: o .md segue sendo a transcrição
      timeout: Não organizei: o Claude demorou demais. A transcrição está salva.
-  ok      timeout → timedOut, com o motivo no painel
+  ok      timeout → timedOut, com o motivo e Tentar de novo no painel
   ok      timeout: o .md segue sendo a transcrição
      logged-out: Não organizei: o Claude Code está sem login. A transcrição está salva.
-  ok      logged-out → notLoggedIn, com o motivo no painel
+  ok      logged-out → notLoggedIn, com o motivo e Tentar de novo no painel
   ok      logged-out: o .md segue sendo a transcrição
      absent: Não organizei: o Claude Code não foi encontrado neste Mac. A transcrição está salva.
-  ok      absent → claudeNotFound, com o motivo no painel
+  ok      absent → claudeNotFound, com o motivo e Tentar de novo no painel
   ok      absent: o .md segue sendo a transcrição
 
 == E · o painel fechado no meio da organização ==
-  ok      o painel volta ao pronto e o Claude segue trabalhando
+  ok      o painel volta ao pronto, sem aviso pendente, e o Claude segue trabalhando
   ok      a pasta da sessão fica enquanto o Claude não termina
   ok      organizado: o arquivo muda e a pasta da sessão é apagada
-  ok      falhando com o painel fechado, o painel pronto abre com o aviso
+  ok      falhando com o painel fechado, o painel pronto abre sozinho com o aviso, sem tomar o teclado
      aviso: Não organizei “…”: o Claude demorou demais. A transcrição está salva.
-  ok      Tentar de novo a partir do aviso organiza e tira o aviso
+  ok      o aviso tem os botões Tentar de novo e Entendi
+     Button: Tentar de novo
+     Button: Entendi
+  ok      falhando de novo, o aviso volta sozinho, com o motivo novo
+  ok      Tentar de novo no aviso fecha o painel, como o Entendi, e o VoiceOver ouve que está organizando
+  ok      enquanto o Claude trabalha, a pasta da sessão segue guardada
+  ok      organizado em segundo plano, o painel segue fechado e sem aviso
   ok      e a pasta da sessão é apagada
-  ok      Entendi tira o aviso
+  ok      o botão Entendi tira o aviso e fecha o painel
   ok      com a transcrição como ficou, e a pasta da sessão apagada
 
 == F · o arquivo editado por fora não é sobrescrito ==
   ok      o arquivo editado ficou byte a byte como a pessoa deixou
   ok      a versão organizada foi para uma cópia ao lado
-     Reunião de 02-12-2026 17h33 (organizado).md
-     Reunião de 02-12-2026 17h33.md
+     Reunião de 02-12-2026 18h53 (organizado).md
+     Reunião de 02-12-2026 18h53.md
 
 == G · kill -9 no meio da organização ==
   ok      depois do kill -9, o .md da transcrição está inteiro
@@ -66,14 +82,27 @@ Cópia isolada do Timbro com --fake-session e o Claude falso, macOS 27.2.1
   ok      sem login, a aba diz o que fazer
   ok      sem o Claude Code, a aba diz que não achou
 
+== J · Tentar de novo pelo teclado ==
+  ok      aberto pela pessoa, o painel salvo tem o teclado
+  ok      com o foco no botão principal, Revisar falantes
+  ok      Shift-Tab chega ao Tentar de novo
+  ok      Return tenta de novo, o botão some e o foco volta ao principal
+  ok      no aviso aberto pela pessoa, o foco está em Tentar de novo
+  ok      Tab chega ao Entendi
+  ok      Return no Entendi tira o aviso e fecha o painel
+
+== K · o painel desenhado pelo app ==
+  ok      salvo organizando, salvo com a falha, com revisão e vozes, e o aviso
+
 == I · os logs não levam o texto ==
   ok      o log do app tem as linhas da organização
   ok      e nenhuma leva fala, nome, resumo ou título da reunião
-   7 [com.kauanbarateli.timbro:session] Organização concluída
+   8 [com.kauanbarateli.timbro:session] Organização concluída
    1 [com.kauanbarateli.timbro:session] Organização falhou: claudeNotFound
    1 [com.kauanbarateli.timbro:session] Organização falhou: notLoggedIn
-   2 [com.kauanbarateli.timbro:session] Organização falhou: planLimit
+   6 [com.kauanbarateli.timbro:session] Organização falhou: planLimit
    1 [com.kauanbarateli.timbro:session] Organização falhou: rejected.truncated
    2 [com.kauanbarateli.timbro:session] Organização falhou: timedOut
+   5 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida
 
 Tudo certo.

@@ -28,28 +28,17 @@ public struct ClaudeConnector: Sendable {
     public var appBundle: URL
     /// O Claude Desktop, se está no Mac.
     public var desktopApp: URL?
-    /// Onde procurar o `claude`, na ordem.
-    public var claudeCommands: [URL]
+    /// Como achar o `claude`.
+    public var claude: ClaudeLocator
 
     public init(
-      home: URL, bundledExecutable: URL, appBundle: URL, desktopApp: URL?, claudeCommands: [URL]
+      home: URL, bundledExecutable: URL, appBundle: URL, desktopApp: URL?, claude: ClaudeLocator
     ) {
       self.home = home
       self.bundledExecutable = bundledExecutable
       self.appBundle = appBundle
       self.desktopApp = desktopApp
-      self.claudeCommands = claudeCommands
-    }
-
-    /// Os lugares em que o instalador do Claude Code costuma pôr o `claude`. Um app aberto pelo
-    /// Finder não herda o `PATH` do Terminal.
-    public static func claudeCommands(in home: URL) -> [URL] {
-      [
-        home.appending(path: ".local/bin/claude"),
-        URL(filePath: "/opt/homebrew/bin/claude"),
-        URL(filePath: "/usr/local/bin/claude"),
-        home.appending(path: ".claude/local/claude"),
-      ]
+      self.claude = claude
     }
 
     /// O Mac de verdade. Quem acha o Claude Desktop é o app, pelo identificador.
@@ -60,7 +49,7 @@ public struct ClaudeConnector: Sendable {
         bundledExecutable: bundle.bundleURL.appending(
           path: "Contents/Helpers/\(ClaudeConnector.executableName)"),
         appBundle: bundle.bundleURL, desktopApp: desktopApp,
-        claudeCommands: claudeCommands(in: home))
+        claude: ClaudeLocator(candidates: ClaudeLocator.knownPlaces(home: home)))
     }
   }
 
@@ -98,10 +87,6 @@ public struct ClaudeConnector: Sendable {
   }
 
   private var codeConfiguration: URL { locations.home.appending(path: ".claude.json") }
-
-  private var claudeCommand: URL? {
-    locations.claudeCommands.first { FileManager.default.isExecutableFile(atPath: $0.path) }
-  }
 
   // MARK: Erros e resultados
 
@@ -154,9 +139,10 @@ public struct ClaudeConnector: Sendable {
   }
 
   /// Tira o conector do Claude Desktop e do Claude Code. Um que falha não impede o outro.
-  public func remove() -> Removal {
+  @concurrent
+  public func remove() async -> Removal {
     let desktop = removeFromDesktop()
-    let code = removeFromClaudeCode()
+    let code = await removeFromClaudeCode()
     var removedFrom: [String] = []
     var notes: [String] = []
     switch desktop {
@@ -370,11 +356,12 @@ public struct ClaudeConnector: Sendable {
     "'" + path.replacingOccurrences(of: "'", with: #"'\''"#) + "'"
   }
 
-  public func installInClaudeCode() throws {
+  @concurrent
+  public func installInClaudeCode() async throws {
     let before = codeStatus()
     guard before != .foreign else { throw ConnectorError.foreignServer }
     try placeExecutable()
-    guard let claude = claudeCommand else {
+    guard let claude = await locations.claude.locate() else {
       throw ConnectorError.commandMissing(command: manualInstallCommand)
     }
     // O `claude mcp add` recusa um nome que já existe.
@@ -389,7 +376,8 @@ public struct ClaudeConnector: Sendable {
     }
   }
 
-  public func removeFromClaudeCode() -> RemoveResult {
+  @concurrent
+  public func removeFromClaudeCode() async -> RemoveResult {
     switch codeStatus() {
     case .foreign:
       return .keptForeign
@@ -397,7 +385,7 @@ public struct ClaudeConnector: Sendable {
       try? FileManager.default.removeItem(at: copiedExecutable)
       return .nothingToRemove
     case .installed, .outdated, .installedElsewhere, .broken:
-      guard let claude = claudeCommand else {
+      guard let claude = await locations.claude.locate() else {
         return .failed(
           "O comando claude não foi encontrado. Cole no Terminal: \(manualRemoveCommand)")
       }

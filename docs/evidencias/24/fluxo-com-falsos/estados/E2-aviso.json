@@ -1,24 +1,27 @@
 {
   "controls": {
+    "canRetryOrganization": true,
     "canReview": false,
+    "isKeyWindow": false,
     "isOpen": true,
-    "screen": "notice"
+    "screen": "notice",
+    "title": "Reunião não organizada"
   },
   "organization": {
     "claude": {
-      "calls": 10,
+      "calls": 11,
       "mode": "timeout"
     },
     "failure": "",
     "note": "",
-    "problem": "Não organizei “Reunião de 02-12-2026 17h32”: o Claude demorou demais. A transcrição está salva.",
+    "problem": "Não organizei “Reunião de 02-12-2026 18h52”: o Claude demorou demais. A transcrição está salva.",
     "status": "off"
   },
   "savedNote": "",
   "session": {
     "savedVersion": 0,
     "sessionFolders": [
-      "a478d959-03ec-4da8-9c04-a2f2a00c9cc6"
+      "f0c6ce38-adec-490b-a745-b4385f6cc104"
     ],
     "state": "ready"
   },

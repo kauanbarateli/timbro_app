@@ -22,7 +22,19 @@ final class ControlsPanel: NSPanel {
     isReleasedWhenClosed = false
     animationBehavior = .none
     setAccessibilityLabel("Gravar reunião")
+    #if DEBUG
+      // Só quando pedido: atribuir a propriedade, mesmo `false`, faz a janela deixar de passar
+      // adiante os cliques nas áreas transparentes dela.
+      if Self.isClickThrough { ignoresMouseEvents = true }
+    #endif
   }
+
+  #if DEBUG
+    /// `TIMBRO_CLICK_THROUGH=1`, para um roteiro que roda numa cópia isolada com o Mac em uso: os
+    /// cliques de verdade atravessam o ícone e o painel da cópia, e um clique fora não fecha o painel
+    /// dela. Os ganchos de depuração acionam os botões sem o mouse. No Release não existe.
+    static let isClickThrough = ProcessInfo.processInfo.environment["TIMBRO_CLICK_THROUGH"] == "1"
+  #endif
 
   /// Verdadeiro só quando o painel tem o campo do nome da outra pessoa (ticket 09). Com
   /// `becomesKeyOnlyIfNeeded`, a janela vira a chave só ao clicar no campo, e continua sem ativar o

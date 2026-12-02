@@ -1,8 +1,11 @@
 {
   "controls": {
+    "canRetryOrganization": false,
     "canReview": true,
+    "isKeyWindow": false,
     "isOpen": true,
-    "screen": "saved"
+    "screen": "saved",
+    "title": ""
   },
   "organization": {
     "claude": {
@@ -18,7 +21,7 @@
   "session": {
     "savedVersion": 2,
     "sessionFolders": [
-      "79c5f3fc-7a30-4a8b-9a39-736031320efb"
+      "3c14ff35-7001-442c-ae65-73a38982e4c7"
     ],
     "state": "saved"
   },

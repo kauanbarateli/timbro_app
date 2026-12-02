@@ -746,6 +746,7 @@ public final class Session {
         "Tentar organizar de novo ignorado em \(self.state.kind, privacy: .public)")
       return
     }
+    Log.session.notice("Organização: nova tentativa pedida")
     onOrganizationChange?()
   }
 

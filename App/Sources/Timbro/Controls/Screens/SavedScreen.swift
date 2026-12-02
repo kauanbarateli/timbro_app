@@ -4,12 +4,28 @@ import SwiftUI
 struct SavedScreen: View {
   let fileName: String
   let folder: String
-  /// Por que as vozes não foram separadas, quando não foram (ticket 09).
+  /// O andamento da organização pelo Claude (ticket 24), o motor que fez o texto (ticket 23) e por
+  /// que as vozes não foram separadas (ticket 09), um por linha.
   var note: String?
   /// Há falante por conferir: **Revisar falantes** vira o botão principal (ticket 10).
   var canReview = false
+  /// A organização pelo Claude falhou: **Tentar de novo** fica junto do motivo (ticket 24).
+  var canRetryOrganization = false
   let actions: ControlsActions
   @FocusState private var primaryFocused: Bool
+  @Environment(\.panelKeyboard) private var keyboard
+
+  private static let noteFontSize: CGFloat = 11.5
+  private static let noteLineSpacing: CGFloat = 2
+  private static let noteLineLimit = 5
+
+  /// Quantas linhas a nota ocupa no painel, para a janela ter a altura certa.
+  static func noteLines(_ note: String) -> Int {
+    PanelText.measure(
+      note, fontSize: noteFontSize, lineSpacing: noteLineSpacing,
+      width: Metrics.Status.width - 2 * Metrics.Status.padding, limit: noteLineLimit
+    ).lines
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -41,13 +57,26 @@ struct SavedScreen: View {
 
       if let note {
         Text(note)
-          .font(.system(size: 11.5))
+          .font(.system(size: Self.noteFontSize))
           .foregroundStyle(Palette.secondaryText)
-          .lineSpacing(2)
-          .lineLimit(2)
+          .lineSpacing(Self.noteLineSpacing)
+          .lineLimit(Self.noteLineLimit)
           .fixedSize(horizontal: false, vertical: true)
           .padding(.top, 10)
           .accessibilityLabel(note)
+      }
+
+      if canRetryOrganization {
+        Button(action: actions.retryOrganization) {
+          HStack(spacing: 4) {
+            Image(systemName: "arrow.clockwise").font(.system(size: 9, weight: .semibold))
+              .accessibilityHidden(true)
+            Text("Tentar de novo")
+          }
+        }
+        .buttonStyle(LinkButtonStyle())
+        .panelKeys(ringRadius: 4, actions.retryOrganization)
+        .padding(.top, 10)
       }
 
       Spacer(minLength: 0)
@@ -89,9 +118,15 @@ struct SavedScreen: View {
     .padding(.horizontal, Metrics.Status.padding)
     .padding(.top, 18)
     .frame(
-      width: Metrics.Status.width, height: PanelScreen.savedHeight(note: note),
+      width: Metrics.Status.width,
+      height: PanelScreen.savedHeight(note: note, offersRetry: canRetryOrganization),
       alignment: .topLeading
     )
     .environment(\.panelStyle, .roomy)
+    // **Tentar de novo** some quando a organização recomeça: com o teclado no painel, o foco volta
+    // ao botão principal.
+    .onChange(of: canRetryOrganization) { _, offered in
+      if !offered, keyboard.isActive { primaryFocused = true }
+    }
   }
 }

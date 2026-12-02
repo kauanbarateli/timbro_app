@@ -179,6 +179,9 @@ final class ControlsPanelController {
   /// passam por este monitor. Monitorar o mouse de outros apps não exige permissão.
   private func installClickMonitor() {
     removeClickMonitor()
+    #if DEBUG
+      if ControlsPanel.isClickThrough { return }
+    #endif
     clickMonitor = NSEvent.addGlobalMonitorForEvents(
       matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
     ) { [weak self] _ in
@@ -210,11 +213,19 @@ final class ControlsPanelController {
 
     var debugInfo: [String: Any] {
       var canReview = false
-      if case .saved(_, _, _, let value) = presentation.screen { canReview = value }
+      var canRetryOrganization = false
+      switch presentation.screen {
+      case .saved(_, _, _, let review, let retry):
+        (canReview, canRetryOrganization) = (review, retry)
+      case .organizationFailed: canRetryOrganization = true
+      default: break
+      }
       return panel.debugInfo.merging([
         "isOpen": isOpen, "screen": "\(presentation.screen.kind)",
+        "title": presentation.screen.noticeTitle ?? "",
         "contentSize": NSStringFromSize(presentation.screen.size),
-        "canReview": canReview, "chipMenu": ChipMenuDebug.info, "fieldCaret": debugFieldCaret,
+        "canReview": canReview, "canRetryOrganization": canRetryOrganization,
+        "chipMenu": ChipMenuDebug.info, "fieldCaret": debugFieldCaret,
       ]) { $1 }
     }
 

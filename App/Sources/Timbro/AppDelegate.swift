@@ -50,6 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         discardInterrupted: { [recording] in recording?.discard() },
         chooseOtherFolder: { [weak self] in self?.chooseOtherFolder() },
         acknowledgeNotice: { [weak self] in self?.acknowledgeNotice() },
+        retryOrganization: { [weak self] in self?.retryOrganization() },
         dismiss: { [weak self] in self?.dismissResult() },
         revealDestination: { [weak self] in
           self?.recording.revealDestination()
@@ -246,6 +247,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     controlsController.close()
   }
 
+  /// **Tentar de novo** na organização pelo Claude que falhou (ticket 24). No painel de arquivo
+  /// salvo, ele segue aberto e mostra o andamento. No aviso do painel pronto, fecha, como o
+  /// **Entendi**: se falhar de novo, o aviso volta sozinho.
+  private func retryOrganization() {
+    let isFromNotice = recording.session.state.kind == "ready"
+    recording.session.retryOrganization()
+    guard isFromNotice else { return }
+    if let announcement = StateAnnouncement.organization(.organizing) {
+      announcer.announce(announcement)
+    }
+    controlsController.close()
+  }
+
   // MARK: Revisão de falantes
 
   /// **Revisar falantes**: a sessão passa a `reviewing` e a janela de revisão abre. Salvar grava a
@@ -327,18 +341,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   @discardableResult
   private func refreshScreen(opening: Bool = true) -> PanelScreen {
     let session = recording.session
-    var screen = PanelScreen(
+    let screen = PanelScreen(
       state: session.state, pauseReason: session.pauseReason,
-      voiceNote: session.savedNote, recovery: session.recovery,
-      retentionNotice: session.retentionNotice)
-    // Uma organização que falhou com o painel dela já fechado avisa na tela pronta (ticket 24).
-    if case .ready = session.state, session.retentionNotice == nil,
-      let problem = session.organizationProblem
-    {
-      screen = .notice(title: "Reunião não organizada", message: problem.message)
-    }
+      savedNote: session.savedNote, recovery: session.recovery,
+      retentionNotice: session.retentionNotice, organization: session.organization,
+      organizationProblem: session.organizationProblem?.message)
     controlsController.show(screen: screen)
-    if case .notice(let title, _) = screen { announcer.announce(.notice(title: title)) }
+    if let title = screen.noticeTitle { announcer.announce(.notice(title: title)) }
     if opening, screen.opensItself, !controlsController.isOpen { openControlsForAttention() }
     return screen
   }
@@ -398,8 +407,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       case "recover": recording.recover()
       case "discard": recording.discard()
       case "acknowledge-notice": acknowledgeNotice()
-      // Do ticket 24: **Tentar de novo** na organização que falhou.
-      case "organize-retry": recording.session.retryOrganization()
+      // Do ticket 24: age como o **Tentar de novo** do painel.
+      case "organize-retry": retryOrganization()
       // Do ticket 17: o ícone flutuante como está agora, num PNG, sem gravação de tela.
       case _ where action.hasPrefix("icon-snapshot:"):
         _ = iconController.debugSnapshot(

@@ -17,6 +17,7 @@ struct NoticeScreen: View {
     var settingsLinkTitle: String?
     /// Segunda ação, em texto, ao lado da principal (**Descartar**, **Agora não**).
     var secondaryTitle: String?
+    var messageLineLimit = 3
   }
 
   let content: Content
@@ -29,31 +30,18 @@ struct NoticeScreen: View {
 
   private static let messageFontSize: CGFloat = 11.5
   private static let messageLineSpacing: CGFloat = 3
-  private static let messageLineLimit = 3
   /// O que a tela tem além da mensagem: margens (19 + 19), título (19), vão até a mensagem (15),
   /// vão até os botões (22) e os botões.
   private static let chromeHeight: CGFloat =
     19 + 19 + 15 + 22 + PanelStyle.compact.buttonHeight + 19
 
   /// A altura da tela que acompanha a mensagem, para a **Gravação interrompida**: ela costuma ter
-  /// duas linhas, e reservar três deixava um vão antes dos botões. A janela precisa do tamanho
-  /// antes de o SwiftUI desenhar, então as linhas são contadas pelo AppKit, com a mesma fonte e a
-  /// mesma largura. Se a conta errar uma quebra, só o vão antes dos botões muda.
-  static func height(fitting message: String) -> CGFloat {
-    let font = NSFont.systemFont(ofSize: messageFontSize)
-    let paragraph = NSMutableParagraphStyle()
-    paragraph.lineSpacing = messageLineSpacing
-    let bounds = NSAttributedString(
-      string: message, attributes: [.font: font, .paragraphStyle: paragraph]
-    ).boundingRect(
-      with: CGSize(
-        width: Metrics.Panel.width - 2 * Metrics.Panel.padding, height: .greatestFiniteMagnitude),
-      options: [.usesLineFragmentOrigin, .usesFontLeading])
-    let lineHeight = NSLayoutManager().defaultLineHeight(for: font)
-    let lines = min(
-      max(Int((bounds.height / (lineHeight + messageLineSpacing)).rounded()), 1), messageLineLimit)
-    let textHeight = CGFloat(lines) * lineHeight + CGFloat(lines - 1) * messageLineSpacing
-    return (chromeHeight + textHeight).rounded(.up)
+  /// duas linhas, e reservar três deixava um vão antes dos botões.
+  static func height(fitting message: String, lineLimit: Int = 3) -> CGFloat {
+    let text = PanelText.measure(
+      message, fontSize: messageFontSize, lineSpacing: messageLineSpacing,
+      width: Metrics.Panel.width - 2 * Metrics.Panel.padding, limit: lineLimit)
+    return (chromeHeight + text.height).rounded(.up)
   }
 
   var body: some View {
@@ -73,7 +61,7 @@ struct NoticeScreen: View {
         .font(.system(size: Self.messageFontSize))
         .foregroundStyle(Palette.secondaryText)
         .lineSpacing(Self.messageLineSpacing)
-        .lineLimit(Self.messageLineLimit)
+        .lineLimit(content.messageLineLimit)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 15)
 
@@ -191,6 +179,19 @@ extension NoticeScreen.Content {
       primaryTitle: "Escolher outro local", showsClose: false, settingsLinkTitle: nil,
       secondaryTitle: "Agora não")
   }
+
+  /// A organização pelo Claude de uma reunião já fechada falhou (ticket 24). A transcrição está
+  /// salva: **Entendi** deixa como está.
+  static func organizationFailed(message: String) -> Self {
+    NoticeScreen.Content(
+      title: organizationFailedTitle, message: message,
+      primaryTitle: "Tentar de novo", showsClose: false, settingsLinkTitle: nil,
+      secondaryTitle: "Entendi", messageLineLimit: organizationFailedLineLimit)
+  }
+
+  static let organizationFailedTitle = "Reunião não organizada"
+  /// A mensagem traz o título da reunião: com um título comprido, três linhas não bastam.
+  static let organizationFailedLineLimit = 4
 
   /// Um aviso que só precisa ser lido.
   static func notice(title: String, message: String) -> Self {

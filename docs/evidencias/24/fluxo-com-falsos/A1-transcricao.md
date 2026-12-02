@@ -1,15 +1,15 @@
 ---
 timbro: 1
-sessao: 79c5f3fc-7a30-4a8b-9a39-736031320efb
-data: 2026-12-02T17:30:30-03:00
-duracao: "00:00:06"
+sessao: 3c14ff35-7001-442c-ae65-73a38982e4c7
+data: 2026-12-02T18:49:57-03:00
+duracao: "00:00:05"
 origem: Firefox
 falantes: [Você, Participante 1, Bruno Lima, Participante 3]
 revisado: false
 versao: 1
 ---
 
-# Reunião de 02-12-2026 17h30
+# Reunião de 02-12-2026 18h49
 
 ## Transcrição
 
