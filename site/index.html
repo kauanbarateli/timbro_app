@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="pt-BR" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Timbro: transcrição de reuniões no Mac</title>
+<meta name="description" content="Baixe o Timbro, app para macOS 26 que grava a reunião, transcreve no próprio Mac e salva um Markdown, com extensão para o Firefox.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Timbro: transcrição de reuniões no Mac">
+<meta property="og:description" content="Grava o microfone e o áudio da chamada, transcreve no Mac e salva um Markdown em Documentos/Reuniões.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<!-- <link rel="canonical" href="https://[domínio do Timbro]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f4f4f2; --p-ink: #151515; --p-muted: #5c5c58;
+  --p-accent: #151515; --p-accent-ink: #ffffff; --p-action: #151515; --p-action-ink: #ffffff;
+  --p-inv-bg: #151515; --p-inv-surface: #222222; --p-inv-ink: #ffffff; --p-inv-muted: #9d9d9d;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #151515; --p-inv-action: #ffffff; --p-inv-action-ink: #151515;
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-text: "Outfit", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="page.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
+</head>
+<body>
+<!-- tipo: software (app para macOS, site-kind software)
+     deal: hero triptych, nav nav-mega, footer footer-statement (chão claro: sky), close close-word, ritmo dark-band (#organizar),
+           botões pill, marca: o logotipo do próprio Timbro (SVG), paleta e tipo: a marca monocromática do Timbro com Outfit + DM Mono
+     momentos: liquid-type em #declaracao (a frase de privacidade); counter-rolls em #privacidade (os três números da seção)
+     Cada seção é uma tela (layout-v4.md); #instalar-app... as de duas telas levam class="g2". -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="timbro-logo" viewBox="0 0 356 100"><path d="M31 10H67C82 10 92 20 92 35V54C92 68 84 78 71 80L58 92C55.2 94.6 50.5 92.8 50.5 89V81H31C16.2 81 8 71.4 8 57V34C8 19.4 16.6 10 31 10Z" fill="currentColor"/><rect x="31" y="36" width="10" height="22" rx="5" transform="rotate(12 31 36)" fill="var(--bg)"/><rect x="52" y="29" width="10" height="32" rx="5" transform="rotate(12 52 29)" fill="var(--bg)"/><path d="M127.464 77C123.148 77 119.976 76.012 117.948 74.036C115.92 72.008 114.906 68.81 114.906 64.442V25.364H126.606V63.038C126.606 65.066 127.022 66.444 127.854 67.172C128.738 67.9 130.038 68.264 131.754 68.264H137.604V77H127.464ZM108.198 43.928V35.192H137.604V43.928H108.198ZM142.002 77V35.192H153.702V77H142.002ZM141.768 30.044V20.684H153.858V30.044H141.768ZM161.972 77V35.192H172.502L172.892 45.254L171.8 44.786C172.372 42.55 173.23 40.652 174.374 39.092C175.57 37.532 177 36.336 178.664 35.504C180.328 34.672 182.148 34.256 184.124 34.256C187.608 34.256 190.416 35.27 192.548 37.298C194.732 39.326 196.136 42.056 196.76 45.488L195.278 45.566C195.746 43.122 196.552 41.068 197.696 39.404C198.892 37.688 200.348 36.414 202.064 35.582C203.78 34.698 205.704 34.256 207.836 34.256C210.748 34.256 213.244 34.854 215.324 36.05C217.404 37.246 219.016 39.04 220.16 41.432C221.304 43.772 221.876 46.658 221.876 50.09V77H210.176V53.366C210.176 50.09 209.682 47.646 208.694 46.034C207.706 44.37 206.094 43.538 203.858 43.538C202.454 43.538 201.258 43.928 200.27 44.708C199.282 45.488 198.502 46.632 197.93 48.14C197.41 49.596 197.15 51.39 197.15 53.522V77H186.62V53.522C186.62 50.298 186.152 47.828 185.216 46.112C184.28 44.396 182.668 43.538 180.38 43.538C178.976 43.538 177.754 43.928 176.714 44.708C175.726 45.488 174.972 46.632 174.452 48.14C173.932 49.648 173.672 51.442 173.672 53.522V77H161.972ZM253.041 77.936C250.129 77.936 247.581 77.312 245.397 76.064C243.265 74.816 241.601 73.074 240.405 70.838L240.171 77H229.017V21.62H240.717V41.12C241.809 39.196 243.421 37.584 245.553 36.284C247.685 34.932 250.181 34.256 253.041 34.256C256.577 34.256 259.645 35.166 262.245 36.986C264.845 38.754 266.847 41.276 268.251 44.552C269.707 47.828 270.435 51.676 270.435 56.096C270.435 60.516 269.707 64.364 268.251 67.64C266.847 70.916 264.845 73.464 262.245 75.284C259.645 77.052 256.577 77.936 253.041 77.936ZM249.765 68.966C252.365 68.966 254.445 67.848 256.005 65.612C257.617 63.324 258.423 60.152 258.423 56.096C258.423 52.04 257.643 48.894 256.083 46.658C254.523 44.37 252.443 43.226 249.843 43.226C247.919 43.226 246.255 43.746 244.851 44.786C243.499 45.774 242.459 47.23 241.731 49.154C241.055 51.078 240.717 53.392 240.717 56.096C240.717 58.748 241.055 61.036 241.731 62.96C242.459 64.884 243.499 66.366 244.851 67.406C246.255 68.446 247.893 68.966 249.765 68.966ZM275.191 77V35.192H286.267L286.657 47.36L285.799 47.126C286.475 42.914 287.671 39.872 289.387 38C291.103 36.128 293.469 35.192 296.485 35.192H300.307V44.864H296.485C294.301 44.864 292.507 45.15 291.103 45.722C289.699 46.294 288.633 47.204 287.905 48.452C287.229 49.7 286.891 51.39 286.891 53.522V77H275.191ZM321.657 77.936C317.393 77.936 313.675 77.052 310.503 75.284C307.331 73.464 304.861 70.916 303.093 67.64C301.325 64.364 300.441 60.516 300.441 56.096C300.441 51.676 301.325 47.854 303.093 44.63C304.861 41.354 307.331 38.806 310.503 36.986C313.675 35.166 317.393 34.256 321.657 34.256C325.921 34.256 329.639 35.166 332.811 36.986C335.983 38.806 338.453 41.354 340.221 44.63C341.989 47.854 342.873 51.676 342.873 56.096C342.873 60.516 341.989 64.364 340.221 67.64C338.453 70.916 335.983 73.464 332.811 75.284C329.639 77.052 325.921 77.936 321.657 77.936ZM321.657 68.966C324.569 68.966 326.831 67.848 328.443 65.612C330.055 63.324 330.861 60.152 330.861 56.096C330.861 52.04 330.055 48.894 328.443 46.658C326.831 44.37 324.569 43.226 321.657 43.226C318.745 43.226 316.483 44.37 314.871 46.658C313.259 48.894 312.453 52.04 312.453 56.096C312.453 60.152 313.259 63.324 314.871 65.612C316.483 67.848 318.745 68.966 321.657 68.966Z" fill="currentColor"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Ir para o conteúdo</a>
+    <a class="nav__logo" href="#top" aria-label="Timbro, início"><svg class="logo-svg" viewBox="0 0 356 100" aria-hidden="true" focusable="false"><use href="#timbro-logo"/></svg></a>
+    <nav class="nav__links" aria-label="Principal">
+      <div class="nav__item">
+        <a class="nav__link" href="#baixar">Instalar <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Baixar e abrir</p>
+              <a href="#baixar">Downloads<span>O app e a extensão</span></a>
+              <a href="#instalar">Instalar o app<span>Aplicativos e Abrir Mesmo Assim</span></a>
+              <a href="#permissoes">Permissões<span>O que o macOS pede</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">Conectar</p>
+              <a href="#extensao">Firefox e ponte<span>Extensão, Instalar ponte, Testar</span></a>
+              <a href="#claude">Organizar com o Claude<span>Opcional, vem desligado</span></a>
+              <a href="#conector">Conector MCP<span>O Claude lê, só leitura</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#usar">
+              <div class="panel"><img class="frame__img" src="img/p-salvo.webp" alt="Painel do Timbro com a transcrição salva em Documentos/Reuniões" loading="lazy" width="686" height="358"></div>
+              <span class="t-card">Numa reunião</span>
+              <span class="t-small muted">Da origem do áudio ao Markdown.</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#configurar">Configurar</a></div>
+      <div class="nav__item"><a class="nav__link" href="#usar">Usar</a></div>
+      <div class="nav__item"><a class="nav__link" href="#privacidade">Privacidade</a></div>
+      <div class="nav__item"><a class="nav__link" href="#problemas">Problemas</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="downloads/Timbro.zip" data-file="app">Baixar para Mac</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO triptych: o título, um colar que troca de conjunto a cada 2,8 s, o botão -->
+  <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="span-3">
+        <h1 id="hero-h">Transcrição de reuniões no Mac</h1>
+        <p class="hero__lead">O Timbro grava o seu microfone e o áudio da chamada, transcreve no próprio Mac e salva um Markdown em Documentos/Reuniões. Pede macOS 26 e Apple Silicon.</p>
+      </div>
+      <div class="ly-collage span-6 start-4" role="img" aria-label="O painel do Timbro gravando, a janela Revisar falantes, o Markdown salvo e as Configurações do app">
+        <div class="ly-collage__set is-on">
+          <div class="ly-piece" style="left: 4%; top: 6%; width: 92%; height: 55%"><img src="img/revisao.webp" alt="" width="1640" height="1120" style="object-position: 0 0"></div>
+          <div class="ly-piece pc-doc" style="left: 22%; top: 59%; width: 74%; height: 36.7%">
+<pre class="md-doc" aria-hidden="true"><span class="k">---</span>
+<span class="k">origem:</span> Google Meet · Firefox
+<span class="k">falantes:</span> [Marina, Rafael, Participante 2]
+<span class="k">---</span>
+
+<span class="h">## Transcrição</span>
+
+<span class="n">00:00:04 · Marina</span> Bom dia, pessoal. Vamos fechar o cronograma.
+<span class="n">00:00:11 · Rafael</span> A página nova está quase pronta.</pre>
+          </div>
+        </div>
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece" style="left: 4%; top: 6%; width: 70%; height: 34.8%"><img src="img/p-gravando.webp" alt="" width="686" height="388"></div>
+          <div class="ly-piece" style="left: 40%; top: 60%; width: 56%; height: 36%"><img src="img/cfg-arquivos-claro.webp" alt="" width="1280" height="1240"></div>
+        </div>
+        <div class="ly-collage__set" aria-hidden="true">
+          <div class="ly-piece" style="left: 4%; top: 6%; width: 92%; height: 43%"><img src="img/icones.webp" alt="" width="1648" height="878"></div>
+          <div class="ly-piece" style="left: 30%; top: 40%; width: 66%; height: 56%"><img src="img/cfg-instrucoes-claro.webp" alt="" width="1280" height="1240"></div>
+        </div>
+      </div>
+      <div class="span-3 start-10 hero__cta">
+        <a class="btn btn--primary" href="downloads/Timbro.zip" data-file="app">Baixar para Mac</a>
+        <p class="hero-versao" data-v="linha"></p>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- #app · o painel e o arquivo: a janela do app, o painel ao lado do Markdown que ele grava · 1 tela -->
+  <section class="section" id="app" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5"><h2 id="app-h">O painel grava, o Markdown fica no seu Mac</h2></div>
+        <div class="span-6 start-7">
+          <p class="t-lead">Um ícone flutuante abre o painel. Você escolhe a origem do áudio e inicia a gravação. Ao encerrar, o Timbro transcreve no Mac e salva o arquivo.</p>
+        </div>
+      </div>
+      <div class="appwin fill" role="img" aria-label="O painel do Timbro gravando e salvando, ao lado do Markdown da reunião">
+        <div class="appwin__pane">
+          <div class="appwin__side">
+            <img class="shot" src="img/p-gravando.webp" alt="" width="686" height="388" loading="lazy">
+            <img class="shot" src="img/p-salvo.webp" alt="" width="686" height="358" loading="lazy">
+          </div>
+        </div>
+        <div class="appwin__pane">
+          <div class="appwin__chrome" aria-hidden="true"><i></i><i></i><i></i><span>Cronograma do lançamento.md</span></div>
+<pre class="md-doc" aria-hidden="true"><span class="k">---</span>
+<span class="k">timbro:</span> 1
+<span class="k">data:</span> 2026-12-01T14:03:22-03:00
+<span class="k">origem:</span> Google Meet · Firefox
+<span class="k">falantes:</span> [Marina, Rafael, Participante 2]
+<span class="k">---</span>
+
+<span class="h">## Transcrição</span>
+
+<span class="n">00:00:04 · Marina</span> Bom dia, pessoal. Vamos fechar o cronograma.
+
+<span class="n">00:00:11 · Rafael</span> A página nova está quase pronta.
+
+<span class="n">00:00:24 · Participante 2</span> O orçamento ficou em dois mil por semana?</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- #vozes · separar as vozes e sugerir os nomes · split · 1 tela -->
+  <section class="section" id="vozes" aria-labelledby="vozes-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="vozes-h">Vozes do Timbro, com nome</h2>
+          <p>O Timbro separa quem falou na faixa da reunião. Com a extensão no Firefox, ele lê os sinais do Google Meet e sugere o nome de cada voz.</p>
+        </div>
+        <ul class="rows rows--plain">
+          <li><span class="rows__name">Participante N</span><p>Quando não há certeza, o nome fica genérico.</p></li>
+          <li><span class="rows__name">Revisar falantes</span><p>Você confirma, troca ou digita cada nome antes de salvar.</p></li>
+        </ul>
+        <p class="ic-row" style="margin-top: var(--s-5)"><img class="ic ic-40 ic-land" src="assets/icons/google-meet.svg" alt="Google Meet" width="40" height="31"><span class="t-small muted">Por enquanto, só o Meet no Firefox.</span></p>
+      </div>
+      <div class="frame frame--shot frame--split span-6 start-7">
+        <img class="frame__img" src="img/revisao.webp" alt="Janela Revisar falantes: Participante 2 com a sugestão Bernardo Lima e o botão Confirmar" loading="lazy" width="1640" height="1120" style="object-fit: cover; object-position: 100% 0">
+      </div>
+    </div>
+  </section>
+
+  <!-- #baixar · os dois arquivos, com versão, tamanho e SHA-256 lidos de downloads/versao.json · 1 tela -->
+  <section class="section" id="baixar" aria-labelledby="baixar-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="baixar-h">Downloads do Timbro</h2>
+        <p>Dois arquivos: o Timbro para Mac e a extensão para o Firefox. O Chrome ainda não é aceito.</p>
+      </div>
+      <div class="grid">
+        <article class="dl-card span-6" data-dl="app">
+          <header><img src="img/app-icone.webp" alt="" width="64" height="64"><h3>Timbro para Mac</h3></header>
+          <p>Pede macOS 26 ou mais novo, em Mac com Apple Silicon.</p>
+          <div class="dl-shot dl-shot--panel"><img src="img/p-origem.webp" alt="Painel do Timbro: Gravar reunião, com Microfone, Firefox e Iniciar gravação" width="628" height="358" loading="lazy"></div>
+          <dl class="dl-meta" hidden>
+            <dt data-row="versao">Versão</dt><dd data-row="versao" data-v="versao"></dd>
+            <dt data-row="tamanho">Tamanho</dt><dd data-row="tamanho" data-v="tamanho"></dd>
+            <dt data-row="sha">SHA-256</dt><dd data-row="sha" class="hash" data-v="sha"></dd>
+          </dl>
+          <div class="btn-row"><a class="btn btn--primary" href="downloads/Timbro.zip" data-file="app">Baixar para Mac</a></div>
+        </article>
+        <article class="dl-card span-6" data-dl="extensao">
+          <header><img class="ic" src="assets/icons/firefox.svg" alt="Firefox" width="48" height="48"><h3>Extensão para Firefox</h3></header>
+          <p>Lê os sinais do Google Meet para sugerir nomes. O Firefox pergunta se você permite a instalação.</p>
+          <div class="dl-shot"><picture><source media="(prefers-color-scheme: dark)" srcset="img/cfg-integracoes-escuro.webp"><img src="img/cfg-integracoes-claro.webp" alt="Configurações, aba Integrações: a ponte do Firefox" width="1280" height="1240" loading="lazy" style="object-position: 0 38%"></picture></div>
+          <dl class="dl-meta" hidden>
+            <dt data-row="tamanho">Tamanho</dt><dd data-row="tamanho" data-v="tamanho"></dd>
+            <dt data-row="sha">SHA-256</dt><dd data-row="sha" class="hash" data-v="sha"></dd>
+          </dl>
+          <div class="btn-row"><a class="btn btn--secondary" href="downloads/Timbro-Firefox.xpi" data-file="extensao">Baixar a extensão</a></div>
+          <p class="dl-state"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- #instalar · dois passos para o app · 1 tela -->
+  <section class="section" id="instalar" aria-labelledby="instalar-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="instalar-h">Timbro em dois passos</h2>
+        <p>O macOS bloqueia a primeira abertura, porque o app não é notarizado pela Apple.</p>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open card--step span-6">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Timbro na pasta Aplicativos</h3>
+          <p>Descompacte o Timbro.zip e mova o app para a pasta Aplicativos. A ponte do Firefox só instala com o app lá.</p>
+          <div class="panel"><div class="panel-center"><img src="img/app-icone.webp" alt="Ícone do Timbro" width="132" height="132" loading="lazy"></div></div>
+        </article>
+        <article class="card card--row card--open card--step span-6">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>Timbro com Abrir Mesmo Assim</h3>
+          <p>Abra o Timbro uma vez e deixe o aviso aparecer. Depois vá a Ajustes do Sistema e clique em Abrir Mesmo Assim.</p>
+          <div class="panel"><div class="path-chips" role="img" aria-label="Ajustes do Sistema, Privacidade e Segurança, Abrir Mesmo Assim"><span>Ajustes do Sistema</span><b aria-hidden="true">›</b><span>Privacidade e Segurança</span><b aria-hidden="true">›</b><span class="on">Abrir Mesmo Assim</span></div></div>
+        </article>
+      </div>
+      <p class="t-small" style="margin-top: var(--s-5); max-width: 78ch">Prefere o Terminal? Rode <code>xattr -dr com.apple.quarantine /Applications/Timbro.app</code> e abra o app de novo.</p>
+    </div>
+  </section>
+
+  <!-- #permissoes · o que o macOS pede, e quando · split · 1 tela -->
+  <section class="section" id="permissoes" aria-labelledby="permissoes-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="permissoes-h">Permissões do Timbro, uma a uma</h2>
+        </div>
+        <ul class="rows rows--plain">
+          <li><span class="rows__name">Microfone</span><p>A sua voz. Pedida na primeira gravação.</p></li>
+          <li><span class="rows__name">Áudio do sistema</span><p>As outras pessoas, vindas do app escolhido como origem. O macOS pode chamá-la de gravação de tela e áudio do sistema.</p></li>
+          <li><span class="rows__name">Documentos</span><p>Para salvar o Markdown em Documentos/Reuniões, na primeira exportação.</p></li>
+          <li><span class="rows__name">Reconhecimento de fala</span><p>Só se o motor Apple pedir. A transcrição continua no Mac.</p></li>
+        </ul>
+        <p style="margin-top: var(--s-5); max-width: 54ch">O app tem assinatura ad hoc, então o macOS pede tudo de novo a cada versão nova. É esperado.</p>
+      </div>
+      <div class="frame frame--lit frame--split span-6 start-7" style="--ratio: 100%">
+        <div class="stack-shots">
+          <img class="shot" src="img/p-perm-mic.webp" alt="Painel do Timbro: Permitir microfone e áudio, com o atalho Abrir Ajustes do Mac" width="628" height="390" loading="lazy">
+          <img class="shot" src="img/p-perm-audio.webp" alt="Painel do Timbro: Permitir áudio da reunião, com o atalho Abrir Ajustes do Mac" width="628" height="390" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- #extensao · três passos: complemento, Instalar ponte, Testar · 1 tela -->
+  <section class="section" id="extensao" aria-labelledby="extensao-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="extensao-h">Conecte o Firefox ao Timbro</h2>
+        <p>A extensão fala com o app por uma ponte local. O Timbro precisa estar em Aplicativos antes de instalar a ponte.</p>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open card--step span-4">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Extensão do Timbro no Firefox</h3>
+          <p>Baixe o arquivo na página. O Firefox pergunta se você permite instalar o complemento.</p>
+          <div class="panel"><div class="panel-center"><span class="file-chip"><img src="assets/icons/firefox.svg" alt="" width="32" height="32">Timbro-Firefox.xpi</span></div></div>
+        </article>
+        <article class="card card--row card--open card--step span-4">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>Instalar ponte no Timbro</h3>
+          <p>No Timbro, abra Configurações, aba Integrações, bloco Extensão do navegador.</p>
+          <div class="panel"><picture class="frame__img-wrap"><source media="(prefers-color-scheme: dark)" srcset="img/cfg-integracoes-escuro.webp"><img class="frame__img" src="img/cfg-integracoes-claro.webp" alt="Configurações, aba Integrações: Instalar ponte, Testar e Remover" width="1280" height="1240" loading="lazy" style="object-position: 0 100%"></picture></div>
+        </article>
+        <article class="card card--row card--open card--step span-4">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3>Testar a ponte do Timbro</h3>
+          <p>O teste confere o manifesto, o executável e o socket do app.</p>
+          <div class="panel"><ul class="status-rows"><li><span class="lbl">Ponte</span><span class="val">Instalada</span></li><li><span class="lbl">Extensão</span><span class="val">Conectada · Firefox</span></li><li><span class="lbl">Vínculo</span><span class="val">Meet vinculado · Firefox</span></li></ul></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- #configurar · tabs-tour: as cinco abas de Configurações · 1 tela -->
+  <section class="section" id="configurar" aria-labelledby="configurar-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="configurar-h">Configurações do Timbro</h2>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Abas de Configurações">
+          <button class="tab" role="tab" type="button" aria-selected="true" aria-controls="tab-geral screen-geral" id="t-geral">Geral</button>
+          <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-aparencia screen-aparencia" id="t-aparencia">Aparência</button>
+          <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-arquivos screen-arquivos" id="t-arquivos">Arquivos</button>
+          <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-integracoes screen-integracoes" id="t-integracoes">Integrações</button>
+          <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-instrucoes screen-instrucoes" id="t-instrucoes">Instruções</button>
+        </div>
+        <div class="tabpanels" style="margin-top: var(--s-6); min-height: 168px">
+          <div role="tabpanel" id="tab-geral" aria-labelledby="t-geral"><p class="t-lead">Abrir ao iniciar sessão deixa o Timbro na tela quando a reunião começa. Vem ligado na primeira abertura do app em Aplicativos. O Tema segue o macOS, claro ou escuro.</p></div>
+          <div role="tabpanel" id="tab-aparencia" aria-labelledby="t-aparencia" hidden><p class="t-lead">Escolha o formato do ícone flutuante: Redondo, Pílula, Quadrado, Orbe ou Timbro. Simular gravação mostra como ele fica gravando, e Reduzir Movimento do macOS é respeitado.</p></div>
+          <div role="tabpanel" id="tab-arquivos" aria-labelledby="t-arquivos" hidden><p class="t-lead">Escolha a Pasta dos arquivos, que começa em Documentos/Reuniões. Manter áudio vem desligado: o áudio é apagado ao salvar. Organizar com o Claude também vem desligado.</p></div>
+          <div role="tabpanel" id="tab-integracoes" aria-labelledby="t-integracoes" hidden><p class="t-lead">Instalar ponte, Testar e Remover cuidam da ponte do Firefox. O mesmo lugar instala e remove o conector do Claude Desktop e do Claude Code.</p></div>
+          <div role="tabpanel" id="tab-instrucoes" aria-labelledby="t-instrucoes" hidden><p class="t-lead">Defina o Idioma, Seu nome e os nomes e termos preferidos, e ligue o Horário em cada fala. Aqui também fica o motor: Apple, que já vem no Mac, ou Parakeet v3, com Baixar (469 MB) uma vez.</p></div>
+        </div>
+      </div>
+      <div class="frame frame--shot frame--split span-6 start-7" style="--ratio: 100%">
+        <picture id="screen-geral"><source media="(prefers-color-scheme: dark)" srcset="img/cfg-geral-escuro.webp"><img src="img/cfg-geral-claro.webp" alt="Configurações, aba Geral: Abrir ao iniciar sessão e Tema" width="1280" height="1240"></picture>
+        <picture id="screen-aparencia" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-aparencia-escuro.webp"><img src="img/cfg-aparencia-claro.webp" alt="Configurações, aba Aparência: formatos do ícone flutuante" width="1280" height="1240" loading="lazy"></picture>
+        <picture id="screen-arquivos" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-arquivos-escuro.webp"><img src="img/cfg-arquivos-claro.webp" alt="Configurações, aba Arquivos: Pasta dos arquivos, Organizar com o Claude e Manter áudio" width="1280" height="1240" loading="lazy"></picture>
+        <picture id="screen-integracoes" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-integracoes-escuro.webp"><img src="img/cfg-integracoes-claro.webp" alt="Configurações, aba Integrações: a ponte do Firefox e o conector do Claude" width="1280" height="1240" loading="lazy"></picture>
+        <picture id="screen-instrucoes" hidden><source media="(prefers-color-scheme: dark)" srcset="img/motor-escuro.webp"><img src="img/motor-claro.webp" alt="Configurações, aba Instruções: o motor de transcrição, Apple ou Parakeet v3" width="1280" height="1500" loading="lazy"></picture>
+      </div>
+    </div>
+  </section>
+
+  <!-- #usar · uma reunião, do começo ao Markdown · split · 1 tela -->
+  <section class="section" id="usar" aria-labelledby="usar-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="usar-h">Timbro numa reunião, até o Markdown</h2>
+        </div>
+        <ol class="rows rows--plain">
+          <li><span class="rows__name">1. Escolha a origem do áudio</span><p>No painel, deixe o Microfone e escolha o app da chamada, em geral o Firefox.</p></li>
+          <li><span class="rows__name">2. Abra o Meet no Firefox</span><p>A extensão vincula a aba sozinha. Sem ela, o Timbro grava do mesmo jeito.</p></li>
+          <li><span class="rows__name">3. Avise os participantes</span><p>Diga que a reunião está sendo gravada. O ícone e o macOS também mostram.</p></li>
+          <li><span class="rows__name">4. Inicie e encerre</span><p>Iniciar gravação começa. Encerrar gravação transcreve e salva o arquivo.</p></li>
+          <li><span class="rows__name">5. Revise os falantes</span><p>Confirme os nomes em Revisar falantes e clique em Salvar revisão.</p></li>
+        </ol>
+      </div>
+      <div class="frame frame--lit frame--split span-6 start-7" style="--ratio: 100%">
+        <div class="stack-shots">
+          <img class="shot" src="img/p-origem.webp" alt="Painel do Timbro: Gravar reunião, com Microfone, Firefox e Iniciar gravação" width="628" height="358" loading="lazy">
+          <img class="shot" src="img/p-gravando.webp" alt="Painel do Timbro gravando: microfone e áudio da reunião ativos, com Encerrar gravação" width="686" height="388" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- #declaracao · liquid-type: a frase de privacidade, em tipo grande · 1 tela -->
+  <section class="section" id="declaracao" aria-labelledby="declaracao-h">
+    <div class="wrap">
+      <div data-moment="liquid-type">
+        <h2 id="declaracao-h" class="statement-big mo-lt__type">O áudio não sai do seu Mac.</h2>
+      </div>
+      <p class="statement-lead">A gravação, a transcrição e a separação das vozes acontecem aqui. Só o texto pode sair, e só se você ligar a organização.</p>
+      <div class="frame frame--shot frame--band fill" style="--band: 300; margin-top: var(--s-7)">
+        <picture><source media="(prefers-color-scheme: dark)" srcset="img/cfg-geral-escuro.webp"><img src="img/cfg-geral-claro.webp" alt="Configurações, aba Geral: Abrir ao iniciar sessão e Tema" width="1280" height="1240" loading="lazy" style="object-position: 0 0"></picture>
+      </div>
+    </div>
+  </section>
+
+  <!-- #claude · dark-band: Organizar com o Claude, com o aviso do que sai do Mac · 1 tela -->
+  <section class="section ground-inverse" id="claude" aria-labelledby="claude-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5 band-copy">
+        <div class="section-head" style="margin-bottom: 0">
+          <h2 id="claude-h">Organização do Claude no Timbro</h2>
+        </div>
+        <p class="t-lead">Usa o Claude Code que já está no seu Mac, com o login da sua conta. Depois de salvar, o arquivo vira resumo, decisões, tarefas, tópicos e falas limpas.</p>
+        <div class="notice">
+          <strong>O que sai do Mac</strong>
+          <p>Vem desligada. Ligada, o texto da reunião vai à Anthropic pelo Claude Code e conta no seu plano. O áudio não sai. Ligue em Configurações, aba Arquivos, Organizar com o Claude.</p>
+        </div>
+        <p class="ic-row"><img class="ic ic-40" src="assets/icons/claude.svg" alt="Claude" width="40" height="40"><span class="t-small muted">Precisa do Claude Code instalado e com login.</span></p>
+      </div>
+      <div class="appwin appwin--doc span-6 start-7" role="img" aria-label="O Markdown de uma reunião inventada, organizado: resumo, decisões e tarefas com responsável">
+        <div class="appwin__pane">
+          <div class="appwin__chrome" aria-hidden="true"><i></i><i></i><i></i><span>Cronograma do lançamento.md · organizado</span></div>
+<pre class="md-doc" aria-hidden="true"><span class="k">organizado:</span> true
+
+<span class="h">## Resumo</span>
+
+- A página nova está quase pronta; falta o formulário de contato.
+- O orçamento de anúncios fica em dois mil reais por semana.
+- O lançamento foi confirmado para 15 de dezembro.
+
+<span class="h">## Decisões</span>
+
+- Manter o orçamento de anúncios, sem aumentar antes do lançamento.
+- Data do lançamento: 15 de dezembro.
+
+<span class="h">## Tarefas</span>
+
+- [ ] <span class="n">Rafael</span>: terminar o formulário de contato (prazo: sexta)
+- [ ] <span class="n">Participante 2</span>: enviar a planilha (prazo: amanhã de manhã)
+- [ ] <span class="n">Marina</span>: revisar os textos do formulário (prazo: quinta)</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- #conector · o conector MCP para o Claude Desktop e o Claude Code · 1 tela -->
+  <section class="section" id="conector" aria-labelledby="conector-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5"><h2 id="conector-h">Conector para o Claude Desktop e o Claude Code</h2></div>
+        <div class="span-6 start-7">
+          <p class="t-lead">O Claude lista, lê e busca as reuniões da pasta de destino, só em leitura. O texto de uma reunião só vai ao Claude quando você pede algo lá. Instale e remova em Configurações, aba Integrações.</p>
+        </div>
+      </div>
+      <div class="frame frame--shot frame--band fill" style="--band: 440; margin-top: var(--s-7)">
+        <picture><source media="(prefers-color-scheme: dark)" srcset="img/conector-escuro.webp"><img src="img/conector-claro.webp" alt="Configurações, aba Integrações: o conector do Claude, com Instalar no Claude Desktop, Instalar no Claude Code e Remover" width="1280" height="2000" loading="lazy" style="object-position: 0 41%"></picture>
+      </div>
+    </div>
+  </section>
+
+  <!-- #privacidade · o que fica, quanto tempo e o que só sai com a organização · counter-rolls · 1 tela -->
+  <section class="section" id="privacidade" aria-labelledby="privacidade-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <div class="section-head"><h2 id="privacidade-h">Privacidade do Timbro</h2></div>
+          <ul class="rows rows--plain">
+            <li><span class="rows__name">No seu Mac</span><p>Gravação, transcrição, vozes e Markdown. Nomes, textos e caminhos entram no log só como dados privados.</p></li>
+            <li><span class="rows__name">Retenção do áudio</span><p>O áudio é apagado quando você salva ou dispensa a revisão. Com Manter áudio ligado, fica na pasta da sessão.</p></li>
+            <li><span class="rows__name">O que pode sair</span><p>Com a organização ligada, o texto vai à Anthropic. Nunca o áudio. Os modelos só baixam quando você pede.</p></li>
+          </ul>
+        </div>
+        <div class="frame frame--shot span-6 start-7" style="--ratio: 68%">
+          <picture><source media="(prefers-color-scheme: dark)" srcset="img/cfg-arquivos-escuro.webp"><img src="img/cfg-arquivos-claro.webp" alt="Configurações, aba Arquivos: Organizar com o Claude e Manter áudio, os dois desligados por padrão" width="1280" height="1240" loading="lazy" style="object-position: 0 38%"></picture>
+        </div>
+      </div>
+      <div class="grid figs" data-moment="counter-rolls">
+        <div class="stat span-4"><p class="t-stat">7 dias</p><p class="t-small muted">no máximo, para sessões interrompidas ou com revisão em aberto</p></div>
+        <div class="stat span-4"><p class="t-stat">21 MB</p><p class="t-small muted">do modelo que separa as vozes, baixado uma vez</p></div>
+        <div class="stat span-4"><p class="t-stat">469 MB</p><p class="t-small muted">do Parakeet, baixado só se você escolher esse motor</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- #desinstalar · remover a ponte e o conector antes, depois o app · split · 1 tela -->
+  <section class="section" id="desinstalar" aria-labelledby="desinstalar-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="desinstalar-h">Desinstalar o Timbro</h2>
+        </div>
+        <ol class="rows rows--plain">
+          <li><span class="rows__name">1. Remova a ponte e o conector</span><p>Em Integrações, clique em Remover em cada bloco.</p></li>
+          <li><span class="rows__name">2. Mova o app para a Lixeira</span><p>Feche o Timbro e tire-o de Aplicativos. Os arquivos Markdown ficam na sua pasta.</p></li>
+          <li><span class="rows__name">3. Remova o complemento</span><p>No Firefox, abra Complementos e remova o Timbro.</p></li>
+        </ol>
+      </div>
+      <div class="frame frame--shot span-6 start-7" style="--ratio: 90%">
+        <picture><source media="(prefers-color-scheme: dark)" srcset="img/cfg-integracoes-escuro.webp"><img src="img/cfg-integracoes-claro.webp" alt="Configurações, aba Integrações: o botão Remover da ponte" width="1280" height="1240" loading="lazy" style="object-position: 0 100%"></picture>
+      </div>
+    </div>
+  </section>
+
+  <!-- #problemas · lista recolhível · 1 tela -->
+  <section class="section" id="problemas" aria-labelledby="problemas-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5">
+        <div class="section-head">
+          <h2 id="problemas-h">Problemas do Timbro</h2>
+          <p>Seis situações que aparecem depois da instalação.</p>
+        </div>
+        <img class="shot problemas-shot" src="img/p-falha.webp" alt="Painel do Timbro: Não foi possível gravar, com o motivo e o botão Fechar" width="634" height="380" loading="lazy">
+      </div>
+      <div class="problems span-6 start-7">
+        <details>
+          <summary>A ponte não conecta<span class="pm" aria-hidden="true"></span></summary>
+          <div><p>Confirme que o Timbro está em Aplicativos. Em Configurações, aba Integrações, clique em Testar e leia o que falhou, depois use Instalar ponte de novo.</p><p>Instalar ponte recusa trocar um manifesto que não é do Timbro.</p></div>
+        </details>
+        <details>
+          <summary>O macOS pede as permissões de novo<span class="pm" aria-hidden="true"></span></summary>
+          <div><p>Depois de cada versão nova, sim: a assinatura ad hoc muda e o macOS esquece o que você permitiu. Conceda de novo. O painel oferece Abrir Ajustes do Mac.</p></div>
+        </details>
+        <details>
+          <summary>O Firefox recusa o complemento<span class="pm" aria-hidden="true"></span></summary>
+          <div><p>Instale pelo botão Baixar a extensão desta página, não por um arquivo copiado. A extensão pede Firefox 140 ou mais novo. Se o botão diz Extensão em breve, o arquivo assinado ainda não foi publicado.</p></div>
+        </details>
+        <details>
+          <summary>O download do Parakeet falha<span class="pm" aria-hidden="true"></span></summary>
+          <div><p>Confira a conexão e clique em Baixar (469 MB) de novo. Enquanto isso, o motor Apple segue em uso. Se o modelo sumir do disco, o app volta à Apple e avisa no painel.</p></div>
+        </details>
+        <details>
+          <summary>O app não abre na primeira vez<span class="pm" aria-hidden="true"></span></summary>
+          <div><p>Use Abrir Mesmo Assim em Ajustes do Sistema, Privacidade e Segurança. Se o botão não aparecer, tente abrir o Timbro de novo e volte a essa tela. A alternativa é o comando xattr da seção de instalação.</p></div>
+        </details>
+        <details>
+          <summary>A organização com o Claude falha<span class="pm" aria-hidden="true"></span></summary>
+          <div><p>O Claude Code pode estar sem login, o limite do plano pode ter acabado ou o tempo pode ter esgotado. O arquivo da transcrição continua intacto, e o painel diz o motivo.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Baixe o Timbro para a próxima reunião</h2><p class="t-lead">Para Mac com macOS 26 e Apple Silicon.</p></div>
+        <a class="btn btn--primary" href="downloads/Timbro.zip" data-file="app">Baixar para Mac</a>
+      </div>
+      <p class="close__word" aria-hidden="true">Timbro</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top" aria-label="Timbro, início"><svg class="logo-svg" viewBox="0 0 356 100" aria-hidden="true" focusable="false"><use href="#timbro-logo"/></svg></a>
+          <p class="footer__lede">Transcrição de reuniões no Mac.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Instalar</h3><ul><li><a href="#baixar">Downloads</a></li><li><a href="#instalar">App</a></li><li><a href="#permissoes">Permissões</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Usar</h3><ul><li><a href="#extensao">Firefox</a></li><li><a href="#configurar">Configurar</a></li><li><a href="#usar">Reunião</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Opcionais</h3><ul><li><a href="#claude">Claude</a></li><li><a href="#conector">Conector</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Ajuda</h3><ul><li><a href="#privacidade">Privacidade</a></li><li><a href="#desinstalar">Desinstalar</a></li><li><a href="#problemas">Problemas</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Timbro</span>
+        <span class="t-small muted">Firefox e Claude são marcas dos seus donos.</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="versao.js"></script>
+</body>
+</html>
