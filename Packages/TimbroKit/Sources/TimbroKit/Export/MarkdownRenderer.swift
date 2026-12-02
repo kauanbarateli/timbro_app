@@ -11,7 +11,10 @@ public enum MarkdownRenderer {
     lines.append("data: \(isoDate(document.startedAt, timeZone: timeZone))")
     lines.append("duracao: \"\(ElapsedFormat.hoursMinutesSeconds(document.duration))\"")
     lines.append("origem: \(FrontMatterScalar.render(document.sourceLabel))")
-    let names = document.speakers.map { FrontMatterScalar.render($0.displayName) }
+    // Dois grupos com o mesmo nome (a mesma pessoa em duas vozes, ou homônimos) entram uma vez.
+    var seen: Set<String> = []
+    let names = document.speakers.map(\.displayName).filter { seen.insert($0).inserted }
+      .map(FrontMatterScalar.render)
     lines.append("falantes: [\(names.joined(separator: ", "))]")
     lines.append("revisado: \(document.reviewed)")
     lines.append("versao: \(document.version)")

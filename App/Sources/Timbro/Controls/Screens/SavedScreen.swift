@@ -6,6 +6,8 @@ struct SavedScreen: View {
   let folder: String
   /// Por que as vozes não foram separadas, quando não foram (ticket 09).
   var note: String?
+  /// Há falante por conferir: **Revisar falantes** vira o botão principal (ticket 10).
+  var canReview = false
   let actions: ControlsActions
 
   var body: some View {
@@ -50,10 +52,22 @@ struct SavedScreen: View {
       Spacer(minLength: 0)
 
       HStack(spacing: PanelStyle.roomy.buttonSpacing) {
-        Button(action: actions.revealDestination) {
-          Text("Ver destino")
+        if canReview {
+          Button(action: actions.reviewSpeakers) {
+            Text("Revisar falantes")
+          }
+          .buttonStyle(PrimaryButtonStyle())
+
+          Button(action: actions.revealDestination) {
+            Text("Ver destino")
+          }
+          .buttonStyle(SecondaryButtonStyle())
+        } else {
+          Button(action: actions.revealDestination) {
+            Text("Ver destino")
+          }
+          .buttonStyle(PrimaryButtonStyle())
         }
-        .buttonStyle(PrimaryButtonStyle())
 
         Button(action: actions.dismiss) {
           Image(systemName: "xmark")

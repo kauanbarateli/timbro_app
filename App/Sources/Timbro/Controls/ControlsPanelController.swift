@@ -184,9 +184,12 @@ extension NSRect {
 #if DEBUG
   extension ControlsPanelController {
     var debugInfo: [String: Any] {
-      panel.debugInfo.merging([
+      var canReview = false
+      if case .saved(_, _, _, let value) = presentation.screen { canReview = value }
+      return panel.debugInfo.merging([
         "isOpen": isOpen, "screen": "\(presentation.screen.kind)",
         "contentSize": NSStringFromSize(presentation.screen.size),
+        "canReview": canReview,
       ]) { $1 }
     }
   }

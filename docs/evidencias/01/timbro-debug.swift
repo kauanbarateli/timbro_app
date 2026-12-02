@@ -9,6 +9,9 @@
 //   swift timbro-debug.swift session diarization-one-voice|diarization-two-voices|set-name:<nome>       # chamada individual (ticket 09)
 //   swift timbro-debug.swift session recover|discard|acknowledge-notice|export-to:<pasta>              # painéis de recuperação, de pasta indisponível e do aviso (ticket 08)
 //   swift timbro-debug.swift session destination-gone|destination-back                                 # a pasta de destino some e volta (ticket 08)
+//   swift timbro-debug.swift session review|review-next|review-previous|review-confirm|review-play|review-save   # janela de revisão (ticket 10)
+//   swift timbro-debug.swift session review-name:<nome>|review-select:<id>|review-move-first:<id>               # idem
+//   swift timbro-debug.swift session review-leave|review-leave-confirm|review-leave-cancel                      # idem
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())

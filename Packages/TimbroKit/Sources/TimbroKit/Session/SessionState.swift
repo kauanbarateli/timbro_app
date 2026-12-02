@@ -81,8 +81,7 @@ public enum ExportFailure: Equatable, Sendable {
   }
 }
 
-/// Os estados do ciclo da sessão (especificação, seção 5). A revisão (`reviewing`) entra no
-/// ticket 10.
+/// Os estados do ciclo da sessão (especificação, seção 5).
 public enum SessionState: Equatable, Sendable {
   case ready
   case needsPermission(missing: Set<Permission>)
@@ -93,9 +92,13 @@ public enum SessionState: Equatable, Sendable {
   /// Gravação pausada. `elapsed` é o tempo gravado até a pausa, em segundos.
   case paused(elapsed: TimeInterval)
   case processing(step: ProcessingStep, progress: Double)
+  /// `needsReview`: há grupo sem nome confirmado ou fala em dúvida, e o painel oferece **Revisar
+  /// falantes**.
   case saved(file: URL, version: Int, needsReview: Bool)
   /// O texto está pronto e guardado, mas a pasta de destino não serve. **Escolher outro local**.
   case exportPending(reason: ExportFailure)
+  /// A janela de revisão de falantes está aberta (ticket 10). O painel fica fechado.
+  case reviewing
   case failed(reason: SessionFailure, recoverable: Bool)
   /// Ao abrir o app havia uma gravação que parou no meio: **Processar o que foi gravado** ou
   /// **Descartar**. `Session.recovery` diz do que se trata.
@@ -111,6 +114,7 @@ public enum SessionState: Equatable, Sendable {
     case .processing: "processing"
     case .saved: "saved"
     case .exportPending: "exportPending"
+    case .reviewing: "reviewing"
     case .failed: "failed"
     case .interrupted: "interrupted"
     }

@@ -32,6 +32,8 @@ struct ControlsActions {
   /// Fecha a tela de resultado e volta aos controles.
   var dismiss: Action = {}
   var revealDestination: Action = {}
+  /// **Revisar falantes**: abre a janela de revisão (ticket 10).
+  var reviewSpeakers: Action = {}
   /// Os Ajustes do Timbro (ticket 18).
   var openSettings: Action = {}
   /// Os Ajustes do Mac, no painel de Privacidade da permissão que falta.
@@ -57,8 +59,9 @@ struct PanelScreenView: View {
         PausedScreen(elapsed: elapsed, reason: reason, actions: actions)
       case .preparing(let step, let progress):
         PreparingScreen(step: step, progress: progress)
-      case .saved(let fileName, let folder, let note):
-        SavedScreen(fileName: fileName, folder: folder, note: note, actions: actions)
+      case .saved(let fileName, let folder, let note, let canReview):
+        SavedScreen(
+          fileName: fileName, folder: folder, note: note, canReview: canReview, actions: actions)
       case .permission(let missing):
         NoticeScreen(
           content: .permission(missing: missing), height: screen.size.height,

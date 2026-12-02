@@ -8,6 +8,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var recording: RecordingController!
   private var meetingAudio: MeetingAudioChoice!
   private var bridge: BridgeController!
+  /// A janela **Revisar falantes**, enquanto a sessão está em revisão (ticket 10).
+  private var reviewWindow: ReviewWindowController?
+  private var clipPlayer: (any ReviewAudioPlayer)?
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let microphone = MicrophoneChoice()
@@ -32,6 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           self?.recording.revealDestination()
           self?.controlsController.close()
         },
+        reviewSpeakers: { [weak self] in self?.openReview() },
         openSettings: actions.openSettings,
         openPrivacy: { [recording] in recording?.openPrivacy($0) }
       ),
@@ -163,11 +167,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     controlsController.close()
   }
 
+  // MARK: Revisão de falantes
+
+  /// **Revisar falantes**: a sessão passa a `reviewing` e a janela de revisão abre. Salvar grava a
+  /// próxima versão do arquivo; sair mantém o arquivo como está. Nos dois casos a janela fecha e o
+  /// painel mostra o resultado.
+  private func openReview() {
+    guard reviewWindow == nil, let context = recording.session.beginReview() else { return }
+    controlsController.close()
+    let player = makeClipPlayer()
+    clipPlayer = player
+    let model = ReviewModel(
+      context: context, player: player,
+      onSave: { [weak self] draft in
+        self?.closeReviewWindow()
+        self?.recording.session.saveReview(draft)
+      },
+      onLeave: { [weak self] in
+        self?.closeReviewWindow()
+        self?.recording.session.leaveReview()
+      })
+    let controller = ReviewWindowController(model: model)
+    reviewWindow = controller
+    controller.show()
+  }
+
+  private func closeReviewWindow() {
+    guard let controller = reviewWindow else { return }
+    reviewWindow = nil
+    clipPlayer = nil
+    controller.close()
+    // O botão que chamou isto ainda está na pilha: a janela só é solta no próximo ciclo.
+    Task { @MainActor in withExtendedLifetime(controller) {} }
+  }
+
+  private func makeClipPlayer() -> any ReviewAudioPlayer {
+    #if DEBUG
+      // O modo falso grava tons: tocar o trecho de verdade só faria barulho.
+      if DebugFakes.isEnabled { return SilentClipPlayer() }
+    #endif
+    return ClipPlayer()
+  }
+
   // MARK: Sessão
 
   /// Leva cada mudança de estado da sessão à interface: tela do painel, ícone e barra de menus.
   private func sessionDidChange(_ state: SessionState) {
     let screen = refreshScreen()
+    // A revisão tem janela própria: o painel sai da frente.
+    if state.kind == "reviewing" { controlsController.close() }
     // O nome da outra pessoa vale para uma gravação só.
     if state.kind == "ready" { VoiceSeparation.shared.otherPersonName = "" }
     iconController.setRecording(state.kind == "recording")
@@ -229,6 +277,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       case _ where action.hasPrefix("export-to:"):
         // **Escolher outro local**, sem o seletor de pastas do macOS.
         recording.export(to: URL(fileURLWithPath: String(action.dropFirst("export-to:".count))))
+      // A janela de revisão (ticket 10): cada ação chama o método que a tecla correspondente
+      // chama em `ReviewModel`, para percorrer a revisão sem teclado nem acessibilidade.
+      case "review": openReview()
+      case "review-next": reviewWindow?.model.selectNext()
+      case "review-previous": reviewWindow?.model.selectPrevious()
+      case "review-confirm": reviewWindow?.model.confirmSelected()
+      case "review-play": reviewWindow?.model.togglePlayback()
+      case "review-save": reviewWindow?.model.save()
+      case "review-leave": reviewWindow?.model.requestLeave()
+      case "review-leave-confirm": reviewWindow?.model.confirmLeave()
+      case "review-leave-cancel": reviewWindow?.model.cancelLeave()
+      case _ where action.hasPrefix("review-name:"):
+        reviewWindow?.model.nameDraft = String(action.dropFirst("review-name:".count))
+      case _ where action.hasPrefix("review-select:"):
+        reviewWindow?.model.select(SpeakerID(String(action.dropFirst("review-select:".count))))
+      case _ where action.hasPrefix("review-move-first:"):
+        // Move a primeira fala do grupo escolhido para o falante indicado.
+        if let model = reviewWindow?.model, let first = model.selectedUtterances.first {
+          model.move(first.id, to: SpeakerID(String(action.dropFirst("review-move-first:".count))))
+        }
       default:
         if !DebugFakes.apply(scenarioAction: action) {
           Log.ui.error("Ação de depuração desconhecida")
@@ -275,8 +343,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       return []
     }
 
+    /// A janela de revisão e o modelo dela: o que a pessoa veria e o que as teclas fizeram.
+    private func reviewDebugInfo() -> [String: Any] {
+      guard let controller = reviewWindow else { return ["open": false] }
+      let model = controller.model
+      var info: [String: Any] = [
+        "open": controller.isOpen,
+        "windowTitle": controller.window?.title ?? "",
+        "isKey": controller.window?.isKeyWindow ?? false,
+        "frame": controller.window.map { NSStringFromRect($0.frame) } ?? "",
+        "selectedGroup": model.selectedGroup?.displayName ?? "",
+        "selectedGroupID": model.selectedGroupID?.rawValue ?? "",
+        "nameDraft": model.nameDraft,
+        "nameOptions": model.nameOptions,
+        "hasChanges": model.hasChanges,
+        "isPlaying": model.isPlaying,
+        "canPlay": model.canPlay,
+        "playbackError": model.playbackError ?? "",
+        "announcement": model.announcement ?? "",
+        "isConfirmingLeave": model.isConfirmingLeave,
+        "groups": model.groups.map { group in
+          [
+            "id": group.id.rawValue, "displayName": group.displayName,
+            "utterances": group.utteranceCount, "flagged": group.flaggedCount,
+            "confirmed": group.isConfirmed, "label": group.accessibilityLabel,
+          ] as [String: Any]
+        },
+      ]
+      if let player = clipPlayer as? SilentClipPlayer {
+        info["clips"] = player.clips.map { "\($0.start)–\($0.end)" }
+      }
+      return info
+    }
+
+    private func savedVersion() -> Int {
+      if case .saved(_, let version, _) = recording.session.state { return version }
+      return 0
+    }
+
     private func debugState() -> [String: Any] {
       [
+        "review": reviewDebugInfo(),
         "activationPolicy": NSApp.activationPolicy() == .regular ? "regular" : "outro",
         "appIsActive": NSApp.isActive,
         "icon": iconController.debugInfo,
@@ -296,6 +403,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           "exportPending": exportPendingInfo(),
           "retentionNotice": recording.session.retentionNotice ?? "",
           "sessionFolders": sessionFolderNames(),
+          "savedVersion": savedVersion(),
           "usingFakes": DebugFakes.isEnabled,
           "missingPermissions": missingPermissions(),
           "meetingAudio": [

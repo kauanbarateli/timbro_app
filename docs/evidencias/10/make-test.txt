@@ -1,0 +1,1217 @@
+swift test --package-path Packages/TimbroKit
+Building for debugging...
+[10 / 32] TimbroKit_TimbroKitTests
+[14 / 33] MachTaskSelfWrapper
+[15 / 33] FastClusterWrapper
+[16 / 33] FluidAudio
+[27 / 50] FluidAudio
+[29 / 50] FluidAudio
+[30 / 50] FluidAudio
+[31 / 50] FluidAudio
+[33 / 50] FluidAudio
+[39 / 56] FluidAudio
+[42 / 67] TimbroKit
+[43 / 67] TimbroKit
+[44 / 67] TimbroKit
+[46 / 66] TimbroKit
+[51 / 66] TimbroKit
+[53 / 67] TimbroKit
+[54 / 67] TimbroKit
+[55 / 67] TimbroKit
+[56 / 67] FluidAudio
+[59 / 67] TimbroKit
+[64 / 75] TimbroKitTests-product
+[75 / 86] TimbroKitTests-product
+[80 / 86] TimbroKitTests-product
+<repo>/Packages/TimbroKit/Tests/TimbroKitTests/MeetingAudioTests.swift:137:9: [1;33mwarning: [1;39mvariable 'list' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m135 |[0;0m   private func mix(_ buffers: [(channels: UInt32, samples: [Float])]) -> [Float] {
+[0;36m136 |[0;0m     // O mínimo de um buffer; `count` diz quantos valem.
+[0;36m137 |[0;0m     var list = AudioBufferList.allocate(maximumBuffers: max(1, buffers.count))
+    [0;36m|[0;0m         `- [1;33mwarning: [1;39mvariable 'list' was never mutated; consider changing to 'let' constant[0;0m [#]8;;https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated\VariableNeverMutated]8;;\]
+[0;36m138 |[0;0m     list.count = buffers.count
+[0;36m139 |[0;0m     var storage: [UnsafeMutablePointer<Float>] = []
+
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+[82 / 86] TimbroKitTests-product
+Build complete! (12,79 seg)
+Test Suite 'All tests' started at 2026-12-02 03:01:08.972.
+Test Suite 'All tests' passed at 2026-12-02 03:01:08.973.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Posicionador de faixas" started.
+◇ Suite "Documento: microfone e faixa remota" started.
+◇ Suite "Gravador de faixa: pausa" started.
+◇ Suite "Markdown da sessão" started.
+◇ Suite "Gravador de faixa" started.
+◇ Suite "Nível do áudio" started.
+◇ Suite "Ponte timbro-bridge" started.
+◇ Suite "Mistura de canais" started.
+◇ Suite "Exportação do Markdown" started.
+◇ Suite "Título da sessão" started.
+◇ Suite "Modelo de separação de vozes: pasta e download explícito" started.
+◇ Suite "Posição do painel de controles" started.
+◇ Suite "Persistência da posição do ícone" started.
+◇ Suite "Vínculo · sessão, pausa e conexões" started.
+◇ Suite "Resumo do painel Pausado" started.
+◇ Suite "Nome de exibição" started.
+◇ Suite "Revisão: autocompletar nomes" started.
+◇ Suite "Sessão: separação das vozes da faixa remota" started.
+◇ Suite "Sessão: do microfone ao Markdown" started.
+◇ Suite "Revisão: grupos da janela" started.
+◇ Suite "Nome da pasta no painel" started.
+◇ Suite "Vínculo · cenários das regras de validação" started.
+◇ Suite "Faixa em CAF" started.
+◇ Suite "Progresso da transcrição" started.
+◇ Suite "Contrato v1 da ponte" started.
+◇ Suite "Enquadramento da ponte" started.
+◇ Suite "Sessão: duas fontes, do microfone e do áudio da reunião ao Markdown" started.
+➜ Suite "Diarização com o modelo real (opcional)" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+◇ Suite "Valores do front matter" started.
+◇ Suite "Vínculo · gancho da Session" started.
+◇ Suite "Formato do tempo" started.
+◇ Suite "Dispositivos de microfone" started.
+◇ Suite "Apps com áudio no Mac" started.
+◇ Suite "Janela de revisão: teclado e estado" started.
+◇ Suite "Montagem: grupos de voz na faixa remota" started.
+◇ Suite "Ponte · cliente de Native Messaging contra o app" started.
+◇ Suite "Posição do ícone flutuante" started.
+◇ Suite "Sinais · do Vínculo ao sinais.jsonl" started.
+◇ Suite "Sinais · formato do sinais.jsonl" started.
+◇ Suite "Limitador de amplitude" started.
+◇ Suite "Revisão: operações sobre o documento" started.
+◇ Suite "Servidor da ponte" started.
+◇ Suite "Subtítulo do painel Gravando" started.
+◇ Suite "Linha do tempo" started.
+◇ Suite "Revisão: arquivo antes e depois" started.
+◇ Suite "Revisão: trecho para ouvir" started.
+◇ Suite "Origem do áudio da reunião" started.
+◇ Suite "Escolha do microfone" started.
+◇ Suite "Reamostragem para a taxa da faixa" started.
+◇ Suite "Sessão: revisão de falantes" started.
+◇ Suite "Idioma da transcrição" started.
+◇ Suite "Sessão: pausa, quedas e disco" started.
+◇ Test "buffer que chega sobreposto ao anterior tem o excesso descartado" started.
+◇ Test "a cauda é completada com silêncio até o fim da gravação" started.
+◇ Test "o que veio antes da origem é cortado" started.
+◇ Test "jitter de 15 ms no horário dos buffers não vira correção" started.
+◇ Test "o nome configurado vale para o microfone, e a outra pessoa continua Participante 1" started.
+◇ Test "uma fonte que nunca entregou nada vira silêncio da gravação inteira" started.
+◇ Test "o Participante 1 só existe quando a faixa remota tem fala" started.
+◇ Test "falas que começam juntas mantêm a ordem: microfone primeiro" started.
+◇ Test "buffers contínuos entram sem silêncio nem eventos" started.
+◇ Test "as falas das duas faixas saem ordenadas pelo início" started.
+◇ Test "uma sobra de arredondamento no fim não vira evento" started.
+◇ Test "queda de 100 ms já conta como lacuna, e de 90 ms não" started.
+◇ Test "a fonte some por 200 ms: vira silêncio e uma lacuna, e a faixa continua alinhada" started.
+◇ Test "só lacunas de 2 s ou mais entram no texto, cada uma com o seu motivo" started.
+◇ Test "atraso de início dentro da tolerância de 20 ms não vira silêncio" started.
+◇ Test "áudio de 48 kHz entra na faixa a 16 kHz, no tempo certo" started.
+◇ Test "heardSound só acende quando algo passa do limiar de som" started.
+◇ Test "um desvio sustentado de 50 ms é corrigido por silêncio, sem ser lacuna" started.
+◇ Test "o nível nunca passa de 1, mesmo com amostras estouradas" started.
+◇ Test "depois de fechada, a faixa recusa pedaços atrasados sem quebrar" started.
+◇ Test "o que veio depois do fim é cortado" started.
+◇ Test "o nível de cada pedaço chega a quem acompanha" started.
+◇ Test "sem nenhuma fala, a seção explica em vez de ficar vazia" started.
+◇ Test "uma fonte que começa depois da origem ganha silêncio no início, na posição certa" started.
+◇ Test "o segundo N do arquivo é o segundo N da gravação, mesmo com início tardio e queda no meio" started.
+◇ Test "o exemplo da especificação: participantes, inaudível e lacuna" started.
+◇ Test "falas sobrepostas ganham o marcador no fim da linha" started.
+◇ Test "a revisão e a versão aparecem no front matter" started.
+◇ Test "um beep em 2 s cai em 2 s nas duas faixas, com início e quedas diferentes" started.
+◇ Test "silêncio e lista vazia dão zero" started.
+◇ Test "falas e lacunas saem juntas, ordenadas pelo início" started.
+◇ Test "uma fala do microfone vira Você, com acentos, vírgulas e pontuação intactos" started.
+◇ Test "duas faixas com inícios diferentes terminam com o mesmo tamanho" started.
+◇ Test "quebras de linha dentro da fala viram espaço, para a fala caber numa linha" started.
+◇ Test "o RMS de um seno de pico 1 é cerca de 0,707" started.
+◇ Test "a pausa não grava nada, e a faixa segue na mesma posição, sem lacuna" started.
+◇ Test "duas pausas seguidas de gravação continuam somando só o que foi gravado" started.
+◇ Test "um pedaço que atravessa o começo e o fim da pausa fica só com as partes de fora" started.
+◇ Test "o título é a linha de cabeçalho, sem quebra de linha" started.
+◇ Test "UTF-8, quebra de linha LF, uma linha em branco entre falas e uma só quebra no fim" started.
+◇ Test "corpo que não é um objeto JSON: bad_frame, e a ponte continua" started.
+◇ Test "com o app aberto, repassa nos dois sentidos" started.
+◇ Test "o navegador fecha a entrada: a ponte encerra com 0 e solta o socket" started.
+◇ Test "a queda no meio de uma gravação com pausa continua sendo lacuna, na posição certa" started.
+◇ Test "com o app já aberto, não há aviso de app_closed" started.
+◇ Test "com o app fechado, a ponte avisa app_closed ao abrir e a cada mensagem" started.
+◇ Test "o limite de 64 KB é do corpo: exatamente 64 KB passa" started.
+◇ Test "mono passa sem mudar" started.
+◇ Test "o app manda um quadro acima de 64 KB: a ponte avisa frame_too_large" started.
+◇ Test "lista vazia dá nenhuma amostra" started.
+◇ Test "estéreo intercalado vira a média dos canais" started.
+◇ Test "o app fecha com a ponte ligada: app_closed; quando volta, a próxima mensagem passa" started.
+◇ Test "pasta cujo pai não existe, como um volume removido, é pasta indisponível" started.
+◇ Test "o número do conflito entra antes da extensão, mesmo com título cheio de acentos" started.
+◇ Test "lê o identificador da sessão do front matter e ignora o resto" started.
+◇ Test "encerrar durante a pausa completa a faixa até o ponto em que a pausa começou" started.
+◇ Test "mensagem acima de 64 KB: frame_too_large e a ponte encerra" started.
+◇ Test "o quadro bom que veio antes do grande ainda segue para o app" started.
+◇ Test "o mesmo instante muda de hora com o fuso" started.
+◇ Test "barras e dois-pontos viram hífen" started.
+◇ Test "cria a pasta de destino quando só ela falta" started.
+◇ Test "destino que é um arquivo, e não uma pasta, é pasta indisponível" started.
+◇ Test "o fim do último pedaço entregue fica disponível, para a vigília de quedas" started.
+◇ Test "caracteres de controle somem e ponto no começo não esconde o arquivo" started.
+◇ Test "espaços e quebras de linha são aparados e juntados" started.
+◇ Test "falta um arquivo qualquer: não está instalado" started.
+◇ Test "arquivo sem front matter do Timbro, como uma nota sua, também é preservado" started.
+◇ Test "diarizar sem o modelo falha com modelMissing e não cria a pasta" started.
+◇ Test "arquivo de outra sessão com o mesmo nome vira (2), depois (3), e nunca é sobrescrito" started.
+◇ Test "sem a pasta, o modelo não está instalado" started.
+◇ Test "título vazio ou só de espaços volta ao padrão" started.
+◇ Test "pasta incompleta ou corrompida não dispara download: vira modelMissing e a pasta é limpa" started.
+◇ Test "o instante sai no fuso pedido, com o deslocamento" started.
+◇ Test "canais em buffers separados viram a média dos canais" started.
+◇ Test "funciona em monitor secundário com origem diferente de zero" started.
+◇ Test "o painel nunca passa da margem da área visível" started.
+◇ Test "sem título do vínculo, o nome é Reunião de DD-MM-AAAA HHhMM no fuso local" started.
+◇ Test "com o modelo já instalado, install não faz nada e não precisa de rede" started.
+◇ Test "com todos os arquivos, está instalado" started.
+◇ Test "sem espaço embaixo, abre acima do ícone" started.
+◇ Test "título muito longo é cortado sem partir um caractere" started.
+◇ Test "um vínculo novo na pausa recebe ack com collect falso, e depois collect true" started.
+◇ Test "abre abaixo do ícone, com a borda direita alinhada à dele" started.
+◇ Test "ícone junto da borda esquerda: alinha a borda esquerda do painel à do ícone" started.
+◇ Test "encerrar a gravação revoga o vínculo antes do status" started.
+◇ Test "ignora valores corrompidos" started.
+◇ Test "a extensão ou a ponte desconhecida não recebe nada de volta ao mandar lixo" started.
+◇ Test "lembra a última posição salva" started.
+◇ Test "a posição sobrevive a um novo armazenamento sobre as mesmas preferências" started.
+◇ Test "os sinais aceitos vão para a lista da sessão e recomeçam na sessão seguinte" started.
+◇ Test "exportar de novo a mesma sessão substitui o próprio arquivo" started.
+◇ Test "a cada mudança de estado da sessão o app envia o status para todas as conexões" started.
+◇ Test "pausar fora da gravação não faz nada" started.
+◇ Test "canto inferior esquerdo: acima e alinhado à esquerda" started.
+◇ Test "um pedido de outra conexão substitui o vínculo e avisa o anterior" started.
+◇ Test "começa sem posição" started.
+◇ Test "a pasta padrão fica dentro da pasta do app" started.
+◇ Test "sem gravação, o pedido de vínculo é recusado" started.
+◇ Test "a conexão cai: o painel perde o vínculo, mas ele fica para a retomada" started.
+◇ Test "grava <título>.md com o Markdown renderizado e não deixa arquivo temporário" started.
+◇ Test "a versão errada recebe link.reject version" started.
+◇ Test "pausar envia collect false e o status; retomar, collect true" started.
+◇ Test "o timelineAt vem do início da sessão em relógio de parede" started.
+◇ Test "o progresso da transcrição não gera status repetido" started.
+◇ Test "pausar sem vínculo só envia o status" started.
+◇ Test "a retomada com o mesmo linkId recebe novo ack e mantém o seq" started.
+◇ Test "o painel Gravando não afirma que uma fonte caída está ativa" started.
+◇ Test "hello responde o status ao remetente, com o vínculo atual" started.
+◇ Test "o que a pessoa digita filtra as opções sem ligar para acento ou caixa" started.
+◇ Test "sem sinais.jsonl a lista é vazia, e não um erro" started.
+◇ Test "o fixture de sinais da reunião de teste" started.
+◇ Test "o texto da legenda só segue com captionText ligado" started.
+◇ Test "recusa o que fica vazio ou passa de 100 pontos de código" started.
+◇ Test "o painel sabe se há aba vinculada e qual é o navegador" started.
+◇ Test "corta a legenda em 500 pontos de código, sem partir um emoji" started.
+◇ Test "os participantes vêm do sinais.jsonl, sem repetir e na ordem em que apareceram" started.
+◇ Test "as opções juntam os participantes do Meet e os nomes já usados na sessão" started.
+◇ Test "normaliza como a regra 6" started.
+◇ Test "microfone negado leva a needsPermission, sem criar sessão nem abrir o microfone" started.
+◇ Test "pausa do repouso do Mac: o motivo aparece" started.
+◇ Test "pausa da pessoa: só diz de que fontes é, sem motivo" started.
+◇ Test "mover todas as falas deixa o grupo na lista, com zero falas" started.
+◇ Test "silêncio vira um arquivo sem falas, e não uma falha" started.
+◇ Test "a lista traz só os grupos de voz, na ordem de numeração, com o número de falas" started.
+◇ Test "o nome do arquivo não entra, só a pasta que o contém" started.
+◇ Test "cada cenário, passo a passo" started.
+◇ Test "o microfone não abre: failed sem recuperação e a faixa vazia é descartada" started.
+◇ Test "com três vozes, o nome informado não é aplicado a ninguém" started.
+◇ Test "o nome configurado substitui Você; trechos vazios não viram fala" started.
+◇ Test "chamada individual: o nome informado vale para todas as falas remotas" started.
+◇ Test "o seu nome e o do próprio grupo ficam de fora, e nomes iguais entram uma vez" started.
+◇ Test "microfone ainda não decidido: pede a permissão e grava se a pessoa aceita" started.
+◇ Test "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test "o VoiceOver lê o grupo, o nome e o número de falas" started.
+◇ Test "a sugestão diz o nome, a origem e quantas falas a sustentam" started.
+◇ Test "o número de falas vai ao singular" started.
+◇ Test "o contador de progresso é real, só cresce e passa pelas duas etapas" started.
+◇ Test "o manifesto tem um cenário da especificação para cada regra da 8.3" started.
+◇ Test "o diarizador recebe só a faixa remota" started.
+◇ Test "as falas marcadas vêm por ordem de tempo, de qualquer grupo" started.
+◇ Test "a nota some quando o painel de resultado é fechado" started.
+◇ Test "com Manter áudio ligado, a pasta da sessão fica" started.
+◇ Test "o grupo conta as falas marcadas e aponta a fala mais longa" started.
+◇ Test "o manifesto é gravado a cada transição, e fica de acordo com o estado anunciado" started.
+◇ Test "microfone ainda não decidido e recusado leva a needsPermission" started.
+◇ Test "dois arquivos com o mesmo nome: o segundo vira (2)" started.
+◇ Test "depois de fechar, uma nova sessão pode começar" started.
+◇ Test "falha do motor: failed recuperável, faixa guardada, e Tentar novamente salva" started.
+◇ Test "os turnos ficam na pasta da sessão, para reprocessar sem diarizar de novo" started.
+◇ Test "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test "fechar duas vezes devolve a mesma contagem" started.
+◇ Test "depois de fechada, a faixa recusa mais amostras" started.
+◇ Test "só o microfone: nada para separar" started.
+◇ Test "sugestão já confirmada não é mostrada de novo" started.
+◇ Test "o painel mostra as etapas reais: transcrever, separar as vozes, gerar o Markdown" started.
+◇ Test "grava CAF, PCM de 16 bits, mono, 16 kHz, e conta as amostras" started.
+◇ Test "três vozes remotas saem como Participante 1, 2 e 3, na ordem da primeira fala" started.
+◇ Test "fechar depois de salvo volta a ready e apaga a pasta da sessão, mas não o .md" started.
+◇ Test "modelo não baixado: a sessão não falha, sai com Participante 1 e diz por quê" started.
+◇ Test "o que se lê de volta é o que foi gravado, dentro do erro de 16 bits" started.
+◇ Test "Iniciar durante a gravação e Encerrar sem gravar são ignorados" started.
+◇ Test "sem diarizador, não há etapa de separar vozes e a faixa remota é Participante 1" started.
+◇ Test "fora da pasta pessoal, as duas últimas pastas do caminho" started.
+◇ Test "a pasta da sessão guarda faixa, manifesto, transcrição bruta e documento" started.
+◇ Test "o documento guarda as marcas de revisão: voz incerta e falas sobrepostas" started.
+◇ Test "fechar uma falha recuperável guarda a sessão para depois" started.
+◇ Test "grava, transcreve e salva: o Markdown é o arquivo-ouro" started.
+◇ Test "a amplitude da fonte chega à sessão e volta a zero quando a gravação acaba" started.
+◇ Test "faixa remota sem nenhuma fala transcrita: o diarizador nem é chamado" started.
+◇ Test "diarizador que não acha ninguém falando: tudo é Participante 1, sem nota" started.
+◇ Test "Tentar novamente depois de permitir nos Ajustes começa a gravar" started.
+◇ Test "Tentar novamente com a permissão ainda negada continua pedindo a permissão" started.
+◇ Test "o quadro leva o tamanho na ordem nativa, antes do corpo" started.
+◇ Test "falha do diarizador também não perde a transcrição" started.
+◇ Test "os valores nulos do status seguem no JSON, como o esquema exige" started.
+◇ Test "cada caso do catálogo" started.
+◇ Test "o manifesto cobre os dois sentidos e as fixtures inválidas" started.
+◇ Test "depois da falha, o decodificador não entrega mais nada" started.
+◇ Test "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test "mensagem inválida do app é recusada" started.
+◇ Test "pasta de destino impossível: failed recuperável, sem reprocessar a faixa" started.
+◇ Test "um bipe aos 2 s cai no mesmo quadro nas duas faixas, mesmo com a remota começando atrasada" started.
+◇ Test "mensagem válida do app é lida e regravada igual" started.
+◇ Test "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test "Tentar novamente depois de permitir nos Ajustes grava com as duas fontes" started.
+◇ Test "a transcrição da faixa remota falha: recuperável, e Tentar novamente transcreve as duas" started.
+➜ Test "três vozes do say geram três grupos" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+◇ Test "Tentar novamente depois da permissão mantém a origem que foi escolhida" started.
+◇ Test "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test "sem gancho, a sessão funciona como antes" started.
+◇ Test "HH:MM:SS, com segundos truncados" started.
+◇ Test "áudio do sistema negado: needsPermission diz qual falta, e nada é aberto" started.
+◇ Test "o limite do catálogo é o do contrato" started.
+◇ Test "o manifesto registra as duas faixas, a origem, o método de captura e as lacunas" started.
+◇ Test "o vínculo nasce com a gravação, é revogado ao encerrar e o status acompanha cada etapa" started.
+◇ Test "v diferente de 1 vira versionMismatch, com o linkId quando é um UUID" started.
+➜ Test "sem os pesos, o diarizador falha sem tocar na rede" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+➜ Test "pela montagem, cada pessoa da verdade vira um só Participante, e nenhum é de duas" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+◇ Test "só o microfone: não há faixa remota para vigiar" started.
+◇ Test "faixa remota muda depois do prazo: avisa que não chegou som, e o aviso some ao parar" started.
+◇ Test "sem v, sem type ou fora de um objeto, a mensagem é malformada" started.
+◇ Test "microfone e áudio do sistema negados: o painel recebe as duas" started.
+◇ Test "o que o YAML confundiria ganha aspas" started.
+◇ Test "faixa remota com som: nenhum aviso" started.
+◇ Test "o aviso some sozinho quando o som da reunião chega" started.
+◇ Test "a pasta da sessão guarda as duas faixas, e a transcrição bruta separa as duas" started.
+◇ Test "só o microfone: o manifesto não fala de origem nem de método" started.
+◇ Test "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test "áudio do sistema ainda não decidido e recusado leva a needsPermission" started.
+◇ Test "quem acompanha o aviso é chamado quando ele aparece e quando some" started.
+◇ Test "quebras de linha viram espaço antes de decidir as aspas" started.
+◇ Test "o JSON enviado é compacto e tem as chaves em ordem estável" started.
+◇ Test "a transcrição de cada faixa vai ao motor, a do microfone primeiro" started.
+◇ Test "a fonte remota não abre: failed com o nome do app, o microfone é parado e a pasta some" started.
+◇ Test "o contrato lido pelo app não aceita uma mensagem do outro sentido" started.
+◇ Test "o progresso passa pelas duas faixas sem recuar e termina em 100%" started.
+◇ Test "os processos de um app, até os auxiliares, viram uma linha só" started.
+◇ Test "mover uma fala a leva para o outro falante e avisa o VoiceOver" started.
+◇ Test "outro falante no meio impede a união" started.
+◇ Test "com 2 s de intervalo ou mais, não se juntam" started.
+◇ Test "listar os dispositivos não pede permissão e cada um tem UID e nome" started.
+◇ Test "uma fonte remota que acaba antes do fim deixa uma lacuna de cauda" started.
+◇ Test "Return aceita a sugestão do grupo escolhido" started.
+◇ Test "sem origem escolhida, o áudio do sistema não é exigido" started.
+◇ Test "Espaço toca a fala mais longa do grupo, na faixa remota, e Espaço de novo pára" started.
+◇ Test "com o ScreenCaptureKit como método, a permissão exigida é a de gravação de tela" started.
+◇ Test "microfone e áudio da reunião saem intercalados por tempo, com a lacuna da faixa remota" started.
+◇ Test "chamada individual: com um grupo remoto e um nome, o nome vale para todas as falas" started.
+◇ Test "sem turnos, toda a faixa remota é Participante 1, sem marcas" started.
+◇ Test "a lista de grupos traz o rótulo que o VoiceOver lê" started.
+◇ Test "lacunas: o manifesto guarda a partir de 100 ms e o Markdown, a partir de 2 s" started.
+◇ Test "falha ao tocar vira uma frase e não deixa o botão preso em Tocando" started.
+◇ Test "as falas do grupo vêm por ordem de tempo" started.
+◇ Test "a transcrição bruta de antes do tempo por palavra continua legível" started.
+◇ Test "trocar de grupo pára o trecho que está tocando" started.
+◇ Test "sem tempo por palavra, um trecho que cobre duas vozes seguidas fica em dúvida" started.
+◇ Test "um grupo sem nenhuma fala transcrita não vira participante" started.
+◇ Test "um segundo Timbro não sobe e deixa o Vínculo sem destino" started.
+◇ Test "a mesma voz é sempre o mesmo participante" started.
+◇ Test "o microfone que some também vira lacuna, com o motivo certo" started.
+◇ Test "o .app mais externo do executável" started.
+◇ Test "um app que o macOS não sabe resolver não entra" started.
+◇ Test "sem falas da outra pessoa, o Participante 1 não entra na lista de falantes" started.
+◇ Test "o auxiliar fica dentro do .app mais externo, e é esse que dá o nome" started.
+◇ Test "o nome informado não vale quando a diarização achou mais de um grupo remoto" started.
+◇ Test "um nome digitado e ainda não aplicado também conta como correção por salvar" started.
+◇ Test "o cliente vincula, o painel muda, a pausa e o fim chegam à extensão" started.
+◇ Test "cada trecho vai para o turno com maior sobreposição" started.
+◇ Test "a imprecisão da fronteira entre dois turnos seguidos não conta como sobreposição" started.
+◇ Test "trecho sem grupo longe de qualquer turno fica com o mais próximo, marcado" started.
+◇ Test "áudio do sistema ainda não decidido: pede só ele e grava se a pessoa aceita" started.
+◇ Test "parar o serviço fecha o socket e solta o Vínculo" started.
+◇ Test "a extensão some e volta: o vínculo é retomado com o mesmo linkId" started.
+◇ Test "quando o trecho acaba sozinho, o botão volta a Ouvir" started.
+◇ Test "falas seguidas do mesmo falante com menos de 2 s de intervalo se juntam" started.
+◇ Test "Esc com correção por salvar pergunta antes, e só sai depois de confirmado" started.
+◇ Test "sem diarização, o nome informado vale para o Participante 1" started.
+◇ Test "dois grupos ao mesmo tempo: fica com o de maior sobreposição e marca a sobreposição" started.
+◇ Test "a janela abre no primeiro grupo" started.
+◇ Test "seta para baixo e para cima andam entre os grupos e param nas pontas" started.
+◇ Test "com saída aberta primeiro, depois por nome" started.
+◇ Test "o campo de nome mostra o nome confirmado ao voltar ao grupo" started.
+◇ Test "uma linha por sinal, com chaves em ordem e sem campos de outros tipos" started.
+◇ Test "depois de encerrar a gravação, sinais atrasados não entram e o arquivo não muda" started.
+◇ Test "sair pára o trecho que estiver tocando" started.
+◇ Test "Return com um nome digitado dá esse nome ao grupo, em vez da sugestão" started.
+◇ Test "os participantes são numerados pela ordem da primeira fala, não pela do diarizador" started.
+◇ Test "trecho sem grupo herda o do turno vizinho a até 1 s e vai para a revisão" started.
+◇ Test "confirmar aceita a sugestão: o nome vira o confirmado" started.
+◇ Test "nome em branco é como nenhum nome" started.
+◇ Test "escolher uma opção dá o nome ao grupo" started.
+◇ Test "depois de salva, a revisão não é oferecida de novo" started.
+◇ Test "⌘S entrega o documento corrigido, com o nome ainda digitado, e pára o trecho" started.
+◇ Test "o nome digitado é aplicado ao trocar de grupo, sem precisar de Return" started.
+◇ Test "grupos nomeados e falas marcadas decididas: não há mais o que revisar" started.
+◇ Test "não cria a pasta: com a sessão já apagada, o sinal atrasado falha" started.
+◇ Test "o primeiro pedaço sai na hora" started.
+◇ Test "rótulo provisório, sugestão não confirmada ou fala marcada pedem revisão" started.
+◇ Test "publica no máximo 30 vezes por segundo, ainda que cheguem 100 pedaços por segundo" started.
+◇ Test "o que está em dúvida não se mistura com o que não está" started.
+◇ Test "uma linha cortada por uma queda não derruba a leitura" started.
+◇ Test "o que chegou dentro do intervalo entra na média do próximo valor" started.
+◇ Test "sem a faixa remota, não há o que tocar" started.
+◇ Test "renomear grava o nome sem os espaços das pontas" started.
+◇ Test "Esc sem nenhuma correção sai de uma vez" started.
+◇ Test "daemons do sistema e o próprio Timbro ficam fora da lista" started.
+◇ Test "o uid do próprio usuário é aceito" started.
+◇ Test "pedaços de um nível constante publicam esse mesmo nível" started.
+◇ Test "palavras que não dão o texto do trecho são ignoradas" started.
+◇ Test "acrescenta, na ordem, com permissão 0600, e lê de volta" started.
+◇ Test "confirmar uma sugestão que já entrava no .md a fixa como nome confirmado" started.
+◇ Test "com tempo por palavra, o trecho é dividido na fronteira entre os turnos" started.
+◇ Test "sem sugestão não há o que confirmar: o documento não muda" started.
+◇ Test "Return num grupo sem sugestão e sem nome digitado não muda nada" started.
+◇ Test "as opções são os participantes do Meet e os nomes já usados, filtrados pelo que se digita" started.
+◇ Test "o tempo por palavra vai e volta pelo JSON" started.
+◇ Test "o Você fica no arquivo mesmo sem falas (a reunião pode ter sido só ouvida)" started.
+◇ Test "confirmar não desfaz um nome que a pessoa já escreveu" started.
+◇ Test "a pessoa decidiu a fala em dúvida: a dúvida some, e a sobreposição continua no texto" started.
+◇ Test "o menu de mover oferece todos os falantes, menos o da fala" started.
+◇ Test "reunião muda: não afirma que o áudio da reunião está ativo, e avisa" started.
+◇ Test "grupo que não existe: nenhuma operação muda o documento" started.
+◇ Test "a correção manual vence a sugestão, mesmo a que já entrava no .md" started.
+◇ Test "só o microfone, ou uma chamada individual já nomeada: não há o que revisar" started.
+◇ Test "a fala pode ir para Você, e voltar" started.
+◇ Test "o grupo que ficou sem falas sai do arquivo; o Você e os grupos com falas ficam" started.
+◇ Test "nome em branco desfaz a confirmação: volta a sugestão aprovada ou o rótulo provisório" started.
+◇ Test "o relógio de parede converte pelo mesmo caminho do horário de host" started.
+◇ Test "só o microfone: Microfone ativo" started.
+◇ Test "mover uma fala a leva para o outro falante e a marca como corrigida à mão" started.
+◇ Test "sem pausas, o tempo de gravação é o tempo desde o início" started.
+◇ Test "pausar duas vezes seguidas ou continuar sem pausa não muda nada" started.
+◇ Test "deixar a fala onde está também é uma decisão: a dúvida some e a fala fica como decidida" started.
+◇ Test "uma fala mais longa que 8 s toca só 8 s" started.
+◇ Test "no começo da faixa a folga não vira tempo negativo" started.
+◇ Test "pausa em andamento congela o tempo" started.
+◇ Test "o Markdown antes da revisão é o arquivo-ouro" started.
+◇ Test "as duas fontes: Microfone e áudio da reunião ativos, e a dica traz o escopo real" started.
+◇ Test "salvar a revisão marca o documento como revisado e abre a versão seguinte" started.
+◇ Test "os navegadores conhecidos compartilham o áudio entre abas" started.
+◇ Test "posição salva no segundo monitor é mantida" started.
+◇ Test "o escopo de um navegador avisa que as outras abas com som entram" started.
+◇ Test "confirmar, renomear e mover uma fala dão o arquivo-ouro depois, na versão 2" started.
+◇ Test "sem nenhuma tela informada, devolve a posição salva ou a origem" started.
+◇ Test "sem posição salva, o ícone nasce no canto superior direito do monitor principal" started.
+◇ Test "a pausa não conta: antes dela, durante ela e depois dela" started.
+◇ Test "cada método de captura pede a sua permissão" started.
+◇ Test "o texto da legenda só chega ao arquivo com captionText ligado" started.
+◇ Test "um arquivo de socket sem ninguém atrás (app que caiu) é substituído" started.
+◇ Test "a fala mais longa do grupo é a escolhida, e no empate a primeira" started.
+◇ Test "o aviso de faixa muda cita o app" started.
+◇ Test "o trecho não passa do fim da faixa" started.
+◇ Test "uma fala curta toca só a fala, sem avançar sobre a voz de outra pessoa" started.
+◇ Test "posição salva dentro de um monitor é mantida" started.
+◇ Test "dois grupos com o mesmo nome aparecem uma vez só em falantes" started.
+◇ Test "um quadro acima de 64 KB fecha a conexão depois de entregar os bons" started.
+◇ Test "o fechamento do cliente vira evento" started.
+◇ Test "duas pausas descontam as duas" started.
+◇ Test "o broadcast chega a todas as conexões" started.
+◇ Test "o escopo de um app de chamada é só o áudio do app" started.
+◇ Test "monitor desconectado: posição salva fora de qualquer tela cai no padrão" started.
+◇ Test "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test "o escolhido sumiu e nem padrão há: sem microfone" started.
+◇ Test "os quadros chegam em ordem, e a resposta vai só para quem perguntou" started.
+◇ Test "sem vínculo, a sessão não cria sinais.jsonl" started.
+◇ Test "o arquivo do socket tem permissão 0600 e some quando o servidor para" started.
+◇ Test "o escolhido sumiu: a captura passa ao padrão, e o aviso diz qual" started.
+◇ Test "com outro Timbro atendendo, o segundo servidor não sobe" started.
+◇ Test "o sinais.jsonl da sessão é o esperado: duplicados, pausas, outra aba e nomes inválidos ficam de fora" started.
+◇ Test "um caminho longo demais é recusado com um erro claro" started.
+◇ Test "a pasta do socket é criada sem acesso para os outros" started.
+◇ Test "conexão de outro uid é recusada na hora e nunca vira evento" started.
+◇ Test "sem escolha, segue o padrão do sistema e não há o que avisar" started.
+◇ Test "48 kHz, 44,1 kHz e 16 kHz chegam a 16 kHz com a mesma energia" started.
+◇ Test "o evento de troca leva o nome do novo microfone, ou o texto genérico" started.
+◇ Test "uma fala de 6,5 s toca inteira, com uma folga antes para não cortar a primeira palavra" started.
+◇ Test "o microfone escolhido, se existe, é o que grava" started.
+◇ Test "sem nenhum idioma suportado, não há correspondência" started.
+◇ Test "entregar o áudio em vários pedaços rende o mesmo total que um pedaço só" started.
+◇ Test "outra região do mesmo idioma não vale: pt-PT não serve para pt-BR" started.
+◇ Test "trocar a taxa de entrada no meio refaz o conversor sem perder áudio" started.
+◇ Test "durante a revisão, o botão de fechar do painel não faz nada" started.
+◇ Test "depois de salvar a revisão, fechar o painel apaga a pasta como sempre" started.
+◇ Test "compara por BCP 47: pt-BR casa com pt_BR, sem diferença de maiúsculas" started.
+◇ Test "com 3 vozes sem nome, o painel salvo oferece a revisão" started.
+◇ Test "a falha ao gravar a revisão deixa tentar de novo, e o arquivo sai já revisado" started.
+◇ Test "com Manter áudio, sair da revisão guarda a pasta" started.
+◇ Test "salvar a revisão grava a versão 2 no mesmo arquivo, com os nomes e revisado: true" started.
+◇ Test "fora da revisão, salvar é ignorado" started.
+◇ Test "sair sem revisar mantém o arquivo, volta a ready e apaga a pasta da sessão" started.
+◇ Test "salvar uma fala movida muda quem a diz no arquivo" started.
+◇ Test "fora do estado salvo, abrir a revisão é ignorado" started.
+◇ Test "só o microfone: nada a revisar" started.
+◇ Test "abrir a revisão leva a sessão a reviewing e entrega o documento, a faixa e os nomes do Meet" started.
+◇ Test "o documento.json da sessão guarda a revisão" started.
+◇ Test "sem como medir o espaço, a gravação começa" started.
+◇ Test "repouso com a sessão já pausada, ou sem gravar, não muda nada" started.
+◇ Test "pausada, a amplitude cai a zero" started.
+◇ Test "as duas fontes são pausadas e retomadas" started.
+◇ Test "o microfone trocado avisa com o novo dispositivo, até a gravação acabar" started.
+◇ Test case passing 1 argument raw → "" to "título vazio ou só de espaços volta ao padrão" started.
+◇ Test case passing 1 argument raw → "   " to "título vazio ou só de espaços volta ao padrão" started.
+◇ Test case passing 1 argument raw → "
+	 " to "título vazio ou só de espaços volta ao padrão" started.
+◇ Test "o vínculo é avisado da pausa e da retomada" started.
+◇ Test "menos de 500 MB livres no início: não grava, e diz quanto falta" started.
+◇ Test "com a sessão pausada o disco não encerra, mas continuar com disco cheio encerra" started.
+[03:01:09.054] [INFO] [FluidAudio.OfflineDiarizerModels] Loading offline diarization models from /var/folders/jy/hkns7qbn311bc14ll7_0nj280000gn/T/timbro-modelos-17A437F5-3110-4E5B-943A-7F34CB808981
+◇ Test "a amplitude sai por faixa, separada do estado, e volta a zero ao parar" started.
+[03:01:09.055] [INFO] [FluidAudio.DownloadUtils] Host environment: macOS Version 27.2.1 (Build 26B131), arch=arm64, chip=Apple M5, cores=10/10, mem=16 GB, rosetta=false
+[03:01:09.056] [ERROR] [FluidAudio.DownloadUtils] Offline mode: required models missing or incomplete at /var/folders/jy/hkns7qbn311bc14ll7_0nj280000gn/T/timbro-modelos-17A437F5-3110-4E5B-943A-7F34CB808981/speaker-diarization: ["Embedding.mlmodelc", "FBank.mlmodelc", "PldaRho.mlmodelc", "Segmentation.mlmodelc", "plda-parameters.json"]
+[03:01:09.056] [WARN] [FluidAudio.DownloadUtils] Offline mode: load failed and re-download blocked. FluidAudio offline mode: required models missing for speaker-diarization: Embedding.mlmodelc, FBank.mlmodelc, PldaRho.mlmodelc, Segmentation.mlmodelc, plda-parameters.json
+[03:01:09.056] [ERROR] [FluidAudio.OfflineDiarizer] Initial offline diarizer model load failed: FluidAudio offline mode: required models missing for speaker-diarization: Embedding.mlmodelc, FBank.mlmodelc, PldaRho.mlmodelc, Segmentation.mlmodelc, plda-parameters.json
+[03:01:09.056] [INFO] [FluidAudio.OfflineDiarizer] Attempting fallback download and compilation
+◇ Test "três pausas: o Markdown e as faixas contam só o que foi gravado" started.
+◇ Test "entre 200 e 500 MB a gravação continua: só o início exige 500" started.
+◇ Test "o microfone some por 4 s: aviso na hora, lacuna no manifesto e no Markdown" started.
+◇ Test "a troca de microfone dura pouco: a lacuna do intervalo fica no manifesto" started.
+◇ Test "pausar e continuar fora do lugar são ignorados e não tocam nas fontes" started.
+◇ Test "pausar entrega o tempo gravado até aqui, e continuar desloca o início do contador" started.
+[03:01:09.057] [INFO] [FluidAudio.OfflineDiarizerModels] Loading offline diarization models from /var/folders/jy/hkns7qbn311bc14ll7_0nj280000gn/T/timbro-modelos-17A437F5-3110-4E5B-943A-7F34CB808981
+[03:01:09.057] [ERROR] [FluidAudio.DownloadUtils] Offline mode: required models missing or incomplete at /var/folders/jy/hkns7qbn311bc14ll7_0nj280000gn/T/timbro-modelos-17A437F5-3110-4E5B-943A-7F34CB808981/speaker-diarization: ["Embedding.mlmodelc", "FBank.mlmodelc", "PldaRho.mlmodelc", "Segmentation.mlmodelc", "plda-parameters.json"]
+[03:01:09.057] [WARN] [FluidAudio.DownloadUtils] Offline mode: load failed and re-download blocked. FluidAudio offline mode: required models missing for speaker-diarization: Embedding.mlmodelc, FBank.mlmodelc, PldaRho.mlmodelc, Segmentation.mlmodelc, plda-parameters.json
+[03:01:09.057] [ERROR] [FluidAudio.OfflineDiarizer] Fallback offline diarizer model load failed: FluidAudio offline mode: required models missing for speaker-diarization: Embedding.mlmodelc, FBank.mlmodelc, PldaRho.mlmodelc, Segmentation.mlmodelc, plda-parameters.json
+◇ Test "encerrar durante a pausa salva o que foi gravado, e a pausa em aberto fecha no fim" started.
+◇ Test "o Mac vai dormir: a sessão pausa com o motivo no manifesto, e continuar é manual" started.
+◇ Test "menos de 3 s sem buffers não é queda" started.
+◇ Test "a fonte da reunião cai: o aviso cita o app, e o microfone segue sem aviso" started.
+◇ Test "disco abaixo de 200 MB: a gravação encerra sozinha, preserva o trecho e anota a lacuna" started.
+◇ Test "eventos que a sessão não conhece só vão ao log" started.
+◇ Test "pausada, a fonte não cai: a vigília para na pausa e conta de novo ao continuar" started.
+◇ Test "o manifesto grava a pausa em aberto assim que ela começa" started.
+◇ Test case passing 1 argument raw → "" to "recusa o que fica vazio ou passa de 100 pontos de código" started.
+◇ Test case passing 1 argument raw → "   " to "recusa o que fica vazio ou passa de 100 pontos de código" started.
+◇ Test case passing 1 argument raw → "" to "recusa o que fica vazio ou passa de 100 pontos de código" started.
+◇ Test case passing 1 argument raw → "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" to "recusa o que fica vazio ou passa de 100 pontos de código" started.
+◇ Test case passing 1 argument raw → "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂" to "recusa o que fica vazio ou passa de 100 pontos de código" started.
+◇ Test case passing 2 arguments raw → "  Ana  ", expected → "Ana" to "normaliza como a regra 6" started.
+◇ Test case passing 2 arguments raw → "Ana", expected → "Ana" to "normaliza como a regra 6" started.
+◇ Test case passing 2 arguments raw → " Bia ", expected → "Bia" to "normaliza como a regra 6" started.
+◇ Test case passing 2 arguments raw → "João ", expected → "João" to "normaliza como a regra 6" started.
+◇ Test case passing 2 arguments raw → "a b", expected → "a b" to "normaliza como a regra 6" started.
+◇ Test case passing 2 arguments raw → "Ana	Silva", expected → "AnaSilva" to "normaliza como a regra 6" started.
+◇ Test case passing 2 arguments raw → "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂", expected → "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂" to "normaliza como a regra 6" started.
+◇ Test case passing 1 argument entry → regra-1-versao-diferente to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-2-sem-sessao-ociosa to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-2-sem-sessao-processando to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-2-pedido-aceito to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-2-pedido-com-a-sessao-pausada to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-2-pedido-repetido-com-o-mesmo-link-id to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-3-sem-vinculo to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-2-novo-pedido-substitui-o-anterior to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-4-seq-repetido-ou-menor to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-3-depois-de-link-close to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-3-link-ou-sessao-diferente to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-5-sessao-encerrada to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-6-nome-normalizado to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-6-lista-de-participantes to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-7-limite-de-20-sinais-por-segundo to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-5-pausa to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → ponte-hello-ocioso to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-6-legenda-sem-captiontext to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → regra-6-legenda-cortada-em-500 to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → ponte-hello-e-ping to "cada cenário, passo a passo" started.
+◇ Test case passing 1 argument entry → tolerancia-mensagem-malformada to "cada cenário, passo a passo" started.
+◇ Test case passing 2 arguments path → "/Users/kauan/Documents/Reuniões", expected → "Documentos / Reuniões" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 2 arguments path → "/Users/kauan/Documents", expected → "Documentos" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 2 arguments path → "/Users/kauan/Desktop/Reuniões", expected → "Mesa / Reuniões" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 2 arguments path → "/Users/kauan/Downloads", expected → "Downloads" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 2 arguments path → "/Users/kauan/Documents/Trabalho/Reuniões", expected → "Trabalho / Reuniões" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 2 arguments path → "/Users/kauan", expected → "Pasta pessoal" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 3 arguments processed → 0.0, total → 60.0, expected → 0.0 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test case passing 3 arguments processed → 15.0, total → 60.0, expected → 0.25 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test case passing 3 arguments processed → 60.0, total → 60.0, expected → 1.0 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test case passing 3 arguments processed → -2.0, total → 60.0, expected → 0.0 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test case passing 3 arguments processed → 61.0, total → 60.0, expected → 1.0 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test case passing 3 arguments processed → 5.0, total → 0.0, expected → 0.0 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test case passing 1 argument testCase → um-quadro-inteiro to "cada caso do catálogo" started.
+◇ Test case passing 1 argument testCase → cabecalho-partido-no-meio to "cada caso do catálogo" started.
+◇ Test case passing 1 argument testCase → dois-quadros-na-mesma-leitura to "cada caso do catálogo" started.
+◇ Test case passing 1 argument testCase → um-byte-por-vez to "cada caso do catálogo" started.
+◇ Test case passing 1 argument testCase → corpo-com-utf8-multibyte to "cada caso do catálogo" started.
+◇ Test case passing 1 argument testCase → tamanho-declarado-gigante to "cada caso do catálogo" started.
+◇ Test case passing 1 argument testCase → corpo-no-limite-de-64-kb to "cada caso do catálogo" started.
+◇ Test case passing 1 argument testCase → limite-vale-mesmo-depois-de-um-quadro-bom to "cada caso do catálogo" started.
+◇ Test case passing 1 argument testCase → corpo-acima-do-limite to "cada caso do catálogo" started.
+◇ Test case passing 1 argument testCase → conexao-termina-no-cabecalho to "cada caso do catálogo" started.
+◇ Test case passing 1 argument testCase → conexao-termina-no-corpo to "cada caso do catálogo" started.
+◇ Test case passing 1 argument entry → v-dois to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → v-ausente to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → v-texto to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → tipo-desconhecido to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → tipo-ausente to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → tipo-do-outro-sentido to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → status-app-invalido to "mensagem inválida do app é recusada" started.
+◇ Test case passing 1 argument entry → hello-sem-browser to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → hello-browser-safari to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → status-idle to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → hello-versao-da-extensao-vazia to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → status-sem-link-id to "mensagem inválida do app é recusada" started.
+◇ Test case passing 1 argument entry → link-request-sem-link-id to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → status-recording to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → link-request-link-id-invalido to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → status-recording-vinculado to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → link-request-tab-id-texto to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → link-ack-collect-texto to "mensagem inválida do app é recusada" started.
+◇ Test case passing 1 argument entry → status-paused to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → link-request-observed-at-decimal to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → v-dois to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → status-processing to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → link-request-observed-at-negativo to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → v-ausente to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → link-ack-sem-caption-text to "mensagem inválida do app é recusada" started.
+◇ Test case passing 1 argument entry → v-texto to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → link-ack to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → link-request-campo-extra to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → tipo-desconhecido to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → link-reject-motivo-invalido to "mensagem inválida do app é recusada" started.
+◇ Test case passing 1 argument entry → link-ack-sem-texto-de-legenda to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → signal-kind-desconhecido to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → tipo-ausente to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → collect-sem-enabled to "mensagem inválida do app é recusada" started.
+◇ Test case passing 1 argument entry → signal-speaking-estado-invalido to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → tipo-do-outro-sentido to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → link-ack-em-pausa to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → signal-speaking-sem-nome to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → link-reject-no-session to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → hello-sem-browser to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-speaking-sem-estado to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → link-revoked-motivo-invalido to "mensagem inválida do app é recusada" started.
+◇ Test case passing 1 argument entry → link-reject-version to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → signal-speaking-com-texto to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → hello-browser-safari to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → link-reject-sem-link-id to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → signal-caption-com-estado to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → collect-false to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → hello-versao-da-extensao-vazia to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → bridge-error-codigo-invalido to "mensagem inválida do app é recusada" started.
+◇ Test case passing 1 argument entry → signal-participants-sem-names to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → link-request-sem-link-id to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument value → "Você" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 1 argument entry → collect-true to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → signal-participants-com-name to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → link-request-link-id-invalido to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → link-revoked-session-ended to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument value → "Kauan" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 1 argument entry → signal-sem-session-id to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → link-revoked-relinked-elsewhere to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → link-request-tab-id-texto to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-seq-zero to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → link-request-observed-at-decimal to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument value → "Participante 2" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 1 argument entry → pong to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → signal-seq-decimal to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → link-request-observed-at-negativo to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → bridge-error-app-closed to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → signal-nome-vazio to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument value → "Google Meet · Firefox" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 1 argument entry → link-request-campo-extra to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → bridge-error-frame-too-large to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → signal-nome-so-espacos to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → signal-kind-desconhecido to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument value → "Microfone" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 1 argument entry → bridge-error-bad-frame to "mensagem válida do app é lida e regravada igual" started.
+◇ Test case passing 1 argument entry → signal-nome-com-espaco-nas-pontas to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → signal-speaking-estado-invalido to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-nome-com-caractere-de-controle to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → signal-speaking-sem-nome to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument value → "WhatsApp" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 1 argument entry → signal-nome-com-101-caracteres to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → signal-speaking-sem-estado to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-nome-com-101-emojis to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument value → "João-Paulo (Silva)" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 1 argument entry → signal-caption-texto-com-501-caracteres to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → signal-speaking-com-texto to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-caption-com-estado to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-participants-101-nomes to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → signal-participants-sem-names to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-participants-nome-invalido-na-lista to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → signal-participants-com-name to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 2 arguments seconds → 0.0, expected → "00:00:00" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 1 argument entry → link-close-motivo-invalido to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → ping-com-campo-extra to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → signal-sem-session-id to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-seq-zero to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → json-truncado to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → signal-seq-decimal to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → json-nao-e-objeto to "mensagem inválida da extensão é recusada pelo modo estrito" started.
+◇ Test case passing 1 argument entry → signal-nome-vazio to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-nome-so-espacos to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-nome-com-espaco-nas-pontas to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 2 arguments seconds → 59.9, expected → "00:00:59" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 1 argument entry → signal-nome-com-caractere-de-controle to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-nome-com-101-caracteres to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-nome-com-101-emojis to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-caption-texto-com-501-caracteres to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-participants-101-nomes to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → signal-participants-nome-invalido-na-lista to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → link-close-motivo-invalido to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → ping-com-campo-extra to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → json-truncado to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 1 argument entry → json-nao-e-objeto to "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" started.
+◇ Test case passing 2 arguments seconds → 60.0, expected → "00:01:00" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 2 arguments value → "Ana: Costa", expected → ""Ana: Costa"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 1 argument entry → hello-firefox to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → hello-chrome to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → link-request to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → link-request-sem-titulo to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 2 arguments value → "a, b", expected → ""a, b"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 1 argument entry → signal-speaking-start to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 2 arguments seconds → 133.0, expected → "00:02:13" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 1 argument entry → signal-speaking-end to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → signal-speaking-nome-com-emoji-no-limite to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → signal-caption-com-texto to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → signal-caption-so-nome to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → signal-caption-texto-no-limite to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → signal-participants to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 2 arguments value → "#tag", expected → ""#tag"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 1 argument entry → signal-participants-homonimos to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → signal-participants-vazia to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 2 arguments seconds → 2530.0, expected → "00:42:10" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 1 argument entry → link-close-tab-closed to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 2 arguments value → "[x]", expected → ""[x]"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 1 argument entry → link-close-navigated to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → link-close-user to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 1 argument entry → ping to "mensagem válida da extensão é lida nos dois modos" started.
+◇ Test case passing 2 arguments value → " espaço", expected → "" espaço"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments seconds → 36000.0, expected → "10:00:00" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 2 arguments value → "123", expected → ""123"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments value → "", expected → """" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments seconds → -4.0, expected → "00:00:00" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 2 arguments value → "true", expected → ""true"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments value → "Null", expected → ""Null"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments value → "diz "oi"", expected → ""diz \"oi\""" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments value → "barra \", expected → ""barra \\"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments seconds → nan, expected → "00:00:00" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 2 arguments host → 100.0, expected → 0.0 to "sem pausas, o tempo de gravação é o tempo desde o início" started.
+◇ Test case passing 2 arguments host → 112.5, expected → 12.5 to "sem pausas, o tempo de gravação é o tempo desde o início" started.
+◇ Test case passing 2 arguments host → 4300.0, expected → 4200.0 to "sem pausas, o tempo de gravação é o tempo desde o início" started.
+◇ Test case passing 2 arguments host → 90.0, expected → 0.0 to "sem pausas, o tempo de gravação é o tempo desde o início" started.
+◇ Test case passing 1 argument bundleID → "com.apple.Safari" to "os navegadores conhecidos compartilham o áudio entre abas" started.
+◇ Test case passing 1 argument bundleID → "org.mozilla.firefox" to "os navegadores conhecidos compartilham o áudio entre abas" started.
+◇ Test case passing 1 argument bundleID → "com.google.Chrome" to "os navegadores conhecidos compartilham o áudio entre abas" started.
+◇ Test case passing 1 argument bundleID → "com.microsoft.edgemac" to "os navegadores conhecidos compartilham o áudio entre abas" started.
+◇ Test case passing 1 argument bundleID → "company.thebrowser.Browser" to "os navegadores conhecidos compartilham o áudio entre abas" started.
+◇ Test case passing 1 argument bundleID → "com.brave.Browser" to "os navegadores conhecidos compartilham o áudio entre abas" started.
+◇ Test case passing 2 arguments host → 105.0, expected → 5.0 to "a pausa não conta: antes dela, durante ela e depois dela" started.
+◇ Test case passing 2 arguments host → 115.0, expected → 10.0 to "a pausa não conta: antes dela, durante ela e depois dela" started.
+◇ Test case passing 2 arguments host → 120.0, expected → 10.0 to "a pausa não conta: antes dela, durante ela e depois dela" started.
+◇ Test case passing 2 arguments host → 125.0, expected → 15.0 to "a pausa não conta: antes dela, durante ela e depois dela" started.
+◇ Test case passing 2 arguments saved → (1420.0, 400.0), expected → (1384.0, 400.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test case passing 2 arguments saved → (-30.0, 400.0), expected → (0.0, 400.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test case passing 2 arguments saved → (300.0, 860.0), expected → (300.0, 819.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test case passing 2 arguments saved → (300.0, -20.0), expected → (300.0, 0.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test case passing 1 argument rate → 48000.0 to "48 kHz, 44,1 kHz e 16 kHz chegam a 16 kHz com a mesma energia" started.
+◇ Test case passing 1 argument rate → 44100.0 to "48 kHz, 44,1 kHz e 16 kHz chegam a 16 kHz com a mesma energia" started.
+◇ Test case passing 1 argument rate → 16000.0 to "48 kHz, 44,1 kHz e 16 kHz chegam a 16 kHz com a mesma energia" started.
+✔ Test "uma fonte que nunca entregou nada vira silêncio da gravação inteira" passed after 0.042 seconds.
+✔ Test "o que veio antes da origem é cortado" passed after 0.042 seconds.
+✔ Test "o nome configurado vale para o microfone, e a outra pessoa continua Participante 1" passed after 0.042 seconds.
+✔ Test "buffer que chega sobreposto ao anterior tem o excesso descartado" passed after 0.042 seconds.
+✔ Test "falas que começam juntas mantêm a ordem: microfone primeiro" passed after 0.042 seconds.
+✔ Test "a cauda é completada com silêncio até o fim da gravação" passed after 0.042 seconds.
+✔ Test "as falas das duas faixas saem ordenadas pelo início" passed after 0.042 seconds.
+✔ Test "só lacunas de 2 s ou mais entram no texto, cada uma com o seu motivo" passed after 0.042 seconds.
+✔ Test "o Participante 1 só existe quando a faixa remota tem fala" passed after 0.042 seconds.
+✔ Test "o nível nunca passa de 1, mesmo com amostras estouradas" passed after 0.042 seconds.
+✔ Test "atraso de início dentro da tolerância de 20 ms não vira silêncio" passed after 0.042 seconds.
+✔ Test "buffers contínuos entram sem silêncio nem eventos" passed after 0.042 seconds.
+✔ Test "o que veio depois do fim é cortado" passed after 0.042 seconds.
+✔ Test "a fonte some por 200 ms: vira silêncio e uma lacuna, e a faixa continua alinhada" passed after 0.042 seconds.
+✔ Test "uma fonte que começa depois da origem ganha silêncio no início, na posição certa" passed after 0.042 seconds.
+✔ Test "um desvio sustentado de 50 ms é corrigido por silêncio, sem ser lacuna" passed after 0.042 seconds.
+✔ Test "queda de 100 ms já conta como lacuna, e de 90 ms não" passed after 0.042 seconds.
+✔ Test "jitter de 15 ms no horário dos buffers não vira correção" passed after 0.042 seconds.
+✔ Test "a revisão e a versão aparecem no front matter" passed after 0.042 seconds.
+✔ Test "falas sobrepostas ganham o marcador no fim da linha" passed after 0.042 seconds.
+✔ Test "falas e lacunas saem juntas, ordenadas pelo início" passed after 0.042 seconds.
+✔ Test "silêncio e lista vazia dão zero" passed after 0.042 seconds.
+✔ Test "o exemplo da especificação: participantes, inaudível e lacuna" passed after 0.042 seconds.
+✔ Test "uma fala do microfone vira Você, com acentos, vírgulas e pontuação intactos" passed after 0.042 seconds.
+✔ Test "sem nenhuma fala, a seção explica em vez de ficar vazia" passed after 0.042 seconds.
+✔ Test "quebras de linha dentro da fala viram espaço, para a fala caber numa linha" passed after 0.042 seconds.
+✔ Test "o RMS de um seno de pico 1 é cerca de 0,707" passed after 0.042 seconds.
+✔ Test "o título é a linha de cabeçalho, sem quebra de linha" passed after 0.042 seconds.
+✔ Test "UTF-8, quebra de linha LF, uma linha em branco entre falas e uma só quebra no fim" passed after 0.042 seconds.
+✔ Test "o nível de cada pedaço chega a quem acompanha" passed after 0.042 seconds.
+✔ Test "uma sobra de arredondamento no fim não vira evento" passed after 0.042 seconds.
+✔ Test "um pedaço que atravessa o começo e o fim da pausa fica só com as partes de fora" passed after 0.042 seconds.
+✔ Test "heardSound só acende quando algo passa do limiar de som" passed after 0.042 seconds.
+✔ Test "depois de fechada, a faixa recusa pedaços atrasados sem quebrar" passed after 0.042 seconds.
+✔ Test "mono passa sem mudar" passed after 0.042 seconds.
+✔ Test "lista vazia dá nenhuma amostra" passed after 0.042 seconds.
+✔ Test "estéreo intercalado vira a média dos canais" passed after 0.042 seconds.
+✔ Test "um beep em 2 s cai em 2 s nas duas faixas, com início e quedas diferentes" passed after 0.042 seconds.
+✔ Test "o segundo N do arquivo é o segundo N da gravação, mesmo com início tardio e queda no meio" passed after 0.042 seconds.
+✔ Test "pasta cujo pai não existe, como um volume removido, é pasta indisponível" passed after 0.042 seconds.
+✔ Test "o número do conflito entra antes da extensão, mesmo com título cheio de acentos" passed after 0.042 seconds.
+✔ Test "lê o identificador da sessão do front matter e ignora o resto" passed after 0.042 seconds.
+✔ Test "mensagem acima de 64 KB: frame_too_large e a ponte encerra" passed after 0.042 seconds.
+✔ Test "o mesmo instante muda de hora com o fuso" passed after 0.042 seconds.
+✔ Test "barras e dois-pontos viram hífen" passed after 0.042 seconds.
+✔ Test "caracteres de controle somem e ponto no começo não esconde o arquivo" passed after 0.042 seconds.
+✔ Test "destino que é um arquivo, e não uma pasta, é pasta indisponível" passed after 0.042 seconds.
+✔ Test "a pausa não grava nada, e a faixa segue na mesma posição, sem lacuna" passed after 0.042 seconds.
+✔ Test "espaços e quebras de linha são aparados e juntados" passed after 0.042 seconds.
+✔ Test "cria a pasta de destino quando só ela falta" passed after 0.042 seconds.
+✔ Test "duas pausas seguidas de gravação continuam somando só o que foi gravado" passed after 0.042 seconds.
+✔ Test "diarizar sem o modelo falha com modelMissing e não cria a pasta" passed after 0.042 seconds.
+✔ Test "arquivo sem front matter do Timbro, como uma nota sua, também é preservado" passed after 0.042 seconds.
+✔ Test "sem a pasta, o modelo não está instalado" passed after 0.042 seconds.
+✔ Test "o fim do último pedaço entregue fica disponível, para a vigília de quedas" passed after 0.042 seconds.
+✔ Test "título vazio ou só de espaços volta ao padrão" with 3 test cases passed after 0.042 seconds.
+✔ Test "canais em buffers separados viram a média dos canais" passed after 0.042 seconds.
+✔ Test "a queda no meio de uma gravação com pausa continua sendo lacuna, na posição certa" passed after 0.042 seconds.
+✔ Test "funciona em monitor secundário com origem diferente de zero" passed after 0.042 seconds.
+✔ Test "o instante sai no fuso pedido, com o deslocamento" passed after 0.042 seconds.
+✔ Test "o painel nunca passa da margem da área visível" passed after 0.042 seconds.
+✔ Test "com todos os arquivos, está instalado" passed after 0.042 seconds.
+✔ Test "sem espaço embaixo, abre acima do ícone" passed after 0.042 seconds.
+✔ Test "com o modelo já instalado, install não faz nada e não precisa de rede" passed after 0.042 seconds.
+◇ Test case passing 1 argument honorsPause → true to "três pausas: o Markdown e as faixas contam só o que foi gravado" started.
+◇ Test case passing 1 argument honorsPause → false to "três pausas: o Markdown e as faixas contam só o que foi gravado" started.
+✔ Test "título muito longo é cortado sem partir um caractere" passed after 0.042 seconds.
+✔ Test "abre abaixo do ícone, com a borda direita alinhada à dele" passed after 0.042 seconds.
+✔ Test "sem título do vínculo, o nome é Reunião de DD-MM-AAAA HHhMM no fuso local" passed after 0.042 seconds.
+✔ Test "ícone junto da borda esquerda: alinha a borda esquerda do painel à do ícone" passed after 0.042 seconds.
+✔ Test "pasta incompleta ou corrompida não dispara download: vira modelMissing e a pasta é limpa" passed after 0.042 seconds.
+✔ Test "falta um arquivo qualquer: não está instalado" passed after 0.042 seconds.
+✔ Test "arquivo de outra sessão com o mesmo nome vira (2), depois (3), e nunca é sobrescrito" passed after 0.042 seconds.
+✔ Test "canto inferior esquerdo: acima e alinhado à esquerda" passed after 0.042 seconds.
+✔ Test "a pasta padrão fica dentro da pasta do app" passed after 0.042 seconds.
+✔ Test "áudio de 48 kHz entra na faixa a 16 kHz, no tempo certo" passed after 0.043 seconds.
+✔ Test "o painel Gravando não afirma que uma fonte caída está ativa" passed after 0.042 seconds.
+✔ Test "o que a pessoa digita filtra as opções sem ligar para acento ou caixa" passed after 0.042 seconds.
+✔ Test "exportar de novo a mesma sessão substitui o próprio arquivo" passed after 0.042 seconds.
+✔ Test "sem sinais.jsonl a lista é vazia, e não um erro" passed after 0.042 seconds.
+✔ Test "encerrar durante a pausa completa a faixa até o ponto em que a pausa começou" passed after 0.043 seconds.
+✔ Test "corta a legenda em 500 pontos de código, sem partir um emoji" passed after 0.042 seconds.
+✔ Test "recusa o que fica vazio ou passa de 100 pontos de código" with 5 test cases passed after 0.042 seconds.
+✔ Test "as opções juntam os participantes do Meet e os nomes já usados na sessão" passed after 0.042 seconds.
+✔ Test "o fixture de sinais da reunião de teste" passed after 0.042 seconds.
+✔ Test "os participantes vêm do sinais.jsonl, sem repetir e na ordem em que apareceram" passed after 0.042 seconds.
+✔ Test "pausa do repouso do Mac: o motivo aparece" passed after 0.042 seconds.
+✔ Test "pausa da pessoa: só diz de que fontes é, sem motivo" passed after 0.042 seconds.
+✔ Test "começa sem posição" passed after 0.042 seconds.
+✔ Test "normaliza como a regra 6" with 7 test cases passed after 0.042 seconds.
+✔ Test "ignora valores corrompidos" passed after 0.042 seconds.
+✔ Test "mover todas as falas deixa o grupo na lista, com zero falas" passed after 0.042 seconds.
+✔ Test "a lista traz só os grupos de voz, na ordem de numeração, com o número de falas" passed after 0.042 seconds.
+✔ Test "a posição sobrevive a um novo armazenamento sobre as mesmas preferências" passed after 0.042 seconds.
+✔ Test "o nome do arquivo não entra, só a pasta que o contém" passed after 0.042 seconds.
+✔ Test "lembra a última posição salva" passed after 0.042 seconds.
+✔ Test "grava <título>.md com o Markdown renderizado e não deixa arquivo temporário" passed after 0.042 seconds.
+✔ Test "o seu nome e o do próprio grupo ficam de fora, e nomes iguais entram uma vez" passed after 0.042 seconds.
+✔ Test "o manifesto tem um cenário da especificação para cada regra da 8.3" passed after 0.042 seconds.
+✔ Test "pastas da pasta pessoal aparecem como no Finder em português, com barras" with 6 test cases passed after 0.042 seconds.
+✔ Test "o grupo conta as falas marcadas e aponta a fala mais longa" passed after 0.042 seconds.
+✔ Test "o número de falas vai ao singular" passed after 0.042 seconds.
+✔ Test "o VoiceOver lê o grupo, o nome e o número de falas" passed after 0.042 seconds.
+✔ Test "a sugestão diz o nome, a origem e quantas falas a sustentam" passed after 0.042 seconds.
+✔ Test "as falas marcadas vêm por ordem de tempo, de qualquer grupo" passed after 0.042 seconds.
+✔ Test "sugestão já confirmada não é mostrada de novo" passed after 0.042 seconds.
+✔ Test "fração do áudio já transcrito, entre 0 e 1" with 6 test cases passed after 0.042 seconds.
+✔ Test "fora da pasta pessoal, as duas últimas pastas do caminho" passed after 0.042 seconds.
+✔ Test "o quadro leva o tamanho na ordem nativa, antes do corpo" passed after 0.042 seconds.
+✔ Test "os valores nulos do status seguem no JSON, como o esquema exige" passed after 0.042 seconds.
+✔ Test "fechar duas vezes devolve a mesma contagem" passed after 0.042 seconds.
+✔ Test "depois de fechada, a faixa recusa mais amostras" passed after 0.042 seconds.
+✔ Test "cada caso do catálogo" with 11 test cases passed after 0.042 seconds.
+✔ Test "duas faixas com inícios diferentes terminam com o mesmo tamanho" passed after 0.043 seconds.
+✔ Test "depois da falha, o decodificador não entrega mais nada" passed after 0.042 seconds.
+✔ Test "mensagem inválida do app é recusada" with 8 test cases passed after 0.042 seconds.
+✔ Test "mensagem inválida da extensão é recusada pelo modo estrito" with 39 test cases passed after 0.042 seconds.
+✔ Test "mensagem válida do app é lida e regravada igual" with 19 test cases passed after 0.042 seconds.
+✔ Test "com o app fechado, a ponte avisa app_closed ao abrir e a cada mensagem" passed after 0.043 seconds.
+✔ Test "grava CAF, PCM de 16 bits, mono, 16 kHz, e conta as amostras" passed after 0.042 seconds.
+✔ Test "o app manda um quadro acima de 64 KB: a ponte avisa frame_too_large" passed after 0.043 seconds.
+✔ Test "o modo tolerante nunca falha: devolve mensagem, versão ou malformada" with 39 test cases passed after 0.042 seconds.
+✔ Test "o que se lê de volta é o que foi gravado, dentro do erro de 16 bits" passed after 0.042 seconds.
+✔ Test "texto simples fica sem aspas, como no exemplo da especificação" with 7 test cases passed after 0.042 seconds.
+✔ Test "o limite do catálogo é o do contrato" passed after 0.042 seconds.
+✔ Test "v diferente de 1 vira versionMismatch, com o linkId quando é um UUID" passed after 0.042 seconds.
+✔ Test "HH:MM:SS, com segundos truncados" with 8 test cases passed after 0.042 seconds.
+✔ Test "o que o YAML confundiria ganha aspas" with 11 test cases passed after 0.042 seconds.
+✔ Test "quebras de linha viram espaço antes de decidir as aspas" passed after 0.042 seconds.
+✔ Test "o manifesto cobre os dois sentidos e as fixtures inválidas" passed after 0.042 seconds.
+✔ Test "sem v, sem type ou fora de um objeto, a mensagem é malformada" passed after 0.042 seconds.
+✔ Test "o JSON enviado é compacto e tem as chaves em ordem estável" passed after 0.042 seconds.
+✔ Test "mensagem válida da extensão é lida nos dois modos" with 17 test cases passed after 0.042 seconds.
+✔ Test "os processos de um app, até os auxiliares, viram uma linha só" passed after 0.042 seconds.
+✔ Test "outro falante no meio impede a união" passed after 0.042 seconds.
+✔ Test "com 2 s de intervalo ou mais, não se juntam" passed after 0.042 seconds.
+✔ Test "o .app mais externo do executável" passed after 0.041 seconds.
+✔ Test "chamada individual: com um grupo remoto e um nome, o nome vale para todas as falas" passed after 0.042 seconds.
+✔ Test "sem turnos, toda a faixa remota é Participante 1, sem marcas" passed after 0.042 seconds.
+✔ Test "um app que o macOS não sabe resolver não entra" passed after 0.042 seconds.
+✔ Test "o contrato lido pelo app não aceita uma mensagem do outro sentido" passed after 0.042 seconds.
+✔ Test "um grupo sem nenhuma fala transcrita não vira participante" passed after 0.042 seconds.
+✔ Test "a transcrição bruta de antes do tempo por palavra continua legível" passed after 0.042 seconds.
+✔ Test "sem tempo por palavra, um trecho que cobre duas vozes seguidas fica em dúvida" passed after 0.042 seconds.
+✔ Test "a mesma voz é sempre o mesmo participante" passed after 0.042 seconds.
+✔ Test "o nome informado não vale quando a diarização achou mais de um grupo remoto" passed after 0.042 seconds.
+✔ Test "o auxiliar fica dentro do .app mais externo, e é esse que dá o nome" passed after 0.042 seconds.
+✔ Test "a imprecisão da fronteira entre dois turnos seguidos não conta como sobreposição" passed after 0.041 seconds.
+✔ Test "cada trecho vai para o turno com maior sobreposição" passed after 0.042 seconds.
+✔ Test "sem diarização, o nome informado vale para o Participante 1" passed after 0.041 seconds.
+✔ Test "dois grupos ao mesmo tempo: fica com o de maior sobreposição e marca a sobreposição" passed after 0.041 seconds.
+✔ Test "os participantes são numerados pela ordem da primeira fala, não pela do diarizador" passed after 0.041 seconds.
+✔ Test "trecho sem grupo longe de qualquer turno fica com o mais próximo, marcado" passed after 0.042 seconds.
+✔ Test "confirmar aceita a sugestão: o nome vira o confirmado" passed after 0.041 seconds.
+✔ Test "trecho sem grupo herda o do turno vizinho a até 1 s e vai para a revisão" passed after 0.041 seconds.
+✔ Test "uma linha por sinal, com chaves em ordem e sem campos de outros tipos" passed after 0.041 seconds.
+✔ Test "grupos nomeados e falas marcadas decididas: não há mais o que revisar" passed after 0.041 seconds.
+✔ Test "o primeiro pedaço sai na hora" passed after 0.041 seconds.
+✔ Test "nome em branco é como nenhum nome" passed after 0.041 seconds.
+✔ Test "publica no máximo 30 vezes por segundo, ainda que cheguem 100 pedaços por segundo" passed after 0.041 seconds.
+✔ Test "depois de salva, a revisão não é oferecida de novo" passed after 0.041 seconds.
+✔ Test "o que está em dúvida não se mistura com o que não está" passed after 0.042 seconds.
+✔ Test "pedaços de um nível constante publicam esse mesmo nível" passed after 0.041 seconds.
+✔ Test "com saída aberta primeiro, depois por nome" passed after 0.042 seconds.
+✔ Test "o que chegou dentro do intervalo entra na média do próximo valor" passed after 0.041 seconds.
+✔ Test "falas seguidas do mesmo falante com menos de 2 s de intervalo se juntam" passed after 0.041 seconds.
+✔ Test "renomear grava o nome sem os espaços das pontas" passed after 0.041 seconds.
+✔ Test "palavras que não dão o texto do trecho são ignoradas" passed after 0.041 seconds.
+✔ Test "daemons do sistema e o próprio Timbro ficam fora da lista" passed after 0.041 seconds.
+✔ Test "confirmar uma sugestão que já entrava no .md a fixa como nome confirmado" passed after 0.041 seconds.
+✔ Test "o tempo por palavra vai e volta pelo JSON" passed after 0.041 seconds.
+✔ Test "sem sugestão não há o que confirmar: o documento não muda" passed after 0.041 seconds.
+✔ Test "com tempo por palavra, o trecho é dividido na fronteira entre os turnos" passed after 0.041 seconds.
+✔ Test "reunião muda: não afirma que o áudio da reunião está ativo, e avisa" passed after 0.041 seconds.
+✔ Test "o Você fica no arquivo mesmo sem falas (a reunião pode ter sido só ouvida)" passed after 0.041 seconds.
+✔ Test "a pessoa decidiu a fala em dúvida: a dúvida some, e a sobreposição continua no texto" passed after 0.041 seconds.
+✔ Test "confirmar não desfaz um nome que a pessoa já escreveu" passed after 0.041 seconds.
+✔ Test "a correção manual vence a sugestão, mesmo a que já entrava no .md" passed after 0.041 seconds.
+✔ Test "nome em branco desfaz a confirmação: volta a sugestão aprovada ou o rótulo provisório" passed after 0.041 seconds.
+✔ Test "só o microfone: Microfone ativo" passed after 0.041 seconds.
+✔ Test "só o microfone, ou uma chamada individual já nomeada: não há o que revisar" passed after 0.041 seconds.
+✔ Test "o relógio de parede converte pelo mesmo caminho do horário de host" passed after 0.041 seconds.
+✔ Test "pausar duas vezes seguidas ou continuar sem pausa não muda nada" passed after 0.041 seconds.
+✔ Test "sem pausas, o tempo de gravação é o tempo desde o início" with 4 test cases passed after 0.041 seconds.
+✔ Test "a fala pode ir para Você, e voltar" passed after 0.041 seconds.
+✔ Test "grupo que não existe: nenhuma operação muda o documento" passed after 0.041 seconds.
+✔ Test "no começo da faixa a folga não vira tempo negativo" passed after 0.041 seconds.
+✔ Test "pausa em andamento congela o tempo" passed after 0.041 seconds.
+✔ Test "as duas fontes: Microfone e áudio da reunião ativos, e a dica traz o escopo real" passed after 0.041 seconds.
+✔ Test "uma fala mais longa que 8 s toca só 8 s" passed after 0.041 seconds.
+✔ Test "deixar a fala onde está também é uma decisão: a dúvida some e a fala fica como decidida" passed after 0.041 seconds.
+✔ Test "rótulo provisório, sugestão não confirmada ou fala marcada pedem revisão" passed after 0.042 seconds.
+✔ Test "salvar a revisão marca o documento como revisado e abre a versão seguinte" passed after 0.041 seconds.
+✔ Test "o escopo de um navegador avisa que as outras abas com som entram" passed after 0.041 seconds.
+✔ Test "posição salva no segundo monitor é mantida" passed after 0.041 seconds.
+✔ Test "os navegadores conhecidos compartilham o áudio entre abas" with 6 test cases passed after 0.041 seconds.
+✔ Test "mover uma fala a leva para o outro falante e a marca como corrigida à mão" passed after 0.041 seconds.
+✔ Test "cada método de captura pede a sua permissão" passed after 0.041 seconds.
+✔ Test "não cria a pasta: com a sessão já apagada, o sinal atrasado falha" passed after 0.042 seconds.
+✔ Test "uma linha cortada por uma queda não derruba a leitura" passed after 0.042 seconds.
+✔ Test "sem nenhuma tela informada, devolve a posição salva ou a origem" passed after 0.041 seconds.
+✔ Test "o grupo que ficou sem falas sai do arquivo; o Você e os grupos com falas ficam" passed after 0.041 seconds.
+✔ Test "a pausa não conta: antes dela, durante ela e depois dela" with 4 test cases passed after 0.041 seconds.
+✔ Test "o trecho não passa do fim da faixa" passed after 0.041 seconds.
+✔ Test "a fala mais longa do grupo é a escolhida, e no empate a primeira" passed after 0.041 seconds.
+✔ Test "o aviso de faixa muda cita o app" passed after 0.041 seconds.
+✔ Test "sem posição salva, o ícone nasce no canto superior direito do monitor principal" passed after 0.041 seconds.
+✔ Test "duas pausas descontam as duas" passed after 0.041 seconds.
+✔ Test "uma fala curta toca só a fala, sem avançar sobre a voz de outra pessoa" passed after 0.041 seconds.
+✔ Test "posição salva dentro de um monitor é mantida" passed after 0.041 seconds.
+✔ Test "o escopo de um app de chamada é só o áudio do app" passed after 0.041 seconds.
+✔ Test "um arquivo de socket sem ninguém atrás (app que caiu) é substituído" passed after 0.041 seconds.
+✔ Test "o escolhido sumiu e nem padrão há: sem microfone" passed after 0.041 seconds.
+✔ Test "ícone parcialmente fora do monitor volta para dentro da área visível" with 4 test cases passed after 0.041 seconds.
+✔ Test "monitor desconectado: posição salva fora de qualquer tela cai no padrão" passed after 0.041 seconds.
+✔ Test "o Markdown antes da revisão é o arquivo-ouro" passed after 0.041 seconds.
+✔ Test "acrescenta, na ordem, com permissão 0600, e lê de volta" passed after 0.042 seconds.
+✔ Test "o escolhido sumiu: a captura passa ao padrão, e o aviso diz qual" passed after 0.041 seconds.
+✔ Test "sem escolha, segue o padrão do sistema e não há o que avisar" passed after 0.041 seconds.
+✔ Test "um caminho longo demais é recusado com um erro claro" passed after 0.041 seconds.
+✔ Test "o evento de troca leva o nome do novo microfone, ou o texto genérico" passed after 0.041 seconds.
+✔ Test "com outro Timbro atendendo, o segundo servidor não sobe" passed after 0.041 seconds.
+✔ Test "uma fala de 6,5 s toca inteira, com uma folga antes para não cortar a primeira palavra" passed after 0.041 seconds.
+✔ Test "dois grupos com o mesmo nome aparecem uma vez só em falantes" passed after 0.041 seconds.
+✔ Test "o arquivo do socket tem permissão 0600 e some quando o servidor para" passed after 0.041 seconds.
+✔ Test "o microfone escolhido, se existe, é o que grava" passed after 0.041 seconds.
+✔ Test "a pasta do socket é criada sem acesso para os outros" passed after 0.041 seconds.
+✔ Test "compara por BCP 47: pt-BR casa com pt_BR, sem diferença de maiúsculas" passed after 0.041 seconds.
+✔ Test "outra região do mesmo idioma não vale: pt-PT não serve para pt-BR" passed after 0.041 seconds.
+✔ Test "sem nenhum idioma suportado, não há correspondência" passed after 0.041 seconds.
+✔ Test "confirmar, renomear e mover uma fala dão o arquivo-ouro depois, na versão 2" passed after 0.042 seconds.
+✔ Test "microfone negado leva a needsPermission, sem criar sessão nem abrir o microfone" passed after 0.045 seconds.
+✔ Test "o microfone não abre: failed sem recuperação e a faixa vazia é descartada" passed after 0.045 seconds.
+✔ Suite "Posicionador de faixas" passed after 0.047 seconds.
+✔ Suite "Documento: microfone e faixa remota" passed after 0.047 seconds.
+✔ Suite "Nível do áudio" passed after 0.047 seconds.
+✔ Suite "Markdown da sessão" passed after 0.047 seconds.
+✔ Suite "Gravador de faixa" passed after 0.047 seconds.
+✔ Suite "Gravador de faixa: pausa" passed after 0.047 seconds.
+✔ Suite "Mistura de canais" passed after 0.047 seconds.
+✔ Suite "Exportação do Markdown" passed after 0.047 seconds.
+✔ Suite "Título da sessão" passed after 0.047 seconds.
+✔ Suite "Modelo de separação de vozes: pasta e download explícito" passed after 0.047 seconds.
+✔ Suite "Posição do painel de controles" passed after 0.047 seconds.
+✔ Test "trocar a taxa de entrada no meio refaz o conversor sem perder áudio" passed after 0.043 seconds.
+✔ Suite "Resumo do painel Pausado" passed after 0.047 seconds.
+✔ Suite "Revisão: autocompletar nomes" passed after 0.047 seconds.
+✔ Suite "Nome de exibição" passed after 0.047 seconds.
+✔ Suite "Persistência da posição do ícone" passed after 0.047 seconds.
+✔ Suite "Nome da pasta no painel" passed after 0.047 seconds.
+✔ Suite "Revisão: grupos da janela" passed after 0.047 seconds.
+✔ Suite "Enquadramento da ponte" passed after 0.047 seconds.
+✔ Suite "Faixa em CAF" passed after 0.047 seconds.
+✔ Suite "Contrato v1 da ponte" passed after 0.047 seconds.
+✔ Test "o quadro bom que veio antes do grande ainda segue para o app" passed after 0.046 seconds.
+✔ Suite "Formato do tempo" passed after 0.047 seconds.
+✔ Suite "Valores do front matter" passed after 0.047 seconds.
+✔ Suite "Apps com áudio no Mac" passed after 0.047 seconds.
+✔ Suite "Progresso da transcrição" passed after 0.047 seconds.
+✔ Suite "Montagem: grupos de voz na faixa remota" passed after 0.047 seconds.
+✔ Suite "Sinais · formato do sinais.jsonl" passed after 0.047 seconds.
+✔ Suite "Revisão: operações sobre o documento" passed after 0.047 seconds.
+✔ Suite "Subtítulo do painel Gravando" passed after 0.047 seconds.
+✔ Suite "Limitador de amplitude" passed after 0.047 seconds.
+✔ Suite "Linha do tempo" passed after 0.047 seconds.
+✔ Suite "Revisão: trecho para ouvir" passed after 0.047 seconds.
+✔ Suite "Origem do áudio da reunião" passed after 0.047 seconds.
+✔ Suite "Posição do ícone flutuante" passed after 0.047 seconds.
+✔ Suite "Revisão: arquivo antes e depois" passed after 0.047 seconds.
+✔ Suite "Escolha do microfone" passed after 0.047 seconds.
+✔ Suite "Idioma da transcrição" passed after 0.047 seconds.
+✔ Test "48 kHz, 44,1 kHz e 16 kHz chegam a 16 kHz com a mesma energia" with 3 test cases passed after 0.044 seconds.
+✔ Test "entregar o áudio em vários pedaços rende o mesmo total que um pedaço só" passed after 0.048 seconds.
+✔ Suite "Reamostragem para a taxa da faixa" passed after 0.052 seconds.
+✔ Test "o uid do próprio usuário é aceito" passed after 0.050 seconds.
+✔ Test "um quadro acima de 64 KB fecha a conexão depois de entregar os bons" passed after 0.049 seconds.
+✔ Test "o broadcast chega a todas as conexões" passed after 0.050 seconds.
+✔ Test "microfone ainda não decidido: pede a permissão e grava se a pessoa aceita" passed after 0.052 seconds.
+✔ Test "cada cenário, passo a passo" with 21 test cases passed after 0.055 seconds.
+✔ Suite "Vínculo · cenários das regras de validação" passed after 0.057 seconds.
+✔ Test "o navegador fecha a entrada: a ponte encerra com 0 e solta o socket" passed after 0.058 seconds.
+✔ Test "corpo que não é um objeto JSON: bad_frame, e a ponte continua" passed after 0.058 seconds.
+✔ Test "o limite de 64 KB é do corpo: exatamente 64 KB passa" passed after 0.059 seconds.
+✔ Test "com o app aberto, repassa nos dois sentidos" passed after 0.059 seconds.
+✔ Test "o fechamento do cliente vira evento" passed after 0.062 seconds.
+✔ Test "microfone ainda não decidido e recusado leva a needsPermission" passed after 0.070 seconds.
+✔ Test "listar os dispositivos não pede permissão e cada um tem UID e nome" passed after 0.076 seconds.
+✔ Suite "Dispositivos de microfone" passed after 0.078 seconds.
+✔ Test "Iniciar durante a gravação e Encerrar sem gravar são ignorados" passed after 0.087 seconds.
+✔ Test "conexão de outro uid é recusada na hora e nunca vira evento" passed after 0.091 seconds.
+✔ Test "Tentar novamente depois de permitir nos Ajustes começa a gravar" passed after 0.102 seconds.
+✔ Test "Tentar novamente com a permissão ainda negada continua pedindo a permissão" passed after 0.104 seconds.
+✔ Test "Tentar novamente depois de permitir nos Ajustes grava com as duas fontes" passed after 0.117 seconds.
+✔ Test "áudio do sistema negado: needsPermission diz qual falta, e nada é aberto" passed after 0.136 seconds.
+✔ Test "microfone e áudio do sistema negados: o painel recebe as duas" passed after 0.152 seconds.
+✔ Test "áudio do sistema ainda não decidido e recusado leva a needsPermission" passed after 0.161 seconds.
+✔ Test "a fonte remota não abre: failed com o nome do app, o microfone é parado e a pasta some" passed after 0.165 seconds.
+✔ Test "sem origem escolhida, o áudio do sistema não é exigido" passed after 0.170 seconds.
+✔ Test "com o ScreenCaptureKit como método, a permissão exigida é a de gravação de tela" passed after 0.170 seconds.
+✔ Test "áudio do sistema ainda não decidido: pede só ele e grava se a pessoa aceita" passed after 0.182 seconds.
+✔ Test "o texto da legenda só chega ao arquivo com captionText ligado" passed after 0.193 seconds.
+✔ Test "sem vínculo, a sessão não cria sinais.jsonl" passed after 0.197 seconds.
+✔ Test "o sinais.jsonl da sessão é o esperado: duplicados, pausas, outra aba e nomes inválidos ficam de fora" passed after 0.204 seconds.
+✔ Test "fora do estado salvo, abrir a revisão é ignorado" passed after 0.230 seconds.
+✔ Test "Return aceita a sugestão do grupo escolhido" passed after 0.269 seconds.
+✔ Test "Espaço toca a fala mais longa do grupo, na faixa remota, e Espaço de novo pára" passed after 0.269 seconds.
+✔ Test "a lista de grupos traz o rótulo que o VoiceOver lê" passed after 0.269 seconds.
+✔ Test "falha ao tocar vira uma frase e não deixa o botão preso em Tocando" passed after 0.269 seconds.
+✔ Test "um segundo Timbro não sobe e deixa o Vínculo sem destino" passed after 0.269 seconds.
+✔ Test "as falas do grupo vêm por ordem de tempo" passed after 0.269 seconds.
+✔ Test "parar o serviço fecha o socket e solta o Vínculo" passed after 0.269 seconds.
+✔ Test "um nome digitado e ainda não aplicado também conta como correção por salvar" passed after 0.269 seconds.
+✔ Test "quando o trecho acaba sozinho, o botão volta a Ouvir" passed after 0.269 seconds.
+✔ Test "Esc com correção por salvar pergunta antes, e só sai depois de confirmado" passed after 0.269 seconds.
+✔ Test "a janela abre no primeiro grupo" passed after 0.269 seconds.
+✔ Test "sair pára o trecho que estiver tocando" passed after 0.269 seconds.
+✔ Test "escolher uma opção dá o nome ao grupo" passed after 0.269 seconds.
+✔ Test "o campo de nome mostra o nome confirmado ao voltar ao grupo" passed after 0.269 seconds.
+✔ Test "trocar de grupo pára o trecho que está tocando" passed after 0.269 seconds.
+✔ Test "mover uma fala a leva para o outro falante e avisa o VoiceOver" passed after 0.269 seconds.
+✔ Test "Return com um nome digitado dá esse nome ao grupo, em vez da sugestão" passed after 0.269 seconds.
+✔ Test "⌘S entrega o documento corrigido, com o nome ainda digitado, e pára o trecho" passed after 0.269 seconds.
+✔ Test "Esc sem nenhuma correção sai de uma vez" passed after 0.269 seconds.
+✔ Test "o nome digitado é aplicado ao trocar de grupo, sem precisar de Return" passed after 0.269 seconds.
+✔ Test "as opções são os participantes do Meet e os nomes já usados, filtrados pelo que se digita" passed after 0.269 seconds.
+✔ Test "Return num grupo sem sugestão e sem nome digitado não muda nada" passed after 0.269 seconds.
+✔ Test "o menu de mover oferece todos os falantes, menos o da fala" passed after 0.269 seconds.
+✔ Test "sem a faixa remota, não há o que tocar" passed after 0.269 seconds.
+✔ Test "seta para baixo e para cima andam entre os grupos e param nas pontas" passed after 0.269 seconds.
+✔ Suite "Janela de revisão: teclado e estado" passed after 0.272 seconds.
+✔ Test "um vínculo novo na pausa recebe ack com collect falso, e depois collect true" passed after 0.271 seconds.
+✔ Test "encerrar a gravação revoga o vínculo antes do status" passed after 0.272 seconds.
+✔ Test "a extensão ou a ponte desconhecida não recebe nada de volta ao mandar lixo" passed after 0.272 seconds.
+✔ Test "os sinais aceitos vão para a lista da sessão e recomeçam na sessão seguinte" passed after 0.273 seconds.
+✔ Test "um pedido de outra conexão substitui o vínculo e avisa o anterior" passed after 0.273 seconds.
+✔ Test "a conexão cai: o painel perde o vínculo, mas ele fica para a retomada" passed after 0.273 seconds.
+✔ Test "pausar fora da gravação não faz nada" passed after 0.273 seconds.
+✔ Test "sem gravação, o pedido de vínculo é recusado" passed after 0.273 seconds.
+✔ Test "o timelineAt vem do início da sessão em relógio de parede" passed after 0.273 seconds.
+✔ Test "pausar envia collect false e o status; retomar, collect true" passed after 0.273 seconds.
+✔ Test "a versão errada recebe link.reject version" passed after 0.273 seconds.
+✔ Test "a cada mudança de estado da sessão o app envia o status para todas as conexões" passed after 0.273 seconds.
+✔ Test "o progresso da transcrição não gera status repetido" passed after 0.273 seconds.
+✔ Test "pausar sem vínculo só envia o status" passed after 0.274 seconds.
+✔ Test "a retomada com o mesmo linkId recebe novo ack e mantém o seq" passed after 0.274 seconds.
+✔ Test "hello responde o status ao remetente, com o vínculo atual" passed after 0.274 seconds.
+✔ Test "o texto da legenda só segue com captionText ligado" passed after 0.274 seconds.
+✔ Test "o painel sabe se há aba vinculada e qual é o navegador" passed after 0.274 seconds.
+✔ Suite "Vínculo · sessão, pausa e conexões" passed after 0.276 seconds.
+✔ Test "silêncio vira um arquivo sem falas, e não uma falha" passed after 0.281 seconds.
+✔ Test "o nome configurado substitui Você; trechos vazios não viram fala" passed after 0.283 seconds.
+✔ Test "o contador de progresso é real, só cresce e passa pelas duas etapas" passed after 0.285 seconds.
+✔ Test "com Manter áudio ligado, a pasta da sessão fica" passed after 0.286 seconds.
+✔ Test "o manifesto é gravado a cada transição, e fica de acordo com o estado anunciado" passed after 0.288 seconds.
+✔ Test "depois de fechar, uma nova sessão pode começar" passed after 0.292 seconds.
+✔ Test "só o microfone: nada para separar" passed after 0.294 seconds.
+✔ Test "fechar uma falha recuperável guarda a sessão para depois" passed after 0.294 seconds.
+✔ Test "fechar depois de salvo volta a ready e apaga a pasta da sessão, mas não o .md" passed after 0.296 seconds.
+✔ Test "grava, transcreve e salva: o Markdown é o arquivo-ouro" passed after 0.298 seconds.
+✔ Test "a pasta da sessão guarda faixa, manifesto, transcrição bruta e documento" passed after 0.315 seconds.
+✔ Test "pasta de destino impossível: failed recuperável, sem reprocessar a faixa" passed after 0.318 seconds.
+✔ Test "sem gancho, a sessão funciona como antes" passed after 0.319 seconds.
+✔ Test "o vínculo nasce com a gravação, é revogado ao encerrar e o status acompanha cada etapa" passed after 0.321 seconds.
+✔ Suite "Vínculo · gancho da Session" passed after 0.323 seconds.
+✔ Test "só o microfone: o manifesto não fala de origem nem de método" passed after 0.322 seconds.
+✔ Test "depois de encerrar a gravação, sinais atrasados não entram e o arquivo não muda" passed after 0.323 seconds.
+✔ Suite "Sinais · do Vínculo ao sinais.jsonl" passed after 0.326 seconds.
+✔ Test "só o microfone: nada a revisar" passed after 0.322 seconds.
+✔ Test "menos de 500 MB livres no início: não grava, e diz quanto falta" passed after 0.303 seconds.
+✔ Test "sem como medir o espaço, a gravação começa" passed after 0.311 seconds.
+✔ Test "a troca de microfone dura pouco: a lacuna do intervalo fica no manifesto" passed after 0.308 seconds.
+✔ Test "só o microfone: não há faixa remota para vigiar" passed after 0.339 seconds.
+✔ Test "o microfone trocado avisa com o novo dispositivo, até a gravação acabar" passed after 0.318 seconds.
+✔ Test "encerrar durante a pausa salva o que foi gravado, e a pausa em aberto fecha no fim" passed after 0.318 seconds.
+✔ Test "a amplitude da fonte chega à sessão e volta a zero quando a gravação acaba" passed after 0.347 seconds.
+✔ Test "o manifesto grava a pausa em aberto assim que ela começa" passed after 0.320 seconds.
+✔ Test "com o app já aberto, não há aviso de app_closed" passed after 0.359 seconds.
+✔ Test "os quadros chegam em ordem, e a resposta vai só para quem perguntou" passed after 0.363 seconds.
+✔ Suite "Servidor da ponte" passed after 0.367 seconds.
+✔ Test "o cliente vincula, o painel muda, a pausa e o fim chegam à extensão" passed after 0.365 seconds.
+✔ Test "o vínculo é avisado da pausa e da retomada" passed after 0.344 seconds.
+✔ Test "pausar e continuar fora do lugar são ignorados e não tocam nas fontes" passed after 0.343 seconds.
+✔ Test "o app fecha com a ponte ligada: app_closed; quando volta, a próxima mensagem passa" passed after 0.372 seconds.
+✔ Suite "Ponte timbro-bridge" passed after 0.373 seconds.
+✔ Test "pausar entrega o tempo gravado até aqui, e continuar desloca o início do contador" passed after 0.345 seconds.
+✔ Test "o aviso some sozinho quando o som da reunião chega" passed after 0.372 seconds.
+✔ Test "a extensão some e volta: o vínculo é retomado com o mesmo linkId" passed after 0.387 seconds.
+✔ Suite "Ponte · cliente de Native Messaging contra o app" passed after 0.390 seconds.
+✔ Test "pausada, a amplitude cai a zero" passed after 0.366 seconds.
+✔ Test "o diarizador recebe só a faixa remota" passed after 0.392 seconds.
+✔ Test "com três vozes, o nome informado não é aplicado a ninguém" passed after 0.395 seconds.
+✔ Test "a nota some quando o painel de resultado é fechado" passed after 0.397 seconds.
+✔ Test "chamada individual: o nome informado vale para todas as falas remotas" passed after 0.399 seconds.
+✔ Test "falha do motor: failed recuperável, faixa guardada, e Tentar novamente salva" passed after 0.401 seconds.
+✔ Test "dois arquivos com o mesmo nome: o segundo vira (2)" passed after 0.403 seconds.
+✔ Suite "Sessão: do microfone ao Markdown" passed after 0.405 seconds.
+✔ Test "modelo não baixado: a sessão não falha, sai com Participante 1 e diz por quê" passed after 0.405 seconds.
+✔ Test "três vozes remotas saem como Participante 1, 2 e 3, na ordem da primeira fala" passed after 0.407 seconds.
+✔ Test "o painel mostra as etapas reais: transcrever, separar as vozes, gerar o Markdown" passed after 0.409 seconds.
+✔ Test "os turnos ficam na pasta da sessão, para reprocessar sem diarizar de novo" passed after 0.411 seconds.
+✔ Test "faixa remota sem nenhuma fala transcrita: o diarizador nem é chamado" passed after 0.413 seconds.
+✔ Test "diarizador que não acha ninguém falando: tudo é Participante 1, sem nota" passed after 0.415 seconds.
+✔ Test "sem diarizador, não há etapa de separar vozes e a faixa remota é Participante 1" passed after 0.417 seconds.
+✔ Test "falha do diarizador também não perde a transcrição" passed after 0.419 seconds.
+✔ Test "o documento guarda as marcas de revisão: voz incerta e falas sobrepostas" passed after 0.422 seconds.
+✔ Suite "Sessão: separação das vozes da faixa remota" passed after 0.424 seconds.
+✔ Test "um bipe aos 2 s cai no mesmo quadro nas duas faixas, mesmo com a remota começando atrasada" passed after 0.426 seconds.
+✔ Test "o manifesto registra as duas faixas, a origem, o método de captura e as lacunas" passed after 0.428 seconds.
+✔ Test "a pasta da sessão guarda as duas faixas, e a transcrição bruta separa as duas" passed after 0.430 seconds.
+✔ Test "a transcrição de cada faixa vai ao motor, a do microfone primeiro" passed after 0.431 seconds.
+✔ Test "o progresso passa pelas duas faixas sem recuar e termina em 100%" passed after 0.433 seconds.
+✔ Test "uma fonte remota que acaba antes do fim deixa uma lacuna de cauda" passed after 0.435 seconds.
+✔ Test "a transcrição da faixa remota falha: recuperável, e Tentar novamente transcreve as duas" passed after 0.436 seconds.
+✔ Test "lacunas: o manifesto guarda a partir de 100 ms e o Markdown, a partir de 2 s" passed after 0.437 seconds.
+✔ Test "o microfone que some também vira lacuna, com o motivo certo" passed after 0.439 seconds.
+✔ Test "microfone e áudio da reunião saem intercalados por tempo, com a lacuna da faixa remota" passed after 0.441 seconds.
+✔ Test "sem falas da outra pessoa, o Participante 1 não entra na lista de falantes" passed after 0.442 seconds.
+✔ Test "depois de salvar a revisão, fechar o painel apaga a pasta como sempre" passed after 0.444 seconds.
+✔ Test "Tentar novamente depois da permissão mantém a origem que foi escolhida" passed after 0.447 seconds.
+✔ Test "com Manter áudio, sair da revisão guarda a pasta" passed after 0.447 seconds.
+✔ Test "com 3 vozes sem nome, o painel salvo oferece a revisão" passed after 0.450 seconds.
+✔ Test "a falha ao gravar a revisão deixa tentar de novo, e o arquivo sai já revisado" passed after 0.453 seconds.
+✔ Test "sair sem revisar mantém o arquivo, volta a ready e apaga a pasta da sessão" passed after 0.455 seconds.
+✔ Test "fora da revisão, salvar é ignorado" passed after 0.457 seconds.
+✔ Test "salvar a revisão grava a versão 2 no mesmo arquivo, com os nomes e revisado: true" passed after 0.461 seconds.
+✔ Test "salvar uma fala movida muda quem a diz no arquivo" passed after 0.464 seconds.
+✔ Test "o documento.json da sessão guarda a revisão" passed after 0.465 seconds.
+✔ Test "durante a revisão, o botão de fechar do painel não faz nada" passed after 0.470 seconds.
+✔ Test "abrir a revisão leva a sessão a reviewing e entrega o documento, a faixa e os nomes do Meet" passed after 0.470 seconds.
+✔ Suite "Sessão: revisão de falantes" passed after 0.476 seconds.
+✔ Test "o microfone some por 4 s: aviso na hora, lacuna no manifesto e no Markdown" passed after 0.450 seconds.
+✔ Test "disco abaixo de 200 MB: a gravação encerra sozinha, preserva o trecho e anota a lacuna" passed after 0.451 seconds.
+✔ Test "eventos que a sessão não conhece só vão ao log" passed after 0.452 seconds.
+✔ Test "entre 200 e 500 MB a gravação continua: só o início exige 500" passed after 0.455 seconds.
+✔ Test "menos de 3 s sem buffers não é queda" passed after 0.457 seconds.
+✔ Test "com a sessão pausada o disco não encerra, mas continuar com disco cheio encerra" passed after 0.462 seconds.
+✔ Test "o Mac vai dormir: a sessão pausa com o motivo no manifesto, e continuar é manual" passed after 0.461 seconds.
+✔ Test "as duas fontes são pausadas e retomadas" passed after 0.466 seconds.
+✔ Test "a amplitude sai por faixa, separada do estado, e volta a zero ao parar" passed after 0.466 seconds.
+✔ Test "três pausas: o Markdown e as faixas contam só o que foi gravado" with 2 test cases passed after 0.651 seconds.
+✔ Test "a fonte da reunião cai: o aviso cita o app, e o microfone segue sem aviso" passed after 0.653 seconds.
+✔ Test "faixa remota muda depois do prazo: avisa que não chegou som, e o aviso some ao parar" passed after 0.682 seconds.
+✔ Test "quem acompanha o aviso é chamado quando ele aparece e quando some" passed after 0.684 seconds.
+✔ Test "repouso com a sessão já pausada, ou sem gravar, não muda nada" passed after 0.662 seconds.
+✔ Test "faixa remota com som: nenhum aviso" passed after 0.685 seconds.
+✔ Suite "Sessão: duas fontes, do microfone e do áudio da reunião ao Markdown" passed after 0.687 seconds.
+✔ Test "pausada, a fonte não cai: a vigília para na pausa e conta de novo ao continuar" passed after 0.658 seconds.
+✔ Suite "Sessão: pausa, quedas e disco" passed after 0.689 seconds.
+✔ Test run with 398 tests in 52 suites passed after 0.689 seconds.
+pnpm --dir Extension test
+$ vitest run
+
+ RUN  v5.1.2 <repo>/Extension
+
+
+ Test Files  8 passed (8)
+      Tests  246 passed (246)
+   Start at  03:01:10
+   Duration  575ms (environment 43%, import 26%, tests 23%, transform 7%, worker 1%)
+
+App/Scripts/test-host-scripts.sh
+install-host em HOME vazio
+  ok    instala sem erro
+  ok    copia o executável para Application Support/Timbro/bin
+  ok    o executável não está em Desktop, Documentos nem Downloads
+  ok    o manifesto aponta para o executável copiado
+  ok    o manifesto aceita só a extensão do Timbro
+  ok    o manifesto é JSON válido
+  ok    o nome do host é com.kauanbarateli.timbro
+reinstalar
+  ok    reinstala o que ele mesmo instalou
+substitui o host de TESTE do ticket 12
+  ok    troca o manifesto de teste
+  ok    apaga a pasta ext-test que ficou sem uso
+recusa um manifesto desconhecido
+  ok    sai com erro
+  ok    não mexe no manifesto
+  ok    não copia o executável
+  ok    diz por que recusou
+uninstall-host
+  ok    mantém o manifesto desconhecido
+  ok    remove o manifesto e o executável que instalou
+  ok    não apaga as sessões do app
+  ok    rodar de novo não falha
+
+host: tudo certo

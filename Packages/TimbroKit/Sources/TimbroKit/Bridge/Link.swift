@@ -316,7 +316,8 @@ public final class Link {
       case .recording: .recording
       case .paused: .paused
       case .processing: .processing
-      case .ready, .needsPermission, .saved, .exportPending, .failed, .interrupted: .idle
+      case .ready, .needsPermission, .saved, .reviewing, .exportPending, .failed, .interrupted:
+        .idle
       }
     var outgoing: [Outbound] = []
 

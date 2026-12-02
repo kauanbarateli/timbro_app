@@ -426,16 +426,7 @@ public final class Session {
   public func dismiss() {
     switch state {
     case .saved:
-      if let active {
-        if configuration.keepAudio {
-          saveManifest(stateName: SessionManifest.keptState)
-        } else {
-          try? FileManager.default.removeItem(at: active.folder)
-        }
-      }
-      active = nil
-      voiceSeparationNote = nil
-      finishAndPresentNext()
+      finishSession()
     case .failed, .needsPermission, .exportPending:
       active = nil
       finishAndPresentNext()
@@ -613,6 +604,80 @@ public final class Session {
     return try? decoder.decode(SessionDocument.self, from: data)
   }
 
+  /// Encerra a sessão salva: apaga a pasta, salvo com **Manter áudio**, e volta a `ready`, ou
+  /// apresenta a próxima sessão encontrada ao abrir o app.
+  private func finishSession() {
+    if let active {
+      if configuration.keepAudio {
+        saveManifest(stateName: SessionManifest.keptState)
+      } else {
+        try? FileManager.default.removeItem(at: active.folder)
+      }
+    }
+    active = nil
+    voiceSeparationNote = nil
+    finishAndPresentNext()
+  }
+
+  // MARK: Revisão de falantes (ticket 10)
+
+  /// **Revisar falantes**: abre a revisão do documento salvo. Devolve o que a janela precisa, ou
+  /// `nil` se não há documento salvo para revisar.
+  public func beginReview() -> ReviewContext? {
+    guard case .saved = state, let active, let document = active.document else {
+      Log.session.notice("Revisar ignorado no estado \(self.state.kind, privacy: .public)")
+      return nil
+    }
+    let context = ReviewContext.load(
+      document: document,
+      remoteTrack: active.tracks.first { $0.role == .remote }?.recorder.url,
+      signalLog: active.folder.appending(path: SignalLog.fileName))
+    transition(to: .reviewing)
+    return context
+  }
+
+  /// **Salvar revisão**: grava o documento corrigido como a próxima versão do arquivo, no mesmo
+  /// exportador da primeira versão. Se a exportação falha, o painel oferece **Tentar novamente**,
+  /// que grava o documento já revisado.
+  public func saveReview(_ draft: SessionDocument) {
+    guard case .reviewing = state, var session = active else {
+      Log.session.notice("Salvar revisão ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    let document = Review.finalized(draft)
+    session.document = document
+    active = session
+    persist(document, as: "documento.json", in: session.folder)
+    do {
+      // O versionamento do ticket 08: substitui o arquivo da última exportação, ou salva ao lado
+      // se a pessoa o editou por fora.
+      let result = try configuration.exporter.exportNextVersion(
+        of: document, sessionFolder: session.folder, fallbackFolder: configuration.destination(),
+        timeZone: configuration.timeZone)
+      session.exportedFile = result.url.lastPathComponent
+      active = session
+      transition(
+        to: .saved(
+          file: result.url, version: result.version, needsReview: Review.needsReview(document)))
+    } catch let error as ExportError {
+      Log.session.error("Exportação da revisão: \(String(describing: error), privacy: .private)")
+      transition(to: .exportPending(reason: ExportFailure(error)))
+    } catch {
+      Log.session.error("Exportação da revisão: \(error.localizedDescription, privacy: .private)")
+      transition(to: .failed(reason: .export(Self.describe(error)), recoverable: true))
+    }
+  }
+
+  /// **Sair sem revisar**: o arquivo continua como está, e a sessão volta a `ready`, com a pasta
+  /// apagada conforme a retenção.
+  public func leaveReview() {
+    guard case .reviewing = state else {
+      Log.session.notice("Sair da revisão ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    finishSession()
+  }
+
   // MARK: Processamento
 
   private func process() async {
@@ -679,7 +744,8 @@ public final class Session {
       session.exportedFile = result.url.lastPathComponent
       active = session
       transition(
-        to: .saved(file: result.url, version: result.version, needsReview: false))
+        to: .saved(
+          file: result.url, version: result.version, needsReview: Review.needsReview(document)))
     } catch let error as ExportError {
       Log.session.error("Exportação: \(String(describing: error), privacy: .private)")
       // Uma nova tentativa ao abrir o app que falha de novo não regrava o manifesto: o prazo de

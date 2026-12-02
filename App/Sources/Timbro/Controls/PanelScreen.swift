@@ -23,7 +23,9 @@ enum PanelScreen: Equatable {
   /// Prancha 03 · Preparando Markdown. `progress` é o do passo atual, de 0 a 1.
   case preparing(step: ProcessingStep, progress: Double)
   /// Prancha 03 · Arquivo salvo. `note` diz por que as vozes não foram separadas, quando não foram.
-  case saved(fileName: String, folder: String, note: String? = nil)
+  /// `canReview` mostra **Revisar falantes**: há rótulo provisório, sugestão por confirmar ou fala
+  /// em dúvida (ticket 10).
+  case saved(fileName: String, folder: String, note: String? = nil, canReview: Bool = false)
   /// Prancha 02 · Permissão de áudio. `missing` diz qual falta: microfone, áudio do sistema ou as
   /// duas.
   case permission(missing: Set<Permission>)
@@ -68,7 +70,7 @@ enum PanelScreen: Equatable {
       CGSize(width: Metrics.Panel.width, height: extras.panelHeight)
     case .recording, .paused: CGSize(width: Metrics.Status.width, height: 197)
     case .preparing: CGSize(width: Metrics.Status.width, height: 153)
-    case .saved(_, _, let note):
+    case .saved(_, _, let note, _):
       CGSize(width: Metrics.Status.width, height: Self.savedHeight(note: note))
     case .permission: CGSize(width: Metrics.Panel.width, height: 198)
     case .failure, .notice: CGSize(width: Metrics.Panel.width, height: 190)
@@ -120,6 +122,10 @@ enum PanelScreen: Equatable {
           ?? "O Timbro fechou durante uma gravação. Há áudio para processar.")
     case .exportPending(let reason):
       self = .exportPending(message: Self.exportPendingMessage(reason))
+    case .reviewing:
+      // A revisão tem janela própria; o painel fica fechado e, se a pessoa o abrir, mostra os
+      // controles, que não iniciam nada enquanto a sessão está em revisão.
+      self = .controls
     case .needsPermission(let missing):
       self = .permission(missing: missing)
     case .recording(let startedAt):
@@ -128,9 +134,10 @@ enum PanelScreen: Equatable {
       self = .paused(elapsed: elapsed, reason: pauseReason ?? .user)
     case .processing(let step, let progress):
       self = .preparing(step: step, progress: progress)
-    case .saved(let file, _, _):
+    case .saved(let file, _, let needsReview):
       self = .saved(
-        fileName: file.lastPathComponent, folder: FolderLabel.make(forFile: file), note: voiceNote)
+        fileName: file.lastPathComponent, folder: FolderLabel.make(forFile: file), note: voiceNote,
+        canReview: needsReview)
     case .failed(let reason, let recoverable):
       let title =
         switch reason {

@@ -54,6 +54,55 @@ public struct SpeakerID: Hashable, Sendable, Codable, ExpressibleByStringLiteral
   }
 }
 
+/// De que tipo de sinal da extensão (seção 8.2) vem uma evidência de nome.
+public enum SignalKind: String, Sendable, Codable, CaseIterable {
+  /// O orador em destaque na aba do Meet.
+  case speaking
+  /// A legenda, com o nome de quem fala.
+  case caption
+  /// A lista de participantes.
+  case participants
+
+  /// Como a revisão chama a origem de uma sugestão.
+  public var originLabel: String {
+    switch self {
+    case .speaking: "orador em destaque"
+    case .caption: "legenda"
+    case .participants: "lista de participantes"
+    }
+  }
+}
+
+/// Um nome proposto para um grupo de voz (seção 9, regra 3), com a contagem de falas que o
+/// sustentam e a origem dos sinais. A sugestão é do ticket 14; a revisão (ticket 10) só a lê.
+public struct Suggestion: Equatable, Sendable, Codable {
+  public var name: String
+  /// Falas do grupo em que `name` recebeu voto.
+  public var votes: Int
+  /// Votos do grupo inteiro, de qualquer nome.
+  public var totalVotes: Int
+  public var origins: Set<SignalKind>
+  /// A sugestão passou no limiar da regra **[Q2]** e entra no `.md` como nome exibido. As que não
+  /// passaram só aparecem na revisão.
+  public var isApplied: Bool
+
+  public init(
+    name: String, votes: Int, totalVotes: Int, origins: Set<SignalKind>, isApplied: Bool = false
+  ) {
+    self.name = name
+    self.votes = votes
+    self.totalVotes = totalVotes
+    self.origins = origins
+    self.isApplied = isApplied
+  }
+
+  /// "legenda e orador em destaque", na ordem fixa dos tipos, para o texto não variar.
+  public var originsDescription: String {
+    let labels = SignalKind.allCases.filter(origins.contains).map(\.originLabel)
+    return labels.joined(separator: " e ")
+  }
+}
+
 public struct Speaker: Equatable, Sendable, Codable {
   public enum Kind: Equatable, Sendable, Codable {
     case you
@@ -64,20 +113,27 @@ public struct Speaker: Equatable, Sendable, Codable {
   public var kind: Kind
   /// "Você" ou "Participante N".
   public var provisionalLabel: String
+  public var suggestion: Suggestion?
   public var confirmedName: String?
 
   public init(
-    id: SpeakerID, kind: Kind, provisionalLabel: String, confirmedName: String? = nil
+    id: SpeakerID, kind: Kind, provisionalLabel: String, suggestion: Suggestion? = nil,
+    confirmedName: String? = nil
   ) {
     self.id = id
     self.kind = kind
     self.provisionalLabel = provisionalLabel
+    self.suggestion = suggestion
     self.confirmedName = confirmedName
   }
 
-  /// Nome exibido: o confirmado, e na falta dele o rótulo provisório. As sugestões de nome entram
-  /// aqui quando o ticket 14 existir.
-  public var displayName: String { confirmedName ?? provisionalLabel }
+  /// Nome exibido: o confirmado, depois a sugestão aprovada pela regra **[Q2]**, depois o rótulo
+  /// provisório (seção 4.2). A correção manual vence a sugestão.
+  public var displayName: String {
+    if let confirmedName { return confirmedName }
+    if let suggestion, suggestion.isApplied { return suggestion.name }
+    return provisionalLabel
+  }
 
   /// Quem fala no microfone. Usa o nome configurado quando existir.
   public static func you(name: String? = nil) -> Speaker {
