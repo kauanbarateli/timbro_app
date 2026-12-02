@@ -28,7 +28,8 @@ verdade. Os ganchos estão em `docs/evidencias/01/timbro-debug.swift` e no `AGEN
 | `a11y press <janela>:<rótulo>` | Aciona um elemento como o VoiceOver acionaria |
 | `a11y snapshot <janela>:<png>` | A janela como está, com o anel de foco (o `--render-states` não mostra foco) |
 | `screens <geometria>` | Troca os monitores por uma geometria inventada e avisa o app como o macOS avisa |
-| `dump-state` | Ganha `frontmostApp`, `announcements` (o que o VoiceOver teria ouvido) e `screens`; em `controls`, `chipMenu` (o último menu de chip: linhas, aberto, escolha) e `fieldCaret` (a cor do cursor) |
+| `a11y field <janela>` | Põe o teclado no campo de texto da janela, como um clique nele |
+| `dump-state` | Ganha `frontmostApp`, `announcements` (o que o VoiceOver teria ouvido) e `screens`; em `controls`, `chipMenu` (o último menu de chip: linhas, aberto, escolha) e `spinner` (se gira e o ângulo na tela); em `controls` e `review`, `fieldCaret` e `fieldSelection` (as cores do cursor e da seleção do campo em edição) |
 
 `arvore.py` lê os despejos. Os modos falsos (`--fake-session`, `--preferences-suite`) seguem valendo:
 nada toca nas preferências nem na posição do ícone de verdade.
@@ -119,9 +120,12 @@ O corpo da view deixa de ser reavaliado a cada quadro, mas o SwiftUI continua in
 na thread principal, agora sem o limite de 30 quadros por segundo. Nesta medida o custo ficou um
 pouco maior que antes. Ficou aplicado como aprovado, e o spinner só aparece durante o
 **Preparando**. Quem de fato sai da thread principal é uma `CABasicAnimation` num `CAShapeLayer`:
-trocar o spinner por ela é um ajuste pequeno, se você quiser.
+trocar o spinner por ela é um ajuste pequeno, se você quiser. A troca foi feita depois: veja
+[Sobras de 02/12](#sobras-de-02122026).
 
 #### Efeitos que vale olhar
+
+Os dois foram resolvidos nas [sobras de 02/12](#sobras-de-02122026).
 
 - **P4:** o `.tint` vale também para a seleção de texto do campo, que passa de azul (`#3F638B`) a
   cinza (`#8B8B8B`). O texto branco sobre ela cai de 6,2:1 para 3,4:1. O campo de nome da janela
@@ -132,6 +136,54 @@ trocar o spinner por ela é um ajuste pequeno, se você quiser.
 Contraste medido (WCAG): texto secundário `#A6A6A6` sobre o painel 7,5:1 e sobre o controle 6,5:1;
 branco sobre o painel 18,3:1; anel de foco 14,9:1; contorno do Aumentar Contraste `#8A8A8A` 5,3:1
 sobre o painel e 4,6:1 sobre o controle. O desabilitado (1,8:1 no principal) é isento.
+
+## Sobras de 02/12/2026
+
+Os três pontos que ficaram abertos depois do P1 a P9. O **antes** é o `main` no commit `896299d`.
+
+| Ponto | Antes | Depois | Imagens |
+|---|---|---|---|
+| Spinner do **Preparando** (P6) | `repeatForever` do SwiftUI, interpolado na thread principal | `CABasicAnimation` de rotação num `CAShapeLayer` (`ProgressSpinner`), uma volta por segundo; com Reduzir Movimento (ou `TIMBRO_REDUCE_MOTION=1`), arco parado. Nas capturas do `--render-states`, que não desenham vistas do AppKit, sai o mesmo arco em SwiftUI | [SwiftUI à esquerda, Core Animation à direita](sobras/spinner-swiftui-e-coreanimation.png) (8×) |
+| Campos de nome (P4) | Painel: cursor branco, seleção `#8B8B8B` (branco a 3,4:1). Revisão: cursor azul | Os dois: cursor branco e seleção `#5E5E5E` (branco a 6,5:1; a seleção a 2,5:1 do campo). O SwiftUI repinta o editor com o `tint` a cada edição, então a cor é reposta quando a seleção muda (`darkFieldColors()`) | Medidas na tela, no app: [painel](acabamento/p4-depois-ao-vivo-selecao.png) e [revisão](acabamento/p4-depois-ao-vivo-revisao.png), com a seleção desenhada em `#5E5E5E`, o campo em `#222222` e nenhum pixel azul |
+| **Aumentar Contraste** nas Configurações e na revisão (P8) | Sem contorno | Contorno de 1 pt `#8A8A8A` nas abas não escolhidas, nos cartões, nos botões cinza, nos campos de texto e nos cartões de formato (o escolhido passa a 2 pt). Na revisão, o menu de três pontos ganha o contorno em volta da área de clique (20×14 pt), sem trocar o menu do sistema | Geral: [antes](sobras/contraste-antes-geral.png) · [depois](sobras/contraste-depois-geral.png). Aparência: [antes](sobras/contraste-antes-aparencia.png) · [depois](sobras/contraste-depois-aparencia.png) · escuro [antes](sobras/contraste-antes-aparencia-escuro.png) · [depois](sobras/contraste-depois-aparencia-escuro.png). Arquivos: [antes](sobras/contraste-antes-arquivos.png) · [depois](sobras/contraste-depois-arquivos.png). Integrações: [antes](sobras/contraste-antes-integracoes.png) · [depois](sobras/contraste-depois-integracoes.png) · escuro [antes](sobras/contraste-antes-integracoes-escuro.png) · [depois](sobras/contraste-depois-integracoes-escuro.png). Instruções: [antes](sobras/contraste-antes-instrucoes.png) · [depois](sobras/contraste-depois-instrucoes.png). Revisão: [antes](sobras/contraste-antes-revisao.png) · [depois](sobras/contraste-depois-revisao.png) |
+
+Ficaram sem contorno o botão principal (o fundo dele já se destaca), as pílulas de estado (não são
+controles), as linhas divisórias e os componentes do sistema (interruptores, menu de idioma,
+progresso): quem os desenha é o macOS, e a opção simulada não chega a eles. Nas Configurações, `#8A8A8A` tem 3,5:1
+sobre o branco e 3,1:1 sobre o realce no tema claro, e de 4,6:1 a 5,3:1 no escuro.
+
+### O spinner, medido
+
+[sonda-spinner.swift](sonda-spinner.swift), agora compilada junto do `ProgressSpinner` do app,
+numa janela de 60 pt ([saída completa](sonda-spinner-sobras.txt); três rodadas de CPU e duas
+amostras da thread principal):
+
+| Versão | Corpo avaliado em 19,5 s | CPU do processo | Thread principal ocupada |
+|---|---|---|---|
+| `TimelineView`, antes do P6 | 614 ou 615 vezes | 1,9 a 3,1% | 2,5 a 3,8% |
+| `repeatForever`, antes desta mudança | nenhuma | 2,1 a 3,0% | 2,4 a 4,6% |
+| `ProgressSpinner` do app | nenhuma | 0,0 a 0,1% | 0,0% |
+| O mesmo, com a composição do painel (sombra e grupo) | nenhuma | 0,0 a 0,2% | 0,0% |
+| O mesmo, com Reduzir Movimento | nenhuma | 0,0 a 0,8% | 0,0% |
+
+O ângulo na tela, lido da camada de apresentação, anda enquanto gira e fica em 0° com Reduzir
+Movimento. Para a aparência, o mesmo arco desenhado pelo SwiftUI e pela camada difere só no
+serrilhado: 58 pixels com diferença acima de 32 níveis (no máximo 50) numa captura de 36×36 px.
+
+### Regressão
+
+- [verificar-acabamento.sh](verificar-acabamento.sh), com o Mac parado, numa cópia isolada: tudo
+  conferido ([saída](verificar-acabamento-sobras.txt)). Ganhou as checagens das sobras: cursor e
+  seleção dos dois campos de nome, o ângulo do spinner antes e depois de fechar e reabrir o painel
+  (83° em cerca de 0,25 s) e o arco parado com Reduzir Movimento. A saída e as imagens do P1 a P9
+  ficaram como estavam.
+- `make test` (834 testes do `TimbroKit`, 310 da extensão e o `test-host`), `make lint` e
+  `make build`: verdes.
+- Capturas de antes e depois com `--render-states`, `--render-review` e `--render-settings`
+  (`--fake-session`). **Aumentar Contraste desligado, nada muda:** painel (36 de 36) e revisão
+  (7 de 7) saem idênticos pixel a pixel; das 68 das Configurações, 64 são idênticas e 4 diferem só
+  no número da pasta temporária escrito na tela. Com a opção ligada, o painel sai idêntico (36 de
+  36), a revisão muda só na coluna dos três pontos, e as 68 das Configurações ganham os contornos.
 
 ## O que é seu
 
@@ -145,8 +197,8 @@ Roteiro com o VoiceOver (⌘F5) e o Mac de verdade. Marque ao executar.
 - [ ] **Navegação por teclado completa** (Ajustes do Sistema › Teclado). Tab nas janelas **Revisar falantes** e **Configurações** percorre na ordem visual (a faixa de abas, os campos, os botões do rodapé).
 - [ ] **Menus pelo teclado (P9).** Com a Navegação por teclado completa **desligada** e o painel aberto: Tab chega a **Microfone** e **Áudio da reunião**, Espaço abre, setas e Return escolhem, Esc fecha só o menu. Escolher um microfone de verdade e gravar alguns segundos (o agente não escolheu nenhum).
 - [ ] **Saída do painel (P5).** Fechar clicando no ícone: sai rápido, sem demora no começo. Fechar com Esc: some na hora.
-- [ ] **Aumentar Contraste (P8).** Com o app aberto, ligar e desligar em Ajustes do Sistema › Acessibilidade › Tela: os contornos aparecem e somem.
-- [ ] **Olhar o acabamento.** O respiro de Gravando (P1), o repouso em cinza (P2), a Gravação interrompida mais baixa (P3), o cursor branco e a seleção cinza (P4) e o filtro da revisão (P7).
+- [ ] **Aumentar Contraste (P8).** Com o app aberto, ligar e desligar em Ajustes do Sistema › Acessibilidade › Tela: os contornos aparecem e somem no painel, na revisão e nas Configurações.
+- [ ] **Olhar o acabamento.** O respiro de Gravando (P1), o repouso em cinza (P2), a Gravação interrompida mais baixa (P3), o cursor branco e a seleção em cinza escuro nos campos de nome do painel e da revisão (P4) e o filtro da revisão (P7).
 - [ ] **Reduzir Movimento.** Alternar a opção com o app aberto: o painel entra sem escala, o ícone vira pose fixa e o spinner de **Preparando** para.
 - [ ] **Dois monitores.** Arrastar o ícone para o segundo; desligar o cabo: o ícone vem para o primeiro e o painel aberto vai atrás; religar: o ícone volta. Mudar a disposição nos Ajustes do Mac.
 - [ ] **Spaces e tela cheia.** Trocar de Space (ctrl+setas): o ícone está nos dois. Firefox em tela cheia (⌃⌘F): o ícone aparece sobre ele e o painel abre sobre a tela cheia.
