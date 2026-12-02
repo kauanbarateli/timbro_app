@@ -1,6 +1,6 @@
 # E2E da ponte, do vínculo e dos sinais de nome (tickets 11 e 13)
 
-Execução: 2026-12-02T05:33:52.574Z · macOS 27.2.1 · Firefox Mozilla Firefox 161.0
+Execução: 2026-12-02T06:49:40.026Z · macOS 27.2.1 · Firefox Mozilla Firefox 161.0
 
 O app é o build Debug com `--fake-session` (microfone, transcrição e pastas falsos); a ponte é o `timbro-bridge` que o `make install-host` copiou; o socket é um caminho temporário, só deste teste (`TIMBRO_BRIDGE_SOCKET`). Nomes e legendas são sintéticos (o DOM do Meet é injetado pelo script), e o código da reunião é falso.
 
@@ -13,23 +13,23 @@ O app é o build Debug com `--fake-session` (microfone, transcrição e pastas f
 |---|---|---|
 | ✓ | O socket da ponte existe com permissão 0600 | modo 600 |
 | ✓ | hello com o app aberto e sem gravação → status idle, sem sessão e sem vínculo | {"app":"idle","linkId":null,"sessionId":null,"type":"status","v":1} |
-| ✓ | link.request sem gravação → link.reject no_session | {"linkId":"96f9f2cc-f2f8-48f3-b6c7-4f49439d8038","reason":"no_session","type":"link.reject","v":1} |
-| ✓ | Iniciar a gravação no app → status recording com o id da sessão, sem pedir nada | {"app":"recording","linkId":null,"sessionId":"0b2f61ef-177a-451e-94e6-782930c06e94","type":"status","v":1} |
-| ✓ | link.request na gravação → link.ack com a sessão, collect e captionText ligados | {"captionText":true,"collect":true,"linkId":"96f9f2cc-f2f8-48f3-b6c7-4f49439d8038","sessionId":"0b2f61ef-177a-451e-94e6-782930c06e94","type":"link.ack","v":1} |
+| ✓ | link.request sem gravação → link.reject no_session | {"linkId":"2d82d752-10d3-4493-a001-4173cb16d4ec","reason":"no_session","type":"link.reject","v":1} |
+| ✓ | Iniciar a gravação no app → status recording com o id da sessão, sem pedir nada | {"app":"recording","linkId":null,"sessionId":"3f3a71ba-fd4e-4951-90d8-b6462ff2354f","type":"status","v":1} |
+| ✓ | link.request na gravação → link.ack com a sessão, collect e captionText ligados | {"captionText":true,"collect":true,"linkId":"2d82d752-10d3-4493-a001-4173cb16d4ec","sessionId":"3f3a71ba-fd4e-4951-90d8-b6462ff2354f","type":"link.ack","v":1} |
 | ✓ | O painel passa a dizer "Meet vinculado · Firefox" | linked(Optional(TimbroKit.BrowserKind.firefox)) → Meet vinculado · Firefox |
 | ✓ | Sinais speaking, caption e participants em ordem entram na sessão | 4 sinais |
 | ✓ | seq repetido ou menor e linkId de outro vínculo são descartados | 4 sinais |
-| ✓ | Pausar → collect enabled=false para o vínculo | {"enabled":false,"linkId":"96f9f2cc-f2f8-48f3-b6c7-4f49439d8038","type":"collect","v":1} |
-| ✓ | Pausar → status paused | {"app":"paused","linkId":"96f9f2cc-f2f8-48f3-b6c7-4f49439d8038","sessionId":"0b2f61ef-177a-451e-94e6-782930c06e94","type":"status","v":1} |
+| ✓ | Pausar → collect enabled=false para o vínculo | {"enabled":false,"linkId":"2d82d752-10d3-4493-a001-4173cb16d4ec","type":"collect","v":1} |
+| ✓ | Pausar → status paused | {"app":"paused","linkId":"2d82d752-10d3-4493-a001-4173cb16d4ec","sessionId":"3f3a71ba-fd4e-4951-90d8-b6462ff2354f","type":"status","v":1} |
 | ✓ | Sinal enviado durante a pausa é descartado | 4 sinais |
-| ✓ | Retomar → collect enabled=true | {"enabled":true,"linkId":"96f9f2cc-f2f8-48f3-b6c7-4f49439d8038","type":"collect","v":1} |
+| ✓ | Retomar → collect enabled=true | {"enabled":true,"linkId":"2d82d752-10d3-4493-a001-4173cb16d4ec","type":"collect","v":1} |
 | ✓ | Depois de retomar, os sinais voltam a entrar | 5 sinais |
-| ✓ | Outra aba vincula → o vínculo antigo recebe link.revoked relinked_elsewhere | {"linkId":"96f9f2cc-f2f8-48f3-b6c7-4f49439d8038","reason":"relinked_elsewhere","type":"link.revoked","v":1} |
+| ✓ | Outra aba vincula → o vínculo antigo recebe link.revoked relinked_elsewhere | {"linkId":"2d82d752-10d3-4493-a001-4173cb16d4ec","reason":"relinked_elsewhere","type":"link.revoked","v":1} |
 | ✓ | O segundo cliente fecha: o painel perde a extensão (o vínculo espera pelo mesmo linkId) |  |
 | ✓ | A extensão volta com o MESMO linkId → o app aceita e o painel volta a "Meet vinculado" |  |
 | ✓ | link.close tab_closed → o painel volta a "Sem extensão" | Sem extensão |
-| ✓ | Encerrar a gravação → link.revoked session_ended | {"linkId":"f8738d3e-e7ee-4cd3-bcce-0c3446409fbc","reason":"session_ended","type":"link.revoked","v":1} |
-| ✓ | Encerrar a gravação → status processing sem vínculo | {"app":"processing","linkId":null,"sessionId":"0b2f61ef-177a-451e-94e6-782930c06e94","type":"status","v":1} |
+| ✓ | Encerrar a gravação → link.revoked session_ended | {"linkId":"d1c46d22-8ce8-41b6-9760-327e87c8d39f","reason":"session_ended","type":"link.revoked","v":1} |
+| ✓ | Encerrar a gravação → status processing sem vínculo | {"app":"processing","linkId":null,"sessionId":"3f3a71ba-fd4e-4951-90d8-b6462ff2354f","type":"status","v":1} |
 | ✓ | Depois de encerrar o painel não mostra vínculo |  |
 | ✓ | Salvo e fechado → status idle | {"app":"idle","linkId":null,"sessionId":null,"type":"status","v":1} |
 | ✓ | Quadro que não é objeto JSON → bridge.error bad_frame, e a ponte continua |  |
@@ -46,7 +46,7 @@ O app é o build Debug com `--fake-session` (microfone, transcrição e pastas f
 |---|---|---|
 | ✓ | A extensão temporária carregou com o id timbro@kauanbarateli | {"version":"0.1.0","name":"Timbro"} |
 | ✓ | Com o app aberto e ocioso, o hello da extensão volta como status idle: "Inicie a gravação no Timbro para vincular." | Inicie a gravação no Timbro para vincular. |
-| ✓ | O Firefox abriu o timbro-bridge instalado (Application Support), um só processo | pid 26299 |
+| ✓ | O Firefox abriu o timbro-bridge instalado (Application Support), um só processo | pid 92899 |
 | ✓ | O painel segue sem vínculo | Sem extensão |
 | ✓ | Iniciar a gravação no app → o popup vira "Pronto para vincular." sem recarregar nada | Pronto para vincular. |
 | ✓ | Vincular esta aba → link.ack → "Vinculada" no popup e "Meet vinculado · Firefox" no painel | Vinculada à gravação · 0 sinais enviados · Meet vinculado · Firefox |
@@ -55,7 +55,7 @@ O app é o build Debug com `--fake-session` (microfone, transcrição e pastas f
 | ✓ | Retomar → collect=true: volta a "Vinculada" |  |
 | ✓ | O vínculo no app atravessou a pausa |  |
 | ✓ | A ponte cai e o popup volta sozinho para "Vinculada" | sequência: vinculada → desconectado → vinculada |
-| ✓ | O app readotou o vínculo (mesmo linkId) por uma ponte nova | pid 26299 → 26380 |
+| ✓ | O app readotou o vínculo (mesmo linkId) por uma ponte nova | pid 92899 → 93114 |
 | ✓ | Desvincular no popup → o painel volta a "Sem extensão" |  |
 | ✓ | Navegar para fora da reunião → link.close navigated: o painel volta a "Sem extensão" |  |
 | ✓ | Com outra aba vinculada, esta mostra "Vinculada em outra aba" |  |
@@ -72,7 +72,7 @@ O app é o build Debug com `--fake-session` (microfone, transcrição e pastas f
 | ✓ | Ao retomar, o adaptador recomeça pelo estado atual: speaking start de Ana | 9 sinais no arquivo |
 | ✓ | Depois de retomar, legenda nova volta a sair | 10 sinais no arquivo |
 | ✓ | A legenda escrita durante a pausa nunca virou sinal |  |
-| ✓ | sinais.jsonl: v=1, um só linkId, seq crescente e timelineAt que não volta atrás | 10 linhas, seq 1…10, timelineAt até 29.301 |
+| ✓ | sinais.jsonl: v=1, um só linkId, seq crescente e timelineAt que não volta atrás | 10 linhas, seq 1…10, timelineAt até 29.117 |
 | ✓ | sinais.jsonl: cada kind traz só os seus campos (speaking: name e state; caption: name e text; participants: names) |  |
 | ✓ | O contador do app confere com o arquivo | 10 no app · 10 no arquivo |
 | ✓ | O popup segue em "Vinculada" enquanto os sinais chegam | Vinculada à gravação · 10 sinais enviados |

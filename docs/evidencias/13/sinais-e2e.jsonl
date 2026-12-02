@@ -1,10 +1,10 @@
-{"kind":"speaking","linkId":"0d4021ef-a887-4cc1-a580-a53e0430105f","name":"Ana Teste","observedAt":1796189594953,"receivedAt":1796189594954,"seq":1,"state":"start","timelineAt":22.795,"v":1}
-{"kind":"participants","linkId":"0d4021ef-a887-4cc1-a580-a53e0430105f","names":["Ana Teste","Bruno Teste"],"observedAt":1796189594954,"receivedAt":1796189594955,"seq":2,"timelineAt":22.796,"v":1}
-{"kind":"speaking","linkId":"0d4021ef-a887-4cc1-a580-a53e0430105f","name":"Ana Teste","observedAt":1796189597047,"receivedAt":1796189597050,"seq":3,"state":"end","timelineAt":24.889,"v":1}
-{"kind":"speaking","linkId":"0d4021ef-a887-4cc1-a580-a53e0430105f","name":"Bruno Teste","observedAt":1796189597047,"receivedAt":1796189597050,"seq":4,"state":"start","timelineAt":24.889,"v":1}
-{"kind":"caption","linkId":"0d4021ef-a887-4cc1-a580-a53e0430105f","name":"Bruno Teste","observedAt":1796189597878,"receivedAt":1796189597879,"seq":5,"text":"Combinado,","timelineAt":25.72,"v":1}
-{"kind":"caption","linkId":"0d4021ef-a887-4cc1-a580-a53e0430105f","name":"Bruno Teste","observedAt":1796189598643,"receivedAt":1796189598645,"seq":6,"text":"envio amanhã.","timelineAt":26.485,"v":1}
-{"kind":"participants","linkId":"0d4021ef-a887-4cc1-a580-a53e0430105f","names":["Ana Teste","Bruno Teste","Carla Teste"],"observedAt":1796189599958,"receivedAt":1796189599960,"seq":7,"timelineAt":27.8,"v":1}
-{"kind":"speaking","linkId":"0d4021ef-a887-4cc1-a580-a53e0430105f","name":"Ana Teste","observedAt":1796189604185,"receivedAt":1796189604190,"seq":8,"state":"start","timelineAt":27.959,"v":1}
-{"kind":"participants","linkId":"0d4021ef-a887-4cc1-a580-a53e0430105f","names":["Ana Teste","Bruno Teste","Carla Teste"],"observedAt":1796189604185,"receivedAt":1796189604191,"seq":9,"timelineAt":27.959,"v":1}
-{"kind":"caption","linkId":"0d4021ef-a887-4cc1-a580-a53e0430105f","name":"Ana Teste","observedAt":1796189605527,"receivedAt":1796189605531,"seq":10,"text":"Voltei da pausa.","timelineAt":29.301,"v":1}
+{"kind":"speaking","linkId":"e54dbcbe-6723-4290-b94f-c1f63e825833","name":"Ana Teste","observedAt":1796194143040,"receivedAt":1796194143041,"seq":1,"state":"start","timelineAt":22.641,"v":1}
+{"kind":"participants","linkId":"e54dbcbe-6723-4290-b94f-c1f63e825833","names":["Ana Teste","Bruno Teste"],"observedAt":1796194143041,"receivedAt":1796194143042,"seq":2,"timelineAt":22.642,"v":1}
+{"kind":"speaking","linkId":"e54dbcbe-6723-4290-b94f-c1f63e825833","name":"Ana Teste","observedAt":1796194145131,"receivedAt":1796194145134,"seq":3,"state":"end","timelineAt":24.732,"v":1}
+{"kind":"speaking","linkId":"e54dbcbe-6723-4290-b94f-c1f63e825833","name":"Bruno Teste","observedAt":1796194145132,"receivedAt":1796194145134,"seq":4,"state":"start","timelineAt":24.733,"v":1}
+{"kind":"caption","linkId":"e54dbcbe-6723-4290-b94f-c1f63e825833","name":"Bruno Teste","observedAt":1796194145962,"receivedAt":1796194145963,"seq":5,"text":"Combinado,","timelineAt":25.563,"v":1}
+{"kind":"caption","linkId":"e54dbcbe-6723-4290-b94f-c1f63e825833","name":"Bruno Teste","observedAt":1796194146727,"receivedAt":1796194146728,"seq":6,"text":"envio amanhã.","timelineAt":26.328,"v":1}
+{"kind":"participants","linkId":"e54dbcbe-6723-4290-b94f-c1f63e825833","names":["Ana Teste","Bruno Teste","Carla Teste"],"observedAt":1796194148047,"receivedAt":1796194148050,"seq":7,"timelineAt":27.648,"v":1}
+{"kind":"speaking","linkId":"e54dbcbe-6723-4290-b94f-c1f63e825833","name":"Ana Teste","observedAt":1796194152268,"receivedAt":1796194152273,"seq":8,"state":"start","timelineAt":27.79,"v":1}
+{"kind":"participants","linkId":"e54dbcbe-6723-4290-b94f-c1f63e825833","names":["Ana Teste","Bruno Teste","Carla Teste"],"observedAt":1796194152268,"receivedAt":1796194152273,"seq":9,"timelineAt":27.79,"v":1}
+{"kind":"caption","linkId":"e54dbcbe-6723-4290-b94f-c1f63e825833","name":"Ana Teste","observedAt":1796194153595,"receivedAt":1796194153599,"seq":10,"text":"Voltei da pausa.","timelineAt":29.117,"v":1}
