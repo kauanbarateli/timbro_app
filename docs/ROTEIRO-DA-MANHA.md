@@ -14,7 +14,7 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 | 06 · Áudio da reunião | Integrado. O tap gravou uma reunião real no Meet pelo Firefox às 09h10, e o ScreenCaptureKit grava um Firefox de teste. Falta uma chamada de WhatsApp. |
 | 07 · Pausa e quedas | Integrado: pausa, repouso do Mac, disco cheio, troca de microfone. Falta desconectar um headset de verdade e aprovar o painel Pausado. |
 | 08 · Recuperação e versões | Integrado. O `kill -9` com fontes falsas recupera a gravação ao reabrir. Falta o `kill -9` com captura real e aprovar os quatro painéis novos. |
-| 09 · Separar participantes | Integrado. Você baixou o modelo às 09h10. Pelo tap de verdade, as 3 vozes sintéticas saíram em 3 grupos, com 91% da fala no grupo certo e nada no errado. Dois minutos da sua reunião saíram num grupo só. Falta a call de 3 pessoas com gabarito. |
+| 09 · Separar participantes | Integrado. Você baixou o modelo às 09h10. Pelo tap de verdade, as 3 vozes sintéticas saíram em 3 grupos, com 91% da fala no grupo certo e nada no errado. Dois minutos da sua reunião saíram num grupo só, e você lembra de uma pessoa, talvez duas: inconclusivo. Falta a call de 3 pessoas com gabarito. |
 | 10 · Revisão de falantes | Integrado: janela própria, renomear, mover fala, ⌘S grava nova versão. Faltam as teclas e o VoiceOver de verdade, ouvir um trecho real e aprovar a janela. |
 | 11 · Ponte no app | Integrado. Falta aprovar o painel e vincular num Meet de verdade. |
 | 12 · Extensão do Firefox | Integrado e já funciona contra o app. Falta conferir na barra do seu Firefox. |
@@ -79,6 +79,7 @@ Uma call de 15 minutos com 3 pessoas, **todas com fones**, cobre as provas e os 
    - Captura: [spikes/capture/ROTEIRO.md](../spikes/capture/ROTEIRO.md) traz os comandos de A1 a A8.
    - Meet: [spikes/meet-signals/ROTEIRO.md](../spikes/meet-signals/ROTEIRO.md) traz B2 a B9.
 2. **O app de verdade na mesma call (tickets 09 e 13).**
+   - Antes, ligue **Manter áudio** em Configurações › Arquivos: a faixa da reunião fica na pasta da sessão, e a separação de vozes pode ser refeita e comparada com quem falou quando. Depois copie a pasta para `~/TimbroProvas/` e desligue de novo.
    - Grave pelo Timbro com a aba vinculada e as legendas do Meet ligadas.
    - Antes de encerrar, copie o `sinais.jsonl`, como diz [docs/evidencias/13/README.md](evidencias/13/README.md).
    - Depois, confira no `.md` se saíram três grupos, como em [docs/evidencias/09/README.md](evidencias/09/README.md). Com os sinais do Meet, os grupos que passarem no limiar já saem com o nome sugerido (ticket 14); os outros ficam **Participante N**.

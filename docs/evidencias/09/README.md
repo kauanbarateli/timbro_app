@@ -71,7 +71,7 @@ O Kauan baixou o modelo pelo botão **Baixar (21 MB)** às 09h10: os sete arquiv
   - no `.md`, **Participante 1**, **2** e **3**.
 
   O atraso da faixa dentro da gravação foi estimado pelo melhor alinhamento com o gabarito (3,65 s). A lacuna `startup` de 4,1 s é o tempo até o tocador começar a tocar.
-- **2 minutos de uma reunião real no Meet (Firefox).** Tudo saiu num grupo só, com 5 turnos e 363 palavras de **Participante 1**. Sem saber quantas pessoas falaram nesse trecho, não dá para dizer se a separação errou. Só as contagens ficam aqui; o `.md` está em `~/TimbroProvas/tap/`.
+- **2 minutos de uma reunião real no Meet (Firefox).** Tudo saiu num grupo só, com 5 turnos e 363 palavras de **Participante 1**. O Kauan lembra de uma pessoa falando, mas podem ter sido duas: o resultado é **inconclusivo**. A pasta da sessão foi apagada ao dispensar (**Manter áudio** desligado), então não dá para refazer a separação nesse trecho. Só as contagens ficam aqui; o `.md` está em `~/TimbroProvas/tap/`.
 - **A faixa `3vozes-sobreposicao`** foi interrompida no meio: o som do tocador saía no fone do Kauan, que estava na reunião. A pasta da sessão interrompida foi apagada.
 
 **Os testes que tocam som saem na saída do Mac.** Com fones, quem ouve é a pessoa na frente do Mac. Não rode durante uma reunião, e avise antes.
