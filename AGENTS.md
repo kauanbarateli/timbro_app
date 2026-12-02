@@ -24,9 +24,11 @@ Tudo roda pela raiz com `make`. O `xcode-select` desta máquina aponta para as C
 | `make run` | Gera o projeto, compila e abre o Timbro, reiniciando se já estiver aberto. A saída do `xcodebuild` vai para `build/xcodebuild.log`. |
 | `make ext-run` | `web-ext run` no `/Applications/Firefox.app`, com a extensão como complemento temporário e perfil novo a cada vez. |
 | `make signing` | Gera `App/Signing.local.xcconfig` a partir do Personal Team do Xcode. |
+| `make install-host` / `make uninstall-host` | Copia o `timbro-bridge` para `~/Library/Application Support/Timbro/bin/` e registra (ou remove) o manifesto `com.kauanbarateli.timbro` do Firefox. Recusa sobrescrever um manifesto desconhecido. |
+| `make test-host` | Testa esses dois scripts num `HOME` descartável. Já faz parte do `make test`. |
 | `make project` / `make build` / `make clean` | Só gerar o `.xcodeproj`, só compilar, ou apagar o gerado. |
 
-Os alvos `install-host` e `install` nascem no ticket 15, com a instalação persistente. Atualize esta seção quando os comandos mudarem.
+O alvo `install` nasce no ticket 15, com a instalação persistente (o `install-host` já existe desde o ticket 11, só para a ponte). Atualize esta seção quando os comandos mudarem.
 
 ### Assinatura
 
@@ -39,6 +41,7 @@ Agentes não têm gravação de tela nem acessibilidade, e não aceitam diálogo
 - `Timbro --render-controls arquivo.png [escala]` desenha o painel fora da tela e encerra. Serve para comparar com a prancha medindo pixels.
 - `docs/evidencias/01/timbro-debug.swift click-icon | drag-icon dx dy | dump-state arquivo.json | session start|stop|retry|dismiss` simula clique e arraste no ícone pelo mesmo caminho do mouse, age como os botões do painel e despeja o estado das janelas.
 - `Timbro --render-states pasta [escala]` desenha cada tela do painel (controles, gravando, preparando, salvo, permissão, falha) e o ícone em gravação.
+- `docs/evidencias/01/timbro-debug.swift session pause|resume` e o campo `bridge` do `dump-state` (presença do vínculo, sinais recebidos) exercitam a ponte sem a extensão real. `TIMBRO_BRIDGE_SOCKET=/caminho.sock` troca o socket do app e da ponte, para um teste não pisar no socket de verdade (`docs/evidencias/11/`).
 - `Timbro --fake-session` troca microfone, permissões, transcrição e pastas por falsos (`DebugFakes.swift`), para percorrer o fluxo inteiro sem o macOS pedir nada. `docs/evidencias/05/verificar-fluxo.sh` faz isso e confere os estados. Antes, feche qualquer Timbro aberto: as notificações de depuração chegam a todos.
 - `docs/evidencias/01/verificar-foco.sh` confirma o ícone sobre apps em tela cheia e o foco do app da frente.
 - Ao encerrar processos de teste, mate só os que você iniciou (pelo PID ou pelo perfil temporário). Outras sessões podem ter um Firefox aberto.

@@ -29,6 +29,11 @@ final class ControlsPanelController {
     panel.contentView = hosting
   }
 
+  /// O Vínculo que a linha "Meet vinculado" do painel de gravação acompanha.
+  func setLink(_ link: TimbroKit.Link) {
+    presentation.link = link
+  }
+
   /// Troca a tela mostrada. Se o painel está aberto e a nova tela tem outro tamanho, a janela
   /// acompanha, presa ao ícone.
   func show(screen newScreen: PanelScreen) {

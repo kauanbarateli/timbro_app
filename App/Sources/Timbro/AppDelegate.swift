@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var controlsController: ControlsPanelController!
   private var statusItemController: StatusItemController!
   private var recording: RecordingController!
+  private var bridge: BridgeController!
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let microphone = MicrophoneChoice()
@@ -38,6 +39,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     recording.session.onStateChange = { [weak self] state in self?.sessionDidChange(state) }
 
+    bridge = BridgeController(session: recording.session)
+    controlsController.setLink(bridge.link)
+    if BridgeController.shouldServe { bridge.start() }
+
     #if DEBUG
       DebugLaunchOptions.apply(
         hooks: DebugHooks(
@@ -49,6 +54,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           dumpState: { [weak self] in self?.debugState() ?? [:] }),
         controlsActions: ControlsActions())
     #endif
+  }
+
+  func applicationWillTerminate(_ notification: Notification) {
+    bridge?.stop()
   }
 
   /// Clique no ícone do Dock: mostra o painel, como o clique no ícone flutuante.
@@ -110,6 +119,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       case "stop": recording.stop()
       case "retry": recording.retry()
       case "dismiss": dismissResult()
+      // A pausa é do ticket 07. Até lá estes dois exercitam o `collect` da ponte.
+      case "pause": bridge.link.pause()
+      case "resume": bridge.link.resume()
       default: Log.ui.error("Ação de depuração desconhecida")
       }
     }
@@ -125,6 +137,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "session": [
           "state": recording.session.state.kind,
           "usingFakes": DebugFakes.isEnabled,
+        ],
+        "bridge": [
+          "presence": String(describing: bridge.link.presence),
+          "signals": bridge.link.signals.count,
         ],
         "fakeWorkFolder": DebugFakes.isEnabled ? DebugFakes.workFolder.path : "",
       ]

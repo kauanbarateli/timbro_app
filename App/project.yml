@@ -42,6 +42,14 @@ targets:
         buildPhase: resources
     dependencies:
       - package: TimbroKit
+      # A ponte do navegador vai dentro do app, em Contents/Helpers (especificação, 8.7).
+      - target: timbro-bridge
+        link: false
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
     info:
       path: Generated/Info.plist
       properties:
@@ -64,3 +72,17 @@ targets:
         PRODUCT_NAME: Timbro
         GENERATE_INFOPLIST_FILE: NO
         COMBINE_HIDPI_IMAGES: YES
+
+  # O host de Native Messaging. Só enquadra e repassa: a lógica está em TimbroKit (BridgeRelay).
+  timbro-bridge:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Helpers/timbro-bridge
+    dependencies:
+      - package: TimbroKit
+    settings:
+      base:
+        PRODUCT_NAME: timbro-bridge
+        PRODUCT_BUNDLE_IDENTIFIER: com.kauanbarateli.timbro.bridge
+        SKIP_INSTALL: YES
