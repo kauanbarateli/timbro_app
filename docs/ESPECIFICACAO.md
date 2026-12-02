@@ -1,6 +1,6 @@
 # Timbro · Especificação técnica do piloto
 
-**Versão 0.3 · 02/12/2026 · Q1 a Q4 decididas, captura de duas faixas e ponte integradas (tickets 06 e 11).** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
+**Versão 0.4 · 02/12/2026 · Q1 a Q4 decididas. Integrados: captura em duas faixas, pausa e quedas, separação de vozes, ponte e sinais de nome (tickets 06, 07, 09, 11 e 13).** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
 
 Marcações: **[prova]** depende das [provas técnicas](PROVAS.md). **[Q1]** a **[Q4]** apontam decisões tomadas em 01/12/2026, registradas na seção 18 e no registro de decisões.
 
@@ -89,7 +89,7 @@ Cada módulo esconde sua complexidade atrás de uma interface pequena. As interf
 | **Captura** | Grava as duas faixas com horário de host comum. Emite amplitude, quedas e trocas de dispositivo. | Protocolo `AudioSource`: `start(sink:clock:)`, `pause()`, `resume()`, `stop()` e eventos. Cada `AudioChunk` carrega o horário de host do primeiro quadro, e o `TrackPlacer` posiciona as duas faixas pela mesma régua. Implementações: microfone, tap de processo e ScreenCaptureKit, conforme a prova. Falsa: lê um arquivo. | Dispositivo sumiu, permissão, origem fechou. | Faixas alinhadas na linha do tempo, lacunas registradas. |
 | **Linha do tempo** | Converte horário de host e relógio de parede em tempo de gravação, descontando pausas. | Tipo de valor puro. | Nenhuma. | Conversões em testes de tabela. |
 | **Transcrição** | Faixa para trechos com tempo. | Protocolo `Transcriber`: `transcribe(track:language:vocabulary:) async throws -> [Segment]`. | Modelo ausente, idioma sem suporte. | Trechos retornados. |
-| **Diarização** | Faixa remota para turnos por grupo de voz. | Protocolo `Diarizer`: `diarize(track:) async throws -> [VoiceTurn]`. | Modelo ausente. | Turnos retornados. |
+| **Diarização** | Faixa remota para turnos por grupo de voz. | Protocolo `Diarizer`: `diarize(track:) async throws -> [VoiceTurn]`. Implementação: FluidAudio 0.18.5, offline. Falsa: devolve turnos combinados. | Modelo ausente, falha do motor. | Turnos retornados. |
 | **Atribuição** | Junta trechos das duas faixas, turnos e sinais e produz o Documento da sessão com rótulos e sugestões. | Função pura `attribute(segments:turns:signals:timeline:rules:) -> SessionDocument`. | Nenhuma. | Documento produzido. |
 | **Revisão** | Operações sobre o Documento da sessão. | `confirm(group)`, `rename(group:to:)`, `reassign(utterance:to:)`. Cada uma retorna um novo documento. | Nenhuma. | Documento antes e depois. |
 | **Exportação** | Documento para Markdown e gravação no disco. | `render(_:) -> String` (pura) e `export(_:to:) -> ExportResult`. | Pasta indisponível, sem permissão, arquivo editado por fora. | Texto e arquivo no disco. |
@@ -144,8 +144,8 @@ struct Utterance {
 enum SessionState {
   case ready
   case needsPermission(missing: Set<Permission>)          // .microphone, .systemAudio
-  case recording(startedAt: Date)                          // aviso de fonte em Session.warning
-  case paused(elapsed: TimeInterval)
+  case recording(startedAt: Date)                          // início efetivo, deslocado pelas pausas
+  case paused(elapsed: TimeInterval)                       // motivo em Session.pauseReason
   case processing(step: ProcessingStep, progress: Double) // transcribing, separatingVoices, suggestingNames, writingMarkdown
   case saved(file: URL, version: Int, needsReview: Bool)
   case reviewing
@@ -161,11 +161,12 @@ enum SessionState {
 | `ready` | Iniciar, sem permissão | `needsPermission` | Painel **Permitir áudio da reunião** com a permissão que falta. |
 | `needsPermission` | Tentar novamente, permissões ok | `recording` | Igual ao início normal. |
 | `recording` | Pausar | `paused` | Faixas param, pausa registrada, vínculo recebe `collect: false`. |
-| `recording` | Mac entra em repouso | `paused` | Igual a Pausar, com motivo no manifesto. Continuar é manual. |
+| `recording` | Mac entra em repouso | `paused` | Igual a Pausar, com motivo `systemSleep` no manifesto. O painel abre sozinho, e Continuar é manual. |
 | `paused` | Continuar | `recording` | Gravação segue na mesma posição da linha do tempo. |
 | `recording` | Uma fonte para de entregar áudio por 3 s | `recording` | Aviso com o nome da fonte e lacuna registrada. |
 | `recording` | A faixa remota segue sem som 4 s depois de iniciar | `recording` | Aviso **Sem áudio do <app>**, que some quando o som chega. |
-| `recording` | Disco com menos de 200 MB livres | `processing` | Gravação encerrada preservando o trecho, com nota de lacuna. |
+| `ready` | Iniciar com menos de 500 MB livres | `failed(recoverable: false)` | Falha de armazenamento, sem abrir faixas. |
+| `recording` | Disco com menos de 200 MB livres (checagem a cada minuto) | `processing` | Gravação encerrada preservando o trecho. O Markdown anota "Gravação encerrada em HH:MM:SS: pouco espaço livre no disco." |
 | `recording`, `paused` | Encerrar | `processing` | Faixas fechadas e vínculo encerrado. |
 | `processing` | Concluído | `saved` | Arquivo salvo com nomes e rótulos provisórios. |
 | `processing` | Pasta indisponível | `exportPending` | **Escolher outro local**, sem reprocessar. |
@@ -176,7 +177,7 @@ enum SessionState {
 | `saved`, `reviewing` | Fechar ou sair sem revisar | `ready` | Limpeza do áudio conforme a retenção **[Q4]**. |
 | Abertura do app | Sessão no disco em `recording`, `paused` ou `processing` | `interrupted` | **Processar o que foi gravado** ou **Descartar**. |
 
-Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`SourceWarning?`, com `onWarningChange`), ao lado de `Session.sourceApp`. **Iniciar** fica desabilitado fora de `ready`. O manifesto é gravado a cada transição. Uma ação inválida no estado atual é ignorada e registrada no log, sem encerrar o app.
+Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`SourceWarning?`, com `onWarningChange`), ao lado de `Session.sourceApp`: sem áudio do app, microfone sem sinal, reunião sem sinal e microfone trocado. A sessão também expõe `levels`, `pauseReason` e `stopReason`, e o manifesto guarda `pauses` e `endReason`. O `startedAt` de `recording` é o início efetivo, para o contador mostrar só o tempo gravado; o manifesto guarda o início real. **Iniciar** fica desabilitado fora de `ready`. O manifesto é gravado a cada transição. Uma ação inválida no estado atual é ignorada e registrada no log, sem encerrar o app.
 
 ## 6. Captura e linha do tempo
 
@@ -191,7 +192,8 @@ Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`So
 - **Formato.** CAF, PCM 16 bits, mono, 16 kHz, um arquivo por faixa. O CAF continua legível se o processo cair no meio. Uma hora ocupa cerca de 115 MB por faixa.
 - **Faixas contínuas na linha do tempo.** Cada buffer é posicionado pelo horário de host. A pausa não grava nada. A lacuna vira silêncio. Assim, o segundo N de cada arquivo é o segundo N da linha do tempo, e o alinhamento entre faixas dispensa mapa extra. Quando o desvio entre o relógio do dispositivo e o horário de host passar de 20 ms, o gravador insere ou descarta amostras.
 - **Queda e troca de dispositivo.** Silêncio não é queda: taps e microfone entregam buffers mesmo sem som. Queda é ficar 3 s sem buffers. Se o microfone escolhido sumir, a captura passa ao microfone padrão e avisa. Se o app de origem fechar, a faixa remota registra lacuna até ele voltar ou a sessão encerrar.
-- **Amplitude.** RMS por faixa a no máximo 30 Hz, publicado separado do estado para não redesenhar a interface inteira.
+- **Amplitude.** RMS por faixa a no máximo 30 Hz, publicado em `Session.levels`, separado do estado para não redesenhar a interface inteira.
+- **Pausa.** O microfone para. O tap e o ScreenCaptureKit seguem abertos, e o gravador descarta o que chega durante a pausa. As faixas continuam na mesma posição da linha do tempo, sem lacuna.
 - **Espaço em disco.** O início exige 500 MB livres. A checagem se repete a cada minuto.
 
 ## 7. Processamento local
@@ -201,7 +203,13 @@ Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`So
 - **Resultado parcial da Prova A2 (02/12/2026, voz sintética).** A Apple ainda não foi medida. WhisperKit `large-v3-v20240930_turbo` e Parakeet v3 passaram com folga (WER de 2 a 8%, 1 hora de áudio em 3 min e em 8 s). O `small` do WhisperKit está descartado. Se a Apple não passar nas faixas reais, entra o WhisperKit completo, com um passo de preparar o modelo na primeira vez (1,6 GB, cerca de 2,5 min), e o Parakeet fica de reserva. Nenhum número com voz sintética vale como resultado: a decisão sai das faixas reais ([RESULTADOS-A2](provas/RESULTADOS-A2.md)).
 - **Diarização [prova].** FluidAudio, offline, só na faixa remota. Com 3 vozes sintéticas, achou 3 grupos e pôs 89,8% da fala no grupo certo, sem nenhum trecho no falante errado. Turnos de menos de 1,2 s ("Sim.", "Fechado.") ficaram sem grupo, e a sobreposição devolveu dois grupos ao mesmo tempo. A atribuição (seção 9) aceita os dois casos e os manda para a revisão.
 - **Antes da diarização (ticket 06).** Toda a faixa remota sai como **Participante 1**, intercalada por tempo com **Você**. `transcricao-bruta.json` guarda `{microphone, remote?}`, e o manifesto ganhou `sourceApp`, `captureMethod` e `gaps`. O progresso da transcrição divide a barra entre as duas faixas.
-- **Montagem.** A faixa do microfone vira falas de **Você**. A faixa remota é transcrita e diarizada. Cada trecho remoto vai para o turno com maior sobreposição. Se o motor der tempo por palavra, o trecho é dividido na fronteira entre turnos. Falas seguidas do mesmo falante com menos de 2 s de intervalo são unidas.
+- **Montagem (ticket 09).** A faixa do microfone vira falas de **Você**. Só a faixa remota é diarizada, e os turnos ficam em `turnos-de-voz.json` para reprocessar sem diarizar de novo.
+  - Cada trecho remoto vai para o turno com maior sobreposição. Com tempo por palavra que forma o texto do trecho, o trecho é dividido na fronteira entre turnos. Sem isso, não divide.
+  - Duas vozes juntas por mais de 0,25 s: o trecho fica com a de maior sobreposição e leva `[falas sobrepostas]` (marca `overlap`).
+  - Trecho sem turno por baixo (a diarização descarta turnos de menos de 1,2 s): herda o grupo do turno mais próximo, o anterior no empate, e leva a marca `uncertainVoice`, que vai só para o `documento.json` e para a revisão.
+  - Falas seguidas da mesma voz e da mesma marca, com menos de 2 s de intervalo, são unidas, também as de **Você**.
+  - **Participante 1, 2, 3** pela ordem da primeira fala de cada voz. Sem turnos, toda a faixa remota é **Participante 1**.
+- **Modelo de vozes.** 21 MB, fora do app. Só é baixado pelo botão **Baixar (21 MB)** do painel de controles, que aparece enquanto o modelo falta. Sem o modelo, ou com falha do motor, a sessão não falha: sai com **Participante 1**, e o painel salvo diz "As vozes não foram separadas: …" com o motivo. O FluidAudio entra por ligação estática (+15 MB no app em Release). O `timbro-bridge` também leva uma cópia, porque liga o `TimbroKit` inteiro; separar os produtos do pacote é melhoria futura. O binário `NemoTextProcessing`, que o FluidAudio declara, é semeado por `App/Scripts/seed-fluidaudio-artifact.sh` com o SHA-256 conferido, porque o download do SwiftPM trava em algumas redes.
 - **Eco no microfone [prova].** Sem fones, a voz remota vaza para o microfone e apareceria duas vezes. Se a Prova A confirmar o vazamento, a montagem descarta a fala do microfone que se sobrepõe no tempo a uma fala remota com texto parecido (similaridade normalizada de pelo menos 0,6). A recomendação de uso continua sendo gravar com fones.
 - **Instruções no modo Local.** Idioma, nome próprio, nomes e termos preferidos (passados ao motor como vocabulário quando ele aceitar) e formato. A configuração efetiva fica congelada no manifesto ao iniciar.
 - **Transcrição bruta.** Os trechos originais de cada faixa ficam guardados na sessão para reprocessar ou comparar.
@@ -296,6 +304,9 @@ Estados do popup, todos novos no design:
 - `caption`: bloco de legenda com nome e texto, emitido quando o bloco para de mudar por 700 ms.
 - `participants`: nomes visíveis nos blocos ou no painel de pessoas, emitidos na mudança com intervalo mínimo de 5 s.
 - Os seletores e as fixtures de DOM anonimizadas vêm da Prova B. Quando um seletor falha, o adaptador continua com os outros sinais e o popup mostra **Sem sinal de nomes**.
+- **Provisório (ticket 13).** Só a B1 rodou. Os seletores ficam todos em `Extension/src/content/meet-selectors.ts`, e as fixtures espelham esses palpites até as amostras de B2 a B9. Quem fala sai da união de duas estratégias: o bloco em destaque (o maior, quando destoa 1,3 vez dos demais) e o indicador de fala.
+- **Pausa.** A extensão para de ler a página. Ao retomar, a lista de pessoas e o destaque saem de novo, e a legenda na tela vira só linha de base. Um `speaking` iniciado antes da pausa não ganha fim: quem lê os sinais fecha os turnos abertos no início da pausa.
+- **`sinais.jsonl`.** Uma linha por sinal aceito, em ordem de chegada, com as chaves em ordem alfabética: `v`, `linkId`, `seq`, `observedAt`, `receivedAt`, `timelineAt` (sem as pausas), `kind`, e `name`, `state`, `text` ou `names` conforme o tipo. O arquivo é `0600`, e o app nunca recria a pasta da sessão para ele. Formato completo em [docs/evidencias/13](evidencias/13/README.md).
 
 ### 8.7 Instalação da ponte
 
@@ -324,7 +335,7 @@ Entradas: falas remotas com grupo de voz, sinais da sessão e a regra de aplica�
 3. **Sugestão por grupo.** O grupo recebe sugestão do nome N quando N tem votos em pelo menos 3 falas distintas e pelo menos 80% dos votos do grupo.
 4. **Um nome por grupo.** Se o mesmo nome vencer em dois grupos, só o grupo com mais votos recebe a sugestão. O outro fica provisório, com o nome como alternativa fraca na revisão. Homônimos reais aparecem como alternativa e são resolvidos na revisão.
 5. **Você.** Falas do microfone são sempre **Você** ou o nome configurado. Sinais com o seu nome de exibição são ignorados na faixa remota.
-6. **Chamada individual.** Com um único grupo remoto e um nome informado no painel ou na revisão, o nome vale para todas as falas remotas.
+6. **Chamada individual.** Com um único grupo remoto e um nome informado no painel (campo **Nome da outra pessoa**, ticket 09) ou na revisão, o nome vale para todas as falas remotas. Com mais de um grupo, o nome é ignorado.
 7. **Aplicação [Q2].** Sugestões que passam no limiar entram no primeiro `.md`. As demais aparecem só na revisão, que é opcional.
 
 Atrasos, limiares e pesos ficam numa estrutura de regras configurável e são calibrados com os dados reais da Prova B. Métricas, definidas em [PROVAS.md](PROVAS.md#prova-b--identificação): precisão de sugestão (sugestões corretas sobre sugestões feitas) e cobertura de sugestão (tempo de fala remota com sugestão sobre o tempo total de fala remota), sempre informadas juntas e com o número de falas avaliadas.
@@ -380,7 +391,7 @@ versao: 1
 
 ## 12. Armazenamento, privacidade e permissões
 
-- **Pasta da sessão:** `~/Library/Application Support/Timbro/Sessoes/<id>/` com `manifesto.json`, `microfone.caf`, `remota.caf`, `sinais.jsonl`, `transcricao-bruta.json`, `documento.json` e `exportacoes.json`.
+- **Pasta da sessão:** `~/Library/Application Support/Timbro/Sessoes/<id>/` com `manifesto.json`, `microfone.caf`, `remota.caf`, `sinais.jsonl`, `transcricao-bruta.json`, `turnos-de-voz.json`, `documento.json` e `exportacoes.json`.
 - **Retenção [Q4].** A pasta da sessão é apagada quando a revisão é salva ou dispensada, salvo com **Manter áudio** ligado (desligado por padrão). Sessões interrompidas, com exportação pendente ou com revisão em aberto ficam até 7 dias e são limpas ao abrir o app, com aviso.
 - **Permissões.** Microfone (`NSMicrophoneUsageDescription`). Áudio do sistema: com tap, a permissão de gravação de áudio do sistema (`NSAudioCaptureUsageDescription`); com ScreenCaptureKit, a de gravação de tela e áudio do sistema. Reconhecimento de fala (`NSSpeechRecognitionUsageDescription`), se o motor exigir, e acesso à pasta Documentos na primeira exportação. Permissão negada leva a `needsPermission` com atalho para o painel certo dos Ajustes. A permissão do áudio do sistema não tem API pública de consulta: o app usa `TCCAccessPreflight` e `TCCAccessRequest` (D17). Se esses símbolos sumirem, ela fica como não decidida e a checagem de nível cobre o caso.
 - **Licenças.** Se o motor final for WhisperKit ou Parakeet, ou com a diarização do FluidAudio, o app ganha uma tela **Licenças** com as atribuições exigidas pelos pesos em CC-BY-4.0 (NVIDIA, Fluid Inference, pyannote, WeSpeaker).
