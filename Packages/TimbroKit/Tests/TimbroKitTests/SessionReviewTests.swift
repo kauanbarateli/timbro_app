@@ -155,7 +155,7 @@ struct SessionReviewTests {
     #expect(try bench.exportedText().contains("**00:00:24 · Participante 2** Sim."))
   }
 
-  @Test("a pasta indisponível ao gravar a revisão deixa tentar de novo, e o arquivo sai já revisado")
+  @Test("pasta indisponível ao gravar a revisão: tentar de novo salva o arquivo já revisado")
   func saveReviewFailureCanBeRetried() async throws {
     let bench = try bench()
     defer { bench.cleanUp() }

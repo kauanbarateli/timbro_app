@@ -50,7 +50,9 @@
         })
     }
 
-    static func configuration() -> SessionConfiguration {
+    static func configuration(preferences: Preferences = AppPreferences.shared)
+      -> SessionConfiguration
+    {
       let folder = workFolder
       let scenario = scenario
       let voiceModel = voiceModel
@@ -69,19 +71,24 @@
         // O disco confere a cada segundo, e não a cada minuto, para a verificação não esperar.
         diskCheck: DiskCheck(interval: .seconds(1), freeBytes: { scenario.freeBytes }),
         powerEvents: DebugPowerEvents(scenario: scenario),
-        transcriber: CannedTranscriber(),
+        transcriber: CannedTranscriber(
+          requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
         diarizer: CannedDiarizer(model: voiceModel),
         otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
         storageRoot: folder.appending(path: "Sessoes", directoryHint: .isDirectory),
+        // Sem pasta escolhida em Ajustes, a pasta falsa de sempre; com uma, o arquivo vai para lá.
         // `destination-gone` faz a pasta sumir como um volume removido, e `destination-back` a traz
         // de volta: o cenário do painel **Pasta indisponível**.
         destination: {
-          scenario.destinationAvailable
-            ? folder.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory)
-            : folder.appending(path: "Volumes/Externo/Reuniões", directoryHint: .isDirectory)
+          guard scenario.destinationAvailable else {
+            return folder.appending(path: "Volumes/Externo/Reuniões", directoryHint: .isDirectory)
+          }
+          return preferences.destinationFolder
+            ?? folder.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory)
         },
-        // **Manter áudio** do modo falso: `TIMBRO_FAKE_KEEP_AUDIO=1` na abertura.
-        keepAudio: scenario.keepAudio)
+        instructions: { preferences.instructions },
+        // **Manter áudio** do modo falso: `TIMBRO_FAKE_KEEP_AUDIO=1` na abertura, ou a preferência.
+        keepAudioProvider: { [keep = scenario.keepAudio] in keep || preferences.keepAudio })
     }
 
     /// Muda o cenário. Devolve `false` se a ação não é de cenário.
@@ -253,10 +260,15 @@
   /// Devolve falas combinadas por faixa, com o progresso andando devagar para a barra poder ser
   /// vista. As falas são sintéticas.
   nonisolated struct CannedTranscriber: Transcriber {
+    /// Uma linha por faixa transcrita, com o idioma e o vocabulário que a sessão pediu: é por ela
+    /// que a verificação do ticket 18 vê as instruções congeladas chegarem ao motor.
+    var requestLog: URL?
+
     func transcribe(
       track: URL, language: Locale, vocabulary: [String],
       progress: @escaping @Sendable (Double) -> Void
     ) async throws -> [Segment] {
+      log(track: track, language: language, vocabulary: vocabulary)
       for step in 0...8 {
         progress(Double(step) / 8)
         try await Task.sleep(for: .milliseconds(300))
@@ -271,6 +283,26 @@
         Segment(start: 1.2, end: 4.0, text: "Bom dia, vamos começar a reunião."),
         Segment(start: 6.5, end: 9.0, text: "Preciso falar sobre o orçamento de dezembro."),
       ]
+    }
+  }
+
+  extension CannedTranscriber {
+    fileprivate func log(track: URL, language: Locale, vocabulary: [String]) {
+      guard let requestLog else { return }
+      let entry: [String: Any] = [
+        "track": track.lastPathComponent, "language": language.identifier(.bcp47),
+        "vocabulary": vocabulary,
+      ]
+      guard var data = try? JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys])
+      else { return }
+      data.append(0x0A)
+      if let handle = try? FileHandle(forWritingTo: requestLog) {
+        defer { try? handle.close() }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: data)
+      } else {
+        try? data.write(to: requestLog)
+      }
     }
   }
 

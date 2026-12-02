@@ -3,7 +3,10 @@ import Foundation
 /// Documento da sessão para Markdown (especificação, seção 11). Função pura: o mesmo documento
 /// e o mesmo fuso dão sempre o mesmo texto.
 public enum MarkdownRenderer {
-  public static func render(_ document: SessionDocument, timeZone: TimeZone = .current) -> String {
+  public static func render(
+    _ document: SessionDocument, timeZone: TimeZone = .current,
+    format: MarkdownFormat = MarkdownFormat()
+  ) -> String {
     var lines: [String] = []
     lines.append("---")
     lines.append("timbro: 1")
@@ -25,7 +28,7 @@ public enum MarkdownRenderer {
     lines.append("## Transcrição")
     lines.append("")
 
-    let blocks = transcriptBlocks(document)
+    let blocks = transcriptBlocks(document, format: format)
     if blocks.isEmpty {
       lines.append("> Nenhuma fala reconhecida.")
     } else {
@@ -48,7 +51,9 @@ public enum MarkdownRenderer {
     }
   }
 
-  private static func transcriptBlocks(_ document: SessionDocument) -> [String] {
+  private static func transcriptBlocks(_ document: SessionDocument, format: MarkdownFormat)
+    -> [String]
+  {
     let items = (document.utterances.map(Item.utterance) + document.gaps.map(Item.gap))
       // A ordenação é estável: o que começa junto mantém a ordem original.
       .enumerated()
@@ -59,8 +64,10 @@ public enum MarkdownRenderer {
       switch item {
       case .utterance(let utterance):
         let name = document.speaker(for: utterance.speakerID)?.displayName ?? "Participante"
-        return
-          "**\(ElapsedFormat.hoursMinutesSeconds(utterance.start)) · \(name)** \(body(of: utterance))"
+        let label =
+          format.timestamps
+          ? "\(ElapsedFormat.hoursMinutesSeconds(utterance.start)) · \(name)" : name
+        return "**\(label)** \(body(of: utterance))"
       case .gap(let gap):
         let from = ElapsedFormat.hoursMinutesSeconds(gap.start)
         if gap.reason.endsTheRecording {

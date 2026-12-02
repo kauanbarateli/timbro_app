@@ -1,0 +1,119 @@
+import Foundation
+import Observation
+
+/// Um idioma que a pessoa pode escolher em Configurações › Instruções.
+public struct LanguageChoice: Equatable, Sendable, Identifiable {
+  public var identifier: String
+  public var id: String { identifier }
+
+  public init(_ identifier: String) {
+    self.identifier = identifier
+  }
+
+  /// "Português (Brasil)", no idioma do app.
+  public var name: String {
+    let text =
+      Locale(identifier: "pt-BR").localizedString(forIdentifier: identifier) ?? identifier
+    return text.prefix(1).uppercased() + text.dropFirst()
+  }
+
+  /// Os idiomas que o app oferece ao motor, se ele os aceitar.
+  public static let candidates = [
+    "pt-BR", "pt-PT", "en-US", "en-GB", "es-ES", "es-MX", "fr-FR", "de-DE", "it-IT",
+  ].map(LanguageChoice.init)
+
+  /// Os candidatos que o motor de transcrição aceita neste Mac. O português do Brasil, o padrão do
+  /// piloto, fica sempre na lista.
+  public static func supported() async -> [LanguageChoice] {
+    var result: [LanguageChoice] = []
+    for candidate in candidates {
+      if candidate.identifier == LocalInstructions.defaultLanguage {
+        result.append(candidate)
+        continue
+      }
+      let locale = Locale(identifier: candidate.identifier)
+      if await AppleSpeechTranscriber.supportedLocale(for: locale) != nil {
+        result.append(candidate)
+      }
+    }
+    return result
+  }
+}
+
+/// O que a janela de Configurações mostra e edita. Cada mudança é gravada na hora em
+/// `Preferences`, então fechar e abrir o app mantém tudo. A sessão lê as preferências de novo a
+/// cada gravação, e não este objeto.
+@MainActor
+@Observable
+public final class SettingsModel {
+  @ObservationIgnored private let preferences: Preferences
+
+  /// A pasta escolhida, ou `nil` para `Documentos/Reuniões`.
+  public var destinationFolder: URL? {
+    didSet { preferences.destinationFolder = destinationFolder }
+  }
+  /// **Manter áudio**.
+  public var keepAudio: Bool {
+    didSet { preferences.keepAudio = keepAudio }
+  }
+  public var language: String {
+    didSet { saveInstructions() }
+  }
+  public var ownName: String {
+    didSet { saveInstructions() }
+  }
+  /// Os termos como a pessoa os digita. A fonte da verdade, para o campo não perder a quebra de
+  /// linha que ela acabou de digitar.
+  public var termsText: String {
+    didSet { saveInstructions() }
+  }
+  public var timestamps: Bool {
+    didSet { saveInstructions() }
+  }
+  /// Os idiomas oferecidos. Começa só com o português e cresce quando o motor responde.
+  public private(set) var languages: [LanguageChoice] = [
+    LanguageChoice(LocalInstructions.defaultLanguage)
+  ]
+
+  public init(preferences: Preferences = Preferences()) {
+    self.preferences = preferences
+    destinationFolder = preferences.destinationFolder
+    keepAudio = preferences.keepAudio
+    let stored = preferences.instructions
+    language = stored.language
+    ownName = stored.ownName
+    termsText = stored.termsText
+    timestamps = stored.format.timestamps
+  }
+
+  /// As instruções como a janela as mostra agora.
+  public var instructions: LocalInstructions {
+    LocalInstructions(
+      language: language, ownName: ownName, terms: LocalInstructions.terms(from: termsText),
+      format: MarkdownFormat(timestamps: timestamps))
+  }
+
+  /// Para onde os arquivos vão agora.
+  public var effectiveDestination: URL { destinationFolder ?? Preferences.defaultDestination }
+
+  /// "Documentos / Reuniões".
+  public var destinationLabel: String { FolderLabel.make(for: effectiveDestination) }
+
+  /// O Markdown de exemplo com as instruções de agora.
+  public var markdownPreview: String { MarkdownPreview.markdown(instructions: instructions) }
+
+  /// Volta a pasta de destino para `Documentos/Reuniões`.
+  public func restoreDefaultDestination() { destinationFolder = nil }
+
+  /// Pergunta ao motor quais idiomas ele aceita e mostra só esses. O idioma escolhido continua na
+  /// lista, mesmo que o motor não o aceite, para a pessoa ver o que está valendo.
+  public func loadLanguages() async {
+    var supported = await LanguageChoice.supported()
+    if !supported.contains(where: { $0.identifier == language }) {
+      supported.append(LanguageChoice(language))
+    }
+    languages = supported
+  }
+
+  private func saveInstructions() { preferences.instructions = instructions }
+}

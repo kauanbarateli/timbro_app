@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// A janela **Revisar falantes**, enquanto a sessão está em revisão (ticket 10).
   private var reviewWindow: ReviewWindowController?
   private var clipPlayer: (any ReviewAudioPlayer)?
+  private var settings: SettingsWindowController!
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let microphone = MicrophoneChoice()
@@ -57,6 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     bridge = BridgeController(session: recording.session)
     controlsController.setLink(bridge.link)
     if BridgeController.shouldServe { bridge.start() }
+    settings = SettingsWindowController(
+      preferences: AppPreferences.shared, integrations: IntegrationsModel(link: bridge.link))
     resumePendingSessionsSoon()
 
     #if DEBUG
@@ -67,6 +70,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           dragIcon: { [weak self] dx, dy in self?.iconController.debugSimulateDrag(dx: dx, dy: dy)
           },
           session: { [weak self] action in self?.debugSessionAction(action) },
+          settings: { [weak self] action, value in self?.settings.debugAction(action, value: value)
+          },
           dumpState: { [weak self] in self?.debugState() ?? [:] }),
         controlsActions: ControlsActions())
     #endif
@@ -97,7 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       stopRecording: { [weak self] in self?.recording.stop() },
       pauseRecording: { [weak self] in self?.recording.pause() },
       resumeRecording: { [weak self] in self?.recording.resume() },
-      openSettings: { Log.ui.info("Ajustes: ainda sem janela (ticket 18)") },
+      openSettings: { [weak self] in self?.openSettings() },
       quit: { NSApp.terminate(nil) }
     )
   }
@@ -116,6 +121,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       return
     }
     recording.start()
+  }
+
+  /// Abre a janela de Configurações. O painel fecha, porque o botão de ajustes está nele.
+  private func openSettings() {
+    controlsController.close()
+    settings.show()
   }
 
   /// O **X** de uma tela de resultado: fecha o painel e volta a sessão a `ready`.
@@ -426,6 +437,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           "note": recording.session.voiceSeparationNote ?? "",
           "controlsHeight": controlsController.screen.size.height,
         ],
+        "settings": settings.debugInfo,
         "fakeWorkFolder": DebugFakes.isEnabled ? DebugFakes.workFolder.path : "",
       ]
     }

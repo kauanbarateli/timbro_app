@@ -32,12 +32,22 @@ public struct SessionConfiguration: Sendable {
   public var storageRoot: URL
   /// Pasta dos `.md`. Uma função, porque Configurações pode mudá-la com o app aberto.
   public var destination: @Sendable () -> URL
+  /// O idioma de quando não há `instructions`.
   public var language: Locale
   public var timeZone: TimeZone
-  /// Nome do falante do microfone. `nil` usa **Você**.
+  /// O nome do falante do microfone de quando não há `instructions`. `nil` usa **Você**.
   public var userName: String?
-  /// **Manter áudio**: guarda a pasta da sessão depois de salvar.
-  public var keepAudio: Bool
+  /// As instruções do modo Local (idioma, nome, termos e formato), lidas quando a gravação começa e
+  /// congeladas no manifesto da sessão (especificação, seção 7). Uma função, porque Configurações
+  /// pode mudá-las com o app aberto. Sem ela, valem `language` e `userName`.
+  public var instructions: (@Sendable () -> LocalInstructions)?
+  /// Lê **Manter áudio** quando a decisão é tomada, não quando o app abre.
+  public var keepAudioProvider: @Sendable () -> Bool
+  /// **Manter áudio** (D16): guarda a pasta da sessão depois de salvar. Lido na hora de usar.
+  public var keepAudio: Bool {
+    get { keepAudioProvider() }
+    set { keepAudioProvider = { newValue } }
+  }
   public var exporter: MarkdownExporter
   public var makeID: @Sendable () -> UUID
 
@@ -62,7 +72,9 @@ public struct SessionConfiguration: Sendable {
     language: Locale = Locale(identifier: "pt-BR"),
     timeZone: TimeZone = .current,
     userName: String? = nil,
+    instructions: (@Sendable () -> LocalInstructions)? = nil,
     keepAudio: Bool = false,
+    keepAudioProvider: (@Sendable () -> Bool)? = nil,
     exporter: MarkdownExporter = MarkdownExporter(),
     makeID: @escaping @Sendable () -> UUID = { UUID() }
   ) {
@@ -84,9 +96,19 @@ public struct SessionConfiguration: Sendable {
     self.language = language
     self.timeZone = timeZone
     self.userName = userName
-    self.keepAudio = keepAudio
+    self.instructions = instructions
+    self.keepAudioProvider = keepAudioProvider ?? { keepAudio }
     self.exporter = exporter
     self.makeID = makeID
+  }
+}
+
+extension SessionConfiguration {
+  /// As instruções do modo Local de agora: as de Configurações, ou, sem elas, o idioma e o nome
+  /// fixos da configuração.
+  func frozenInstructions() -> LocalInstructions {
+    if let instructions { return instructions() }
+    return LocalInstructions(language: language.identifier(.bcp47), ownName: userName ?? "")
   }
 }
 

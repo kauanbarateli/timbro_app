@@ -1,0 +1,36 @@
+Timbro (build Debug), macOS 27.2.1
+Manifesto: ~/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json
+Cópia:     ~/Library/Application Support/Timbro/bin/timbro-bridge
+
+== antes ==
+  manifesto de antes: Ponte do Timbro → ~/Library/Application Support/Timbro/bin/timbro-bridge
+  ok      a janela abre na aba Integrações e lê o disco
+
+== Remover ==
+  ok      o estado vira Não instalada
+  ok      a mensagem diz que a ponte foi removida
+  ok      o manifesto e a cópia do executável saíram do disco
+  ok      Remover fica desligado, sem nada para remover
+
+== Testar sem ponte ==
+  ok      o manifesto reprova
+  ok      o executável reprova
+  ok      o socket do app responde
+
+== Instalar ponte ==
+  ok      o estado vira Instalada
+  ok      o manifesto é do Timbro, aponta para a cópia e aceita a extensão
+  ok      a cópia é igual ao timbro-bridge do app e executável
+  ok      a cópia não está em Mesa, Documentos ou Downloads
+
+== Testar com a ponte instalada ==
+  ok      as três verificações passam
+
+== Instalar de novo (repetir não quebra) ==
+  ok      continua Instalada
+  ok      a cópia continua igual e sem arquivo temporário
+
+== depois ==
+  host instalado: Ponte do Timbro → ~/Library/Application Support/Timbro/bin/timbro-bridge
+
+Tudo certo.

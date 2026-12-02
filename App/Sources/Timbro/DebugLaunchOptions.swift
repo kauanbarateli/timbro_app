@@ -12,6 +12,10 @@
   ///   PNGs fora da tela e encerra.
   /// - `--render-review <pasta>`: desenha a janela **Revisar falantes** com uma reunião inventada,
   ///   em PNGs, e encerra (ticket 10).
+  /// - `--render-settings <pasta> [escala]`: desenha as abas da janela de Configurações (ticket 18)
+  ///   em PNGs fora da tela e encerra.
+  /// - `--preferences-suite <nome>`: guarda as preferências num `UserDefaults(suiteName:)`, para o
+  ///   teste não tocar nas de verdade e para reabrir o app encontrando o que ficou.
   /// - `--render-controls <arquivo.png> [escala]`: desenha o painel fora da tela num PNG e encerra,
   ///   sem precisar da permissão de gravação de tela.
   /// - Notificações distribuídas, sem permissão de acessibilidade (veja `docs/evidencias/01/`):
@@ -32,12 +36,15 @@
   ///   `review-select:<id>`, `review-move-first:<id>`, `review-play`, `review-save`,
   ///   `review-leave`, `review-leave-confirm` e `review-leave-cancel` percorrem a janela de revisão
   ///   (ticket 10);
+  ///   `...debug.settings` (userInfo `action`, `value`) age na janela de Configurações, veja
+  ///   `SettingsDebug.swift`;
   ///   `...debug.dump-state` (userInfo `path`) grava o estado das janelas num JSON.
   struct DebugHooks {
     var openControls: Action
     var clickIcon: Action
     var dragIcon: @MainActor (CGFloat, CGFloat) -> Void
     var session: @MainActor (String) -> Void
+    var settings: @MainActor (String, String) -> Void
     var dumpState: @MainActor () -> [String: Any]
   }
 
@@ -63,6 +70,11 @@
       center.addObserver(forName: .init(prefix + "session"), object: nil, queue: .main) { note in
         guard let action = note.userInfo?["action"] as? String else { return }
         MainActor.assumeIsolated { hooks.session(action) }
+      }
+      center.addObserver(forName: .init(prefix + "settings"), object: nil, queue: .main) { note in
+        guard let action = note.userInfo?["action"] as? String else { return }
+        let value = (note.userInfo?["value"] as? String) ?? ""
+        MainActor.assumeIsolated { hooks.settings(action, value) }
       }
       center.addObserver(forName: .init(prefix + "dump-state"), object: nil, queue: .main) { note in
         guard let path = note.userInfo?["path"] as? String else { return }
@@ -93,6 +105,14 @@
       if let index = args.firstIndex(of: "--render-review"), index + 1 < args.count {
         renderReview(into: args[index + 1])
         NSApp.terminate(nil)
+      }
+      if let index = args.firstIndex(of: "--render-settings"), index + 1 < args.count {
+        let scale = index + 2 < args.count ? Double(args[index + 2]) ?? 2 : 2
+        let directory = args[index + 1]
+        Task { @MainActor in
+          await DebugSettingsRender.run(into: directory, scale: scale, linkedLink: linkedLink)
+          NSApp.terminate(nil)
+        }
       }
       if let index = args.firstIndex(of: "--render-controls"), index + 1 < args.count {
         let path = args[index + 1]
@@ -165,45 +185,47 @@
       let micSwitched = MeetingAudioChoice(
         selected: firefox, activeApp: firefox,
         warning: .microphoneSwitched(deviceName: "MacBook Pro Microphone"))
-      let screens: [(String, PanelScreen, MeetingAudioChoice)] = [
-        ("01-controles", .controls, none),
-        ("02-controles-com-origem", .controls, chosen),
-        ("03-gravando-so-microfone", recordingNow, none),
-        ("04-gravando-duas-fontes", recordingNow, bothActive),
-        ("05-gravando-reuniao-muda", recordingNow, silent),
-        ("05b-gravando-microfone-sem-sinal", recordingNow, micStalled),
-        ("05c-gravando-reuniao-sem-sinal", recordingNow, meetingStalled),
-        ("05d-gravando-microfone-trocado", recordingNow, micSwitched),
-        ("05e-pausado-so-microfone", .paused(elapsed: 12 * 60 + 48, reason: .user), none),
-        ("05f-pausado-duas-fontes", .paused(elapsed: 12 * 60 + 48, reason: .user), bothActive),
-        ("05g-pausado-repouso", .paused(elapsed: 12 * 60 + 48, reason: .systemSleep), bothActive),
-        ("06-preparando", .preparing(step: .transcribing, progress: 0.72), none),
-        (
-          "07-salvo",
-          .saved(fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões"),
-          none
-        ),
-        (
-          "07b-salvo-com-revisao",
-          .saved(
-            fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões",
-            canReview: true),
-          none
-        ),
-        ("08-permissao-microfone", .permission(missing: [.microphone]), none),
-        ("09-permissao-audio-do-sistema", .permission(missing: [.systemAudio]), none),
-        (
-          "10-permissao-microfone-e-audio", .permission(missing: [.microphone, .systemAudio]), none
-        ),
-        ("11-permissao-gravacao-de-tela", .permission(missing: [.screenRecording]), none),
-        (
-          "12-falha",
-          .failure(
-            title: "Não foi possível gravar",
-            message: "Não foi possível capturar o áudio do Firefox. Criar o tap de áudio falhou.",
-            canRetry: false), none
-        ),
-      ] + recoveryScreens(none: none)
+      let screens: [(String, PanelScreen, MeetingAudioChoice)] =
+        [
+          ("01-controles", .controls, none),
+          ("02-controles-com-origem", .controls, chosen),
+          ("03-gravando-so-microfone", recordingNow, none),
+          ("04-gravando-duas-fontes", recordingNow, bothActive),
+          ("05-gravando-reuniao-muda", recordingNow, silent),
+          ("05b-gravando-microfone-sem-sinal", recordingNow, micStalled),
+          ("05c-gravando-reuniao-sem-sinal", recordingNow, meetingStalled),
+          ("05d-gravando-microfone-trocado", recordingNow, micSwitched),
+          ("05e-pausado-so-microfone", .paused(elapsed: 12 * 60 + 48, reason: .user), none),
+          ("05f-pausado-duas-fontes", .paused(elapsed: 12 * 60 + 48, reason: .user), bothActive),
+          ("05g-pausado-repouso", .paused(elapsed: 12 * 60 + 48, reason: .systemSleep), bothActive),
+          ("06-preparando", .preparing(step: .transcribing, progress: 0.72), none),
+          (
+            "07-salvo",
+            .saved(fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões"),
+            none
+          ),
+          (
+            "07b-salvo-com-revisao",
+            .saved(
+              fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões",
+              canReview: true),
+            none
+          ),
+          ("08-permissao-microfone", .permission(missing: [.microphone]), none),
+          ("09-permissao-audio-do-sistema", .permission(missing: [.systemAudio]), none),
+          (
+            "10-permissao-microfone-e-audio", .permission(missing: [.microphone, .systemAudio]),
+            none
+          ),
+          ("11-permissao-gravacao-de-tela", .permission(missing: [.screenRecording]), none),
+          (
+            "12-falha",
+            .failure(
+              title: "Não foi possível gravar",
+              message: "Não foi possível capturar o áudio do Firefox. Criar o tap de áudio falhou.",
+              canRetry: false), none
+          ),
+        ] + recoveryScreens(none: none)
       for (name, screen, meetingAudio) in screens {
         render(
           screen: screen, to: folder.appending(path: "\(name).png"), scale: scale,

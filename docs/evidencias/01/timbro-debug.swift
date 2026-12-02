@@ -12,6 +12,9 @@
 //   swift timbro-debug.swift session review|review-next|review-previous|review-confirm|review-play|review-save   # janela de revisão (ticket 10)
 //   swift timbro-debug.swift session review-name:<nome>|review-select:<id>|review-move-first:<id>               # idem
 //   swift timbro-debug.swift session review-leave|review-leave-confirm|review-leave-cancel                      # idem
+//   swift timbro-debug.swift settings <ação> [valor]   # janela de Configurações (ticket 18): open [aba], close, set-destination <pasta>,
+//                                                      # reset-destination, keep-audio on|off, language <id>, own-name <texto>, terms <texto>,
+//                                                      # timestamps on|off, bridge-install|bridge-test|bridge-remove, snapshot <arquivo.png>
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -26,6 +29,8 @@ case "drag-icon":
   info = ["dx": Double(args.dropFirst().first ?? "0") ?? 0, "dy": Double(args.dropFirst(2).first ?? "0") ?? 0]
 case "session":
   info = ["action": args.dropFirst().first ?? ""]
+case "settings":
+  info = ["action": args.dropFirst().first ?? "", "value": args.dropFirst(2).first ?? ""]
 case "dump-state":
   info = ["path": args.dropFirst().first ?? "/tmp/timbro-estado.json"]
 default:

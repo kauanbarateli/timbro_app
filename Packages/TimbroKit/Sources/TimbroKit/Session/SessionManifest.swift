@@ -24,6 +24,9 @@ struct SessionManifest: Codable, Equatable {
   var sourceApp: SourceApp?
   /// Como o áudio da origem foi capturado.
   var captureMethod: CaptureMethod?
+  /// As instruções do modo Local como estavam ao iniciar (especificação, seção 7). Quem retoma a
+  /// sessão depois de uma queda processa com elas, não com as preferências de agora.
+  var instructions: LocalInstructions?
   /// Todo silêncio inserido numa faixa a partir de 100 ms (especificação, seção 6). Só depois de
   /// encerrar se sabe.
   var gaps: [Gap]?

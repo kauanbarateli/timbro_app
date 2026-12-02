@@ -1,0 +1,25 @@
+Timbro com --fake-session e --preferences-suite, macOS 27.2.1
+
+== A · as preferências persistem ==
+  ok      sem nada guardado: pasta padrão, Manter áudio desligado, nome vazio, com horário
+  ok      abrir Ajustes mostra a janela, na aba Arquivos
+  ok      a janela está aberta na aba Arquivos
+  ok      o que o UserDefaults guardou
+  ok      as quatro abas da janela de verdade foram desenhadas
+  ok      depois de fechar e abrir o app, a janela mostra o que foi guardado
+
+== B · instruções congeladas, pasta escolhida, Manter áudio ligado ==
+  ok      o arquivo foi para a pasta escolhida
+  ok      o Markdown usa o nome e o formato do início (Kauan, sem horário)
+  ok      o manifesto guarda as instruções do início
+  ok      o motor recebeu o idioma e o vocabulário do início
+  ok      com Manter áudio ligado, a pasta da sessão fica depois de dispensar
+
+== C · a gravação seguinte lê tudo de novo ==
+  ok      o arquivo foi para a outra pasta
+  ok      o Markdown usa o nome e o formato novos (Outro, com horário)
+  ok      o manifesto guarda as instruções novas
+  ok      o motor recebeu o vocabulário novo
+  ok      com Manter áudio desligado, a pasta da sessão some ao dispensar
+
+Tudo certo.

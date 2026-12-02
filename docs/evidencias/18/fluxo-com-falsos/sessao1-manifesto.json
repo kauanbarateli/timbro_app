@@ -1,0 +1,34 @@
+{
+  "captureMethod" : "tapApp",
+  "duration" : 6.18779470899608,
+  "endedAt" : "2026-12-02T06:27:57Z",
+  "exportedFile" : "Reunião de 02-12-2026 03h27.md",
+  "gaps" : [
+
+  ],
+  "id" : "52A23B22-A11E-41B4-88E6-419134C1574D",
+  "instructions" : {
+    "format" : {
+      "timestamps" : false
+    },
+    "language" : "pt-BR",
+    "ownName" : "Kauan",
+    "terms" : [
+      "Bernardo Almeida",
+      "Timbro"
+    ]
+  },
+  "schema" : 1,
+  "sourceApp" : {
+    "bundleID" : "org.mozilla.firefox",
+    "name" : "Firefox"
+  },
+  "startedAt" : "2026-12-02T06:27:51Z",
+  "state" : "saved",
+  "tracks" : {
+    "microphone" : "microfone.caf",
+    "remote" : "remota.caf"
+  },
+  "updatedAt" : "2026-12-02T06:28:03Z",
+  "version" : 1
+}

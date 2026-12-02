@@ -1,0 +1,133 @@
+import SwiftUI
+import TimbroKit
+
+/// Configurações › Integrações: os modos de processamento (só o Local no piloto) e o bloco
+/// **Extensão do navegador**, com o estado da ponte e as ações **Instalar ponte**, **Testar** e
+/// **Remover**.
+struct IntegrationsTab: View {
+  var model: IntegrationsModel
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 22) {
+      SettingsSection(
+        title: "Modo de processamento", detail: "Onde o áudio vira texto."
+      ) {
+        SettingsCard(padding: 0) {
+          VStack(spacing: 0) {
+            ModeRow(
+              name: "Local", detail: "Transcreve neste Mac. O áudio não sai do computador.",
+              isActive: true)
+            Divider().overlay(Palette.hairline)
+            ModeRow(name: "API", detail: "Transcreve por um serviço externo, com a sua chave.")
+            Divider().overlay(Palette.hairline)
+            ModeRow(name: "Harness", detail: "Encaminha o resultado para o seu harness.")
+          }
+        }
+      }
+
+      SettingsSection(
+        title: "Extensão do navegador",
+        detail: "Liga o Timbro ao Google Meet para ler nomes e legendas. Hoje só no Firefox."
+      ) {
+        SettingsCard {
+          VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
+              StatusRow(label: "Ponte", value: model.status.summary, tint: bridgeTint)
+              StatusRow(
+                label: "Extensão", value: model.extensionLine,
+                tint: model.extensionIsConnected ? SettingsStyle.good : SettingsStyle.neutral)
+              StatusRow(
+                label: "Vínculo", value: model.linkLine,
+                tint: model.link.presence == .none ? SettingsStyle.neutral : SettingsStyle.good)
+            }
+
+            HStack(spacing: 8) {
+              SettingsButton(title: "Instalar ponte", kind: .primary) { model.install() }
+                .disabled(!model.canInstall)
+              SettingsButton(title: model.isTesting ? "Testando…" : "Testar") {
+                Task { await model.test() }
+              }
+              .disabled(!model.canTest)
+              SettingsButton(title: "Remover") { model.remove() }
+                .disabled(!model.canRemove)
+              Spacer(minLength: 0)
+            }
+
+            if let message = model.message {
+              Text(message.text)
+                .font(.system(size: 11.5))
+                .foregroundStyle(message.isError ? SettingsStyle.bad : SettingsStyle.good)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            if !model.checks.isEmpty {
+              VStack(alignment: .leading, spacing: 5) {
+                ForEach(model.checks) { check in CheckLine(check: check) }
+              }
+            }
+          }
+        }
+      }
+    }
+    .onAppear { model.refresh() }
+  }
+
+  private var bridgeTint: Color {
+    switch model.status {
+    case .installed: SettingsStyle.good
+    case .installedElsewhere, .broken, .foreign: SettingsStyle.warning
+    case .notInstalled: SettingsStyle.neutral
+    }
+  }
+}
+
+private struct ModeRow: View {
+  var name: String
+  var detail: String
+  var isActive = false
+
+  var body: some View {
+    HStack(spacing: 12) {
+      Image(systemName: isActive ? "checkmark.circle.fill" : "circle")
+        .font(.system(size: 15))
+        .foregroundStyle(isActive ? Color.white : SettingsStyle.neutral)
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 2) {
+        Text(name)
+          .font(.system(size: 12.5, weight: .medium))
+          .foregroundStyle(isActive ? Color.white : Palette.secondaryText)
+        Text(detail)
+          .font(.system(size: 11.5))
+          .foregroundStyle(Palette.secondaryText)
+      }
+      Spacer(minLength: 8)
+      if isActive {
+        SettingsPill(text: "Ativo", tint: SettingsStyle.good)
+      } else {
+        SettingsPill(text: "Em breve")
+      }
+    }
+    .padding(.horizontal, 14)
+    .padding(.vertical, 11)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+private struct CheckLine: View {
+  var check: BridgeInstaller.Check
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 6) {
+      Image(systemName: check.passed ? "checkmark" : "xmark")
+        .font(.system(size: 9.5, weight: .bold))
+        .foregroundStyle(check.passed ? SettingsStyle.good : SettingsStyle.bad)
+        .frame(width: 12)
+        .accessibilityLabel(check.passed ? "Passou" : "Falhou")
+      Text("\(check.name): \(check.detail)")
+        .font(.system(size: 11))
+        .foregroundStyle(Palette.secondaryText)
+        .lineLimit(2)
+        .truncationMode(.middle)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+}
