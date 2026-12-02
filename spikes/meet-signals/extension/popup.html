@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Timbro · prova B</title>
+    <style>
+      :root { color-scheme: light dark; font: 13px/1.4 system-ui, -apple-system, sans-serif; }
+      body { width: 330px; margin: 0; padding: 14px; }
+      h1 { font-size: 14px; margin: 0 0 10px; font-weight: 650; }
+      #estado { font-weight: 600; margin: 0 0 2px; }
+      #detalhe { margin: 0 0 12px; opacity: 0.7; min-height: 1.4em; }
+      button { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: color-mix(in srgb, currentColor 6%, transparent); cursor: pointer; }
+      button.principal { background: #1c7ed6; color: #fff; border-color: transparent; }
+      button:disabled { opacity: 0.4; cursor: default; }
+      .linha { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+      label { display: block; margin: 10px 0 3px; opacity: 0.75; }
+      input[type="text"], select { width: 100%; box-sizing: border-box; font: inherit; padding: 4px 6px; }
+      .inline { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+      .inline input { margin: 0; }
+      #mensagem { margin-top: 10px; min-height: 2.6em; word-break: break-all; }
+      hr { border: 0; border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); margin: 12px 0 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>Timbro · prova B</h1>
+    <p id="estado" role="status">Verificando…</p>
+    <p id="detalhe"></p>
+    <div class="linha">
+      <button id="vincular" class="principal" disabled>Vincular esta aba</button>
+      <button id="reconectar">Reconectar</button>
+    </div>
+    <hr />
+    <div class="linha">
+      <button id="amostra">Salvar amostra do DOM</button>
+      <button id="traco">Gravar traço (90 s)</button>
+    </div>
+    <label for="nomes">Nomes a mascarar além dos detectados (separados por vírgula)</label>
+    <input id="nomes" type="text" autocomplete="off" />
+    <label for="cenario">Cenário (pasta de destino no host)</label>
+    <select id="cenario">
+      <option>sem-cenario</option>
+      <option>B1</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option>
+      <option>B6</option><option>B7</option><option>B8</option><option>B9</option>
+    </select>
+    <div class="inline"><input id="ping" type="checkbox" /><label for="ping" style="margin: 0">Ping a cada 25 s (mantém a porta viva)</label></div>
+    <p id="mensagem" aria-live="polite"></p>
+    <script src="popup.js"></script>
+  </body>
+</html>
