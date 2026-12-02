@@ -103,6 +103,7 @@ struct SettingsCard<Content: View>: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(SettingsStyle.card, in: .rect(cornerRadius: 10))
       .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(SettingsStyle.cardStroke) }
+      .contrastBorder(radius: 10)
   }
 }
 
@@ -138,6 +139,8 @@ struct SettingsButtonStyle: ButtonStyle {
             .strokeBorder(SettingsStyle.controlStroke)
         }
       }
+      // O principal já se destaca pelo fundo; o outro é quase da cor da janela.
+      .contrastBorder(radius: Metrics.Panel.controlRadius, isWanted: kind == .secondary)
       .opacity(isEnabled ? 1 : 0.4)
       .scaleEffect(configuration.isPressed ? 0.97 : 1)
       .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
@@ -234,6 +237,7 @@ extension View {
           .strokeBorder(SettingsStyle.controlStroke)
           .allowsHitTesting(false)
       }
+      .contrastBorder(radius: Metrics.Panel.controlRadius)
   }
 }
 

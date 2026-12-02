@@ -114,9 +114,8 @@ struct ControlsScreen: View {
         )
         .textFieldStyle(.plain)
         .foregroundStyle(.white)
-        // O cursor e a seleção seguem a cor de destaque: no painel escuro, o azul do sistema
-        // destoava.
-        .tint(.white)
+        // No painel escuro, o cursor azul do sistema destoava.
+        .darkFieldColors()
         .focused($nameFocused)
         .accessibilityLabel("Nome da outra pessoa")
         .accessibilityHint("Só para chamada individual. Vale para a próxima gravação.")

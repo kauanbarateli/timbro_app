@@ -13,8 +13,8 @@ extension EnvironmentValues {
     set { self[ForcedReduceMotionKey.self] = newValue }
   }
 
-  /// **Reduzir Movimento** do macOS, ou o forçado em desenvolvimento. É o que o ícone e a prévia
-  /// leem, no lugar de `accessibilityReduceMotion`.
+  /// **Reduzir Movimento** do macOS, ou o forçado em desenvolvimento. É o que o ícone, a prévia e o
+  /// spinner de **Preparando** leem, no lugar de `accessibilityReduceMotion`.
   var iconReduceMotion: Bool { accessibilityReduceMotion || forcedReduceMotion }
 }
 

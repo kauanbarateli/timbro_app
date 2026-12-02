@@ -120,6 +120,8 @@ private struct SettingsTabButton: View {
         isSelected ? Palette.primaryButton : (isHovering ? Palette.control : Color.clear),
         in: .rect(cornerRadius: Metrics.Panel.controlRadius)
       )
+      // Sem escolha, a aba é só o texto: com **Aumentar Contraste** o botão ganha o limite.
+      .contrastBorder(radius: Metrics.Panel.controlRadius, isWanted: !isSelected)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)

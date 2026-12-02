@@ -555,6 +555,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       if let player = clipPlayer as? SilentClipPlayer {
         info["clips"] = player.clips.map { "\($0.start)–\($0.end)" }
       }
+      info.merge(controller.window?.debugFieldColors ?? [:]) { $1 }
       return info
     }
 
