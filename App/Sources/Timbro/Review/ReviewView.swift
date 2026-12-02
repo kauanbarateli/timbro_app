@@ -155,6 +155,7 @@ struct ReviewView: View {
         .padding(.horizontal, 12)
         .frame(height: 34)
         .background(Palette.control, in: .rect(cornerRadius: 8))
+        .contrastBorder(radius: 8)
         .focused($focus, equals: .name)
         .onSubmit { model.confirmSelected() }
         .accessibilityLabel("Nome do grupo \(group.number)")
@@ -245,13 +246,8 @@ struct ReviewView: View {
           .accessibilityAddTraits(.isHeader)
         Spacer()
         if !flagged.isEmpty {
-          Picker("Falas", selection: $showsOnlyFlagged) {
-            Text("Todas (\(all.count))").tag(false)
-            Text("Para conferir (\(flagged.count))").tag(true)
-          }
-          .pickerStyle(.segmented)
-          .labelsHidden()
-          .fixedSize()
+          UtteranceFilter(
+            showsOnlyFlagged: $showsOnlyFlagged, total: all.count, flagged: flagged.count)
         }
       }
       .padding(.top, 26)
@@ -336,9 +332,13 @@ private struct ReviewGroupRow: View {
       .padding(.vertical, 9)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(background, in: .rect(cornerRadius: 8))
+      .contrastBorder(radius: 8, isWanted: isSelected)
       .overlay {
         if isSelected && hasKeyboardFocus {
-          RoundedRectangle(cornerRadius: 8).strokeBorder(.white.opacity(0.55), lineWidth: 1)
+          // Com o contorno de Aumentar Contraste, o foco precisa ser mais forte que ele.
+          RoundedRectangle(cornerRadius: 8).strokeBorder(
+            .white.opacity(IncreaseContrast.shared.isOn ? 1 : 0.55),
+            lineWidth: IncreaseContrast.shared.isOn ? 2 : 1)
         }
       }
       .contentShape(.rect(cornerRadius: 8))
@@ -486,6 +486,78 @@ private struct NameChipStyle: ButtonStyle {
         .padding(.horizontal, 11)
         .frame(height: 26)
         .fixedSize())
+  }
+}
+
+/// **Todas / Para conferir**: duas pílulas como as da janela, no lugar do controle segmentado do
+/// sistema, que saía da paleta. A escolhida tem o fundo cinza; a outra fica só com o texto. Para o
+/// VoiceOver continua sendo o controle segmentado, de nome **Falas**.
+private struct UtteranceFilter: View {
+  @Binding var showsOnlyFlagged: Bool
+  let total: Int
+  let flagged: Int
+
+  var body: some View {
+    HStack(spacing: 4) {
+      option(allTitle, flaggedOnly: false)
+      option(flaggedTitle, flaggedOnly: true)
+    }
+    .accessibilityRepresentation {
+      Picker("Falas", selection: $showsOnlyFlagged) {
+        Text(allTitle).tag(false)
+        Text(flaggedTitle).tag(true)
+      }
+      .pickerStyle(.segmented)
+    }
+  }
+
+  private var allTitle: String { "Todas (\(total))" }
+  private var flaggedTitle: String { "Para conferir (\(flagged))" }
+
+  private func option(_ title: String, flaggedOnly: Bool) -> some View {
+    Button(title) { showsOnlyFlagged = flaggedOnly }
+      .buttonStyle(FilterPillStyle(isSelected: showsOnlyFlagged == flaggedOnly))
+  }
+}
+
+private struct FilterPillStyle: ButtonStyle {
+  let isSelected: Bool
+
+  func makeBody(configuration: Configuration) -> some View {
+    FilterPill(
+      isSelected: isSelected, isPressed: configuration.isPressed, label: configuration.label)
+  }
+}
+
+/// A pílula do filtro, com as medidas de `NameChipStyle`. Sem escolha, o fundo só aparece sob o
+/// ponteiro, mais fraco que o da escolhida.
+private struct FilterPill<Label: View>: View {
+  let isSelected: Bool
+  let isPressed: Bool
+  let label: Label
+  @State private var isHovering = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.panelStyle) private var style
+
+  var body: some View {
+    label
+      .font(.system(size: 12))
+      .foregroundStyle(isSelected ? .white : Palette.secondaryText)
+      .padding(.horizontal, 11)
+      .frame(height: 26)
+      .fixedSize()
+      .background(background, in: .rect(cornerRadius: style.controlRadius))
+      .contrastBorder(radius: style.controlRadius, isWanted: isSelected)
+      .contentShape(.rect(cornerRadius: style.controlRadius))
+      .scaleEffect(isPressed && !reduceMotion ? 0.97 : 1)
+      .animation(.easeOut(duration: 0.12), value: isPressed)
+      .animation(.easeOut(duration: 0.12), value: isHovering)
+      .onHover { isHovering = $0 }
+  }
+
+  private var background: Color {
+    if isSelected { return Palette.control }
+    return isHovering ? Palette.control.opacity(0.55) : .clear
   }
 }
 

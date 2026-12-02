@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import TimbroKit
 
@@ -26,6 +27,35 @@ struct NoticeScreen: View {
   let openSystemSettings: Action
   @FocusState private var primaryFocused: Bool
 
+  private static let messageFontSize: CGFloat = 11.5
+  private static let messageLineSpacing: CGFloat = 3
+  private static let messageLineLimit = 3
+  /// O que a tela tem além da mensagem: margens (19 + 19), título (19), vão até a mensagem (15),
+  /// vão até os botões (22) e os botões.
+  private static let chromeHeight: CGFloat =
+    19 + 19 + 15 + 22 + PanelStyle.compact.buttonHeight + 19
+
+  /// A altura da tela que acompanha a mensagem, para a **Gravação interrompida**: ela costuma ter
+  /// duas linhas, e reservar três deixava um vão antes dos botões. A janela precisa do tamanho
+  /// antes de o SwiftUI desenhar, então as linhas são contadas pelo AppKit, com a mesma fonte e a
+  /// mesma largura. Se a conta errar uma quebra, só o vão antes dos botões muda.
+  static func height(fitting message: String) -> CGFloat {
+    let font = NSFont.systemFont(ofSize: messageFontSize)
+    let paragraph = NSMutableParagraphStyle()
+    paragraph.lineSpacing = messageLineSpacing
+    let bounds = NSAttributedString(
+      string: message, attributes: [.font: font, .paragraphStyle: paragraph]
+    ).boundingRect(
+      with: CGSize(
+        width: Metrics.Panel.width - 2 * Metrics.Panel.padding, height: .greatestFiniteMagnitude),
+      options: [.usesLineFragmentOrigin, .usesFontLeading])
+    let lineHeight = NSLayoutManager().defaultLineHeight(for: font)
+    let lines = min(
+      max(Int((bounds.height / (lineHeight + messageLineSpacing)).rounded()), 1), messageLineLimit)
+    let textHeight = CGFloat(lines) * lineHeight + CGFloat(lines - 1) * messageLineSpacing
+    return (chromeHeight + textHeight).rounded(.up)
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 9) {
@@ -40,10 +70,10 @@ struct NoticeScreen: View {
       }
 
       Text(content.message)
-        .font(.system(size: 11.5))
+        .font(.system(size: Self.messageFontSize))
         .foregroundStyle(Palette.secondaryText)
-        .lineSpacing(3)
-        .lineLimit(3)
+        .lineSpacing(Self.messageLineSpacing)
+        .lineLimit(Self.messageLineLimit)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 15)
 

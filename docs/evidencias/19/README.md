@@ -6,7 +6,13 @@ dois monitores físicos) está em **O que é seu**, no fim.
 
 Como verificar de novo: `docs/evidencias/19/verificar-fluxo.sh` (build Debug, sem permissão do macOS,
 sem microfone, sem segundo monitor). A saída vai para [verificar-fluxo.txt](verificar-fluxo.txt) e os
-despejos para [fluxo-com-falsos/](fluxo-com-falsos/).
+despejos para [fluxo-com-falsos/](fluxo-com-falsos/). O acabamento P1 a P9 tem o próprio script,
+`docs/evidencias/19/verificar-acabamento.sh`, com a saída em
+[verificar-acabamento.txt](verificar-acabamento.txt) e as imagens em [acabamento/](acabamento/). Os
+dois rodam numa cópia isolada do app ([isolar.sh](isolar.sh)): os comandos de teste dela não chegam a
+outro Timbro aberto, e vice-versa. O painel de teste toma o teclado e um clique fora o fecha, então a
+parte ao vivo espera o Mac ficar 60 s sem teclado nem clique e para no primeiro que houver. Rode com
+o Mac parado.
 
 ## Como se verifica sem VoiceOver
 
@@ -18,9 +24,11 @@ verdade. Os ganchos estão em `docs/evidencias/01/timbro-debug.swift` e no `AGEN
 |---|---|
 | `dump-accessibility <arquivo>` | A árvore de cada janela: papel, rótulo, título, valor, dica, foco, seleção, filhos |
 | `a11y key <tecla>` | Tab, Shift+Tab, Return, Espaço, Esc, setas, texto, na janela que tem o teclado |
+| `a11y post <tecla>` | A mesma tecla, posta na fila do app: é de onde um menu aberto a lê |
+| `a11y press <janela>:<rótulo>` | Aciona um elemento como o VoiceOver acionaria |
 | `a11y snapshot <janela>:<png>` | A janela como está, com o anel de foco (o `--render-states` não mostra foco) |
 | `screens <geometria>` | Troca os monitores por uma geometria inventada e avisa o app como o macOS avisa |
-| `dump-state` | Ganha `frontmostApp`, `announcements` (o que o VoiceOver teria ouvido) e `screens` |
+| `dump-state` | Ganha `frontmostApp`, `announcements` (o que o VoiceOver teria ouvido) e `screens`; em `controls`, `chipMenu` (o último menu de chip: linhas, aberto, escolha) e `fieldCaret` (a cor do cursor) |
 
 `arvore.py` lê os despejos. Os modos falsos (`--fake-session`, `--preferences-suite`) seguem valendo:
 nada toca nas preferências nem na posição do ícone de verdade.
@@ -30,7 +38,7 @@ nada toca nas preferências nem na posição do ícone de verdade.
 | Item | Verificado por gancho | É seu |
 |---|---|---|
 | **O painel abre com foco no botão principal** | Sim, em todas as telas: Controles (Iniciar gravação), Gravando e Pausado (Encerrar gravação), Salvo (Revisar falantes, ou Ver destino sem revisão), Permissão (Tentar novamente), Pasta indisponível (Escolher outro local), Gravação interrompida (Processar o que foi gravado). Seção A e B do fluxo. | Ver o anel no seu tema |
-| **Tab percorre os controles na ordem visual** | Sim no painel: Controles (Ajustes → Nome → Baixar → Iniciar), Gravando (Pausar), Pausado (Continuar), Permissão (Fechar → Abrir Ajustes do Mac), Pasta (Agora não), Interrompida (Descartar). | Tab nas janelas **Revisar falantes** e **Configurações**, e nos menus Microfone e Áudio da reunião (veja abaixo) |
+| **Tab percorre os controles na ordem visual** | Sim no painel: Controles (Ajustes → Microfone → Áudio da reunião → Nome → Baixar → Iniciar), Gravando (Pausar), Pausado (Continuar), Permissão (Fechar → Abrir Ajustes do Mac), Pasta (Agora não), Interrompida (Descartar). | Tab nas janelas **Revisar falantes** e **Configurações** |
 | **Esc fecha o painel** | Sim, e a gravação continua. Num painel que abriu sozinho, Esc não faz nada, porque ele não tem o teclado. | — |
 | **Abrir o painel não tira o foco da janela do Meet** | Em parte: o app da frente (`frontmostApp`) é o mesmo antes, durante e depois, e o painel é `nonactivatingPanel`. Aberto pela pessoa, o painel vira a janela-chave **sem ativar o app** (o teclado vem para ele até o Esc). Aberto sozinho, não toma o teclado. | Com o Meet de verdade: clicar no ícone, ver o Firefox continuar na barra de menus, Esc, e digitar no chat do Meet |
 | **VoiceOver: o ícone anuncia o estado** | Sim: "Timbro, pronto para gravar", "Timbro, gravando, 12 minutos", "Timbro, gravação pausada, 12 minutos", "Timbro, precisa de atenção". Lido da árvore. | Ouvir com o VoiceOver ligado |
@@ -51,11 +59,11 @@ nada toca nas preferências nem na posição do ícone de verdade.
 
 Feita com `impeccable` (crítica, só leitura), `emil-design-eng`, `animate` e `animation-performance`,
 adaptadas ao nativo: sem CSS, as perguntas são as mesmas (isto deve animar? com que curva e duração?
-roda fora da thread principal?). As telas dos tickets 07, 08, 10, 17 e 18 ainda esperam sua
-aprovação, então só entrou o que é acessibilidade ou erro claro. Cor, medida e tipografia ficam como
-proposta.
+roda fora da thread principal?). As telas dos tickets 07, 08, 10, 17 e 18 ainda esperavam sua
+aprovação, então na primeira passada entrou só o que é acessibilidade ou erro claro. Cor, medida e
+tipografia ficaram como proposta (P1 a P9), que você aprovou em 02/12/2026.
 
-### Aplicado
+### Aplicado na primeira passada
 
 | # | Antes | Depois |
 |---|---|---|
@@ -70,22 +78,60 @@ proposta.
 | 9 | **Bug:** arrastar o ícone num teste gravava a posição nas preferências de verdade | A posição vai para as mesmas preferências do resto (`Preferences.placementStore`) |
 | 10 | **Bug:** com um monitor desligado, o ícone ia para outro e nunca voltava ao religar o primeiro; o painel aberto ficava onde estava | `IconPlacement.settle` devolve o ícone à posição guardada quando ela volta a cair num monitor; o painel aberto reancora no ícone |
 
-### Proposto (precisa da sua decisão)
+### Aplicado · P1 a P9 (aprovadas em 02/12/2026)
 
-| # | O que se vê | Proposta | Lente |
+As imagens saem de [verificar-acabamento.sh](verificar-acabamento.sh): o **antes** é o app do commit
+`cd72bb7`, o **depois** é o desta branch, com os mesmos dados falsos.
+
+| # | O que se via | O que ficou | Antes · Depois |
 |---|---|---|---|
-| P1 | Em Gravando e Pausado, as duas legendas ficam a 12 pt do botão, bem mais perto do que os blocos de cima estão entre si | +10 pt de respiro antes do botão (a altura do painel cresce 10 pt) | impeccable (ritmo) |
-| P2 | Em Pausado por repouso, a linha de explicação sai em branco e a de estado em cinza: a explicação pesa mais que o estado | Igualar as duas em cinza, ou o estado em branco | impeccable (hierarquia) |
-| P3 | Gravação interrompida reserva três linhas de texto e usa duas: vão grande entre o texto e os botões | Altura pelo conteúdo | impeccable (ritmo) |
-| P4 | O cursor do campo de nome é azul do sistema no painel escuro | `.tint(.white)` | emil (detalhe) |
-| P5 | O painel fecha com `easeIn` de 100 ms; **Esc** também anima | `easeOut` na saída (ease-in atrasa o início, que é o que o olho vê) e Esc sem animação (ação de teclado, tens de vezes por dia) | emil, animate |
-| P6 | O spinner de **Preparando** usa `TimelineView` a 30 quadros por segundo: o SwiftUI reavalia o corpo a cada quadro | `repeatForever` linear, que o sistema anima fora da thread principal. Só se vê o ganho medindo no Instruments | animation-performance |
-| P7 | O seletor **Todas / Para conferir** da revisão usa o estilo do sistema, fora da paleta | Desenhar como as pílulas cinza (`NameChipStyle`) | impeccable (consistência) |
-| P8 | O fundo dos controles (`#222222`) sobre o painel (`#151515`) tem 1,15:1: o contorno do botão não passa de 3:1. O texto (18:1 e 7,5:1) é o que identifica o controle, então hoje é aceitável | Com **Aumentar Contraste** ligado no macOS, borda de 1 pt nos controles | impeccable (acessibilidade) |
-| P9 | Os menus Microfone e Áudio da reunião são `NSPopUpButton` por baixo: não entram no Tab sem a Navegação por teclado completa | Um botão que abre o menu por Espaço, ou aceitar o padrão do macOS | — |
+| P1 | Em Gravando e Pausado, as duas legendas ficavam a 12 pt do botão | +10 pt de respiro antes do botão. O painel passa de 346×197 para 346×207 | Gravando: [antes](acabamento/p1-antes-04-gravando-duas-fontes.png) · [depois](acabamento/p1-depois-04-gravando-duas-fontes.png). Pausado: [antes](acabamento/p1-antes-05f-pausado-duas-fontes.png) · [depois](acabamento/p1-depois-05f-pausado-duas-fontes.png) |
+| P2 | Em Pausado por repouso, a explicação saía em branco e o estado em cinza | As duas em cinza (`#A6A6A6`): nenhuma pesa mais que a outra | [antes](acabamento/p2-antes-05g-pausado-repouso.png) · [depois](acabamento/p2-depois-05g-pausado-repouso.png) · [na janela](acabamento/p2-depois-ao-vivo-repouso.png) |
+| P3 | Gravação interrompida reservava três linhas de texto e usava duas | A altura segue o texto: o painel de 317×198 fica com 317×157 numa mensagem de duas linhas e 317×173 numa de três. A pasta indisponível fica como estava | [antes](acabamento/p3-antes-20-interrompida.png) · [depois](acabamento/p3-depois-20-interrompida.png) · [na janela](acabamento/p3-depois-ao-vivo-interrompida.png) |
+| P4 | Cursor do campo de nome no azul do sistema | `.tint(.white)`: cursor branco (`#FFFFFF`, lido do editor de texto) | [antes](acabamento/p4-antes-cursor.png) · [depois](acabamento/p4-depois-cursor.png) |
+| P5 | O painel fechava com `easeIn` de 100 ms, e **Esc** também animava | Saída com `easeOut` de 100 ms. **Esc** fecha sem animação: a janela já saiu no comando seguinte | É movimento: as duas medidas estão em [verificar-acabamento.txt](verificar-acabamento.txt) |
+| P6 | O spinner de **Preparando** usava `TimelineView` a 30 quadros por segundo | `repeatForever` linear, uma volta por segundo; parado com Reduzir Movimento. Veja a medida abaixo: o ganho esperado não apareceu | [antes](acabamento/p6-antes-06-preparando.png) · [depois](acabamento/p6-depois-06-preparando.png) · girando: [quadro 1](acabamento/p6-depois-ao-vivo-quadro-1.png) · [quadro 2](acabamento/p6-depois-ao-vivo-quadro-2.png) |
+| P7 | **Todas / Para conferir** no controle segmentado do sistema | Duas pílulas com as medidas de `NameChipStyle`: a escolhida com o fundo cinza, a outra só com o texto. Para o VoiceOver continua um controle de duas opções chamado **Falas** | [antes](acabamento/p7-antes-02-falas-para-conferir.png) · [depois](acabamento/p7-depois-02-falas-para-conferir.png). Todas: [antes](acabamento/p7-antes-01-grupo-com-sugestao.png) · [depois](acabamento/p7-depois-01-grupo-com-sugestao.png). Na janela: [para conferir](acabamento/p7-depois-ao-vivo-para-conferir.png) · [todas](acabamento/p7-depois-ao-vivo-todas.png) |
+| P8 | O fundo dos controles tem 1,15:1 contra o painel, também com **Aumentar Contraste** | Com a opção ligada, contorno de 1 pt `#8A8A8A` nos chips, botões cinza e campo de nome do painel e, na revisão, nos botões cinza, no campo de nome, no filtro escolhido e no grupo selecionado. O anel de foco da lista fica opaco, com 2 pt. Desligada, nada muda | Controles: [antes](acabamento/p8-antes-14-controles-nome-e-modelo.png) · [depois](acabamento/p8-depois-14-controles-nome-e-modelo.png). Pasta: [antes](acabamento/p8-antes-21-pasta-indisponivel.png) · [depois](acabamento/p8-depois-21-pasta-indisponivel.png). Revisão: [antes](acabamento/p8-antes-02-falas-para-conferir-revisao.png) · [depois](acabamento/p8-depois-02-falas-para-conferir-revisao.png). Com o foco: [no principal](acabamento/p8-depois-ao-vivo-foco-no-principal.png) · [no chip](acabamento/p8-depois-ao-vivo-foco-no-chip.png) |
+| P9 | Os menus **Microfone** e **Áudio da reunião** não entravam no Tab sem a Navegação por teclado completa | Cada chip é um botão do painel que abre um `NSMenu` (`ChipMenu`), com as mesmas linhas de antes. Tab chega, Espaço e Return abrem, o VoiceOver aciona, **Esc** fecha só o menu e o foco fica no chip, também depois de escolher | [antes](acabamento/p9-antes-02-controles-com-origem.png) · [depois](acabamento/p9-depois-02-controles-com-origem.png) · [foco no Microfone](acabamento/p9-depois-ao-vivo-foco-microfone.png) |
+
+**P9, um conserto junto.** Na primeira rodada ao vivo, escolher **Só o microfone** pelo teclado
+levava o foco a **Iniciar gravação**, e o Espaço seguinte começava a gravar. A tela de controles com
+e sem o campo de nome eram duas ramificações no SwiftUI, então a escolha refazia a tela. Agora é uma
+só (`PanelScreenView`), e o foco fica no chip.
+
+Nas capturas de antes, os chips **Microfone** e **Firefox** aparecem esticados: era a captura fora
+da tela do `Menu` antigo. Na janela de verdade eles já abraçavam o texto, como as capturas de agora.
+
+#### P6: o que a medida mostrou
+
+A proposta dizia que o `repeatForever` seria animado "fora da thread principal". **Não é o que
+acontece.** [sonda-spinner.swift](sonda-spinner.swift) girou o mesmo arco de três jeitos, fora do
+app, numa janela de 60 pt ([saída completa](sonda-spinner.txt)):
+
+| Versão | Corpo avaliado em 20,5 s | CPU do processo | Thread principal ocupada |
+|---|---|---|---|
+| `TimelineView`, de antes | 645 ou 646 vezes | 1,9 a 2,2% | 2,5 a 2,8% |
+| `repeatForever`, aplicado | nenhuma | 2,4% | 3,5 a 3,9% |
+| `CABasicAnimation`, para referência | nenhuma | 0,0% | 0,0% |
+
+O corpo da view deixa de ser reavaliado a cada quadro, mas o SwiftUI continua interpolando o ângulo
+na thread principal, agora sem o limite de 30 quadros por segundo. Nesta medida o custo ficou um
+pouco maior que antes. Ficou aplicado como aprovado, e o spinner só aparece durante o
+**Preparando**. Quem de fato sai da thread principal é uma `CABasicAnimation` num `CAShapeLayer`:
+trocar o spinner por ela é um ajuste pequeno, se você quiser.
+
+#### Efeitos que vale olhar
+
+- **P4:** o `.tint` vale também para a seleção de texto do campo, que passa de azul (`#3F638B`) a
+  cinza (`#8B8B8B`). O texto branco sobre ela cai de 6,2:1 para 3,4:1. O campo de nome da janela
+  **Revisar falantes** não estava na proposta e segue com o cursor azul.
+- **P8:** a janela de Configurações usa componentes próprios e não ganhou o contorno. O menu de três
+  pontos de cada fala também não: o menu sem borda do SwiftUI desenha só o símbolo.
 
 Contraste medido (WCAG): texto secundário `#A6A6A6` sobre o painel 7,5:1 e sobre o controle 6,5:1;
-branco sobre o painel 18,3:1; anel de foco 14,9:1. O desabilitado (1,8:1 no principal) é isento.
+branco sobre o painel 18,3:1; anel de foco 14,9:1; contorno do Aumentar Contraste `#8A8A8A` 5,3:1
+sobre o painel e 4,6:1 sobre o controle. O desabilitado (1,8:1 no principal) é isento.
 
 ## O que é seu
 
@@ -96,14 +142,22 @@ Roteiro com o VoiceOver (⌘F5) e o Mac de verdade. Marque ao executar.
 - [ ] **VoiceOver, painel.** Cada botão é lido com o nome; os menus dizem o valor ("Padrão do sistema"); o campo de nome diz o rótulo e a dica.
 - [ ] **VoiceOver, revisão.** A lista lê "Grupo 2: Participante 2, 2 falas, sugestão: Carla…"; o menu de cada fala lê "Mover a fala de 00:05:20" e **não** lê também "Mais" (o `Menu` de três pontos ainda expõe esse nome na árvore; só o VoiceOver diz se ele o fala).
 - [ ] **Foco do Meet.** Com o Meet em primeiro plano: clicar no ícone. O Firefox continua na barra de menus; o foco do teclado vai ao painel. Esc devolve o teclado ao Meet: digitar no chat funciona. Um painel que abre sozinho (arquivo salvo) não rouba o que se digita.
-- [ ] **Navegação por teclado completa** (Ajustes do Sistema › Teclado). Tab chega aos menus Microfone e Áudio da reunião e Espaço os abre; Tab nas janelas **Revisar falantes** e **Configurações** percorre na ordem visual (a faixa de abas, os campos, os botões do rodapé).
-- [ ] **Reduzir Movimento.** Alternar a opção com o app aberto: o painel entra sem escala, o ícone vira pose fixa.
+- [ ] **Navegação por teclado completa** (Ajustes do Sistema › Teclado). Tab nas janelas **Revisar falantes** e **Configurações** percorre na ordem visual (a faixa de abas, os campos, os botões do rodapé).
+- [ ] **Menus pelo teclado (P9).** Com a Navegação por teclado completa **desligada** e o painel aberto: Tab chega a **Microfone** e **Áudio da reunião**, Espaço abre, setas e Return escolhem, Esc fecha só o menu. Escolher um microfone de verdade e gravar alguns segundos (o agente não escolheu nenhum).
+- [ ] **Saída do painel (P5).** Fechar clicando no ícone: sai rápido, sem demora no começo. Fechar com Esc: some na hora.
+- [ ] **Aumentar Contraste (P8).** Com o app aberto, ligar e desligar em Ajustes do Sistema › Acessibilidade › Tela: os contornos aparecem e somem.
+- [ ] **Olhar o acabamento.** O respiro de Gravando (P1), o repouso em cinza (P2), a Gravação interrompida mais baixa (P3), o cursor branco e a seleção cinza (P4) e o filtro da revisão (P7).
+- [ ] **Reduzir Movimento.** Alternar a opção com o app aberto: o painel entra sem escala, o ícone vira pose fixa e o spinner de **Preparando** para.
 - [ ] **Dois monitores.** Arrastar o ícone para o segundo; desligar o cabo: o ícone vem para o primeiro e o painel aberto vai atrás; religar: o ícone volta. Mudar a disposição nos Ajustes do Mac.
 - [ ] **Spaces e tela cheia.** Trocar de Space (ctrl+setas): o ícone está nos dois. Firefox em tela cheia (⌃⌘F): o ícone aparece sobre ele e o painel abre sobre a tela cheia.
 
 ## Limites desta verificação
 
+- **O `verificar-fluxo.sh` não terminou depois do P1 a P9.** O Mac estava em uso: três tentativas pararam na primeira tecla e a última não achou 60 s de pausa. A saída e os despejos guardados são da primeira passada, com a ordem de Tab de antes do P9; o roteiro já espera a ordem nova, mas não rodou até o fim com ela. O que o P1 a P9 mudou foi conferido pelo [verificar-acabamento.sh](verificar-acabamento.sh). Quando o Mac puder ficar parado uns minutos, rode o fluxo de regressão. Se ele for interrompido, a evidência fica pela metade: rode de novo ou desfaça pelo git.
 - Uma janela comum (revisão, Configurações) só vira a janela-chave com o app ativo. Um agente não consegue ativar o Timbro enquanto outro app segura o primeiro plano (aqui, um diálogo antigo do `SecurityAgent`). Nessas janelas as teclas foram entregues à janela visível (setas, Espaço e Esc da revisão funcionam), mas **o Tab entre controles delas não foi visto**.
 - A Navegação por teclado completa não foi ligada: `-AppleKeyboardUIMode 2` só no processo não mudou o comportamento dos menus.
 - A captura do painel por `cacheDisplay` sai em branco nas telas Gravando e Preparando (animação a cada quadro); o anel ficou documentado nas telas Controles, Pausado, Salvo e Permissão.
 - Um agente não aciona o VoiceOver, não liga Reduzir Movimento e não liga monitores: tudo isso é do roteiro acima.
+- Os menus de chip foram abertos e percorridos pelos ganchos (`a11y key`, `a11y post`), sem teclado físico. Nenhum item do menu **Microfone** foi escolhido, porque a escolha iria para as preferências de verdade.
+- **Aumentar Contraste** é simulado por `TIMBRO_INCREASE_CONTRAST=1`; o aviso que o macOS manda ao ligar a opção com o app aberto não foi exercido.
+- O cenário falso não tem fala para conferir. Para ver o filtro do P7 ao vivo, o fluxo junta as falas da reunião num grupo só e marca uma, no `documento.json` guardado enquanto a pasta de destino está fora; depois derruba o app e o reabre.

@@ -12,8 +12,11 @@
   /// - `com.kauanbarateli.timbro.debug.a11y` (userInfo `action`, `value`): `key` com `value`
   ///   `tab`, `backtab`, `return`, `space`, `escape`, `down`, `up`, `left`, `right` ou `type:<texto>`
   ///   entrega a tecla à janela que tem o teclado, pelo mesmo caminho de uma tecla de verdade
-  ///   (`NSWindow.sendEvent`). `snapshot` com `value` `<janela>:<arquivo.png>` salva a janela como
-  ///   está, com o anel de foco. `announcements` não existe aqui: os anúncios saem no `dump-state`.
+  ///   (`NSWindow.sendEvent`). `post`, com as mesmas teclas, põe a tecla na fila de eventos do app, de
+  ///   onde um menu aberto a lê. `press` com `value` `<janela>:<rótulo>` aciona o elemento com esse
+  ///   rótulo, como o VoiceOver faria. `snapshot` com `value` `<janela>:<arquivo.png>` salva a janela
+  ///   como está, com o anel de foco. `announcements` não existe aqui: os anúncios saem no
+  ///   `dump-state`.
   @MainActor
   enum AccessibilityDebug {
     private static let prefix = "com.kauanbarateli.timbro.debug."
@@ -40,6 +43,8 @@
         MainActor.assumeIsolated {
           switch action {
           case "key": send(key: value, among: windows())
+          case "post": send(key: value, among: windows(), throughQueue: true)
+          case "press": press(value, among: windows())
           case "snapshot": snapshot(value, among: windows())
           default: Log.ui.error("Ação de acessibilidade desconhecida")
           }
@@ -81,14 +86,27 @@
       return windows.first { $0.window.isVisible && !($0.window is NSPanel) }?.window
     }
 
-    private static func send(key: String, among windows: [(name: String, window: NSWindow)]) {
+    /// `throughQueue` põe os eventos na fila do app em vez de entregá-los à janela: é de lá que um
+    /// menu aberto, no laço de eventos dele, os lê.
+    private static func send(
+      key: String, among windows: [(name: String, window: NSWindow)], throughQueue: Bool = false
+    ) {
       guard let window = keyWindow(among: windows) else {
         Log.ui.info("Nenhuma janela do Timbro tem o teclado")
         return
       }
+      func deliver(_ characters: String, _ keyCode: UInt16, _ modifiers: NSEvent.ModifierFlags) {
+        for event in keyEvents(characters, keyCode, modifiers, window: window) {
+          if throughQueue {
+            NSApp.postEvent(event, atStart: false)
+          } else {
+            window.sendEvent(event)
+          }
+        }
+      }
       if key.hasPrefix("type:") {
         for character in key.dropFirst("type:".count) {
-          deliver(String(character), 0, [], to: window)
+          deliver(String(character), 0, [])
         }
         return
       }
@@ -97,34 +115,59 @@
         "down": (125, NSDownArrowFunctionKey), "up": (126, NSUpArrowFunctionKey),
       ]
       switch key {
-      case "tab": deliver("\t", 48, [], to: window)
-      case "backtab": deliver("\u{19}", 48, [.shift], to: window)
-      case "return": deliver("\r", 36, [], to: window)
-      case "space": deliver(" ", 49, [], to: window)
-      case "escape": deliver("\u{1b}", 53, [], to: window)
+      case "tab": deliver("\t", 48, [])
+      case "backtab": deliver("\u{19}", 48, [.shift])
+      case "return": deliver("\r", 36, [])
+      case "space": deliver(" ", 49, [])
+      case "escape": deliver("\u{1b}", 53, [])
       default:
         if let (code, function) = arrows[key], let scalar = UnicodeScalar(function) {
-          deliver(String(Character(scalar)), code, [.numericPad, .function], to: window)
+          deliver(String(Character(scalar)), code, [.numericPad, .function])
         } else {
           Log.ui.error("Tecla de depuração desconhecida")
         }
       }
     }
 
-    private static func deliver(
-      _ characters: String, _ keyCode: UInt16, _ modifiers: NSEvent.ModifierFlags,
-      to window: NSWindow
-    ) {
-      for type in [NSEvent.EventType.keyDown, .keyUp] {
-        guard
-          let event = NSEvent.keyEvent(
-            with: type, location: .zero, modifierFlags: modifiers,
-            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-            context: nil, characters: characters, charactersIgnoringModifiers: characters,
-            isARepeat: false, keyCode: keyCode)
-        else { continue }
-        window.sendEvent(event)
+    private static func keyEvents(
+      _ characters: String, _ keyCode: UInt16, _ modifiers: NSEvent.ModifierFlags, window: NSWindow
+    ) -> [NSEvent] {
+      [NSEvent.EventType.keyDown, .keyUp].compactMap { type in
+        NSEvent.keyEvent(
+          with: type, location: .zero, modifierFlags: modifiers,
+          timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+          context: nil, characters: characters, charactersIgnoringModifiers: characters,
+          isARepeat: false, keyCode: keyCode)
       }
+    }
+
+    // MARK: Acionar
+
+    /// `<janela>:<rótulo>`: aciona o primeiro elemento da janela com esse rótulo ou título.
+    private static func press(_ value: String, among windows: [(name: String, window: NSWindow)]) {
+      guard let separator = value.firstIndex(of: ":") else { return }
+      let name = String(value[..<separator])
+      let label = String(value[value.index(after: separator)...])
+      guard let view = windows.first(where: { $0.name == name })?.window.contentView,
+        let element = find(label, in: view, depth: 0)
+      else {
+        Log.ui.error("Não achei o elemento a acionar")
+        return
+      }
+      _ = readBool(element, "accessibilityPerformPress")
+    }
+
+    private static func find(_ label: String, in element: Any, depth: Int) -> NSObject? {
+      guard depth < maxDepth, let object = element as? NSObject else { return nil }
+      let names = ["accessibilityLabel", "accessibilityTitle"].compactMap { selector in
+        let value = read(object, selector)
+        return (value as? NSAttributedString)?.string ?? value as? String
+      }
+      if names.contains(label) { return object }
+      for child in read(object, "accessibilityChildren") as? [Any] ?? [] {
+        if let found = find(label, in: child, depth: depth + 1) { return found }
+      }
+      return nil
     }
 
     // MARK: Árvore

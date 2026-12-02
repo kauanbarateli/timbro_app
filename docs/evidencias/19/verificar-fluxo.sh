@@ -21,13 +21,18 @@
 #   F  Spaces e tela cheia: os atributos da janela do ícone e do painel
 #   G  capturas com o anel de foco (docs/evidencias/19/capturas)
 #
+# O acabamento P1 a P9 tem o próprio script: `verificar-acabamento.sh`.
+#
 # Limite conhecido: uma janela comum (revisão, Configurações) só vira a janela-chave com o app
 # ativo, e um agente não consegue ativar o Timbro se outro app segura o primeiro plano. Nessas
 # janelas a tecla vai à janela visível e o `isKey` do despejo diz a verdade; o Tab entre controles
 # delas fica para o roteiro do Kauan (README, "O que é seu").
 #
-# Só encerra os processos que ele mesmo iniciou, pelo PID, e apaga a pasta temporária. Se houver
-# outro Timbro aberto, espera (até 30 min) em vez de mandar comandos para ele.
+# Tudo roda numa cópia isolada do app (`isolar.sh`), que não ouve os comandos de outro Timbro aberto
+# nem manda os seus para ele. As janelas aparecem na tela, e o painel de teste toma o teclado: o
+# script espera o Mac ficar 60 s sem teclado nem clique e para no primeiro que houver.
+#
+# Só encerra os processos que ele mesmo iniciou, pelo PID, e apaga a pasta temporária.
 #
 #   docs/evidencias/19/verificar-fluxo.sh
 set -uo pipefail
@@ -51,28 +56,18 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Um Timbro de verdade aberto também receberia os comandos (as notificações são para todos).
-busy() { # só conta o executável do Timbro, não um shell cuja linha de comando cita o caminho
-  pgrep -f "Timbro.app/Contents/MacOS/Timbro" | while read -r p; do
-    case "$(ps -o comm= -p "$p" 2>/dev/null)" in
-      */Timbro.app/Contents/MacOS/Timbro) echo busy ;;
-    esac
-  done | grep -q busy
-}
-wait_free() {
-  for _ in $(seq 1 360); do busy || return 0; sleep 5; done
-  echo "Outro Timbro segue aberto depois de 30 min." >&2
-  return 1
-}
-
 [[ -x "$app" ]] || make -C "$root" build >/dev/null
-rm -rf "$out" "$caps"
+source "$here/isolar.sh"
+wait_idle # antes de apagar a evidência anterior
+# As capturas "antes-*" são de antes do anel de foco e ficam como estão.
+rm -rf "$out"
+rm -f "$caps"/depois-*
 mkdir -p "$out" "$caps"
-swiftc "$here/../01/timbro-debug.swift" -o "$work/timbro-debug" 2>/dev/null
+app="$(isolate_app "$app" "$work/copia" T19)" || exit 1
+build_tool "$here/../01/timbro-debug.swift" "$work/timbro-debug" || exit 1
 
-tool() { "$work/timbro-debug" "$@"; }
+tool() { guard_input; "$work/timbro-debug" "$@"; }
 launch() { # launch [VAR=valor ...]: abre um Timbro falso, na pasta de trabalho fixa
-  wait_free
   env TIMBRO_BRIDGE_SOCKET="$work/ponte.sock" TIMBRO_FAKE_FOLDER="$work/fake" "$@" \
     "$app" --fake-session --preferences-suite "$suite" >/dev/null 2>&1 &
   pid=$!
@@ -131,6 +126,7 @@ reopen_by_person() { # o clique fecha o painel que abriu sozinho e outro o reabr
 short() { python3 -c "import sys; print(sys.argv[1] if len(sys.argv[1]) < 60 else sys.argv[1][:60] + '…')" "$1"; }
 
 {
+  trap '[[ -z "$pid" ]] || kill "$pid" 2>/dev/null' EXIT # o bloco roda num subshell, com o seu `pid`
   echo "Timbro (macOS $(sw_vers -productVersion)) com --fake-session e --preferences-suite"
   echo
 
@@ -152,15 +148,15 @@ short() { python3 -c "import sys; print(sys.argv[1] if len(sys.argv[1]) < 60 els
   python3 "$py" tree "$out/a11y-A1-aberto.json" controls > "$out/arvore-A1-controles.txt"
 
   order=""
-  for _ in 1 2 3 4 5; do
+  for _ in 1 2 3 4 5 6 7; do
     key tab; snap tmp
     order="$order$(focus tmp) → "
   done
   rm -f "$out/tmp.json" "$out/a11y-tmp.json"
-  echo "   Tab ×5 a partir do principal: ${order% → }"
+  echo "   Tab ×7 a partir do principal: ${order% → }"
   check "o Tab percorre os controles em ordem visual e volta ao principal" \
-    equals "${order% → }" "Ajustes → Nome da outra pessoa → Baixar (21 MB) → Iniciar gravação → Ajustes"
-  key tab; key tab; key tab        # de novo no principal (Ajustes → Nome → Baixar → Iniciar)
+    equals "${order% → }" "Ajustes → Microfone → Áudio da reunião → Nome da outra pessoa → Baixar (21 MB) → Iniciar gravação → Ajustes"
+  for _ in 1 2 3 4 5; do key tab; done   # de novo no principal (Ajustes → … → Baixar → Iniciar)
   key return; sleep 1.2
   snap A2-gravando
   echo "   Return no principal: sessão=$(field A2-gravando "d['session']['state']"), foco em: $(focus A2-gravando)"
@@ -460,14 +456,8 @@ short() { python3 -c "import sys; print(sys.argv[1] if len(sys.argv[1]) < 60 els
   ls "$caps" | sed 's/^/   /'
   quit
 
-  # O "antes": o --render-states desenha as telas fora da tela, onde nada tem foco, que é como o
-  # painel era antes do ticket (nenhum controle mostrava o anel). Mesmas telas, mesma escala.
-  wait_free
-  "$app" --render-states "$work/antes" 2 >/dev/null 2>&1
-  for n in 01-controles 05f-pausado-duas-fontes 07b-salvo-com-revisao; do
-    cp "$work/antes/$n.png" "$caps/antes-$n.png" 2>/dev/null || echo "   (sem $n.png no --render-states)"
-  done
-  check "as capturas do antes e do depois foram salvas" \
+  # O "antes" é o `--render-states` de antes do anel de foco, guardado em capturas/antes-*.
+  check "as capturas do antes e do depois estão salvas" \
     equals "$(ls "$caps" | grep -c '^antes-')/$(ls "$caps" | grep -c '^depois-')" "3/6"
 
   python3 "$py" scrub "$out"/*.json "$out"/*.txt

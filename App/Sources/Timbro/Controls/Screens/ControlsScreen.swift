@@ -32,7 +32,7 @@ final class MicrophoneChoice {
 /// Quadro "Controles rápidos" (prancha 02, Figma 6-95), sem a margem da sombra.
 struct ControlsScreen: View {
   let actions: ControlsActions
-  @Bindable var microphone: MicrophoneChoice
+  let microphone: MicrophoneChoice
   /// As linhas que aparecem com um app de reunião escolhido (ticket 09).
   var extras: ControlsExtras = .none
   @Environment(MeetingAudioChoice.self) private var meetingAudio
@@ -114,6 +114,9 @@ struct ControlsScreen: View {
         )
         .textFieldStyle(.plain)
         .foregroundStyle(.white)
+        // O cursor e a seleção seguem a cor de destaque: no painel escuro, o azul do sistema
+        // destoava.
+        .tint(.white)
         .focused($nameFocused)
         .accessibilityLabel("Nome da outra pessoa")
         .accessibilityHint("Só para chamada individual. Vale para a próxima gravação.")
@@ -154,78 +157,54 @@ struct ControlsScreen: View {
   }
 
   /// O chip abre a lista de microfones, com o escolhido marcado.
-  @ViewBuilder
   private var microphoneMenu: some View {
-    if isOffscreenRender {
-      ControlSurface(isPressed: false, content: SourceChipLabel(symbol: "mic", title: "Microfone"))
-    } else {
-      microphoneMenuControl
+    ChipMenu(symbol: "mic", title: "Microfone") { microphoneEntries }
+      .accessibilityLabel("Microfone")
+      .accessibilityValue(selectedMicrophoneName)
+      .accessibilityHint("Abre a lista de microfones")
+  }
+
+  private var microphoneEntries: [ChipMenuEntry] {
+    let choice = microphone
+    var entries: [ChipMenuEntry] = [
+      .header("Microfone"),
+      .choice("Padrão do sistema", isSelected: choice.selectedUID == nil) {
+        choice.selectedUID = nil
+      },
+    ]
+    entries += choice.devices.map { device in
+      .choice(device.name, isSelected: choice.selectedUID == device.uid) {
+        choice.selectedUID = device.uid
+      }
     }
+    return entries
   }
 
   /// O chip abre a lista de apps com áudio, com o escolhido marcado, e diz o escopo real da
   /// captura.
-  @ViewBuilder
   private var meetingAudioMenu: some View {
-    if isOffscreenRender {
-      ControlSurface(
-        isPressed: false,
-        content: SourceChipLabel(symbol: "display", title: meetingAudio.chipTitle))
-    } else {
-      meetingAudioMenuControl
-    }
+    ChipMenu(symbol: "display", title: meetingAudio.chipTitle) { meetingAudioEntries }
+      .help(meetingAudio.scope?.summary ?? "Escolha o app cujo áudio entra na gravação")
+      .accessibilityLabel("Áudio da reunião")
+      .accessibilityValue(meetingAudio.scope?.summary ?? "Só o microfone")
   }
 
-  private var meetingAudioMenuControl: some View {
-    let choice = Bindable(meetingAudio)
-    return Menu {
-      Picker("Áudio da reunião", selection: choice.selected) {
-        Text("Só o microfone").tag(SourceApp?.none)
-        ForEach(meetingAudio.menuApps) { app in
-          Text(app.name).tag(SourceApp?.some(app))
-        }
-      }
-      .pickerStyle(.inline)
-      if meetingAudio.listings.isEmpty {
-        Text("Nenhum app com áudio agora")
-      }
-      if let scope = meetingAudio.scope {
-        Divider()
-        Text(scope.summary)
-      }
-    } label: {
-      ControlSurface(
-        isPressed: false,
-        content: SourceChipLabel(symbol: "display", title: meetingAudio.chipTitle))
+  private var meetingAudioEntries: [ChipMenuEntry] {
+    let choice = meetingAudio
+    var entries: [ChipMenuEntry] = [
+      .header("Áudio da reunião"),
+      .choice("Só o microfone", isSelected: choice.selected == nil) { choice.selected = nil },
+    ]
+    entries += choice.menuApps.map { app in
+      .choice(app.name, isSelected: choice.selected == app) { choice.selected = app }
     }
-    .menuStyle(.button)
-    .buttonStyle(.plain)
-    .menuIndicator(.hidden)
-    .fixedSize()
-    .help(meetingAudio.scope?.summary ?? "Escolha o app cujo áudio entra na gravação")
-    .accessibilityLabel("Áudio da reunião")
-    .accessibilityValue(meetingAudio.scope?.summary ?? "Só o microfone")
-  }
-
-  private var microphoneMenuControl: some View {
-    Menu {
-      Picker("Microfone", selection: $microphone.selectedUID) {
-        Text("Padrão do sistema").tag(String?.none)
-        ForEach(microphone.devices) { device in
-          Text(device.name).tag(String?.some(device.uid))
-        }
-      }
-      .pickerStyle(.inline)
-    } label: {
-      ControlSurface(
-        isPressed: false, content: SourceChipLabel(symbol: "mic", title: "Microfone"))
+    if choice.listings.isEmpty {
+      entries += [.separator, .note("Nenhum app com áudio agora")]
     }
-    .menuStyle(.button)
-    .buttonStyle(.plain)
-    .menuIndicator(.hidden)
-    .fixedSize()
-    .accessibilityLabel("Microfone")
-    .accessibilityValue(selectedMicrophoneName)
+    if let scope = choice.scope {
+      entries += [.separator, .note(scope.summary)]
+    }
+    return entries
   }
 
   /// O microfone que a gravação vai usar, para o VoiceOver ler com o chip: o escolhido, se ele
@@ -259,6 +238,7 @@ private struct OtherPersonFieldSurface<Content: View>: View {
     .frame(maxWidth: .infinity)
     .frame(height: ControlsExtras.nameHeight)
     .background(Palette.control, in: .rect(cornerRadius: style.controlRadius))
+    .contrastBorder(radius: style.controlRadius)
   }
 }
 

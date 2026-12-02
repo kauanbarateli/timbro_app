@@ -22,6 +22,8 @@
 //   swift timbro-debug.swift dump-accessibility <arquivo.json>   # a árvore de acessibilidade de cada janela (ticket 19)
 //   swift timbro-debug.swift a11y snapshot <icon|controls|review|settings>:<arquivo.png>   # salva a janela como está, com o anel de foco (ticket 19)
 //   swift timbro-debug.swift a11y key <tab|backtab|return|space|escape|up|down|left|right|type:texto>   # entrega a tecla à janela que tem o teclado (ticket 19)
+//   swift timbro-debug.swift a11y post <tecla>                   # põe a tecla na fila do app: é de lá que um menu aberto a lê (ticket 19)
+//   swift timbro-debug.swift a11y press <janela>:<rótulo>        # aciona o elemento com esse rótulo, como o VoiceOver (ticket 19)
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())
