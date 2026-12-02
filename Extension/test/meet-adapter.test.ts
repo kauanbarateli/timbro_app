@@ -94,6 +94,56 @@ describe("legendas", () => {
     expect(captionsEmitted().map((c) => c.text)).toEqual(["versão amanhã."]);
   });
 
+  // Na reunião real de 02/12 o Meet reescrevia o bloco (corrigia as últimas palavras, tirava as
+  // primeiras linhas de uma fala longa) e a extensão reenviava o bloco inteiro, até 500 caracteres.
+  const rewrite = async (before: string, after: string) => {
+    mount(document, captions({ name: "Ana Teste", text: before }));
+    begin();
+    document.querySelector(".fala")!.textContent = after;
+    await microtasks();
+    await vi.advanceTimersByTimeAsync(800);
+    return captionsEmitted().map((c) => c.text);
+  };
+
+  it("quando o Meet corrige as últimas palavras, sai só o trecho a partir da correção", async () => {
+    expect(await rewrite("Envio a primeira parte do relatório", "Envio a primeira versão do relatório amanhã cedo.")).toEqual([
+      "versão do relatório amanhã cedo.",
+    ]);
+  });
+
+  it("acento corrigido numa palavra já enviada não a reenvia", async () => {
+    expect(await rewrite("Envio a primeira versao", "Envio a primeira versão amanhã.")).toEqual(["amanhã."]);
+  });
+
+  it("pontuação e maiúscula novas no que já foi enviado não reenviam o bloco", async () => {
+    expect(await rewrite("envio a primeira versão", "Envio a primeira versão, amanhã.")).toEqual(["amanhã."]);
+  });
+
+  it("quando o bloco perde as primeiras linhas, sai só o que é novo", async () => {
+    expect(
+      await rewrite(
+        "Bom dia a todos, obrigado por entrarem. A pauta de hoje tem três itens",
+        "A pauta de hoje tem três itens: cronograma, orçamento e contratações.",
+      ),
+    ).toEqual(["cronograma, orçamento e contratações."]);
+  });
+
+  it("um bloco que trocou de texto por inteiro sai inteiro", async () => {
+    expect(await rewrite("Bom dia a todos", "O orçamento fecha na sexta.")).toEqual(["O orçamento fecha na sexta."]);
+  });
+
+  it("um texto novo longo demais guarda o fim, que é o mais recente", async () => {
+    mount(document, captions());
+    begin();
+    const text = `${"palavra ".repeat(80)}fim da fala`;
+    document.querySelector('[role="region"]')!.innerHTML = captions({ name: "Ana Teste", text }).replace(/^<div[^>]*>|<\/div>$/gu, "");
+    await microtasks();
+    await vi.advanceTimersByTimeAsync(2000);
+    const sent = captionsEmitted()[0]?.text ?? "";
+    expect([...sent]).toHaveLength(500);
+    expect(sent.endsWith("fim da fala")).toBe(true);
+  });
+
   it("sem permissão para o texto (captionText falso), emite só o nome", async () => {
     mount(document, captions());
     begin(false);

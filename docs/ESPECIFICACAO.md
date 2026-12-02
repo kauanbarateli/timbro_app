@@ -341,18 +341,18 @@ Local: `~/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbara
 
 Entradas: falas remotas com grupo de voz, sinais da sessão e a regra de aplicação **[Q2]**.
 
-1. **Intervalos de evidência por nome.** Cada par `speaking` início e fim vira um intervalo, deslocado pelo atraso medido na Prova B (300 ms como ponto de partida). Cada `caption` vira o intervalo que termina no seu horário menos o atraso de legenda (1,5 s como ponto de partida) e dura o tempo estimado de leitura do texto.
+1. **Intervalos de evidência por nome.** Cada par `speaking` início e fim vira um intervalo, deslocado pelo atraso medido na Prova B (300 ms como ponto de partida). Cada `caption` vira o intervalo que termina no seu horário menos o atraso de legenda (1,5 s como ponto de partida) e dura o tempo estimado de leitura do texto. O indicador que não é fala fica de fora: mudanças de três nomes ou mais no mesmo instante (até 50 ms), que são do layout do Meet, e intervalos acesos por mais de 2 minutos, que ficaram presos (reunião real de 02/12/2026).
 2. **Voto por fala.** Para cada fala remota de pelo menos 1 s, o nome que cobre pelo menos 60% da sobreposição total com evidências recebe um voto. Quando há texto de legenda, similaridade de pelo menos 0,5 entre legenda e fala vale dois votos para o nome da legenda.
-3. **Sugestão por grupo.** O grupo recebe sugestão do nome N quando N tem votos em pelo menos 3 falas distintas e pelo menos 80% dos votos do grupo.
+3. **Sugestão por grupo.** O grupo recebe sugestão do nome N quando N tem votos em pelo menos 3 falas distintas, ou em 2 falas em que a legenda de N bate com o texto, e pelo menos 80% dos votos do grupo.
 4. **Um nome por grupo.** Se o mesmo nome vencer em dois grupos, só o grupo com mais votos recebe a sugestão. O outro fica provisório, com o nome como alternativa fraca na revisão. Homônimos reais aparecem como alternativa e são resolvidos na revisão.
-5. **Você.** Falas do microfone são sempre **Você** ou o nome configurado. Sinais com o seu nome de exibição são ignorados na faixa remota.
+5. **Você.** Falas do microfone são sempre **Você** ou o nome configurado. Sinais com o seu nome de exibição são ignorados na faixa remota, inclusive o nome completo do Meet que começa pelo nome configurado ("Kauan Barateli" para "Kauan").
 6. **Chamada individual.** Com um único grupo remoto e um nome informado no painel (campo **Nome da outra pessoa**, ticket 09) ou na revisão, o nome vale para todas as falas remotas. Com mais de um grupo, o nome é ignorado.
 7. **Aplicação [Q2].** Sugestões que passam no limiar entram no primeiro `.md`. As demais aparecem só na revisão, que é opcional.
 
 **Como o ticket 14 leu as regras.** A especificação não definia estes pontos; ficam assim até a Prova B dizer outra coisa:
 
 - **Sobreposição (regra 2).** Para cada nome, é o tempo da fala coberto pela união dos intervalos dele. O indicador e a legenda do mesmo nome contam uma vez. Os 60% são sobre a soma das sobreposições de todos os nomes.
-- **Legenda (regra 2).** A similaridade é o coeficiente de Dice sobre bigramas de letras, sem caixa nem acento. Por nome e por fala vale o maior voto, de tempo ou de legenda, não a soma.
+- **Legenda (regra 2).** A similaridade compara pares de palavras seguidas, sem caixa, acento, pontuação nem o "s" do plural, e divide o que os textos têm em comum pelos pares do texto menor: um texto que é pedaço do outro vale 1. Textos com menos de 3 pares usam o coeficiente de Dice sobre pares de letras. Até 02/12/2026 era só o Dice, que derrubava a semelhança entre um bloco de legenda de 500 caracteres e uma fala curta. Por nome e por fala vale o maior voto, de tempo ou de legenda, não a soma.
 - **Votos (regra 3).** Os 80% pesam os votos (a legenda vale 2). O texto da revisão conta falas, "3 de 4 falas".
 - **Falas incertas.** Falas com `uncertainVoice` não votam.
 - **Empate (regra 4).** Com empate entre dois grupos, nenhum leva o nome e os dois ficam com ele como alternativa. Um homônimo é sempre alternativa, mesmo com um grupo só. Return não aceita uma alternativa: a pessoa a escolhe ou a digita.

@@ -155,3 +155,34 @@ Com `TIMBRO_REPLAY_WRITE_BASELINE=1` o teste grava `baseline.json` na pasta com 
 - Seção 9, passo 4: o empate entre grupos não dá o nome a nenhum, e o homônimo é alternativa mesmo com um só grupo.
 - Seção 4.2: `Suggestion.isAlternative`, e que `votes` e `totalVotes` contam falas, com os pesos só na decisão.
 - `AGENTS.md`: a linha do ticket 14 (o gancho `meet-signals` e o comando do replay real) já foi acrescentada, como o ticket pediu.
+
+## Reunião real de 02/12: nomes que faltavam
+
+Primeira reunião real com a extensão vinculada e a legenda ligada (10h00, 9 min 40 s, 7 pessoas na lista, 3 grupos de voz remotos). Só contagens aqui: os sinais, o documento e a referência (`verdade.json`) ficam em `~/TimbroProvas/reunioes-reais/2026-12-02-1000/`, fora do git, com o `baseline.json` que trava o resultado.
+
+**O que os sinais mostraram** (319 sinais: 197 do indicador, 121 de legenda, 1 lista):
+
+- O indicador de fala não lia fala: quatro nomes (um deles o do Kauan) mudavam no mesmo milésimo, 24 vezes, e outros três "começavam a falar" aos 5 s e nunca paravam. Como esses intervalos cobriam todas as falas, nenhum nome chegava aos 60% da regra 2, e o voto por tempo sumiu. É o seletor provisório do Meet (`meet-selectors.ts`), que a Prova B ainda vai corrigir.
+- A legenda trouxe os nomes certos, mas o Meet reescrevia o bloco e a extensão reenviava o bloco inteiro, até 500 caracteres. Contra uma fala curta, o Dice ficava abaixo de 0,5.
+- O nome do Kauan no Meet é o completo, e as instruções têm só o primeiro: os sinais dele contavam como de outra pessoa.
+- A legenda foi ligada depois de uns 3 minutos: um dos grupos ficou com só 2 falas com legenda.
+
+**O que mudou:**
+
+| Onde | Mudança |
+|---|---|
+| `NameEvidence` | Descarta mudanças do indicador de 3 nomes ou mais dentro de 50 ms e intervalos acesos por mais de 2 minutos. O nome completo que começa pelo configurado é **Você**. |
+| `TextSimilarity` | Pares de palavras, divididos pelos pares do texto menor, com o plural reduzido. Textos com menos de 3 pares seguem no Dice de letras. |
+| `NameAttribution` | 2 falas bastam quando nas duas a legenda bate com o texto (`minimumCaptionUtterances`). |
+| `meet-adapter.ts` | A legenda reescrita é alinhada ao último envio por palavras, sem caixa, acento nem pontuação, e só o trecho novo sai. Um texto novo acima de 500 caracteres guarda o fim. |
+
+**Replay** (`TIMBRO_REPLAY_DIR=~/TimbroProvas/reunioes-reais/2026-12-02-1000`, `AttributionRealReplayTests`):
+
+| | Grupos com nome | Precisão | Fala remota coberta |
+|---|---|---|---|
+| Antes | 2 de 3 | 100% | 71,6% |
+| Depois | 3 de 3 | 100% | 100% |
+
+Na simulação dos votos de legenda nessa reunião, o Dice dava 10 votos certos e 1 falso; os pares de palavras, 10 certos e nenhum falso.
+
+**O que não foi verificado:** a reunião de 3h25 do mesmo dia (4 dos 6 grupos remotos sem nome) não tem mais a pasta da sessão, apagada no fim com **Manter áudio** desligado, então não entrou no replay. Uma reunião só não calibra os limiares: a call com 3 pessoas (Prova B) segue sendo a referência.

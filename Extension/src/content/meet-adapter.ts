@@ -9,7 +9,7 @@
 // inteiro em jsdom. Nada do que passa por aqui vai para o log: nomes e textos de legenda são privados.
 
 import type { SignalDraft } from "../protocol/messages";
-import { clip, normalizeName } from "../protocol/messages";
+import { normalizeName } from "../protocol/messages";
 import { SELECTORS, TILE_SELECTOR } from "./meet-selectors";
 
 // ── tipos ────────────────────────────────────────────────────────────────────
@@ -131,6 +131,46 @@ export function featuredTile(tiles: Tile[]): Tile | null {
 // ── legendas ─────────────────────────────────────────────────────────────────
 
 /** Bloco de legenda = menor ancestral do avatar que tem pelo menos dois textos (nome e fala). */
+/**
+ * O que o bloco de legenda acrescentou desde o último envio, alinhado por palavras.
+ *
+ * O Meet reescreve o bloco enquanto a pessoa fala: corrige as últimas palavras e, numa fala longa, tira
+ * as primeiras linhas. Na reunião real de 02/12, o "começa com o que já foi enviado" falhava nesses
+ * casos e a extensão reenviava o bloco inteiro. Aqui o texto novo é alinhado ao anterior no ponto em
+ * que mais palavras seguidas coincidem (sem caixa nem pontuação), e sai só o que vem depois.
+ */
+export function captionDelta(previous: string, current: string): string {
+  if (!previous) return current;
+  if (current.startsWith(previous)) return current.slice(previous.length).trim();
+  const before = previous.split(/\s+/u).filter(Boolean).map(wordKey);
+  const after = current.split(/\s+/u).filter(Boolean);
+  const afterKeys = after.map(wordKey);
+  let matched = 0;
+  for (let start = 0; start < before.length; start++) {
+    let run = 0;
+    while (start + run < before.length && run < afterKeys.length && before[start + run] === afterKeys[run]) run++;
+    // Só vale o alinhamento que chega ao fim do anterior (rolagem) ou que começa nele (correção).
+    if ((start === 0 || start + run === before.length) && run > matched) matched = run;
+  }
+  if (matched < Math.min(2, before.length)) return current;
+  return after.slice(matched).join(" ");
+}
+
+/** A palavra sem caixa, acento nem pontuação, para comparar versões do mesmo bloco. */
+function wordKey(word: string): string {
+  return word
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+/** Corta pelo começo: numa legenda, o fim é o mais recente. */
+function clipEnd(text: string, max: number): string {
+  const points = [...text];
+  return points.length <= max ? text : points.slice(-max).join("");
+}
+
 export function captionBlocks(region: Element): Element[] {
   const blocks = new Set<Element>();
   for (const img of region.querySelectorAll("img")) {
@@ -302,11 +342,10 @@ export function observeMeet(doc: Document, onSignal: (draft: SignalDraft) => voi
     state.timer = undefined;
     const { name } = cleanName(state.name);
     if (!name || !state.text) return;
-    const grew = state.emittedText !== "" && state.text.startsWith(state.emittedText);
-    const delta = grew ? state.text.slice(state.emittedText.length).trim() : state.text;
+    const delta = captionDelta(state.emittedText, state.text);
     state.emittedText = state.text;
     if (!delta) return;
-    emit({ kind: "caption", name, ...(options.captionText ? { text: clip(delta, 500) } : {}), observedAt: now() });
+    emit({ kind: "caption", name, ...(options.captionText ? { text: clipEnd(delta, 500) } : {}), observedAt: now() });
   };
 
   const scanCaptions = () => {

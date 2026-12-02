@@ -14,6 +14,17 @@ public struct AttributionRules: Equatable, Sendable {
   /// Quantos caracteres por segundo a fala tem, para estimar quanto tempo a legenda cobre.
   public var captionCharactersPerSecond: Double = 14
 
+  // MARK: Indicador que não é fala (reunião real de 02/12)
+
+  /// Quantos nomes, no mínimo, mudando o indicador juntos fazem a mudança ser do layout do Meet, não
+  /// de fala. Duas pessoas falando ao mesmo tempo acontecem; três acendendo no mesmo instante não.
+  public var synchronizedNames: Int = 3
+  /// A janela, em segundos, em que mudanças de nomes diferentes contam como o mesmo instante.
+  public var synchronizedWindow: TimeInterval = 0.05
+  /// Um indicador aceso por mais tempo que isto ficou preso (sem fim, ou preso ao destaque) e não
+  /// vale como fala.
+  public var maximumSpeakingDuration: TimeInterval = 120
+
   // MARK: Voto por fala (passo 2)
 
   /// Falas mais curtas que isto não votam: não dá para separar o que foi dito de quem acendeu.
@@ -31,6 +42,10 @@ public struct AttributionRules: Equatable, Sendable {
 
   /// Falas distintas, no mínimo, com voto para o nome.
   public var minimumUtterances: Int = 3
+  /// Basta este número de falas quando, em todas, a legenda do nome bate com o texto da fala:
+  /// evidência mais forte que a do tempo. Calibrado na reunião real de 02/12, com a legenda ligada
+  /// só depois do começo.
+  public var minimumCaptionUtterances: Int = 2
   /// A fatia dos votos do grupo que o nome precisa ter.
   public var voteShare: Double = 0.8
 

@@ -65,6 +65,8 @@ public enum NameAttribution {
   private struct Vote {
     var votes: Int
     var origins: Set<SignalKind>
+    /// A legenda do nome bateu com o texto da fala, não só com o tempo.
+    var captionMatched = false
   }
 
   /// Um intervalo de evidência recortado pela fala.
@@ -113,9 +115,10 @@ public enum NameAttribution {
       if var existing = result[key] {
         existing.origins.insert(.caption)
         existing.votes = max(existing.votes, rules.captionVotes)
+        existing.captionMatched = true
         result[key] = existing
       } else {
-        result[key] = Vote(votes: rules.captionVotes, origins: [.caption])
+        result[key] = Vote(votes: rules.captionVotes, origins: [.caption], captionMatched: true)
       }
     }
     return result
@@ -156,6 +159,8 @@ public enum NameAttribution {
   private struct Tally {
     var votes = 0
     var utterances = 0
+    /// Falas em que a legenda do nome bateu com o texto.
+    var captionUtterances = 0
     var origins: Set<SignalKind> = []
   }
 
@@ -174,6 +179,7 @@ public enum NameAttribution {
         var tally = tallies[key, default: Tally()]
         tally.votes += vote.votes
         tally.utterances += 1
+        if vote.captionMatched { tally.captionUtterances += 1 }
         tally.origins.formUnion(vote.origins)
         tallies[key] = tally
         totalVotes += vote.votes
@@ -185,7 +191,8 @@ public enum NameAttribution {
       ($1.value.votes, $1.value.utterances, $0.key) < ($0.value.votes, $0.value.utterances, $1.key)
     }
     guard let (key, tally) = best.map({ ($0.key, $0.value) }), totalVotes > 0,
-      tally.utterances >= rules.minimumUtterances,
+      tally.utterances >= rules.minimumUtterances
+        || tally.captionUtterances >= rules.minimumCaptionUtterances,
       Double(tally.votes) >= rules.voteShare * Double(totalVotes) - epsilon
     else { return nil }
     return Candidate(

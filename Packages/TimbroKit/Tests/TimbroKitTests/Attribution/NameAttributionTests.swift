@@ -140,6 +140,27 @@ struct NameAttributionTests {
     }
   }
 
+  @Test("duas falas com a legenda batendo no texto bastam, mesmo sem a terceira")
+  func twoCaptionMatchedUtterancesAreEnough() throws {
+    // Na reunião real de 02/12 a legenda foi ligada depois de 3 minutos: o grupo tinha só duas
+    // falas com legenda, e as duas batiam com o texto.
+    let matched = captioned(1, count: 2)
+    let document = meeting(matched + lines(1, count: 2, first: 100))
+    let result = attribute(document, matched.map { caption("Ana", $0) })
+
+    let suggestion = try #require(suggestion(1, in: result))
+    #expect(suggestion.name == "Ana")
+    #expect(suggestion.votes == 2)
+    #expect(suggestion.isApplied)
+
+    var stricter = AttributionRules()
+    stricter.minimumCaptionUtterances = 3
+    #expect(
+      NameAttribution.apply(
+        to: document, signals: matched.map { caption("Ana", $0) }, rules: stricter
+      ).speaker(for: speakerID(1))?.suggestion == nil)
+  }
+
   @Test("legenda atrasada: o atraso de 1,5 s põe o intervalo de volta sobre a fala")
   func delayedCaptionStillVotes() throws {
     let group = captioned(1, count: 3)
@@ -374,12 +395,15 @@ struct NameAttributionTests {
     let second = lines(2, count: 3, first: 60)
     // Os dois primeiros têm início e fim; o terceiro só tem início, e a pausa começa em 44,3.
     let signals = spoken(by: "Ana", Array(first.prefix(2))) + [Signals.start("Ana", at: 40.3)]
+    // Reunião de 100 s: aceso até o fim, o indicador fica abaixo dos 2 minutos que o descartariam
+    // de qualquer jeito, e só a pausa impede o vazamento.
+    let document = meeting(first + second, duration: 100)
 
-    let result = attribute(meeting(first + second), signals, pauses: [44.3])
+    let result = attribute(document, signals, pauses: [44.3])
 
     #expect(suggestion(1, in: result)?.votes == 3)
     #expect(suggestion(2, in: result) == nil)
-    #expect(suggestion(2, in: attribute(meeting(first + second), signals, pauses: [])) != nil)
+    #expect(suggestion(2, in: attribute(document, signals, pauses: [])) != nil)
   }
 
   // MARK: Regras

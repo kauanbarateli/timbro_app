@@ -150,6 +150,54 @@ struct NameEvidenceTests {
     #expect(result.intervals.map(\.name) == ["Ana"])
   }
 
+  @Test("o nome completo do Meet que começa pelo nome configurado também é você")
+  func fullMeetNameStartingWithTheOwnNameIsIgnored() {
+    let result = evidence(
+      [
+        Signals.start("Kauan Barateli", at: 10), Signals.end("Kauan Barateli", at: 12),
+        Signals.start("Kauana Souza", at: 20), Signals.end("Kauana Souza", at: 22),
+      ], ignoring: ["Kauan"])
+
+    // "Kauana" não é "Kauan": só a palavra inteira conta.
+    #expect(result.intervals.map(\.name) == ["Kauana Souza"])
+  }
+
+  // MARK: Indicador que não é fala (reunião real de 02/12)
+
+  @Test("três nomes ou mais que acendem e apagam no mesmo instante não são fala")
+  func synchronizedIndicatorsAreDropped() {
+    let names = ["Ana", "Bruno", "Carla", "Davi"]
+    let result = evidence(
+      names.enumerated().map { Signals.start($1, at: 10 + Double($0) * 0.001) }
+        + names.enumerated().map { Signals.end($1, at: 14 + Double($0) * 0.001) }
+        + [Signals.start("Ana", at: 30), Signals.end("Ana", at: 33)])
+
+    #expect(result.intervals.map(\.name) == ["Ana"])
+    #expect(abs(result.intervals[0].start - 29.7) < 1e-9)
+  }
+
+  @Test("duas pessoas falando ao mesmo tempo continuam valendo")
+  func twoSimultaneousSpeakersAreKept() {
+    let result = evidence([
+      Signals.start("Ana", at: 10), Signals.start("Bruno", at: 10.01),
+      Signals.end("Ana", at: 14), Signals.end("Bruno", at: 14.01),
+    ])
+
+    #expect(result.intervals.map(\.name).sorted() == ["Ana", "Bruno"])
+  }
+
+  @Test("um indicador aceso por mais de 2 minutos não é fala, com ou sem fim")
+  func indicatorLitTooLongIsDropped() {
+    let result = evidence(
+      [
+        Signals.start("Ana", at: 5),
+        Signals.start("Bruno", at: 10), Signals.end("Bruno", at: 200),
+        Signals.start("Carla", at: 20), Signals.end("Carla", at: 80),
+      ], duration: 600)
+
+    #expect(result.intervals.map(\.name) == ["Carla"])
+  }
+
   // MARK: Homônimos
 
   @Test("o mesmo nome duas vezes numa lista de participantes são duas pessoas")
