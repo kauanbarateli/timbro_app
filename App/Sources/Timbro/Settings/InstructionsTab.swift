@@ -20,7 +20,14 @@ struct InstructionsTab: View {
           .foregroundStyle(Palette.secondaryText)
       }
 
-      SettingsSection(title: "Idioma", detail: "O idioma em que as pessoas falam nas reuniões.") {
+      engineSection
+
+      SettingsSection(
+        title: "Idioma",
+        detail: model.engine.usesLanguageAndTerms
+          ? "O idioma em que as pessoas falam nas reuniões."
+          : "Vale só para o motor Apple. O Parakeet reconhece o idioma sozinho."
+      ) {
         Picker("Idioma", selection: $model.language) {
           ForEach(model.languages) { language in
             Text(language.name).tag(language.identifier)
@@ -30,6 +37,7 @@ struct InstructionsTab: View {
         .pickerStyle(.menu)
         .fixedSize()
       }
+      .opacity(model.engine.usesLanguageAndTerms ? 1 : 0.55)
 
       SettingsSection(title: "Seu nome", detail: "Como você aparece no Markdown. Vazio usa Você.") {
         SettingsTextField(label: "Seu nome", placeholder: "Você", text: $model.ownName)
@@ -37,7 +45,9 @@ struct InstructionsTab: View {
 
       SettingsSection(
         title: "Nomes e termos preferidos",
-        detail: "Um por linha: pessoas, empresas e termos que o motor deve preferir ao reconhecer."
+        detail: model.engine.usesLanguageAndTerms
+          ? "Um por linha: pessoas, empresas e termos que o motor deve preferir ao reconhecer."
+          : "Vale só para o motor Apple. O Parakeet não usa esta lista."
       ) {
         TextEditor(text: $model.termsText)
           .font(.system(size: 12.5))
@@ -50,6 +60,7 @@ struct InstructionsTab: View {
           .background(Palette.control, in: .rect(cornerRadius: Metrics.Panel.controlRadius))
           .accessibilityLabel("Nomes e termos preferidos")
       }
+      .opacity(model.engine.usesLanguageAndTerms ? 1 : 0.55)
 
       SettingsSection(title: "Formato") {
         SettingsCard {
@@ -59,7 +70,201 @@ struct InstructionsTab: View {
             isOn: $model.timestamps)
         }
       }
+
+      licensesSection
     }
     .task { await model.loadLanguages() }
+  }
+
+  // MARK: Motor de transcrição (ticket 23)
+
+  private var engineSection: some View {
+    SettingsSection(
+      title: "Motor de transcrição",
+      detail: "Como a fala vira texto, neste Mac. A escolha vale a partir da próxima gravação."
+    ) {
+      SettingsCard(padding: 0) {
+        VStack(spacing: 0) {
+          EngineRow(
+            title: TranscriptionEngine.apple.name,
+            detail: "Já vem no Mac. Segue o idioma e os termos preferidos.",
+            isSelected: model.engine == .apple, isSelectable: true,
+            choose: { model.chooseEngine(.apple) }
+          ) {
+            // Com o Parakeet escolhido e o modelo sumido, quem transcreve é a Apple.
+            if model.engine == .apple || model.engineFallsBackToApple {
+              SettingsPill(text: "Em uso", tint: SettingsStyle.good)
+            }
+          }
+          Rectangle().fill(SettingsStyle.cardStroke).frame(height: 1)
+          EngineRow(
+            title: TranscriptionEngine.parakeet.name,
+            detail:
+              "Mais fiel em reuniões com várias vozes. Baixa uma vez e depois roda sem rede. Não usa o idioma nem os termos preferidos.",
+            isSelected: model.engine == .parakeet,
+            isSelectable: model.canChoose(.parakeet),
+            unavailableHint: "Baixe o modelo para escolher o Parakeet.",
+            choose: { model.chooseEngine(.parakeet) }
+          ) {
+            ParakeetDownload(installation: model.parakeetModel)
+          }
+        }
+      }
+      if model.engineFallsBackToApple {
+        Text(
+          "O modelo do Parakeet não está mais neste Mac. As próximas gravações saem pela Apple até você baixá-lo de novo."
+        )
+        .font(.system(size: 11.5))
+        .foregroundStyle(SettingsStyle.warning)
+        .fixedSize(horizontal: false, vertical: true)
+      }
+    }
+  }
+
+  // MARK: Licenças
+
+  private var licensesSection: some View {
+    SettingsSection(
+      title: "Licenças", detail: "Modelos e bibliotecas de terceiros usados pelo modo Local."
+    ) {
+      SettingsCard {
+        VStack(alignment: .leading, spacing: 12) {
+          LicenseRow(
+            name: "Parakeet TDT 0.6B v3",
+            text:
+              "Modelo da NVIDIA, licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterado: convertido para Core ML pela Fluid Inference. Só é baixado se você escolher o motor Parakeet."
+          )
+          LicenseRow(
+            name: "FluidAudio",
+            text:
+              "Biblioteca da Fluid Inference, licença [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). Roda o Parakeet e separa as vozes da reunião."
+          )
+        }
+      }
+    }
+  }
+}
+
+/// Uma linha da escolha de motor: o círculo de seleção, o nome, a explicação e, à direita, o
+/// estado (em uso, baixar, baixando).
+private struct EngineRow<Trailing: View>: View {
+  var title: String
+  var detail: String
+  var isSelected: Bool
+  var isSelectable: Bool
+  var unavailableHint: String?
+  var choose: () -> Void
+  @ViewBuilder var trailing: Trailing
+
+  init(
+    title: String, detail: String, isSelected: Bool, isSelectable: Bool,
+    unavailableHint: String? = nil, choose: @escaping () -> Void,
+    @ViewBuilder trailing: () -> Trailing
+  ) {
+    self.title = title
+    self.detail = detail
+    self.isSelected = isSelected
+    self.isSelectable = isSelectable
+    self.unavailableHint = unavailableHint
+    self.choose = choose
+    self.trailing = trailing()
+  }
+
+  var body: some View {
+    HStack(alignment: .center, spacing: 12) {
+      Button(action: choose) {
+        HStack(alignment: .top, spacing: 12) {
+          ZStack {
+            Circle().strokeBorder(isSelected ? Color.white : Palette.secondaryText, lineWidth: 1.5)
+            if isSelected { Circle().fill(Color.white).padding(4) }
+          }
+          .frame(width: 16, height: 16)
+          .padding(.top, 1)
+          // Sem o modelo, só o círculo esmaece: a explicação continua legível para quem vai baixar.
+          .opacity(isSelectable ? 1 : 0.45)
+          .accessibilityHidden(true)
+          VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+              .font(.system(size: 12.5, weight: .medium))
+              .foregroundStyle(.white)
+            Text(detail)
+              .font(.system(size: 11.5))
+              .foregroundStyle(Palette.secondaryText)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+          Spacer(minLength: 0)
+        }
+        .contentShape(.rect)
+      }
+      .buttonStyle(.plain)
+      .disabled(!isSelectable)
+      .accessibilityLabel(title)
+      .accessibilityHint(isSelectable ? detail : (unavailableHint ?? detail))
+      .accessibilityAddTraits(isSelected ? .isSelected : [])
+      trailing
+    }
+    .padding(14)
+  }
+}
+
+/// O estado do modelo do Parakeet ao lado da escolha: **Baixar (469 MB)**, o progresso, a falha
+/// com **Tentar de novo**, ou "Baixado".
+private struct ParakeetDownload: View {
+  var installation: ModelInstallation
+
+  var body: some View {
+    switch installation.state {
+    case .missing:
+      SettingsButton(
+        title: "Baixar (\(ParakeetModels.approximateDownloadMegabytes) MB)", kind: .primary
+      ) { installation.install() }
+    case .installing(let progress):
+      HStack(spacing: 8) {
+        ProgressView(value: progress)
+          .progressViewStyle(.linear)
+          .tint(.white)
+          .frame(width: 96)
+          .accessibilityLabel("Baixando o Parakeet")
+          .accessibilityValue("\(percent(progress)) por cento")
+        Text("\(percent(progress)) %")
+          .font(.system(size: 11.5).monospacedDigit())
+          .foregroundStyle(Palette.secondaryText)
+          .frame(width: 38, alignment: .trailing)
+          .accessibilityHidden(true)
+      }
+    case .failed(let message):
+      VStack(alignment: .trailing, spacing: 6) {
+        Text(message)
+          .font(.system(size: 11))
+          .foregroundStyle(SettingsStyle.warning)
+          .multilineTextAlignment(.trailing)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: 190, alignment: .trailing)
+        SettingsButton(title: "Tentar de novo") { installation.install() }
+      }
+    case .installed:
+      SettingsPill(text: "Baixado", tint: SettingsStyle.good)
+    }
+  }
+
+  private func percent(_ progress: Double) -> Int { Int((progress * 100).rounded(.down)) }
+}
+
+private struct LicenseRow: View {
+  var name: String
+  var text: LocalizedStringKey
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(name)
+        .font(.system(size: 12.5, weight: .medium))
+        .foregroundStyle(.white)
+      Text(text)
+        .font(.system(size: 11.5))
+        .foregroundStyle(Palette.secondaryText)
+        .tint(Color.white)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+    .accessibilityElement(children: .combine)
   }
 }

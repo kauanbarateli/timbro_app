@@ -1,0 +1,34 @@
+{
+  "captureMethod" : "tapApp",
+  "duration" : 5.062467791009112,
+  "endedAt" : "2026-12-02T11:05:30Z",
+  "exportedFile" : "Reunião de 02-12-2026 08h05.md",
+  "gaps" : [
+
+  ],
+  "id" : "E5534BDA-4BC4-4EBA-95AC-7EF38E34F719",
+  "instructions" : {
+    "engine" : "parakeet",
+    "format" : {
+      "timestamps" : true
+    },
+    "language" : "pt-BR",
+    "ownName" : "",
+    "terms" : [
+
+    ]
+  },
+  "schema" : 1,
+  "sourceApp" : {
+    "bundleID" : "org.mozilla.firefox",
+    "name" : "Firefox"
+  },
+  "startedAt" : "2026-12-02T11:05:25Z",
+  "state" : "saved",
+  "tracks" : {
+    "microphone" : "microfone.caf",
+    "remote" : "remota.caf"
+  },
+  "updatedAt" : "2026-12-02T11:05:35Z",
+  "version" : 1
+}

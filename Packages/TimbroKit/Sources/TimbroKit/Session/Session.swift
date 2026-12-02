@@ -25,6 +25,16 @@ public final class Session {
   /// Por que as vozes da faixa remota não foram separadas na última sessão processada (modelo não
   /// baixado, falha do diarizador), ou `nil`. O painel de resultado mostra o texto.
   public private(set) var voiceSeparationNote: String?
+  /// Por que a transcrição não saiu pelo motor escolhido (o modelo do Parakeet sumiu), ou `nil`. O
+  /// texto saiu pela Apple.
+  public private(set) var engineNote: String?
+
+  /// O que o painel de arquivo salvo diz sobre como o texto foi feito: o aviso do motor e o das
+  /// vozes, um por linha, ou `nil` se não há nenhum.
+  public var savedNote: String? {
+    let notes = [engineNote, voiceSeparationNote].compactMap { $0 }
+    return notes.isEmpty ? nil : notes.joined(separator: "\n")
+  }
 
   /// A gravação interrompida que o painel oferece processar ou descartar, enquanto o estado é
   /// `interrupted`.
@@ -622,6 +632,7 @@ public final class Session {
     }
     active = nil
     voiceSeparationNote = nil
+    engineNote = nil
     finishAndPresentNext()
   }
 
@@ -691,13 +702,9 @@ public final class Session {
 
     if session.document == nil {
       transition(to: .processing(step: .transcribing, progress: 0))
-      var transcripts: [TrackRole: [Segment]] = [:]
+      let transcripts: [TrackRole: [Segment]]
       do {
-        let files = session.trackFiles
-        for (index, file) in files.enumerated() {
-          transcripts[file.role] = try await transcribe(
-            file.url, trackIndex: index, of: files.count, instructions: session.instructions)
-        }
+        transcripts = try await transcribeTracks(of: session)
       } catch {
         Log.session.error("Transcrição: \(error.localizedDescription, privacy: .private)")
         transition(to: .failed(reason: .transcription(Self.describe(error)), recoverable: true))
@@ -784,10 +791,46 @@ public final class Session {
     }
   }
 
+  /// Transcreve todas as faixas com o motor que as instruções congeladas da sessão escolhem. Se o
+  /// Parakeet foi o escolhido e o modelo sumiu (ou esta versão não o tem), transcreve de novo pela
+  /// Apple, do começo, e `engineNote` diz o que aconteceu: a sessão não falha por isso.
+  private func transcribeTracks(of session: ActiveSession) async throws -> [TrackRole: [Segment]] {
+    engineNote = nil
+    if session.instructions.engine == .parakeet {
+      if let parakeet = configuration.parakeet {
+        do {
+          return try await transcribeTracks(of: session, with: parakeet)
+        } catch let error as TranscriptionError {
+          guard case .engineModelMissing = error else { throw error }
+          Log.session.notice("Parakeet sem modelo: a transcrição segue pela Apple")
+          // A barra recomeça: a Apple transcreve tudo de novo.
+          transition(to: .processing(step: .transcribing, progress: 0), persist: false)
+        }
+      }
+      // Cabe numa linha do painel de arquivo salvo: o aviso das vozes, se houver, fica logo abaixo.
+      engineNote = "Sem o modelo do Parakeet, a Apple fez o texto."
+    }
+    return try await transcribeTracks(of: session, with: configuration.transcriber)
+  }
+
+  private func transcribeTracks(of session: ActiveSession, with transcriber: any Transcriber)
+    async throws -> [TrackRole: [Segment]]
+  {
+    var transcripts: [TrackRole: [Segment]] = [:]
+    let files = session.trackFiles
+    for (index, file) in files.enumerated() {
+      transcripts[file.role] = try await transcribe(
+        file.url, trackIndex: index, of: files.count, instructions: session.instructions,
+        using: transcriber)
+    }
+    return transcripts
+  }
+
   /// Transcreve uma faixa e leva o progresso real do motor ao estado, em ordem e sem recuar. Com
   /// duas faixas, cada uma ocupa a sua metade da barra.
   private func transcribe(
-    _ track: URL, trackIndex: Int, of count: Int, instructions: LocalInstructions
+    _ track: URL, trackIndex: Int, of count: Int, instructions: LocalInstructions,
+    using transcriber: any Transcriber
   ) async throws -> [Segment] {
     let (updates, continuation) = AsyncStream<Double>.makeStream()
     let consumer = Task { [weak self] in
@@ -797,7 +840,7 @@ public final class Session {
     }
     defer { continuation.finish() }
     do {
-      let segments = try await configuration.transcriber.transcribe(
+      let segments = try await transcriber.transcribe(
         track: track, language: instructions.locale, vocabulary: instructions.vocabulary,
         progress: { continuation.yield($0) })
       continuation.finish()

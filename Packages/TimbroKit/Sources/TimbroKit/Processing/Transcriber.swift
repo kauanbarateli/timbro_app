@@ -58,6 +58,9 @@ public enum TranscriptionError: Error, Equatable, Sendable, LocalizedError {
   case languageUnsupported(String)
   /// O motor aceita o idioma, mas o modelo não foi instalado.
   case modelMissing(String)
+  /// O motor escolhido (o valor é o nome dele) não tem o modelo no disco, ou o modelo não carrega.
+  /// O processamento nunca o baixa: a sessão cai para a Apple.
+  case engineModelMissing(String)
   case failed(String)
 
   public var errorDescription: String? {
@@ -66,6 +69,7 @@ public enum TranscriptionError: Error, Equatable, Sendable, LocalizedError {
     case .languageUnsupported(let language):
       "O idioma \(language) não é aceito pelo motor de transcrição."
     case .modelMissing(let language): "O modelo de fala para \(language) não está instalado."
+    case .engineModelMissing(let engine): "O modelo do \(engine) não está instalado."
     case .failed(let reason): "A transcrição falhou: \(reason)"
     }
   }

@@ -70,6 +70,11 @@ public final class SettingsModel {
   public var timestamps: Bool {
     didSet { saveInstructions() }
   }
+  /// O motor de transcrição que vale a partir da próxima gravação (ticket 23). Só muda por
+  /// `chooseEngine`, que não deixa escolher o Parakeet sem o modelo.
+  public private(set) var engine: TranscriptionEngine
+  /// O modelo do Parakeet: se está baixado, o botão **Baixar** e o progresso.
+  public let parakeetModel: ModelInstallation
   /// O formato do ícone flutuante que vale agora, o que a pessoa aplicou (ticket 17).
   public private(set) var iconStyle: IconStyle
   /// O cartão marcado em Aparência, ainda sem aplicar: é o formato que a prévia mostra.
@@ -82,8 +87,12 @@ public final class SettingsModel {
     LanguageChoice(LocalInstructions.defaultLanguage)
   ]
 
-  public init(preferences: Preferences = Preferences()) {
+  public init(
+    preferences: Preferences = Preferences(),
+    parakeetModel: ModelInstallation = .parakeet()
+  ) {
     self.preferences = preferences
+    self.parakeetModel = parakeetModel
     destinationFolder = preferences.destinationFolder
     keepAudio = preferences.keepAudio
     let stored = preferences.instructions
@@ -91,6 +100,7 @@ public final class SettingsModel {
     ownName = stored.ownName
     termsText = stored.termsText
     timestamps = stored.format.timestamps
+    engine = stored.engine
     iconStyle = preferences.iconStyle
     previewStyle = preferences.iconStyle
   }
@@ -110,7 +120,30 @@ public final class SettingsModel {
   public var instructions: LocalInstructions {
     LocalInstructions(
       language: language, ownName: ownName, terms: LocalInstructions.terms(from: termsText),
-      format: MarkdownFormat(timestamps: timestamps))
+      format: MarkdownFormat(timestamps: timestamps), engine: engine)
+  }
+
+  /// O Parakeet só fica escolhível com o modelo baixado. A Apple, sempre.
+  public func canChoose(_ engine: TranscriptionEngine) -> Bool {
+    switch engine {
+    case .apple: true
+    case .parakeet: parakeetModel.isReady
+    }
+  }
+
+  /// Escolhe o motor e guarda na hora. Devolve `false`, sem mudar nada, se o Parakeet foi pedido
+  /// sem o modelo.
+  @discardableResult
+  public func chooseEngine(_ engine: TranscriptionEngine) -> Bool {
+    guard canChoose(engine) else { return false }
+    self.engine = engine
+    saveInstructions()
+    return true
+  }
+
+  /// O Parakeet está escolhido, mas o modelo sumiu: a próxima gravação sai pela Apple e o app avisa.
+  public var engineFallsBackToApple: Bool {
+    engine == .parakeet && !parakeetModel.isReady
   }
 
   /// Para onde os arquivos vão agora.

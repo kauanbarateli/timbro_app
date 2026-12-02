@@ -28,15 +28,20 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
   /// Nomes de pessoas, empresas e termos que o motor deve preferir ao reconhecer.
   public var terms: [String]
   public var format: MarkdownFormat
+  /// O motor que transcreve (ticket 23). Congelado com o resto ao iniciar a gravação, então **Tentar
+  /// novamente** e a recuperação usam o motor da gravação, não o de agora.
+  public var engine: TranscriptionEngine
 
   public init(
     language: String = LocalInstructions.defaultLanguage, ownName: String = "",
-    terms: [String] = [], format: MarkdownFormat = MarkdownFormat()
+    terms: [String] = [], format: MarkdownFormat = MarkdownFormat(),
+    engine: TranscriptionEngine = .default
   ) {
     self.language = language
     self.ownName = ownName
     self.terms = terms
     self.format = format
+    self.engine = engine
   }
 
   /// Só as chaves que estiverem no arquivo mudam o padrão: um manifesto gravado antes de um campo
@@ -48,6 +53,10 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
     ownName = try container.decodeIfPresent(String.self, forKey: .ownName) ?? ""
     terms = try container.decodeIfPresent([String].self, forKey: .terms) ?? []
     format = try container.decodeIfPresent(MarkdownFormat.self, forKey: .format) ?? MarkdownFormat()
+    // Um nome de motor que esta versão não conhece (de uma mais nova) vale o padrão.
+    engine =
+      try container.decodeIfPresent(String.self, forKey: .engine)
+      .flatMap(TranscriptionEngine.init(rawValue:)) ?? .default
   }
 
   /// O idioma pedido ao motor de transcrição.

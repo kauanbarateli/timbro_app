@@ -1,0 +1,286 @@
+{
+  "activationPolicy" : "regular",
+  "announcements" : [
+    {
+      "key" : "recording",
+      "priority" : "normal",
+      "text" : "Timbro, gravando"
+    },
+    {
+      "key" : "processing.transcribing",
+      "priority" : "normal",
+      "text" : "Timbro, transcrevendo a gravação"
+    },
+    {
+      "key" : "processing.separatingVoices",
+      "priority" : "normal",
+      "text" : "Timbro, separando as vozes"
+    },
+    {
+      "key" : "processing.writingMarkdown",
+      "priority" : "normal",
+      "text" : "Timbro, gerando o Markdown"
+    },
+    {
+      "key" : "saved.review",
+      "priority" : "normal",
+      "text" : "Timbro, transcrição salva. Há falantes para revisar."
+    },
+    {
+      "key" : "ready",
+      "priority" : "normal",
+      "text" : "Timbro, pronto para gravar"
+    },
+    {
+      "key" : "recording",
+      "priority" : "normal",
+      "text" : "Timbro, gravando"
+    },
+    {
+      "key" : "processing.transcribing",
+      "priority" : "normal",
+      "text" : "Timbro, transcrevendo a gravação"
+    },
+    {
+      "key" : "processing.separatingVoices",
+      "priority" : "normal",
+      "text" : "Timbro, separando as vozes"
+    },
+    {
+      "key" : "processing.writingMarkdown",
+      "priority" : "normal",
+      "text" : "Timbro, gerando o Markdown"
+    },
+    {
+      "key" : "saved.review",
+      "priority" : "normal",
+      "text" : "Timbro, transcrição salva. Há falantes para revisar."
+    },
+    {
+      "key" : "ready",
+      "priority" : "normal",
+      "text" : "Timbro, pronto para gravar"
+    },
+    {
+      "key" : "recording",
+      "priority" : "normal",
+      "text" : "Timbro, gravando"
+    },
+    {
+      "key" : "processing.transcribing",
+      "priority" : "normal",
+      "text" : "Timbro, transcrevendo a gravação"
+    },
+    {
+      "key" : "processing.separatingVoices",
+      "priority" : "normal",
+      "text" : "Timbro, separando as vozes"
+    },
+    {
+      "key" : "processing.writingMarkdown",
+      "priority" : "normal",
+      "text" : "Timbro, gerando o Markdown"
+    },
+    {
+      "key" : "saved.review",
+      "priority" : "normal",
+      "text" : "Timbro, transcrição salva. Há falantes para revisar."
+    }
+  ],
+  "appIsActive" : true,
+  "bridge" : {
+    "fakeSignals" : {
+      "scheduled" : 0,
+      "sent" : 0
+    },
+    "panelLine" : "Sem extensão",
+    "presence" : "none",
+    "signals" : 0
+  },
+  "controls" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "canReview" : true,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "contentSize" : "{346, 216}",
+    "frame" : "{{1064, 587}, {418, 288}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isOpen" : true,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "screen" : "saved"
+  },
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.wC64Fyk4mu\/fake",
+  "frontmostApp" : "Timbro",
+  "icon" : {
+    "accessibilityHelp" : "Abre os controles de gravação.",
+    "accessibilityLabel" : "Timbro, arquivo salvo",
+    "amplitude" : {
+      "level" : 0,
+      "target" : 0
+    },
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "clockRate" : 0,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{1386, 838}, {74, 74}}",
+    "frames" : 931,
+    "hidesOnDeactivate" : false,
+    "hits" : {
+      "center" : true,
+      "corner" : false,
+      "edge" : true,
+      "outside" : false
+    },
+    "iconFrame" : "{{1400, 852}, {46, 46}}",
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "pose" : "done",
+    "reduceMotion" : false,
+    "style" : "round",
+    "windowSize" : "{74, 74}"
+  },
+  "mainMenuTitles" : [
+    "Timbro"
+  ],
+  "review" : {
+    "open" : false
+  },
+  "screens" : {
+    "simulated" : false,
+    "visibleFrames" : [
+      "{{0, 60}, {1470, 862}}"
+    ]
+  },
+  "session" : {
+    "exportPending" : {
+
+    },
+    "levels" : {
+      "microphone" : 0,
+      "remote" : 0
+    },
+    "meetingAudio" : {
+      "active" : "",
+      "selected" : "Firefox",
+      "subtitle" : "Microfone ativo",
+      "warning" : ""
+    },
+    "missingPermissions" : [
+
+    ],
+    "pauseReason" : "",
+    "recovery" : {
+
+    },
+    "retentionNotice" : "",
+    "savedVersion" : 1,
+    "sessionFolders" : [
+      "7c99685d-7fd3-4f08-b5f9-523779af507d"
+    ],
+    "state" : "saved",
+    "step" : "",
+    "stopReason" : "",
+    "usingFakes" : true
+  },
+  "settings" : {
+    "appearance" : {
+      "canApply" : false,
+      "iconStyle" : "round",
+      "previewFrames" : 0,
+      "previewStyle" : "round",
+      "previewVisible" : false,
+      "simulating" : false
+    },
+    "integrations" : {
+      "canInstall" : true,
+      "canRemove" : true,
+      "checks" : [
+
+      ],
+      "extension" : "Não conectada",
+      "isTesting" : false,
+      "link" : "Nenhuma aba vinculada",
+      "message" : "",
+      "messageIsError" : false,
+      "status" : "Instalada",
+      "statusDetail" : "installed(path: \"\/Users\/kauanbarateli\/Library\/Application Support\/Timbro\/bin\/timbro-bridge\")"
+    },
+    "isOpen" : true,
+    "model" : {
+      "canChooseParakeet" : false,
+      "destinationFolder" : "",
+      "destinationLabel" : "Documentos \/ Reuniões",
+      "effectiveDestination" : "\/Users\/kauanbarateli\/Documents\/Reuniões",
+      "engine" : "parakeet",
+      "engineFallsBackToApple" : true,
+      "keepAudio" : false,
+      "language" : "pt-BR",
+      "languages" : [
+        "pt-BR",
+        "pt-PT",
+        "en-US",
+        "en-GB",
+        "es-ES",
+        "es-MX",
+        "fr-FR",
+        "de-DE",
+        "it-IT"
+      ],
+      "ownName" : "",
+      "parakeetModel" : "missing",
+      "termsText" : "",
+      "timestamps" : true
+    },
+    "stored" : {
+      "destinationFolder" : "",
+      "engine" : "parakeet",
+      "iconStyle" : "round",
+      "keepAudio" : false,
+      "language" : "pt-BR",
+      "ownName" : "",
+      "terms" : [
+
+      ],
+      "timestamps" : true
+    },
+    "tab" : "instructions"
+  },
+  "statusItem" : {
+    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "hasImage" : true,
+    "isVisible" : true,
+    "menuItems" : [
+      "Abrir controles",
+      "Iniciar gravação",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  },
+  "voices" : {
+    "controlsHeight" : 216,
+    "engineNote" : "Sem o modelo do Parakeet, a Apple fez o texto.",
+    "model" : "missing",
+    "note" : "As vozes não foram separadas: o modelo ainda não foi baixado.",
+    "otherPersonName" : "",
+    "savedNote" : "Sem o modelo do Parakeet, a Apple fez o texto.\nAs vozes não foram separadas: o modelo ainda não foi baixado."
+  }
+}
