@@ -29,10 +29,18 @@ public final class Session {
   /// texto saiu pela Apple.
   public private(set) var engineNote: String?
 
-  /// O que o painel de arquivo salvo diz sobre como o texto foi feito: o aviso do motor e o das
-  /// vozes, um por linha, ou `nil` se não há nenhum.
+  /// O andamento da organização pelo Claude da sessão salva que está na tela.
+  public private(set) var organization = OrganizationStatus.off
+  /// As organizações de sessões já fechadas que falharam, a mais antiga primeiro.
+  private var organizationProblems: [OrganizationProblem] = []
+  /// A que o painel pronto avisa agora: **Tentar de novo** (`retryOrganization`) ou **Entendi**
+  /// (`dismissOrganizationProblem`).
+  public var organizationProblem: OrganizationProblem? { organizationProblems.first }
+
+  /// O que o painel de arquivo salvo diz sobre o texto: o andamento da organização, o aviso do
+  /// motor e o das vozes, um por linha, ou `nil` se não há nenhum.
   public var savedNote: String? {
-    let notes = [engineNote, voiceSeparationNote].compactMap { $0 }
+    let notes = [organization.note, engineNote, voiceSeparationNote].compactMap { $0 }
     return notes.isEmpty ? nil : notes.joined(separator: "\n")
   }
 
@@ -50,6 +58,11 @@ public final class Session {
   @ObservationIgnored
   public var onStateChange: (@MainActor (SessionState) -> Void)?
 
+  /// Chamada quando o andamento da organização muda sem mudança de estado. Com ela, o arquivo do
+  /// estado `saved` pode ter passado a ser o organizado.
+  @ObservationIgnored
+  public var onOrganizationChange: (@MainActor () -> Void)?
+
   /// Chamada quando o aviso sobre uma fonte aparece ou some.
   @ObservationIgnored
   public var onWarningChange: (@MainActor (SourceWarning?) -> Void)?
@@ -66,6 +79,8 @@ public final class Session {
   }
 
   @ObservationIgnored private let configuration: SessionConfiguration
+  /// A fila da organização pelo Claude, quando há quem organize.
+  @ObservationIgnored private var organizations: OrganizationQueue?
   @ObservationIgnored private var active: ActiveSession?
   @ObservationIgnored private var lastMicrophoneUID: String?
   @ObservationIgnored private var lastSourceApp: SourceApp?
@@ -134,6 +149,12 @@ public final class Session {
 
   public init(configuration: SessionConfiguration) {
     self.configuration = configuration
+    organizations = configuration.organizer.map {
+      OrganizationQueue(
+        organizer: $0, exporter: configuration.exporter, timeZone: configuration.timeZone,
+        isEnabled: configuration.organizesWithClaude)
+    }
+    organizations?.onEnd = { [weak self] job, end in self?.organizationEnded(job, end) }
   }
 
   // MARK: Iniciar
@@ -443,6 +464,7 @@ public final class Session {
       finishSession()
     case .failed, .needsPermission, .exportPending:
       active = nil
+      organization = .off
       finishAndPresentNext()
     default:
       Log.session.notice("Fechar ignorado no estado \(self.state.kind, privacy: .public)")
@@ -474,6 +496,7 @@ public final class Session {
     if !removed.isEmpty { retentionNotice = RetentionNotice.message(removed: removed.count) }
 
     let found = store.sessions()
+    resumeOrganizations(found)
     // As exportações pendentes primeiro: se a pasta voltou, resolvem sem perguntar nada.
     pendingSessions =
       found.filter { $0.fate == .exportPending } + found.filter { $0.fate == .interrupted }
@@ -621,18 +644,27 @@ public final class Session {
   }
 
   /// Encerra a sessão salva: apaga a pasta, salvo com **Manter áudio**, e volta a `ready`, ou
-  /// apresenta a próxima sessão encontrada ao abrir o app.
+  /// apresenta a próxima sessão encontrada ao abrir o app. Com o Claude ainda trabalhando nela, a
+  /// pasta fica até ele terminar.
   private func finishSession() {
     if let active {
+      let isOrganizing = organizations?.contains(active.id) == true
+      if isOrganizing, var record = OrganizationRecord.read(in: active.folder) {
+        record.isClosed = true
+        record.write(in: active.folder)
+      } else {
+        OrganizationRecord.remove(in: active.folder)
+      }
       if configuration.keepAudio {
         saveManifest(stateName: SessionManifest.keptState)
-      } else {
+      } else if !isOrganizing {
         try? FileManager.default.removeItem(at: active.folder)
       }
     }
     active = nil
     voiceSeparationNote = nil
     engineNote = nil
+    organization = .off
     finishAndPresentNext()
   }
 
@@ -665,6 +697,8 @@ public final class Session {
     session.document = document
     active = session
     persist(document, as: "documento.json", in: session.folder)
+    // Uma organização em andamento é da versão com os nomes antigos: não pode escrever mais.
+    forgetOrganization(of: session)
     do {
       // O versionamento do ticket 08: substitui o arquivo da última exportação, ou salva ao lado
       // se a pessoa o editou por fora.
@@ -673,6 +707,7 @@ public final class Session {
         timeZone: configuration.timeZone, format: session.instructions.format)
       session.exportedFile = result.url.lastPathComponent
       active = session
+      organize(document, of: session)
       transition(
         to: .saved(
           file: result.url, version: result.version, needsReview: Review.needsReview(document)))
@@ -693,6 +728,135 @@ public final class Session {
       return
     }
     finishSession()
+  }
+
+  // MARK: Organização pelo Claude (ticket 24)
+
+  /// **Tentar de novo**: organiza a sessão salva da tela, ou a sessão do aviso.
+  public func retryOrganization() {
+    if case .saved = state, case .failed = organization, let active, let document = active.document
+    {
+      organization = .organizing
+      organizations?.submit(job(for: document, of: active))
+    } else if case .ready = state, let problem = organizationProblem {
+      organizationProblems.removeFirst()
+      organizations?.submit(problem.job)
+    } else {
+      Log.session.notice(
+        "Tentar organizar de novo ignorado em \(self.state.kind, privacy: .public)")
+      return
+    }
+    onOrganizationChange?()
+  }
+
+  /// **Entendi**, no aviso de uma organização que falhou: a transcrição fica como está.
+  public func dismissOrganizationProblem() {
+    guard !organizationProblems.isEmpty else { return }
+    releaseOrganized(organizationProblems.removeFirst().job.folder)
+    onOrganizationChange?()
+  }
+
+  /// Ao fechar o app: encerra o `claude` em andamento. A organização fica pendente e é refeita na
+  /// próxima abertura.
+  public func cancelOrganizations() {
+    organizations?.cancelAll()
+  }
+
+  /// Manda a reunião recém-salva ao Claude, se **Organizar com o Claude** está ligado.
+  private func organize(_ document: SessionDocument, of session: ActiveSession) {
+    forgetOrganization(of: session)
+    guard let organizations, configuration.organizesWithClaude(),
+      MeetingOrganizer.canOrganize(document)
+    else { return }
+    organization = .organizing
+    organizations.submit(job(for: document, of: session))
+  }
+
+  private func forgetOrganization(of session: ActiveSession) {
+    organizations?.cancel(session.id)
+    OrganizationRecord.remove(in: session.folder)
+    organization = .off
+  }
+
+  private func job(for document: SessionDocument, of session: ActiveSession) -> OrganizationJob {
+    OrganizationJob(
+      sessionID: session.id, folder: session.folder, document: document,
+      instructions: session.instructions)
+  }
+
+  private func organizationEnded(_ job: OrganizationJob, _ end: OrganizationEnd) {
+    let isOnScreen = active?.id == job.sessionID
+    switch end {
+    case .organized(let result):
+      if isOnScreen {
+        organization = .organized
+        adopt(result)
+      } else {
+        releaseOrganized(job.folder)
+      }
+    case .failed(let failure):
+      if isOnScreen {
+        organization = .failed(failure)
+      } else {
+        organizationProblems.append(OrganizationProblem(job: job, failure: failure))
+      }
+    case .switchedOff:
+      if isOnScreen {
+        OrganizationRecord.remove(in: job.folder)
+        organization = .off
+      } else {
+        releaseOrganized(job.folder)
+      }
+    }
+    onOrganizationChange?()
+  }
+
+  /// O arquivo da sessão na tela passou a ser o organizado. O estado continua o mesmo, então nem o
+  /// vínculo nem o ícone são avisados.
+  private func adopt(_ result: ExportResult) {
+    active?.exportedFile = result.url.lastPathComponent
+    if case .saved(_, _, let needsReview) = state {
+      state = .saved(file: result.url, version: result.version, needsReview: needsReview)
+    }
+    saveManifest()
+  }
+
+  /// A organização de uma sessão fora da tela está resolvida. Se a pessoa já tinha fechado a
+  /// sessão, vale a retenção; se não, a pasta segue até os 7 dias, como toda revisão em aberto.
+  private func releaseOrganized(_ folder: URL) {
+    guard let record = OrganizationRecord.read(in: folder) else { return }
+    OrganizationRecord.remove(in: folder)
+    guard record.isClosed else { return }
+    if configuration.keepAudio {
+      SessionManifest.markKept(in: folder)
+    } else {
+      try? FileManager.default.removeItem(at: folder)
+    }
+  }
+
+  /// O que ficou de organização quando o app fechou: a pendente é refeita; a que falhou volta a
+  /// avisar, sem gastar o plano sozinha.
+  private func resumeOrganizations(_ sessions: [StoredSession]) {
+    guard organizations != nil else { return }
+    // Da mais antiga para a mais recente, na ordem em que foram gravadas.
+    for stored in sessions.reversed() where stored.fate == .finished {
+      guard let record = OrganizationRecord.read(in: stored.folder) else { continue }
+      guard record.stage != .done, configuration.organizesWithClaude(),
+        let manifest = stored.manifest, let document = Self.loadDocument(in: stored.folder)
+      else {
+        releaseOrganized(stored.folder)
+        continue
+      }
+      let job = OrganizationJob(
+        sessionID: stored.id, folder: stored.folder, document: document,
+        instructions: manifest.instructions ?? configuration.frozenInstructions())
+      if record.stage == .failed {
+        organizationProblems.append(
+          OrganizationProblem(job: job, failure: record.failure ?? .claudeFailed))
+      } else {
+        organizations?.submit(job)
+      }
+    }
   }
 
   // MARK: Processamento
@@ -777,6 +941,7 @@ public final class Session {
         format: session.instructions.format)
       session.exportedFile = result.url.lastPathComponent
       active = session
+      organize(document, of: session)
       transition(
         to: .saved(
           file: result.url, version: result.version, needsReview: Review.needsReview(document)))

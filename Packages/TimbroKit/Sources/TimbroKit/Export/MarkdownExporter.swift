@@ -7,8 +7,8 @@ public enum ExportOutcome: Equatable, Sendable {
   case created
   /// O arquivo da própria sessão foi substituído.
   case replaced
-  /// O arquivo da sessão tinha sido editado por fora e ficou como estava: a revisão saiu num
-  /// arquivo ao lado, "<Título> (revisado).md".
+  /// O arquivo da sessão tinha sido editado por fora e ficou como estava: a versão nova saiu num
+  /// arquivo ao lado, "<Título> (revisado).md" ou "<Título> (organizado).md".
   case revisedCopy
 }
 
@@ -34,13 +34,15 @@ public enum ExportError: Error, Equatable, Sendable {
 /// Grava o Markdown da sessão na pasta de destino, sem nunca sobrescrever arquivo de outra sessão
 /// (especificação, seção 11).
 ///
-/// Três maneiras de gravar:
+/// Quatro maneiras de gravar:
 /// - `export(_:to:timeZone:)`: grava, ou substitui o arquivo da própria sessão. Sem memória.
 /// - `export(_:to:sessionFolder:timeZone:)`: o mesmo, mas lembra o hash do que escreveu em
 ///   `exportacoes.json`, na pasta da sessão, e não substitui um arquivo que a pessoa editou.
 /// - `exportNextVersion(of:sessionFolder:fallbackFolder:timeZone:)`: grava a **próxima versão** do
 ///   documento (a revisão). Usa o registro para decidir entre substituir o arquivo e salvar ao
 ///   lado.
+/// - `exportOrganized(_:of:sessionFolder:timeZone:)`: a próxima versão escrita a partir da
+///   organização pelo Claude, com as mesmas regras.
 public struct MarkdownExporter: Sendable {
   /// Quantos arquivos com o mesmo nome o exportador tenta antes de desistir.
   private static let maximumAttempts = 1000
@@ -54,9 +56,9 @@ public struct MarkdownExporter: Sendable {
     format: MarkdownFormat = MarkdownFormat()
   ) throws -> ExportResult {
     try prepare(folder, mayCreate: true)
+    let data = Data(MarkdownRenderer.render(document, timeZone: timeZone, format: format).utf8)
     return try place(
-      document, in: folder, named: document.title, replacing: .ifUntouched(nil), timeZone: timeZone,
-      format: format
+      data, of: document, in: folder, named: document.title, replacing: .ifUntouched(nil)
     ).result
   }
 
@@ -69,9 +71,9 @@ public struct MarkdownExporter: Sendable {
   ) throws -> ExportResult {
     var ledger = ExportLedger.read(in: sessionFolder)
     try prepare(folder, mayCreate: true)
+    let data = Data(MarkdownRenderer.render(document, timeZone: timeZone, format: format).utf8)
     let placed = try place(
-      document, in: folder, named: document.title, replacing: .ifUntouched(ledger),
-      timeZone: timeZone, format: format)
+      data, of: document, in: folder, named: document.title, replacing: .ifUntouched(ledger))
     remember(placed, in: &ledger, folder: folder, sessionFolder: sessionFolder)
     return placed.result
   }
@@ -92,11 +94,35 @@ public struct MarkdownExporter: Sendable {
     of document: SessionDocument, sessionFolder: URL, fallbackFolder: URL,
     timeZone: TimeZone = .current, format: MarkdownFormat = MarkdownFormat()
   ) throws -> ExportResult {
-    var ledger = ExportLedger.read(in: sessionFolder)
-    guard let last = ledger.last else {
+    guard ExportLedger.read(in: sessionFolder).last != nil else {
       return try export(
         document, to: fallbackFolder, sessionFolder: sessionFolder, timeZone: timeZone,
         format: format)
+    }
+    return try nextVersion(of: document, sessionFolder: sessionFolder, copySuffix: "revisado") {
+      MarkdownRenderer.render($0, timeZone: timeZone, format: format)
+    }
+  }
+
+  /// A versão organizada pelo Claude toma o lugar do `.md` da transcrição, pelas mesmas regras de
+  /// `exportNextVersion`: um arquivo editado por fora fica, e ela sai em "<Título> (organizado).md".
+  /// A sessão precisa já ter exportado a transcrição.
+  public func exportOrganized(
+    _ organized: OrganizedMeeting, of document: SessionDocument, sessionFolder: URL,
+    timeZone: TimeZone = .current, format: MarkdownFormat = MarkdownFormat()
+  ) throws -> ExportResult {
+    try nextVersion(of: document, sessionFolder: sessionFolder, copySuffix: "organizado") {
+      OrganizedMarkdown.render(organized, of: $0, timeZone: timeZone, format: format)
+    }
+  }
+
+  private func nextVersion(
+    of document: SessionDocument, sessionFolder: URL, copySuffix: String,
+    render: (SessionDocument) -> String
+  ) throws -> ExportResult {
+    var ledger = ExportLedger.read(in: sessionFolder)
+    guard let last = ledger.last else {
+      throw ExportError.writeFailed(path: sessionFolder.path, reason: "sessão sem exportação")
     }
     var next = document
     next.version = max(document.version, last.version + 1)
@@ -104,24 +130,24 @@ public struct MarkdownExporter: Sendable {
     let folder = URL(fileURLWithPath: last.folder, isDirectory: true)
     try prepare(folder, mayCreate: false)
 
+    let data = Data(render(next).utf8)
     let placed: Placed
     if let current = try? Data(contentsOf: last.url) {
       if ExportLedger.hash(of: current) == last.sha256 {
         // Intocado: a versão nova ocupa o lugar da anterior.
         placed = try place(
-          next, in: folder, named: Self.baseName(of: last.file), replacing: .onlyFile(last.file),
-          timeZone: timeZone, format: format)
+          data, of: next, in: folder, named: Self.baseName(of: last.file),
+          replacing: .onlyFile(last.file))
       } else {
-        // Editado por fora: o que a pessoa escreveu fica, e a revisão vai ao lado.
+        // Editado por fora: o que a pessoa escreveu fica, e a versão nova vai ao lado.
         placed = try place(
-          next, in: folder, named: "\(document.title) (revisado)", replacing: .never,
-          timeZone: timeZone, format: format, outcome: .revisedCopy)
+          data, of: next, in: folder, named: "\(document.title) (\(copySuffix))",
+          replacing: .never, outcome: .revisedCopy)
       }
     } else {
       // Sumiu: volta com o nome original.
       placed = try place(
-        next, in: folder, named: document.title, replacing: .ifUntouched(ledger),
-        timeZone: timeZone, format: format)
+        data, of: next, in: folder, named: document.title, replacing: .ifUntouched(ledger))
     }
     remember(placed, in: &ledger, folder: folder, sessionFolder: sessionFolder)
     return placed.result
@@ -144,11 +170,11 @@ public struct MarkdownExporter: Sendable {
     var sha256: String
   }
 
+  /// Grava `data`, o Markdown de `document`, com o primeiro nome que puder usar a partir de `base`.
   private func place(
-    _ document: SessionDocument, in folder: URL, named base: String, replacing: Replacement,
-    timeZone: TimeZone, format: MarkdownFormat, outcome createdAs: ExportOutcome = .created
+    _ data: Data, of document: SessionDocument, in folder: URL, named base: String,
+    replacing: Replacement, outcome createdAs: ExportOutcome = .created
   ) throws -> Placed {
-    let data = Data(MarkdownRenderer.render(document, timeZone: timeZone, format: format).utf8)
     let hash = ExportLedger.hash(of: data)
 
     for number in 1...Self.maximumAttempts {

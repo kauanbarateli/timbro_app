@@ -1,0 +1,41 @@
+import Foundation
+
+/// `organizacao.json`, na pasta da sessão: o andamento da organização. É o que faz um app que caiu
+/// no meio refazê-la ao reabrir, e uma falha voltar a avisar. Some com a pasta.
+struct OrganizationRecord: Codable, Equatable {
+  static let fileName = "organizacao.json"
+
+  enum Stage: String, Codable {
+    case pending, failed, done
+  }
+
+  var schema = 1
+  var stage = Stage.pending
+  var failure: OrganizationFailure?
+  /// A resposta já conferida que ainda não foi gravada: **Tentar de novo** depois de uma pasta
+  /// indisponível não chama o Claude outra vez.
+  var result: OrganizedMeeting?
+  /// A pessoa já fechou a sessão: resolvida a organização, vale a retenção.
+  var isClosed = false
+
+  static func read(in folder: URL) -> OrganizationRecord? {
+    guard let data = try? Data(contentsOf: folder.appending(path: fileName)) else { return nil }
+    return try? JSONDecoder().decode(OrganizationRecord.self, from: data)
+  }
+
+  func write(in folder: URL) {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+    do {
+      try encoder.encode(self).write(
+        to: folder.appending(path: Self.fileName), options: .atomic)
+    } catch {
+      Log.session.error(
+        "\(Self.fileName, privacy: .public): \(error.localizedDescription, privacy: .private)")
+    }
+  }
+
+  static func remove(in folder: URL) {
+    try? FileManager.default.removeItem(at: folder.appending(path: fileName))
+  }
+}

@@ -59,6 +59,14 @@ struct SessionManifest: Codable, Equatable {
     var duration: TimeInterval
   }
 
+  /// Marca como guardada (**Manter áudio**) uma sessão que já não está aberta.
+  static func markKept(in folder: URL) {
+    let url = folder.appending(path: "manifesto.json")
+    guard var manifest = try? read(from: url) else { return }
+    manifest.state = keptState
+    try? manifest.write(to: url)
+  }
+
   static func read(from url: URL) throws -> SessionManifest {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601

@@ -8,6 +8,7 @@ public struct Preferences: Sendable {
   enum Key {
     static let destination = "files.destinationFolder"
     static let keepAudio = "files.keepAudio"
+    static let organizeWithClaude = "files.organizeWithClaude"
     static let instructions = "instructions.local"
     static let iconStyle = "appearance.iconStyle"
     static let openAtLogin = "general.openAtLogin"
@@ -55,6 +56,13 @@ public struct Preferences: Sendable {
   public var keepAudio: Bool {
     get { defaults.bool(forKey: Key.keepAudio) }
     nonmutating set { defaults.set(newValue, forKey: Key.keepAudio) }
+  }
+
+  /// **Organizar com o Claude** (D19), em Configurações › Arquivos: o texto de cada reunião salva
+  /// vai ao Claude Code do Mac. Ligado por padrão.
+  public var organizeWithClaude: Bool {
+    get { defaults.object(forKey: Key.organizeWithClaude) as? Bool ?? true }
+    nonmutating set { defaults.set(newValue, forKey: Key.organizeWithClaude) }
   }
 
   /// **Abrir ao iniciar sessão**, em Configurações › Geral. Ligado por padrão. Quem leva a escolha

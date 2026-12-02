@@ -7,21 +7,7 @@ public enum MarkdownRenderer {
     _ document: SessionDocument, timeZone: TimeZone = .current,
     format: MarkdownFormat = MarkdownFormat()
   ) -> String {
-    var lines: [String] = []
-    lines.append("---")
-    lines.append("timbro: 1")
-    lines.append("sessao: \(document.sessionID.uuidString.lowercased())")
-    lines.append("data: \(isoDate(document.startedAt, timeZone: timeZone))")
-    lines.append("duracao: \"\(ElapsedFormat.hoursMinutesSeconds(document.duration))\"")
-    lines.append("origem: \(FrontMatterScalar.render(document.sourceLabel))")
-    // Dois grupos com o mesmo nome (a mesma pessoa em duas vozes, ou homônimos) entram uma vez.
-    var seen: Set<String> = []
-    let names = document.speakers.map(\.displayName).filter { seen.insert($0).inserted }
-      .map(FrontMatterScalar.render)
-    lines.append("falantes: [\(names.joined(separator: ", "))]")
-    lines.append("revisado: \(document.reviewed)")
-    lines.append("versao: \(document.version)")
-    lines.append("---")
+    var lines = frontMatter(of: document, timeZone: timeZone)
     lines.append("")
     lines.append("# \(singleLine(document.title))")
     lines.append("")
@@ -35,6 +21,60 @@ public enum MarkdownRenderer {
       lines.append(blocks.joined(separator: "\n\n"))
     }
     return lines.joined(separator: "\n") + "\n"
+  }
+
+  // MARK: Peças que o `.md` organizado também usa
+
+  /// O bloco entre `---`. `extra` são linhas a mais, antes do fim.
+  static func frontMatter(of document: SessionDocument, timeZone: TimeZone, extra: [String] = [])
+    -> [String]
+  {
+    var lines = [
+      "---",
+      "timbro: 1",
+      "sessao: \(document.sessionID.uuidString.lowercased())",
+      "data: \(isoDate(document.startedAt, timeZone: timeZone))",
+      "duracao: \"\(ElapsedFormat.hoursMinutesSeconds(document.duration))\"",
+      "origem: \(FrontMatterScalar.render(document.sourceLabel))",
+    ]
+    let names = speakerNames(of: document).map(FrontMatterScalar.render)
+    lines.append("falantes: [\(names.joined(separator: ", "))]")
+    lines.append("revisado: \(document.reviewed)")
+    lines.append("versao: \(document.version)")
+    return lines + extra + ["---"]
+  }
+
+  /// Os nomes exibidos. Dois grupos com o mesmo nome (a mesma pessoa em duas vozes, ou homônimos)
+  /// entram uma vez.
+  static func speakerNames(of document: SessionDocument) -> [String] {
+    var seen: Set<String> = []
+    return document.speakers.map(\.displayName).filter { seen.insert($0).inserted }
+  }
+
+  /// A ordenação é estável: o que começa junto mantém a ordem original.
+  static func inOrder(_ utterances: [Utterance]) -> [Utterance] {
+    utterances.enumerated()
+      .sorted { ($0.element.start, $0.offset) < ($1.element.start, $1.offset) }
+      .map(\.element)
+  }
+
+  static func utteranceBlock(
+    _ utterance: Utterance, in document: SessionDocument, format: MarkdownFormat
+  ) -> String {
+    let name = document.speaker(for: utterance.speakerID)?.displayName ?? "Participante"
+    let label =
+      format.timestamps
+      ? "\(ElapsedFormat.hoursMinutesSeconds(utterance.start)) · \(name)" : name
+    return "**\(label)** \(body(of: utterance))"
+  }
+
+  static func gapBlock(_ gap: Gap) -> String {
+    let from = ElapsedFormat.hoursMinutesSeconds(gap.start)
+    if gap.reason.endsTheRecording {
+      return "> Gravação encerrada em \(from): \(gap.reason.description)."
+    }
+    let to = ElapsedFormat.hoursMinutesSeconds(gap.end)
+    return "> Lacuna de \(from) a \(to): \(gap.reason.description)."
   }
 
   // MARK: Corpo
@@ -62,19 +102,8 @@ public enum MarkdownRenderer {
 
     return items.map { item in
       switch item {
-      case .utterance(let utterance):
-        let name = document.speaker(for: utterance.speakerID)?.displayName ?? "Participante"
-        let label =
-          format.timestamps
-          ? "\(ElapsedFormat.hoursMinutesSeconds(utterance.start)) · \(name)" : name
-        return "**\(label)** \(body(of: utterance))"
-      case .gap(let gap):
-        let from = ElapsedFormat.hoursMinutesSeconds(gap.start)
-        if gap.reason.endsTheRecording {
-          return "> Gravação encerrada em \(from): \(gap.reason.description)."
-        }
-        let to = ElapsedFormat.hoursMinutesSeconds(gap.end)
-        return "> Lacuna de \(from) a \(to): \(gap.reason.description)."
+      case .utterance(let utterance): utteranceBlock(utterance, in: document, format: format)
+      case .gap(let gap): gapBlock(gap)
       }
     }
   }
@@ -91,7 +120,7 @@ public enum MarkdownRenderer {
   }
 
   /// Quebras de linha viram espaço, para a fala e o título caberem numa linha só.
-  private static func singleLine(_ text: String) -> String {
+  static func singleLine(_ text: String) -> String {
     text.split(whereSeparator: { $0.isNewline }).map {
       $0.trimmingCharacters(in: .whitespaces)
     }.filter { !$0.isEmpty }.joined(separator: " ")
