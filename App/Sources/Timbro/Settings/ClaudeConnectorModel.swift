@@ -115,7 +115,7 @@ final class ClaudeConnectorModel {
   func installInCode() async {
     await work {
       let connector = connector
-      try await Task.detached { try connector.installInClaudeCode() }.value
+      try await connector.installInClaudeCode()
       return IntegrationsModel.Message(
         text: "Conector instalado no Claude Code. Abra uma sessão nova para usá-lo.",
         isError: false)
@@ -125,7 +125,7 @@ final class ClaudeConnectorModel {
   func remove() async {
     await work {
       let connector = connector
-      let removal = await Task.detached { connector.remove() }.value
+      let removal = await connector.remove()
       return IntegrationsModel.Message(text: removal.message, isError: removal.isError)
     }
   }

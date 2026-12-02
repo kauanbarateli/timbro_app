@@ -68,7 +68,9 @@ final class ConnectorBench {
       .split(separator: "\n").map(String.init)
   }
 
-  func connector(fromApplications: Bool = false) -> ClaudeConnector {
+  /// Sem `locator`, o conector só conhece o `claude` falso da pasta descartável e não pergunta a
+  /// shell nenhum.
+  func connector(fromApplications: Bool = false, locator: ClaudeLocator? = nil) -> ClaudeConnector {
     ClaudeConnector(
       locations: ClaudeConnector.Locations(
         home: home, bundledExecutable: bundledExecutable,
@@ -76,7 +78,7 @@ final class ConnectorBench {
           ? URL(filePath: "/Applications/Timbro.app") : root.appending(path: "Timbro.app"),
         desktopApp: FileManager.default.fileExists(atPath: root.appending(path: "Claude.app").path)
           ? root.appending(path: "Claude.app") : nil,
-        claudeCommands: [claudeCommand]),
+        claude: locator ?? ClaudeLocator(candidates: [claudeCommand], loginShell: nil)),
       version: "0.1.0")
   }
 
@@ -234,12 +236,12 @@ struct ClaudeDesktopConnectorTests {
 @Suite("Conector no Claude Code")
 struct ClaudeCodeConnectorTests {
   @Test("fora de /Applications, copia o executável e registra a cópia com o claude")
-  func installsACopyFromADevelopmentBuild() throws {
+  func installsACopyFromADevelopmentBuild() async throws {
     let bench = try ConnectorBench()
     let connector = bench.connector()
     #expect(connector.codeStatus() == .notInstalled)
 
-    try connector.installInClaudeCode()
+    try await connector.installInClaudeCode()
 
     #expect(
       bench.calls == ["mcp add --scope user timbro -- \(bench.installedExecutable.path)"])
@@ -251,24 +253,24 @@ struct ClaudeCodeConnectorTests {
   }
 
   @Test("de /Applications, registra o executável de dentro do app, sem copiar")
-  func installsTheBundledOne() throws {
+  func installsTheBundledOne() async throws {
     let bench = try ConnectorBench()
     let connector = bench.connector(fromApplications: true)
     // O caminho do app em /Applications não existe aqui; o que se registra é o `bundledExecutable`.
-    try connector.installInClaudeCode()
+    try await connector.installInClaudeCode()
     #expect(bench.calls == ["mcp add --scope user timbro -- \(bench.bundledExecutable.path)"])
     #expect(!FileManager.default.fileExists(atPath: bench.installedExecutable.path))
   }
 
   @Test("cópia antiga: instalar de novo remove a entrada, atualiza a cópia e registra")
-  func reinstalls() throws {
+  func reinstalls() async throws {
     let bench = try ConnectorBench()
     let connector = bench.connector()
-    try connector.installInClaudeCode()
+    try await connector.installInClaudeCode()
     try Data("#!/bin/sh\nexit 2\n".utf8).write(to: bench.bundledExecutable)
     #expect(connector.codeStatus() == .outdated(path: bench.installedExecutable.path))
 
-    try connector.installInClaudeCode()
+    try await connector.installInClaudeCode()
 
     #expect(bench.calls.count == 3)
     #expect(bench.calls[1] == "mcp remove --scope user timbro")
@@ -276,7 +278,7 @@ struct ClaudeCodeConnectorTests {
   }
 
   @Test("registrado em outro lugar ou sem o arquivo, o estado diz, e instalar corrige")
-  func elsewhereAndBroken() throws {
+  func elsewhereAndBroken() async throws {
     let bench = try ConnectorBench()
     let connector = bench.connector()
     let elsewhere = bench.root.appending(path: "outro/timbro-mcp")
@@ -288,46 +290,46 @@ struct ClaudeCodeConnectorTests {
     try Data("x".utf8).write(to: elsewhere)
     #expect(connector.codeStatus() == .installedElsewhere(path: elsewhere.path))
 
-    try connector.installInClaudeCode()
+    try await connector.installInClaudeCode()
     #expect(connector.codeStatus() == .installed(path: bench.installedExecutable.path))
   }
 
   @Test("um servidor timbro que não é do Timbro não é trocado nem removido")
-  func leavesAForeignServer() throws {
+  func leavesAForeignServer() async throws {
     let bench = try ConnectorBench()
     let connector = bench.connector()
     try bench.writeClaudeJSON(#"{"mcpServers":{"timbro":{"command":"npx","args":["x"]}}}"#)
     #expect(connector.codeStatus() == .foreign)
-    #expect(throws: ClaudeConnector.ConnectorError.foreignServer) {
-      try connector.installInClaudeCode()
+    await #expect(throws: ClaudeConnector.ConnectorError.foreignServer) {
+      try await connector.installInClaudeCode()
     }
-    #expect(connector.removeFromClaudeCode() == .keptForeign)
+    #expect(await connector.removeFromClaudeCode() == .keptForeign)
     #expect(bench.calls.isEmpty)
   }
 
   @Test("remover tira a entrada com o claude e apaga a cópia")
-  func removes() throws {
+  func removes() async throws {
     let bench = try ConnectorBench()
     let connector = bench.connector()
-    try connector.installInClaudeCode()
+    try await connector.installInClaudeCode()
 
-    #expect(connector.removeFromClaudeCode() == .removed)
+    #expect(await connector.removeFromClaudeCode() == .removed)
 
     #expect(bench.calls.last == "mcp remove --scope user timbro")
     #expect(connector.codeStatus() == .notInstalled)
     #expect(!FileManager.default.fileExists(atPath: bench.installedExecutable.path))
-    #expect(connector.removeFromClaudeCode() == .nothingToRemove)
+    #expect(await connector.removeFromClaudeCode() == .nothingToRemove)
     #expect(bench.calls.count == 2)
   }
 
   @Test("sem o claude no Mac, instalar devolve o comando para colar no Terminal")
-  func withoutTheCommand() throws {
+  func withoutTheCommand() async throws {
     let bench = try ConnectorBench(claudeCommand: false)
     let connector = bench.connector()
     let command =
       "claude mcp add --scope user timbro -- '\(bench.installedExecutable.path)'"
-    #expect(throws: ClaudeConnector.ConnectorError.commandMissing(command: command)) {
-      try connector.installInClaudeCode()
+    await #expect(throws: ClaudeConnector.ConnectorError.commandMissing(command: command)) {
+      try await connector.installInClaudeCode()
     }
     // A cópia fica pronta, para o comando colado funcionar.
     #expect(FileManager.default.isExecutableFile(atPath: bench.installedExecutable.path))
@@ -335,12 +337,12 @@ struct ClaudeCodeConnectorTests {
   }
 
   @Test("sem o claude, remover não mexe no .claude.json e diz o comando")
-  func removeWithoutTheCommand() throws {
+  func removeWithoutTheCommand() async throws {
     let bench = try ConnectorBench(claudeCommand: false)
     let connector = bench.connector()
     try bench.writeClaudeJSON(
       #"{"mcpServers":{"timbro":{"command":"\#(bench.installedExecutable.path)"}}}"#)
-    guard case .failed(let message) = connector.removeFromClaudeCode() else {
+    guard case .failed(let message) = await connector.removeFromClaudeCode() else {
       Issue.record("esperava falha")
       return
     }
@@ -349,21 +351,35 @@ struct ClaudeCodeConnectorTests {
   }
 
   @Test("quando o claude falha, o erro leva o que ele disse")
-  func reportsAFailingCommand() throws {
+  func reportsAFailingCommand() async throws {
     let bench = try ConnectorBench()
     try bench.installFakeClaude(failing: true)
     do {
-      try bench.connector().installInClaudeCode()
+      try await bench.connector().installInClaudeCode()
       Issue.record("esperava erro")
     } catch let error as ClaudeConnector.ConnectorError {
       #expect(error.message.contains("config travada"))
     }
   }
 
-  @Test("o claude recebe a pasta pessoal do conector, não a de quem roda o teste")
-  func runsInTheGivenHome() throws {
+  @Test("com o claude fora dos lugares conhecidos, pergunta ao shell de login")
+  func findsItThroughTheLoginShell() async throws {
     let bench = try ConnectorBench()
-    try bench.connector().installInClaudeCode()
+    let shell = bench.root.appending(path: "shell")
+    try "#!/bin/sh\necho '\(bench.claudeCommand.path)'\n"
+      .write(to: shell, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: shell.path)
+
+    try await bench.connector(locator: ClaudeLocator(candidates: [], loginShell: shell))
+      .installInClaudeCode()
+
+    #expect(bench.calls.count == 1)
+  }
+
+  @Test("o claude recebe a pasta pessoal do conector, não a de quem roda o teste")
+  func runsInTheGivenHome() async throws {
+    let bench = try ConnectorBench()
+    try await bench.connector().installInClaudeCode()
     // O `claude.log` só existe se o `HOME` do processo era o descartável.
     #expect(FileManager.default.fileExists(atPath: bench.claudeLog.path))
   }
@@ -372,14 +388,14 @@ struct ClaudeCodeConnectorTests {
 @Suite("Remover o conector")
 struct ClaudeConnectorRemovalTests {
   @Test("Remover tira a entrada do Claude Desktop e a do Claude Code de uma vez")
-  func removesBoth() throws {
+  func removesBoth() async throws {
     let bench = try ConnectorBench()
     let connector = bench.connector()
     try bench.installInFakeDesktop(try connector.prepareDesktopPackage())
     try bench.writeInstallations(#"{"extensions":{"local.mcpb.timbro.timbro":{}}}"#)
-    try connector.installInClaudeCode()
+    try await connector.installInClaudeCode()
 
-    let removal = connector.remove()
+    let removal = await connector.remove()
 
     #expect(removal.desktop == .removed)
     #expect(removal.code == .removed)
@@ -394,8 +410,8 @@ struct ClaudeConnectorRemovalTests {
   }
 
   @Test("sem nada instalado, diz que não havia o que remover")
-  func nothingToRemove() throws {
-    let removal = try ConnectorBench().connector().remove()
+  func nothingToRemove() async throws {
+    let removal = try await ConnectorBench().connector().remove()
     #expect(removal.desktop == .nothingToRemove)
     #expect(removal.code == .nothingToRemove)
     #expect(!removal.isError)
@@ -403,14 +419,14 @@ struct ClaudeConnectorRemovalTests {
   }
 
   @Test("o que falha num não impede o outro, e a mensagem conta os dois")
-  func reportsWhatFailed() throws {
+  func reportsWhatFailed() async throws {
     let bench = try ConnectorBench(claudeCommand: false)
     let connector = bench.connector()
     try bench.installInFakeDesktop(try connector.prepareDesktopPackage())
     try bench.writeClaudeJSON(
       #"{"mcpServers":{"timbro":{"command":"\#(bench.installedExecutable.path)"}}}"#)
 
-    let removal = connector.remove()
+    let removal = await connector.remove()
 
     #expect(removal.desktop == .removed)
     #expect(removal.isError)
@@ -419,10 +435,10 @@ struct ClaudeConnectorRemovalTests {
   }
 
   @Test("o servidor de outra origem fica, e a mensagem diz")
-  func keepsForeign() throws {
+  func keepsForeign() async throws {
     let bench = try ConnectorBench()
     try bench.writeClaudeJSON(#"{"mcpServers":{"timbro":{"command":"npx"}}}"#)
-    let removal = bench.connector().remove()
+    let removal = await bench.connector().remove()
     #expect(removal.code == .keptForeign)
     #expect(removal.isError)
     #expect(removal.message.contains("outra origem"))
