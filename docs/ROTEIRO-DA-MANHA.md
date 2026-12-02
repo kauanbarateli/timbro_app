@@ -20,9 +20,10 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 | 12 · Extensão do Firefox | Integrado e já funciona contra o app. Falta conferir na barra do seu Firefox. |
 | 13 · Sinais de nome | Integrado. O e2e com a extensão real e um DOM sintético passou na `main` (64 de 64). Os seletores do Meet são palpites até a call. |
 | 18 · Configurações | Integrado: Aparência, Arquivos (destino, prévia, **Manter áudio**), Instruções e Integrações com **Instalar ponte**, **Testar** e **Remover**. Feito sem as pranchas do Figma: falta aprovar as quatro abas. |
-| 14 · Sugestão de nomes | Integrado: o algoritmo da seção 9 sugere o nome de cada grupo a partir dos sinais do Meet, e o nome entra no primeiro `.md`. Com 24 reuniões sintéticas, acertou 52 de 52 sugestões, cobrindo 71% da fala remota. **Não é a Prova B:** falta o replay com a gravação real da call. |
+| 14 · Sugestão de nomes | Integrado: o algoritmo da seção 9 sugere o nome de cada grupo a partir dos sinais do Meet, e o nome entra no primeiro `.md`. Com 24 reuniões sintéticas, acertou 52 de 52 sugestões, cobrindo 71% da fala remota. **Não é a Prova B:** falta o replay com a gravação real da call. O modo falso já mostra o nome sugerido no app e uma **Alternativa** na revisão. |
 | 15 · Instalação | Integrado: `make install` e `make uninstall` (Timbro em `/Applications`), `make ext-package` e `make ext-sign` (XPI não listado). Testado só em pastas descartáveis. Falta o que é seu: chaves da AMO, assinar, instalar e reiniciar o Mac (seção 3). |
 | 17 · Ícones e Aparência | Integrado: cinco formatos do ícone (Redondo, Pílula, Quadrado, Orbe, Timbro) com a amplitude real, poses fixas com Reduzir Movimento e a aba Aparência. Faltam o Instruments, a gravação de tela e aprovar contra as pranchas. |
+| 19 · Acessibilidade e acabamento | A parte sem você está integrada: Tab, Espaço e Return em todo botão do painel, anel de foco, anúncios do VoiceOver, ícone de volta ao monitor religado. Também corrigiu um teste que mexia na posição do seu ícone. Faltam o VoiceOver de verdade, dois monitores físicos e as propostas de acabamento P1 a P9. |
 
 ## 1. Permissões que você vai aceitar
 
@@ -33,7 +34,7 @@ Os agentes nunca aceitaram diálogos por você. Hoje eles aparecem na primeira v
 
 Como o app é assinado com a sua identidade Apple Development, cada permissão é pedida uma vez e continua valendo nos próximos builds.
 
-## 2. Checagens no Mac (cerca de 1 hora)
+## 2. Checagens no Mac (cerca de 1h30)
 
 Na pasta do projeto:
 
@@ -64,6 +65,7 @@ make run
 10. **Vínculo de verdade (ticket 11).** Com uma gravação em andamento, rode `make ext-run`, abra um Meet e clique em **Vincular esta aba**. O painel do Timbro deve dizer **Meet vinculado · Firefox**. Detalhes em [docs/evidencias/11/README.md](evidencias/11/README.md).
 11. **Motor da Apple (ticket 04).** Siga a seção 3 de [spikes/engines/ROTEIRO.md](../spikes/engines/ROTEIRO.md): um comando, que pode pedir Reconhecimento de Fala, mede a Apple nas mesmas faixas sintéticas dos outros motores.
 12. **CPU do ícone (ticket 17).** Com uma gravação aberta e o painel recolhido, meça no Instruments (Time Profiler e Animation Hitches) cada um dos cinco formatos. O `top` estimou 4 a 5 pontos de um núcleo para a animação. Grave a tela dos cinco formatos gravando e da pose com Reduzir Movimento.
+13. **Teclado, VoiceOver e monitores (ticket 19).** Siga "O que é seu" em [docs/evidencias/19/README.md](evidencias/19/README.md#o-que-é-seu): nove itens com o VoiceOver (⌘F5), a Navegação por teclado completa, Reduzir Movimento, dois monitores e o Firefox em tela cheia. O mais importante para as calls: com o Meet na frente, clique no ícone, aperte Esc e confira que digitar no chat do Meet volta a funcionar.
 
 ## 3. Calls do dia
 
@@ -103,6 +105,7 @@ O Timbro **não** abre sozinho no login, porque o ticket proíbe registrar item 
 - **Controles com nome e modelo (ticket 09).** O painel ganha o campo do nome e a linha do modelo, e fica com 242 pt de altura. Confira `docs/evidencias/09/telas/14` a `19`.
 - **Escopo da captura sempre visível (ticket 06).** Hoje o aviso "Todo o áudio do Firefox: outras abas com som entram na gravação" aparece no menu do chip e na dica do mouse. Deixá-lo fixo no painel custa uns 28 pt de altura. Recomendo manter como está.
 - **Ícones e aba Aparência (ticket 17).** Compare `docs/evidencias/17/quadros/` e `abas/` com as pranchas 04, 05, 08, 09 e 10. O Orbe é o ponto mais subjetivo.
+- **Acabamento (ticket 19).** Nove propostas, de P1 a P9, em [docs/evidencias/19/README.md](evidencias/19/README.md#proposto-precisa-da-sua-decisão): respiro antes do botão em Gravando, hierarquia do Pausado por repouso, saída do painel mais rápida e sem animação no Esc, cursor branco no campo de nome, entre outras. Diga quais entram.
 - **Tema da janela de Configurações (tickets 17 e 18).** As pranchas 04 a 07 são claras e a janela é escura. Por isso os cartões da Aparência ganharam uma faixa clara atrás do ícone. A janela muda para o tema claro?
 - **Abrir ao iniciar sessão (ticket 15).** Hoje você abre o Timbro depois de reiniciar o Mac. Se quiser que ele abra sozinho, vira um ticket pequeno, com a opção em Configurações.
 - **Tela de permissão (ticket 06).** Ganhou o link **Abrir Ajustes do Mac** e ficou com 198 pt de altura, contra 182 no quadro. Confira em `docs/evidencias/06/telas/09-permissao-audio-do-sistema.png`.
