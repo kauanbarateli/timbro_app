@@ -1,7 +1,7 @@
 {
   "controls" : {
     "content" : {
-      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "class" : "FirstMouseHostingView<_ConditionalContent<ModifiedContent<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>, _EnvironmentKeyWritingModifier<Bool>>, ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>>",
       "enabled" : false,
       "focused" : false,
       "isElement" : true,
@@ -37,6 +37,15 @@
       "children" : [
         {
           "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Geral",
+              "role" : "AXButton",
+              "selected" : false
+            },
             {
               "class" : "AccessibilityNode",
               "enabled" : true,
@@ -236,7 +245,7 @@
               "isElement" : true,
               "role" : "AXStaticText",
               "selected" : false,
-              "value" : "O Timbro usa o tema escuro do painel, com qualquer aparência do Mac."
+              "value" : "Esta janela segue a aparência do macOS. O painel e o ícone flutuante continuam escuros."
             },
             {
               "class" : "AccessibilityNode",
@@ -245,7 +254,7 @@
               "isElement" : true,
               "role" : "AXStaticText",
               "selected" : false,
-              "value" : "Escuro"
+              "value" : "Automático"
             },
             {
               "class" : "AccessibilityNode",
@@ -263,7 +272,7 @@
               "isElement" : true,
               "role" : "AXStaticText",
               "selected" : false,
-              "value" : "Mais opções de aparência chegam depois."
+              "value" : "Agora no escuro. Mude em Ajustes do Sistema › Aparência."
             }
           ],
           "class" : "HostingScrollView",
@@ -283,7 +292,7 @@
       "subrole" : "AXHostingView"
     },
     "firstResponder" : "NSWindow",
-    "isKey" : false,
+    "isKey" : true,
     "isVisible" : true,
     "label" : "Ajustes do Timbro",
     "title" : "Ajustes do Timbro"

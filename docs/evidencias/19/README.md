@@ -177,6 +177,10 @@ serrilhado: 58 pixels com diferença acima de 32 níveis (no máximo 50) numa ca
   seleção dos dois campos de nome, o ângulo do spinner antes e depois de fechar e reabrir o painel
   (83° em cerca de 0,25 s) e o arco parado com Reduzir Movimento. A saída e as imagens do P1 a P9
   ficaram como estavam.
+- [verificar-fluxo.sh](verificar-fluxo.sh), a regressão do ticket, que não rodava até o fim desde
+  antes do P1 a P9: rodou inteiro depois das sobras, na primeira tentativa, tudo conferido
+  ([saída](verificar-fluxo.txt), despejos em [fluxo-com-falsos/](fluxo-com-falsos/) e as capturas
+  `depois-*` de [capturas/](capturas/), refeitas com o app de agora).
 - `make test` (834 testes do `TimbroKit`, 310 da extensão e o `test-host`), `make lint` e
   `make build`: verdes.
 - Capturas de antes e depois com `--render-states`, `--render-review` e `--render-settings`
@@ -205,11 +209,12 @@ Roteiro com o VoiceOver (⌘F5) e o Mac de verdade. Marque ao executar.
 
 ## Limites desta verificação
 
-- **O `verificar-fluxo.sh` não terminou depois do P1 a P9.** O Mac estava em uso: três tentativas pararam na primeira tecla e a última não achou 60 s de pausa. A saída e os despejos guardados são da primeira passada, com a ordem de Tab de antes do P9; o roteiro já espera a ordem nova, mas não rodou até o fim com ela. O que o P1 a P9 mudou foi conferido pelo [verificar-acabamento.sh](verificar-acabamento.sh). Quando o Mac puder ficar parado uns minutos, rode o fluxo de regressão. Se ele for interrompido, a evidência fica pela metade: rode de novo ou desfaça pelo git.
+- O `verificar-fluxo.sh` e o `verificar-acabamento.sh` precisam do Mac parado. Se o fluxo for interrompido, a evidência fica pela metade: rode de novo ou desfaça pelo git.
+- O spinner girando foi conferido pelo ângulo da camada que está na tela (`dump-state`), não por vídeo: a captura da janela desenha o arco parado.
 - Uma janela comum (revisão, Configurações) só vira a janela-chave com o app ativo. Um agente não consegue ativar o Timbro enquanto outro app segura o primeiro plano (aqui, um diálogo antigo do `SecurityAgent`). Nessas janelas as teclas foram entregues à janela visível (setas, Espaço e Esc da revisão funcionam), mas **o Tab entre controles delas não foi visto**.
 - A Navegação por teclado completa não foi ligada: `-AppleKeyboardUIMode 2` só no processo não mudou o comportamento dos menus.
 - A captura do painel por `cacheDisplay` sai em branco nas telas Gravando e Preparando (animação a cada quadro); o anel ficou documentado nas telas Controles, Pausado, Salvo e Permissão.
 - Um agente não aciona o VoiceOver, não liga Reduzir Movimento e não liga monitores: tudo isso é do roteiro acima.
 - Os menus de chip foram abertos e percorridos pelos ganchos (`a11y key`, `a11y post`), sem teclado físico. Nenhum item do menu **Microfone** foi escolhido, porque a escolha iria para as preferências de verdade.
-- **Aumentar Contraste** é simulado por `TIMBRO_INCREASE_CONTRAST=1`; o aviso que o macOS manda ao ligar a opção com o app aberto não foi exercido.
+- **Aumentar Contraste** é simulado por `TIMBRO_INCREASE_CONTRAST=1`; o aviso que o macOS manda ao ligar a opção com o app aberto não foi exercido, e a aparência dos componentes do sistema nas Configurações com a opção ligada de verdade não foi vista.
 - O cenário falso não tem fala para conferir. Para ver o filtro do P7 ao vivo, o fluxo junta as falas da reunião num grupo só e marca uma, no `documento.json` guardado enquanto a pasta de destino está fora; depois derruba o app e o reabre.

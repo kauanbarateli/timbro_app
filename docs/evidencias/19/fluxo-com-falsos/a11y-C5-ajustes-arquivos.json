@@ -1,7 +1,7 @@
 {
   "controls" : {
     "content" : {
-      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "class" : "FirstMouseHostingView<_ConditionalContent<ModifiedContent<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>, _EnvironmentKeyWritingModifier<Bool>>, ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>>",
       "enabled" : false,
       "focused" : false,
       "isElement" : true,
@@ -37,6 +37,15 @@
       "children" : [
         {
           "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Geral",
+              "role" : "AXButton",
+              "selected" : false
+            },
             {
               "class" : "AccessibilityNode",
               "enabled" : true,
@@ -145,6 +154,91 @@
               "isElement" : true,
               "role" : "AXStaticText",
               "selected" : false,
+              "value" : "Organização"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Organizar com o Claude"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Depois de salvar, o texto da reunião vai ao Claude Code deste Mac e o arquivo vira a versão organizada: resumo, decisões, tarefas e falas limpas. O áudio não sai do Mac."
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Organizar com o Claude",
+              "role" : "AXCheckBox",
+              "selected" : false,
+              "subrole" : "AXToggle",
+              "value" : "0"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Estado, Claude Code encontrado e com login"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Áudio"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Manter áudio"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Guarda o áudio da gravação na pasta da sessão depois de salvar. Desligado, ele é apagado ao salvar."
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Manter áudio",
+              "role" : "AXCheckBox",
+              "selected" : false,
+              "subrole" : "AXToggle",
+              "value" : "0"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
               "value" : "Prévia do Markdown"
             },
             {
@@ -154,7 +248,7 @@
               "isElement" : true,
               "role" : "AXStaticText",
               "selected" : false,
-              "value" : "Assim fica Reunião de 01-12-2026 14h03.md."
+              "value" : "Assim fica Reunião de 01-12-2026 14h03.md, antes de organizar."
             },
             {
               "children" : [
@@ -241,44 +335,6 @@
               "isElement" : true,
               "role" : "AXScrollArea",
               "selected" : false
-            },
-            {
-              "class" : "AccessibilityNode",
-              "enabled" : true,
-              "focused" : false,
-              "isElement" : true,
-              "role" : "AXStaticText",
-              "selected" : false,
-              "value" : "Áudio"
-            },
-            {
-              "class" : "AccessibilityNode",
-              "enabled" : true,
-              "focused" : false,
-              "isElement" : true,
-              "role" : "AXStaticText",
-              "selected" : false,
-              "value" : "Manter áudio"
-            },
-            {
-              "class" : "AccessibilityNode",
-              "enabled" : true,
-              "focused" : false,
-              "isElement" : true,
-              "role" : "AXStaticText",
-              "selected" : false,
-              "value" : "Guarda o áudio da gravação na pasta da sessão depois de salvar. Desligado, ele é apagado ao salvar."
-            },
-            {
-              "class" : "AccessibilityNode",
-              "enabled" : true,
-              "focused" : false,
-              "isElement" : true,
-              "label" : "Manter áudio",
-              "role" : "AXCheckBox",
-              "selected" : false,
-              "subrole" : "AXToggle",
-              "value" : "0"
             }
           ],
           "class" : "HostingScrollView",
@@ -298,7 +354,7 @@
       "subrole" : "AXHostingView"
     },
     "firstResponder" : "NSWindow",
-    "isKey" : false,
+    "isKey" : true,
     "isVisible" : true,
     "label" : "Ajustes do Timbro",
     "title" : "Ajustes do Timbro"

@@ -39,6 +39,10 @@
   ],
   "appIsActive" : false,
   "bridge" : {
+    "fakeSignals" : {
+      "scheduled" : 0,
+      "sent" : 0
+    },
     "panelLine" : "Sem extensão",
     "presence" : "none",
     "signals" : 0
@@ -46,7 +50,11 @@
   "controls" : {
     "canBecomeKey" : false,
     "canBecomeMain" : false,
+    "canRetryOrganization" : false,
     "canReview" : true,
+    "chipMenu" : {
+
+    },
     "collectionBehavior" : [
       "canJoinAllSpaces",
       "fullScreenAuxiliary",
@@ -54,6 +62,8 @@
       "ignoresCycle"
     ],
     "contentSize" : "{346, 216}",
+    "fieldCaret" : "",
+    "fieldSelection" : "",
     "frame" : "{{1064, 587}, {418, 288}}",
     "hidesOnDeactivate" : false,
     "isFloatingPanel" : true,
@@ -62,10 +72,14 @@
     "isVisible" : true,
     "level" : 3,
     "nonactivatingPanel" : true,
-    "screen" : "saved"
+    "screen" : "saved",
+    "spinner" : {
+
+    },
+    "title" : ""
   },
-  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.orifdWH0tK\/fake",
-  "frontmostApp" : "SecurityAgent",
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.ZhFpHKVu1E\/fake",
+  "frontmostApp" : "Claude",
   "icon" : {
     "accessibilityHelp" : "Abre os controles de gravação.",
     "accessibilityLabel" : "Timbro, arquivo salvo",
@@ -83,7 +97,7 @@
       "ignoresCycle"
     ],
     "frame" : "{{1386, 838}, {74, 74}}",
-    "frames" : 511,
+    "frames" : 545,
     "hidesOnDeactivate" : false,
     "hits" : {
       "center" : true,
@@ -105,6 +119,15 @@
   "mainMenuTitles" : [
     "Timbro"
   ],
+  "organization" : {
+    "claude" : {
+      "mode" : "off"
+    },
+    "failure" : "",
+    "note" : "",
+    "problem" : "",
+    "status" : "off"
+  },
   "review" : {
     "open" : false
   },
@@ -138,7 +161,7 @@
     "retentionNotice" : "",
     "savedVersion" : 1,
     "sessionFolders" : [
-      "0b645172-a2ce-4811-ae65-5832b49132e6"
+      "2225f778-5eca-41e0-b08b-fc5595a71d17"
     ],
     "state" : "saved",
     "step" : "",
@@ -160,43 +183,87 @@
       "checks" : [
 
       ],
+      "claude" : {
+        "canInstallCode" : true,
+        "canInstallDesktop" : true,
+        "canRemove" : false,
+        "code" : "Não instalado",
+        "codeDetail" : "notInstalled",
+        "desktop" : "Não instalado",
+        "desktopDetail" : "notInstalled",
+        "harness" : "Não instalado",
+        "home" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/TimbroConnector-28335",
+        "isWorking" : false,
+        "manualCommand" : "",
+        "message" : "",
+        "messageIsError" : false,
+        "openedPackages" : [
+
+        ],
+        "throwaway" : true
+      },
       "extension" : "Não conectada",
       "isTesting" : false,
       "link" : "Nenhuma aba vinculada",
       "message" : "",
       "messageIsError" : false,
+      "placeAdvice" : "Antes de instalar a ponte, mova o Timbro para Aplicativos: feche o Timbro, arraste o Timbro.app para a pasta Aplicativos e abra por lá.",
       "status" : "Instalada",
       "statusDetail" : "installed(path: \"\/Users\/kauanbarateli\/Library\/Application Support\/Timbro\/bin\/timbro-bridge\")"
     },
     "isOpen" : false,
+    "loginItem" : {
+      "calls" : [
+        "register"
+      ],
+      "canChange" : true,
+      "isOn" : true,
+      "notice" : "",
+      "registrar" : "falso",
+      "status" : "enabled"
+    },
     "model" : {
+      "canChooseParakeet" : false,
+      "claudeCode" : "Procurando o Claude Code…",
       "destinationFolder" : "",
       "destinationLabel" : "Documentos \/ Reuniões",
       "effectiveDestination" : "\/Users\/kauanbarateli\/Documents\/Reuniões",
+      "engine" : "apple",
+      "engineFallsBackToApple" : false,
       "keepAudio" : false,
       "language" : "pt-BR",
       "languages" : [
         "pt-BR"
       ],
+      "organizeWithClaude" : false,
       "ownName" : "",
+      "parakeetModel" : "missing",
       "termsText" : "",
       "timestamps" : true
     },
     "stored" : {
       "destinationFolder" : "",
+      "engine" : "apple",
       "iconStyle" : "round",
       "keepAudio" : false,
       "language" : "pt-BR",
+      "openAtLogin" : true,
+      "openAtLoginApplied" : true,
+      "organizeWithClaude" : false,
       "ownName" : "",
       "terms" : [
 
       ],
       "timestamps" : true
     },
-    "tab" : "files"
+    "tab" : "files",
+    "theme" : {
+      "forced" : false,
+      "window" : ""
+    }
   },
   "statusItem" : {
-    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "buttonFrame" : "{{891, 928.5}, {22, 22}}",
     "hasImage" : true,
     "isVisible" : true,
     "menuItems" : [
@@ -210,8 +277,10 @@
   },
   "voices" : {
     "controlsHeight" : 216,
+    "engineNote" : "",
     "model" : "missing",
     "note" : "As vozes não foram separadas: o modelo ainda não foi baixado.",
-    "otherPersonName" : ""
+    "otherPersonName" : "",
+    "savedNote" : "As vozes não foram separadas: o modelo ainda não foi baixado."
   }
 }

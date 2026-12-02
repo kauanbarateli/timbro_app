@@ -1,7 +1,11 @@
+Button: Geral
 Button: Aparência
 Button: Arquivos
 Button: Integrações [selecionado]
 Button: Instruções
+Button: Instalar no Claude Desktop [desligado]
+Button: Instalar no Claude Code
+Button: Remover o conector do Claude [desligado]
 Button: Instalar ponte
 Button: Testar
 Button: Remover

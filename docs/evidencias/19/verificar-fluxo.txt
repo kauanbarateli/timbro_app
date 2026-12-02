@@ -1,12 +1,12 @@
 Timbro (macOS 27.2.1) com --fake-session e --preferences-suite
 
 == A · painel Gravar reunião pelo teclado ==
-   app da frente antes: SecurityAgent
+   app da frente antes: Claude
    aberto pelo clique no ícone; foco em: Iniciar gravação
    ✔ o painel é a janela-chave e o foco está em Iniciar gravação
    ✔ o app da frente continua o mesmo (o NSPanel não ativa o app)
    ✔ o painel é nonactivating e o ícone nunca vira janela-chave
-   Tab ×5 a partir do principal: Ajustes → Nome da outra pessoa → Baixar (21 MB) → Iniciar gravação → Ajustes
+   Tab ×7 a partir do principal: Ajustes → Microfone → Áudio da reunião → Nome da outra pessoa → Baixar (21 MB) → Iniciar gravação → Ajustes
    ✔ o Tab percorre os controles em ordem visual e volta ao principal
    Return no principal: sessão=recording, foco em: Encerrar gravação
    ✔ Return inicia a gravação e o foco vai ao botão Encerrar gravação
@@ -45,7 +45,7 @@ Timbro (macOS 27.2.1) com --fake-session e --preferences-suite
    ✔ revisão: Espaço toca o trecho
    ✔ revisão: Esc com correções por salvar pergunta antes de sair
    anúncio da revisão ao confirmar: "Grupo 2 agora é Bernardo"
-   ✔ Configurações: as quatro abas são botões com nome, e a faixa tem rótulo
+   ✔ Configurações: as cinco abas são botões com nome, e a faixa tem rótulo
    ✔ Configurações › Aparência: a aba marcada diz que está selecionada e o formato em uso diz Em uso
    ✔ Configurações › Instruções: o campo Seu nome tem rótulo e o idioma tem valor
 
@@ -105,12 +105,15 @@ Timbro (macOS 27.2.1) com --fake-session e --preferences-suite
    ✔ o ícone nunca vira janela-chave nem principal
 
 == G · capturas com o anel de foco ==
+   antes-01-controles.png
+   antes-05f-pausado-duas-fontes.png
+   antes-07b-salvo-com-revisao.png
    depois-01-controles-principal.png
    depois-02-controles-baixar.png
    depois-03-controles-nome.png
    depois-04-controles-ajustes.png
    depois-05-pausado.png
    depois-06-salvo.png
-   ✔ as capturas do antes e do depois foram salvas
+   ✔ as capturas do antes e do depois estão salvas
 
 Tudo conferido.

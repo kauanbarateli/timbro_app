@@ -1,6 +1,7 @@
-== settings {'firstResponder': 'NSWindow', 'isKey': False, 'isVisible': True, 'label': 'Ajustes do Timbro', 'title': 'Ajustes do Timbro'}
+== settings {'firstResponder': 'NSWindow', 'isKey': True, 'isVisible': True, 'label': 'Ajustes do Timbro', 'title': 'Ajustes do Timbro'}
   role=AXGroup | subrole=AXHostingView
     role=AXGroup | label=Seções dos ajustes | enabled=True
+      role=AXButton | label=Geral | enabled=True
       role=AXButton | label=Aparência | selected=True | enabled=True
       role=AXButton | label=Arquivos | enabled=True
       role=AXButton | label=Integrações | enabled=True
@@ -22,7 +23,7 @@
       role=AXButton | label=Usar este formato
       role=AXButton | label=Simular gravação | enabled=True
       role=AXStaticText | value=Tema | enabled=True
-      role=AXStaticText | value=O Timbro usa o tema escuro do painel, com qualquer aparência do Mac. | enabled=True
-      role=AXStaticText | value=Escuro | enabled=True
+      role=AXStaticText | value=Esta janela segue a aparência do macOS. O painel e o ícone flutuante continuam escuros. | enabled=True
+      role=AXStaticText | value=Automático | enabled=True
       role=AXStaticText | value=Ativo | enabled=True
-      role=AXStaticText | value=Mais opções de aparência chegam depois. | enabled=True
+      role=AXStaticText | value=Agora no escuro. Mude em Ajustes do Sistema › Aparência. | enabled=True

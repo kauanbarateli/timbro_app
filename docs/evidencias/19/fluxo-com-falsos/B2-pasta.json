@@ -79,6 +79,10 @@
   ],
   "appIsActive" : true,
   "bridge" : {
+    "fakeSignals" : {
+      "scheduled" : 0,
+      "sent" : 0
+    },
     "panelLine" : "Sem extensão",
     "presence" : "none",
     "signals" : 0
@@ -86,7 +90,11 @@
   "controls" : {
     "canBecomeKey" : true,
     "canBecomeMain" : false,
+    "canRetryOrganization" : false,
     "canReview" : false,
+    "chipMenu" : {
+
+    },
     "collectionBehavior" : [
       "canJoinAllSpaces",
       "fullScreenAuxiliary",
@@ -94,6 +102,8 @@
       "ignoresCycle"
     ],
     "contentSize" : "{317, 198}",
+    "fieldCaret" : "",
+    "fieldSelection" : "",
     "frame" : "{{1093, 605}, {389, 270}}",
     "hidesOnDeactivate" : false,
     "isFloatingPanel" : true,
@@ -102,10 +112,14 @@
     "isVisible" : true,
     "level" : 3,
     "nonactivatingPanel" : true,
-    "screen" : "exportPending"
+    "screen" : "exportPending",
+    "spinner" : {
+
+    },
+    "title" : ""
   },
-  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.orifdWH0tK\/fake",
-  "frontmostApp" : "SecurityAgent",
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.ZhFpHKVu1E\/fake",
+  "frontmostApp" : "Claude",
   "icon" : {
     "accessibilityHelp" : "Abre os controles de gravação.",
     "accessibilityLabel" : "Timbro, precisa de atenção",
@@ -123,7 +137,7 @@
       "ignoresCycle"
     ],
     "frame" : "{{1386, 838}, {74, 74}}",
-    "frames" : 787,
+    "frames" : 826,
     "hidesOnDeactivate" : false,
     "hits" : {
       "center" : true,
@@ -145,6 +159,15 @@
   "mainMenuTitles" : [
     "Timbro"
   ],
+  "organization" : {
+    "claude" : {
+      "mode" : "off"
+    },
+    "failure" : "",
+    "note" : "",
+    "problem" : "",
+    "status" : "off"
+  },
   "review" : {
     "open" : false
   },
@@ -156,7 +179,7 @@
   },
   "session" : {
     "exportPending" : {
-      "folder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.orifdWH0tK\/fake\/Volumes\/Externo\/Reuniões",
+      "folder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.ZhFpHKVu1E\/fake\/Volumes\/Externo\/Reuniões",
       "message" : "A pasta de destino não está disponível.",
       "panel" : "Não encontrei Externo \/ Reuniões. A transcrição está guardada, e o Timbro tenta de novo ao abrir."
     },
@@ -180,7 +203,7 @@
     "retentionNotice" : "",
     "savedVersion" : 0,
     "sessionFolders" : [
-      "40891ca2-a758-4e4d-bea3-bee805d87df6"
+      "84e2012d-4288-4993-82f1-fee07ef5260a"
     ],
     "state" : "exportPending",
     "step" : "",
@@ -202,43 +225,87 @@
       "checks" : [
 
       ],
+      "claude" : {
+        "canInstallCode" : true,
+        "canInstallDesktop" : true,
+        "canRemove" : false,
+        "code" : "Não instalado",
+        "codeDetail" : "notInstalled",
+        "desktop" : "Não instalado",
+        "desktopDetail" : "notInstalled",
+        "harness" : "Não instalado",
+        "home" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/TimbroConnector-28335",
+        "isWorking" : false,
+        "manualCommand" : "",
+        "message" : "",
+        "messageIsError" : false,
+        "openedPackages" : [
+
+        ],
+        "throwaway" : true
+      },
       "extension" : "Não conectada",
       "isTesting" : false,
       "link" : "Nenhuma aba vinculada",
       "message" : "",
       "messageIsError" : false,
+      "placeAdvice" : "Antes de instalar a ponte, mova o Timbro para Aplicativos: feche o Timbro, arraste o Timbro.app para a pasta Aplicativos e abra por lá.",
       "status" : "Instalada",
       "statusDetail" : "installed(path: \"\/Users\/kauanbarateli\/Library\/Application Support\/Timbro\/bin\/timbro-bridge\")"
     },
     "isOpen" : false,
+    "loginItem" : {
+      "calls" : [
+        "register"
+      ],
+      "canChange" : true,
+      "isOn" : true,
+      "notice" : "",
+      "registrar" : "falso",
+      "status" : "enabled"
+    },
     "model" : {
+      "canChooseParakeet" : false,
+      "claudeCode" : "Procurando o Claude Code…",
       "destinationFolder" : "",
       "destinationLabel" : "Documentos \/ Reuniões",
       "effectiveDestination" : "\/Users\/kauanbarateli\/Documents\/Reuniões",
+      "engine" : "apple",
+      "engineFallsBackToApple" : false,
       "keepAudio" : false,
       "language" : "pt-BR",
       "languages" : [
         "pt-BR"
       ],
+      "organizeWithClaude" : false,
       "ownName" : "",
+      "parakeetModel" : "missing",
       "termsText" : "",
       "timestamps" : true
     },
     "stored" : {
       "destinationFolder" : "",
+      "engine" : "apple",
       "iconStyle" : "round",
       "keepAudio" : false,
       "language" : "pt-BR",
+      "openAtLogin" : true,
+      "openAtLoginApplied" : true,
+      "organizeWithClaude" : false,
       "ownName" : "",
       "terms" : [
 
       ],
       "timestamps" : true
     },
-    "tab" : "files"
+    "tab" : "files",
+    "theme" : {
+      "forced" : false,
+      "window" : ""
+    }
   },
   "statusItem" : {
-    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "buttonFrame" : "{{891, 928.5}, {22, 22}}",
     "hasImage" : true,
     "isVisible" : true,
     "menuItems" : [
@@ -252,8 +319,10 @@
   },
   "voices" : {
     "controlsHeight" : 198,
+    "engineNote" : "",
     "model" : "missing",
     "note" : "As vozes não foram separadas: o modelo ainda não foi baixado.",
-    "otherPersonName" : ""
+    "otherPersonName" : "",
+    "savedNote" : "As vozes não foram separadas: o modelo ainda não foi baixado."
   }
 }
