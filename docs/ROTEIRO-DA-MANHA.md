@@ -31,7 +31,7 @@ Os agentes nunca aceitaram diálogos por você. Conferido às 07h, depois que vo
 
 - **Timbro.app:** Microfone e Gravação de Tela já estão liberados. **Falta a Gravação de Áudio do Sistema**, que o tap padrão do ticket 06 usa: sem ela, **Iniciar gravação** cai em **Permissão necessária**. Libere em Ajustes do Sistema › Privacidade e Segurança › Gravação de Tela e Áudio do Sistema, na parte **Somente áudio do sistema**: ligue o Timbro. Falta também o acesso à pasta Documentos, pedido na primeira exportação.
 - **Claude (o app que roda os agentes), para as provas:** Microfone e Gravação de Tela já estão liberados. A Gravação de Áudio do Sistema vai ser pedida quando um agente testar o tap. Acessibilidade e Reconhecimento de Fala ainda não foram pedidas; o motor da Apple rodou sem pedir.
-- **Gravação real com o ScreenCaptureKit:** o Timbro de verdade gravou uma aba do Firefox e salvou o `.md`, mas em duas de quatro rodadas a faixa da reunião veio em silêncio. A sessão do ticket 02 está investigando.
+- **Gravação real com o ScreenCaptureKit:** o Timbro de verdade grava uma aba do Firefox e salva o `.md`. O silêncio que aparecia em metade das rodadas vinha de um filtro que pegava um só processo do Firefox (o seu e o de teste têm o mesmo identificador). Está corrigido e conferido na `main` com `docs/evidencias/06/verificar-captura-real.sh`: som em 9 de 10 e 9 de 9 amostras. Com o ScreenCaptureKit, o som de um segundo Firefox aberto também entra na faixa da reunião.
 - Com fones com fio, o som tocado no Mac não chega ao microfone: o teste do microfone (item 2 da seção 2) precisa da sua voz.
 
 Como o app é assinado com a sua identidade Apple Development, cada permissão é pedida uma vez e continua valendo nos próximos builds.
