@@ -16,6 +16,11 @@ public final class Session {
   @ObservationIgnored
   public var onStateChange: (@MainActor (SessionState) -> Void)?
 
+  /// O vínculo com a extensão do navegador (ticket 11). A sessão só o avisa de cada mudança de
+  /// estado; as regras do vínculo vivem em `Link`.
+  @ObservationIgnored
+  public var link: Link?
+
   @ObservationIgnored private let configuration: SessionConfiguration
   @ObservationIgnored private var active: ActiveSession?
   @ObservationIgnored private var lastMicrophoneUID: String?
@@ -258,6 +263,7 @@ public final class Session {
   private func transition(to newState: SessionState, persist writeManifest: Bool = true) {
     state = newState
     if writeManifest { saveManifest() }
+    link?.sessionDidChange(to: newState, sessionID: active?.id)
     onStateChange?(newState)
   }
 
