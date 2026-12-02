@@ -1,9 +1,89 @@
-import { meetingCodeFromURL } from "./meet-url";
+// Background (event page): liga a máquina de estados do vínculo (src/link/controller.ts) às APIs do Firefox.
+// Os listeners são registrados na hora, como o Firefox exige de uma event page; o controlador sobe em seguida.
 
-// Esqueleto do ticket 01. O vínculo com o app, a porta nativa e o popup chegam nos tickets 11 e 12.
-console.info("[timbro] extensão carregada");
+import { LinkController, type ControllerDeps, type NativePort, type Persisted, type ToContent } from "./link/controller";
+import { isFromContent, isFromPopup, type Broadcast } from "./messages";
 
-browser.action.onClicked.addListener(async (tab) => {
-  const code = tab.url ? meetingCodeFromURL(tab.url) : null;
-  console.info("[timbro] clique no ícone", code ? "em uma reunião do Meet" : "fora do Meet");
+const MEET_ORIGINS = ["https://meet.google.com/*"];
+const STORAGE_KEY = "timbro.links";
+const BADGE = "●";
+
+const deps: ControllerDeps = {
+  extensionVersion: browser.runtime.getManifest().version,
+  now: () => Date.now(),
+  setTimer: (callback, ms) => setTimeout(callback, ms),
+  clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+  uuid: () => crypto.randomUUID(),
+  connectNative: (name) => browser.runtime.connectNative(name) as unknown as NativePort,
+  storage: {
+    // storage.session: some quando o navegador fecha, e os ids das abas também mudam. Nada de reunião vai para o disco.
+    load: async () => ((await browser.storage.session.get(STORAGE_KEY))[STORAGE_KEY] as Persisted | undefined),
+    save: (value) => browser.storage.session.set({ [STORAGE_KEY]: value }),
+  },
+  hasMeetPermission: () => browser.permissions.contains({ origins: MEET_ORIGINS }),
+  getTab: (tabId) => browser.tabs.get(tabId).then((tab) => ({ url: tab.url }), () => null),
+  notifyContent: (tabId, message: ToContent) => void browser.tabs.sendMessage(tabId, message).catch(() => undefined),
+  setBadge: (tabId, on) => {
+    // O selo é só um ponto: aba vinculada. Branco sobre grafite, legível em barra clara e escura.
+    void browser.action.setBadgeBackgroundColor({ tabId, color: "#151515" }).catch(() => undefined);
+    void browser.action.setBadgeTextColor({ tabId, color: "#FFFFFF" }).catch(() => undefined);
+    void browser.action.setBadgeText({ tabId, text: on ? BADGE : "" }).catch(() => undefined);
+  },
+  // Nomes, legendas e caminhos são dados privados: nada deles passa por aqui, só o que a máquina de estados decidiu.
+  log: (message, ...details) => console.debug(`[timbro] ${message}`, ...details),
+};
+
+const controller = new LinkController(deps);
+const ready = controller.start();
+
+// Avisa o popup aberto de que algo mudou. Junta rajadas (os sinais de nome chegam em série).
+let broadcastTimer: ReturnType<typeof setTimeout> | null = null;
+controller.onChange(() => {
+  if (broadcastTimer) return;
+  broadcastTimer = setTimeout(() => {
+    broadcastTimer = null;
+    const message: Broadcast = { type: "state.changed" };
+    void browser.runtime.sendMessage(message).catch(() => undefined); // sem popup aberto não há quem receba
+  }, 100);
+});
+
+browser.runtime.onMessage.addListener((message: unknown, sender) => {
+  if (isFromPopup(message)) {
+    return ready.then(async () => {
+      switch (message.type) {
+        case "popup.state":
+          return controller.snapshot(message.tabId);
+        case "popup.link": {
+          const tab = await browser.tabs.get(message.tabId);
+          return controller.link({ id: message.tabId, url: tab.url, title: tab.title });
+        }
+        case "popup.unlink":
+          controller.unlink(message.tabId);
+          return { ok: true };
+        case "popup.reconnect":
+          controller.reconnect();
+          return { ok: true };
+      }
+    });
+  }
+  if (isFromContent(message) && sender.tab?.id !== undefined) {
+    const tabId = sender.tab.id;
+    return ready.then(() => controller.contentReady(tabId, { url: message.url, namesObserver: message.namesObserver }));
+  }
+  return undefined;
+});
+
+browser.tabs.onRemoved.addListener((tabId) => {
+  void ready.then(() => controller.tabRemoved(tabId));
+});
+
+// Navegar: outra reunião, ou qualquer página fora do Meet, encerra o vínculo. O Firefox esconde a URL de abas fora das
+// permissões da extensão, e uma URL escondida (undefined) quer dizer "saiu do Meet". Recarregar a mesma reunião não encerra.
+browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (changeInfo.url === undefined && changeInfo.status !== "loading") return;
+  void ready.then(async () => {
+    if (!controller.isLinked(tabId)) return;
+    const tab = await browser.tabs.get(tabId).catch(() => null);
+    if (tab) controller.tabNavigated(tabId, tab.url ?? "");
+  });
 });

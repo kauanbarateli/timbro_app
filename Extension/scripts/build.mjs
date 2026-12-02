@@ -16,7 +16,11 @@ await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });
 
 await build({
-  entryPoints: { background: join(root, "src", "background.ts") },
+  entryPoints: {
+    background: join(root, "src", "background.ts"),
+    content: join(root, "src", "content.ts"),
+    popup: join(root, "src", "popup.ts"),
+  },
   outdir: outDir,
   bundle: true,
   format: "iife",
@@ -24,6 +28,10 @@ await build({
   sourcemap: false,
   logLevel: "warning",
 });
+
+await cp(join(root, "popup.html"), join(outDir, "popup.html"));
+await cp(join(root, "popup.css"), join(outDir, "popup.css"));
+await cp(join(root, "icons"), join(outDir, "icons"), { recursive: true });
 
 await writeFile(join(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 console.info(`Extensão (${browserName}) empacotada em ${outDir}`);

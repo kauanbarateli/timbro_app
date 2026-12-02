@@ -1,6 +1,6 @@
 # 12 · Extensão Firefox: vincular esta aba
 
-**Status:** a fazer
+**Status:** em andamento
 
 Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -8,10 +8,11 @@ Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [b
 
 **Bloqueado por.** 03. **Trilha 3 · AFK + aprovação · 1,5 dia.** **Toca:** Extensão (background, popup, manifesto), Protocolo (TypeScript).
 
-- [ ] Máquina de estados do vínculo testada com uma porta nativa falsa.
-- [ ] Testes de contrato com as fixtures compartilhadas.
-- [ ] `web-ext lint` sem erros.
-- [ ] Funciona contra o host da Prova B e, depois do 11, contra o app.
+- [x] Máquina de estados do vínculo testada com uma porta nativa falsa.
+- [x] Testes de contrato com as fixtures compartilhadas.
+- [x] `web-ext lint` sem erros.
+- [x] Funciona contra o host da Prova B.
+- [ ] Funciona contra o app, depois do 11.
 - [ ] Captura de tela do popup aprovada por você.
 
-**Evidência.** Testes verdes e gravação de tela curta do vínculo e da recarga.
+**Evidência.** Testes verdes e gravação de tela curta do vínculo e da recarga. Em [`docs/evidencias/12/`](../evidencias/12/): resultado do e2e contra o host da Prova B, imagens do popup em cada estado (sem gravação de tela, que o agente não tem) e o roteiro da manhã.

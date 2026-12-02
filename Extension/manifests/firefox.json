@@ -30,6 +30,38 @@
     "https://meet.google.com/*"
   ],
   "action": {
-    "default_title": "Timbro"
-  }
+    "default_title": "Timbro",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/timbro-icone-claro.svg",
+      "32": "icons/timbro-icone-claro.svg"
+    },
+    "theme_icons": [
+      {
+        "light": "icons/timbro-icone-escuro.svg",
+        "dark": "icons/timbro-icone-claro.svg",
+        "size": 16
+      },
+      {
+        "light": "icons/timbro-icone-escuro.svg",
+        "dark": "icons/timbro-icone-claro.svg",
+        "size": 32
+      }
+    ]
+  },
+  "icons": {
+    "48": "icons/timbro-icone-claro.svg",
+    "96": "icons/timbro-icone-claro.svg"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meet.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
 }
