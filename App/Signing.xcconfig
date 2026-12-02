@@ -1,0 +1,10 @@
+// Assinatura do Timbro. O macOS associa as permissões de microfone e de áudio à assinatura do
+// app. Com assinatura ad-hoc, cada build pede as permissões de novo.
+//
+// Sem App/Signing.local.xcconfig, o build assina ad-hoc ("Sign to Run Locally").
+// Com ele (gerado por `make signing`, fora do git), o build usa a identidade Apple Development.
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+
+#include? "Signing.local.xcconfig"

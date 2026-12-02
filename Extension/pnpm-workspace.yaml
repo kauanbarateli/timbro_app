@@ -1,0 +1,3 @@
+# O esbuild baixa o binário nativo no postinstall. Sem esta permissão, o pnpm aborta a instalação.
+allowBuilds:
+  esbuild: true

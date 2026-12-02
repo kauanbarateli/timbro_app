@@ -22,3 +22,6 @@ web-ext-artifacts/
 *.caf
 *.wav
 sinais.jsonl
+
+# Gerado pelo XcodeGen
+App/Generated/

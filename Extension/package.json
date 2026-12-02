@@ -1,0 +1,22 @@
+{
+  "name": "timbro-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Extensão do Timbro: lê sinais do Google Meet e os envia ao app por Native Messaging.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "tsc --noEmit && pnpm run build && web-ext lint --source-dir dist",
+    "dev": "pnpm run build && web-ext run --source-dir dist --firefox \"${TIMBRO_FIREFOX:-/Applications/Firefox.app}\" --no-config-discovery"
+  },
+  "devDependencies": {
+    "@types/firefox-webext-browser": "^143.0.1",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "web-ext": "^10.8.0"
+  }
+}

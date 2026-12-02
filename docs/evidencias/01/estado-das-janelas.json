@@ -1,0 +1,55 @@
+{
+  "activationPolicy" : "regular",
+  "appIsActive" : true,
+  "controls" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{0, 0}, {389, 254}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isOpen" : false,
+    "isVisible" : false,
+    "level" : 3,
+    "nonactivatingPanel" : true
+  },
+  "icon" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{1336, 838}, {74, 74}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true
+  },
+  "mainMenuTitles" : [
+    "Timbro"
+  ],
+  "statusItem" : {
+    "buttonFrame" : "{{973, 928.5}, {22, 22}}",
+    "hasImage" : true,
+    "isVisible" : true,
+    "menuItems" : [
+      "Abrir controles",
+      "Iniciar gravação",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  }
+}

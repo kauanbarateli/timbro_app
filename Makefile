@@ -1,0 +1,84 @@
+# Timbro · comandos do dia a dia. Rode `make help`.
+#
+# O xcode-select desta máquina aponta para as Command Line Tools. O Makefile usa o Xcode inteiro,
+# sem sudo, por DEVELOPER_DIR. Para outro Xcode:
+#   make run DEVELOPER_DIR=/caminho/Xcode.app/Contents/Developer
+export DEVELOPER_DIR ?= /Applications/Xcode.app/Contents/Developer
+
+SHELL := /bin/bash -o pipefail
+
+KIT       := Packages/TimbroKit
+EXT       := Extension
+PROJECT   := App/Timbro.xcodeproj
+DERIVED   := build/DerivedData
+APP       := $(DERIVED)/Build/Products/Debug/Timbro.app
+SIGNING   := App/Signing.local.xcconfig
+SWIFT_SRC := $(KIT) App/Sources
+
+.DEFAULT_GOAL := help
+.PHONY: help test test-swift test-ext lint lint-swift lint-ext project build run ext-run signing clean
+
+help: ## Lista os comandos
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
+
+# --- Testes e lint ---------------------------------------------------------------------------
+
+test: test-swift test-ext ## Testes do pacote Swift e da extensão
+
+test-swift: ## Testes do pacote TimbroKit
+	swift test --package-path $(KIT)
+
+test-ext: $(EXT)/node_modules ## Testes da extensão (vitest)
+	pnpm --dir $(EXT) test
+
+lint: lint-swift lint-ext ## swift-format, tsc e web-ext lint
+
+lint-swift:
+	swift format lint --strict --recursive $(SWIFT_SRC)
+
+lint-ext: $(EXT)/node_modules
+	pnpm --dir $(EXT) run lint
+
+# --- App -------------------------------------------------------------------------------------
+
+project: ## Gera App/Timbro.xcodeproj a partir de App/project.yml
+	@command -v xcodegen >/dev/null || { echo "Falta o XcodeGen: brew install xcodegen" >&2; exit 1; }
+	cd App && xcodegen generate --spec project.yml
+
+build: project ## Compila o app em build/DerivedData
+	@if [ ! -f $(SIGNING) ]; then \
+	  echo "AVISO: $(SIGNING) não existe. O app vai ser assinado ad-hoc e o macOS vai pedir as"; \
+	  echo "       permissões de microfone e áudio a cada build. Rode: make signing"; \
+	fi
+	@mkdir -p build
+	@echo "Compilando o Timbro…"
+	@xcodebuild -project $(PROJECT) -scheme Timbro -configuration Debug \
+	  -destination 'platform=macOS,arch=arm64' -derivedDataPath $(DERIVED) build \
+	  > build/xcodebuild.log 2>&1 \
+	  || { grep -E 'error:' build/xcodebuild.log | sort -u; \
+	       echo "FALHOU. Log completo em build/xcodebuild.log" >&2; exit 1; }
+	@grep -E 'warning:' build/xcodebuild.log | grep -v appintentsmetadataprocessor | sort -u || true
+	@echo "Compilado: $(APP)"
+
+run: build ## Compila e abre o Timbro (reinicia se já estiver aberto)
+	@pkill -x Timbro || true
+	open $(APP)
+
+signing: ## Gera App/Signing.local.xcconfig com o seu Personal Team (fora do git)
+	App/Scripts/gen-signing.sh
+
+# --- Extensão --------------------------------------------------------------------------------
+
+ext-run: $(EXT)/node_modules ## Abre o Firefox com a extensão carregada (web-ext run)
+	TIMBRO_FIREFOX="$${TIMBRO_FIREFOX:-/Applications/Firefox.app}" pnpm --dir $(EXT) run dev
+
+$(EXT)/node_modules: $(EXT)/pnpm-lock.yaml
+	pnpm --dir $(EXT) install --frozen-lockfile
+	@touch $@
+
+clean: ## Apaga o build, o dist da extensão e o projeto gerado
+	rm -rf build
+	rm -rf Extension/dist
+	rm -rf App/Timbro.xcodeproj
+	rm -rf App/Generated
+	rm -rf Packages/TimbroKit/.build

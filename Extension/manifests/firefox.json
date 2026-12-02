@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Timbro",
+  "version": "0.1.0",
+  "description": "Ajuda o Timbro a sugerir os nomes de quem fala no Google Meet. Os dados ficam no seu Mac.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "timbro@kauanbarateli",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    }
+  },
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "permissions": [
+    "nativeMessaging",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://meet.google.com/*"
+  ],
+  "action": {
+    "default_title": "Timbro"
+  }
+}

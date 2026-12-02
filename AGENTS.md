@@ -4,26 +4,42 @@ App pessoal para macOS com extensão de navegador. Antes de qualquer ticket, lei
 
 ## Layout do repositório
 
-O ticket 01 cria esta estrutura. Até lá, só existem os documentos.
-
 ```text
-App/                 Alvo macOS (SwiftUI + AppKit) e project.yml do XcodeGen
-Packages/TimbroKit/  Núcleo testável: Session, Capture, Timeline, Processing, Attribution, Review, Export, Bridge
-Extension/           WebExtension em TypeScript, Firefox primeiro
-Protocol/            Contrato da ponte: esquema JSON v1 e fixtures compartilhadas
-spikes/              Provas descartáveis (capture, engines, meet-signals)
-docs/                Especificação, provas, backlog, resultados e tickets
+App/                 Alvo macOS (SwiftUI + AppKit): project.yml do XcodeGen, Signing.xcconfig, Sources/Timbro
+Packages/TimbroKit/  Núcleo testável: Interface (posição do ícone e do painel); depois Session, Capture, Timeline, Processing, Attribution, Review, Export, Bridge
+Extension/           WebExtension em TypeScript (Firefox primeiro): manifests/, src/, test/, scripts/build.mjs
+Protocol/            Contrato da ponte: esquema JSON v1 e fixtures compartilhadas (nasce no ticket 03)
+spikes/              Provas descartáveis: capture, engines, meet-signals (nascem nos tickets 02, 03 e 04)
+docs/                Especificação, provas, backlog, resultados, tickets e evidências (docs/evidencias/NN)
 ```
 
 ## Comandos
 
-O `xcode-select` desta máquina aponta para as Command Line Tools. Exporte antes de compilar:
+Tudo roda pela raiz com `make`. O `xcode-select` desta máquina aponta para as Command Line Tools, então o Makefile exporta `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` sozinho (para outro Xcode: `make run DEVELOPER_DIR=...`). Nunca rode `sudo`. Precisa de XcodeGen (`brew install xcodegen`), Node e pnpm.
 
-```bash
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-```
+| Comando | O que faz |
+|---|---|
+| `make test` | `swift test` do `TimbroKit` e `vitest` da extensão. Rode inteiro antes de integrar. |
+| `make lint` | `swift format lint --strict`, `tsc --noEmit` e `web-ext lint`. Para formatar: `swift format format --in-place --recursive Packages App/Sources`. |
+| `make run` | Gera o projeto, compila e abre o Timbro, reiniciando se já estiver aberto. A saída do `xcodebuild` vai para `build/xcodebuild.log`. |
+| `make ext-run` | `web-ext run` no `/Applications/Firefox.app`, com a extensão como complemento temporário e perfil novo a cada vez. |
+| `make signing` | Gera `App/Signing.local.xcconfig` a partir do Personal Team do Xcode. |
+| `make project` / `make build` / `make clean` | Só gerar o `.xcodeproj`, só compilar, ou apagar o gerado. |
 
-Não rode `sudo`. Os alvos do Makefile (`make test`, `make run`, `make ext-run`, `make install-host`, `make install`) nascem no ticket 01. Atualize esta seção quando eles mudarem.
+Os alvos `install-host` e `install` nascem no ticket 15, com a instalação persistente. Atualize esta seção quando os comandos mudarem.
+
+### Assinatura
+
+O macOS associa as permissões de microfone e de áudio à assinatura do app. `App/Signing.xcconfig` (versionado) assina ad-hoc e inclui `App/Signing.local.xcconfig` quando ele existe. Esse arquivo fica fora do git e guarda o team da sua conta. Num worktree novo ele não existe: rode `make signing` uma vez, ou o `make build` avisa que está assinando ad-hoc e que as permissões serão pedidas a cada build. Confira com `codesign -dvv build/DerivedData/Build/Products/Debug/Timbro.app`. Não cole o team ID nem o e-mail do certificado em arquivos versionados, commits ou relatórios.
+
+### Verificar a interface sem permissões do macOS
+
+Agentes não têm gravação de tela nem acessibilidade, e não aceitam diálogos de permissão pelo Kauan. No build Debug o Timbro oferece ganchos para verificar sem elas (veja `docs/evidencias/01/`):
+
+- `Timbro --render-controls arquivo.png [escala]` desenha o painel fora da tela e encerra. Serve para comparar com a prancha medindo pixels.
+- `docs/evidencias/01/timbro-debug.swift click-icon | drag-icon dx dy | dump-state arquivo.json` simula clique e arraste no ícone pelo mesmo caminho do mouse e despeja o estado das janelas.
+- `docs/evidencias/01/verificar-foco.sh` confirma o ícone sobre apps em tela cheia e o foco do app da frente.
+- Ao encerrar processos de teste, mate só os que você iniciou (pelo PID ou pelo perfil temporário). Outras sessões podem ter um Firefox aberto.
 
 ## Como trabalhar
 

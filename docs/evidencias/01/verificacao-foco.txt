@@ -1,0 +1,29 @@
+Versões: macOS 27.2.1, Mozilla Firefox 161.0
+
+== A. App de teste em tela cheia nativa
+-- Antes do clique no ícone
+App da frente: tela-cheia-de-teste (?), pid 91019
+  Timbro: nível 3, posição 1336,44, tamanho 74x74
+  tela-cheia-de-teste: nível 0, posição 0,33, tamanho 1470x923
+  tela-cheia-de-teste: nível 0, posição 0,33, tamanho 1470x32
+-- Depois do clique no ícone (painel Gravar reunião aberto)
+App da frente: tela-cheia-de-teste (?), pid 91019
+  Timbro: nível 3, posição 1336,44, tamanho 74x74
+  Timbro: nível 3, posição 1043,81, tamanho 389x254
+  tela-cheia-de-teste: nível 0, posição 0,33, tamanho 1470x923
+  tela-cheia-de-teste: nível 0, posição 0,33, tamanho 1470x32
+docs/evidencias/01/verificar-foco.sh: line 56: 91019 Terminated: 15          "$work/tela-cheia-de-teste" 30 > /dev/null 2>&1
+
+== B. Firefox em tela cheia (modo quiosque, perfil temporário)
+-- Antes do clique no ícone
+App da frente: Firefox (org.mozilla.firefox), pid 1127
+  Timbro: nível 3, posição 1336,44, tamanho 74x74
+  Firefox: nível 0, posição 0,33, tamanho 1470x68
+  Firefox: nível 0, posição 0,33, tamanho 1470x923
+-- Depois do clique no ícone (painel Gravar reunião aberto)
+App da frente: Firefox (org.mozilla.firefox), pid 1127
+  Timbro: nível 3, posição 1336,44, tamanho 74x74
+  Timbro: nível 3, posição 1043,81, tamanho 389x254
+  Firefox: nível 0, posição 0,33, tamanho 1470x68
+  Firefox: nível 0, posição 0,33, tamanho 1470x923
+docs/evidencias/01/verificar-foco.sh: line 22:  1127 Terminated: 15          /Applications/Firefox.app/Contents/MacOS/firefox --kiosk -no-remote -profile "$profile" about:blank > /dev/null 2>&1

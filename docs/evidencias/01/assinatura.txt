@@ -1,0 +1,19 @@
+$ codesign -dvv build/DerivedData/Build/Products/Debug/Timbro.app   (e-mail e team ID omitidos)
+Executable=<repo>/build/DerivedData/Build/Products/Debug/Timbro.app/Contents/MacOS/Timbro
+Identifier=com.kauanbarateli.timbro
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=2140 flags=0x0(none) hashes=56+7 location=embedded
+Signature size=4804
+Authority=Apple Development: <omitido>
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+Info.plist entries=25
+TeamIdentifier=<omitido>
+Sealed Resources version=2 rules=13 files=1
+Internal requirements count=1 size=200
+Total signatures=1
+Chosen signature=1
+
+$ codesign --verify --strict build/.../Timbro.app
+<repo>/build/DerivedData/Build/Products/Debug/Timbro.app: valid on disk
+<repo>/build/DerivedData/Build/Products/Debug/Timbro.app: satisfies its Designated Requirement
