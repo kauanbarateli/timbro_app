@@ -19,6 +19,9 @@ public struct SessionConfiguration: Sendable {
   public var diskCheck: DiskCheck
   /// O repouso do Mac.
   public var powerEvents: any PowerEvents
+  /// De quanto em quanto tempo, durante a gravação, o manifesto é regravado com o tempo gravado e
+  /// as lacunas até ali. Se o app cair, é o que a recuperação (ticket 08) encontra.
+  public var manifestRefresh: Duration
   public var transcriber: any Transcriber
   /// Separa as vozes da faixa remota (ticket 09). `nil` deixa toda a faixa como **Participante 1**.
   public var diarizer: (any Diarizer)?
@@ -50,6 +53,7 @@ public struct SessionConfiguration: Sendable {
     stallCheck: StallCheck = StallCheck(),
     diskCheck: DiskCheck? = nil,
     powerEvents: any PowerEvents = SystemPowerEvents(),
+    manifestRefresh: Duration = .seconds(15),
     transcriber: any Transcriber,
     diarizer: (any Diarizer)? = nil,
     otherPersonName: @escaping @Sendable () -> String? = { nil },
@@ -71,6 +75,7 @@ public struct SessionConfiguration: Sendable {
     self.stallCheck = stallCheck
     self.diskCheck = diskCheck ?? .volume(of: storageRoot)
     self.powerEvents = powerEvents
+    self.manifestRefresh = manifestRefresh
     self.transcriber = transcriber
     self.diarizer = diarizer
     self.otherPersonName = otherPersonName

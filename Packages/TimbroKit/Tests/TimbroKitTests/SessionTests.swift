@@ -86,7 +86,10 @@ struct SessionTests {
     let folder = bench.sessionsFolder.appending(path: fixedID.uuidString.lowercased())
     let names = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
     #expect(
-      names == ["documento.json", "manifesto.json", "microfone.caf", "transcricao-bruta.json"])
+      names == [
+        "documento.json", "exportacoes.json", "manifesto.json", "microfone.caf",
+        "transcricao-bruta.json",
+      ])
     #expect(bench.transcriber.receivedTracks == [folder.appending(path: "microfone.caf")])
     #expect(bench.transcriber.receivedLanguages == ["pt-BR"])
   }
@@ -275,7 +278,7 @@ struct SessionTests {
         == (try golden("microfone-simples")))
   }
 
-  @Test("pasta de destino impossível: failed recuperável, sem reprocessar a faixa")
+  @Test("pasta de destino impossível: exportPending, sem reprocessar a faixa")
   func exportFailureThenRetry() async throws {
     let bench = try Bench()
     defer { bench.cleanUp() }
@@ -286,11 +289,10 @@ struct SessionTests {
     bench.clock.advance(65)
     await session.stop()
 
-    guard case .failed(.export, let recoverable) = session.state else {
-      Issue.record("esperava failed(export), veio \(session.state)")
+    guard case .exportPending(.folderUnavailable) = session.state else {
+      Issue.record("esperava exportPending, veio \(session.state)")
       return
     }
-    #expect(recoverable)
 
     try FileManager.default.removeItem(at: bench.destination)
     await session.retry()

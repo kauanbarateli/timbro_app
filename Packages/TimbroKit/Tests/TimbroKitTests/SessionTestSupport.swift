@@ -338,13 +338,20 @@ final class Bench {
   var levelCheck = LevelCheck()
   /// A vigília de quedas confere de hora em hora, ou seja, nunca: os testes de queda a ligam.
   var stallCheck = StallCheck(pollInterval: .seconds(3_600))
+  /// O manifesto é regravado durante a gravação de hora em hora, ou seja, nunca: os testes de
+  /// recuperação o encurtam.
+  var manifestRefresh = Duration.seconds(3_600)
+  /// Troca a pasta de destino (um volume removido, um arquivo no lugar da pasta).
+  var destinationOverride: URL?
   let power = FakePowerEvents()
   let disk = FakeDisk()
   var captureMethod = CaptureMethod.tapApp
   var idGenerator: @Sendable () -> UUID = { fixedID }
 
   var sessionsFolder: URL { root.appending(path: "Sessoes", directoryHint: .isDirectory) }
-  var destination: URL { root.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory) }
+  var destination: URL {
+    destinationOverride ?? root.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory)
+  }
   var sessionFolder: URL { sessionsFolder.appending(path: fixedID.uuidString.lowercased()) }
 
   init(
@@ -361,6 +368,29 @@ final class Bench {
 
   func cleanUp() { try? FileManager.default.removeItem(at: root) }
 
+  /// O app aberto de novo depois de cair: uma bancada nova, com as pastas das sessões copiadas
+  /// como estão no disco agora. A sessão antiga segue de pé, mas ninguém mais olha para ela.
+  static func reopening(_ old: Bench, transcriber: ScriptedTranscriber? = nil) throws -> Bench {
+    let fresh = try Bench(transcriber: transcriber ?? old.transcriber)
+    if FileManager.default.fileExists(atPath: old.sessionsFolder.path) {
+      try FileManager.default.copyItem(at: old.sessionsFolder, to: fresh.sessionsFolder)
+    }
+    return fresh
+  }
+
+  /// Espera a faixa do microfone ter `seconds` de áudio no disco: o gravador escreve numa fila de
+  /// fundo, e a "queda" copia a pasta como ela está.
+  func waitForMicrophone(seconds: Double) async {
+    let url = sessionFolder.appending(path: "microfone.caf")
+    await waitUntil { TrackFileProbe.duration(of: url) >= seconds - 0.001 }
+  }
+
+  func sessionManifestBytes(of id: UUID = fixedID) throws -> Data {
+    try Data(
+      contentsOf: sessionsFolder.appending(path: id.uuidString.lowercased())
+        .appending(path: "manifesto.json"))
+  }
+
   func makeSession() -> Session {
     let source = source
     let remote = remote
@@ -371,7 +401,7 @@ final class Bench {
         makeMeetingAudio: { _, _ in remote },
         captureMethod: captureMethod,
         levelCheck: levelCheck, stallCheck: stallCheck, diskCheck: disk.check,
-        powerEvents: power,
+        powerEvents: power, manifestRefresh: manifestRefresh,
         transcriber: transcriber,
         diarizer: diarizer,
         otherPersonName: { [otherPersonName] in otherPersonName },

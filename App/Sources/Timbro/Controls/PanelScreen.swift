@@ -29,11 +29,20 @@ enum PanelScreen: Equatable {
   case permission(missing: Set<Permission>)
   /// No layout da permissão, com ícone de atenção (prancha 10, especificação 13).
   case failure(title: String, message: String, canRetry: Bool)
+  /// Ao abrir o app havia uma gravação que parou no meio (ticket 08): **Processar o que foi
+  /// gravado** ou **Descartar**. `message` diz quando foi e quanto áudio sobrou.
+  case interrupted(message: String)
+  /// A pasta de destino não serve (ticket 08): **Escolher outro local**. A transcrição está
+  /// guardada. `message` diz qual pasta falhou.
+  case exportPending(message: String)
+  /// Um aviso solto, no layout da permissão: as sessões antigas que a retenção apagou.
+  case notice(title: String, message: String)
 
   /// Qual tela é, sem os valores que mudam dentro dela. O painel só faz fundido entre telas
   /// diferentes, e não a cada ponto do progresso.
   enum Kind: Hashable {
     case controls, recording, paused, preparing, saved, permission, failure
+    case interrupted, exportPending, notice
   }
 
   var kind: Kind {
@@ -45,6 +54,9 @@ enum PanelScreen: Equatable {
     case .saved: .saved
     case .permission: .permission
     case .failure: .failure
+    case .interrupted: .interrupted
+    case .exportPending: .exportPending
+    case .notice: .notice
     }
   }
 
@@ -59,7 +71,8 @@ enum PanelScreen: Equatable {
     case .saved(_, _, let note):
       CGSize(width: Metrics.Status.width, height: Self.savedHeight(note: note))
     case .permission: CGSize(width: Metrics.Panel.width, height: 198)
-    case .failure: CGSize(width: Metrics.Panel.width, height: 190)
+    case .failure, .notice: CGSize(width: Metrics.Panel.width, height: 190)
+    case .interrupted, .exportPending: CGSize(width: Metrics.Panel.width, height: 198)
     }
   }
 
@@ -86,11 +99,27 @@ enum PanelScreen: Equatable {
   }
 
   /// `pauseReason` é o motivo da pausa, que o estado `paused` não carrega. `voiceNote` é o
-  /// `voiceSeparationNote` da sessão: aparece só no painel de arquivo salvo.
-  init(state: SessionState, pauseReason: PauseReason? = nil, voiceNote: String? = nil) {
+  /// `voiceSeparationNote` da sessão: aparece só no painel de arquivo salvo. `recovery` é o
+  /// resumo da gravação interrompida (`Session.recovery`), e `retentionNotice` o aviso das
+  /// sessões antigas apagadas: este ocupa o painel enquanto a sessão está em `ready`.
+  init(
+    state: SessionState, pauseReason: PauseReason? = nil, voiceNote: String? = nil,
+    recovery: RecoverySummary? = nil, retentionNotice: String? = nil,
+    timeZone: TimeZone = .current
+  ) {
     switch state {
     case .ready:
-      self = .controls
+      if let retentionNotice {
+        self = .notice(title: "Gravações antigas apagadas", message: retentionNotice)
+      } else {
+        self = .controls
+      }
+    case .interrupted:
+      self = .interrupted(
+        message: recovery?.message(timeZone: timeZone)
+          ?? "O Timbro fechou durante uma gravação. Há áudio para processar.")
+    case .exportPending(let reason):
+      self = .exportPending(message: Self.exportPendingMessage(reason))
     case .needsPermission(let missing):
       self = .permission(missing: missing)
     case .recording(let startedAt):
@@ -113,12 +142,24 @@ enum PanelScreen: Equatable {
     }
   }
 
+  /// "Não encontrei Documentos / Reuniões. A transcrição está guardada..." O texto diz qual pasta
+  /// falhou e que não é preciso processar de novo.
+  static func exportPendingMessage(_ reason: ExportFailure) -> String {
+    let folder = FolderLabel.make(for: reason.folder)
+    let lead =
+      switch reason {
+      case .folderUnavailable: "Não encontrei \(folder)."
+      case .writeFailed: "Não consegui gravar em \(folder)."
+      }
+    return "\(lead) A transcrição está guardada, e o Timbro tenta de novo ao abrir."
+  }
+
   /// Telas de resultado que aparecem sozinhas, mesmo com o painel fechado: a pessoa precisa saber
   /// que a gravação terminou, falhou ou não tem permissão. A pausa do repouso também: sem ela, a
   /// reunião seguiria sem gravar, e a pessoa não saberia.
   var opensItself: Bool {
     switch self {
-    case .saved, .permission, .failure: true
+    case .saved, .permission, .failure, .interrupted, .exportPending, .notice: true
     case .paused(_, let reason): reason == .systemSleep
     default: false
     }

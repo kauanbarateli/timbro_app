@@ -49,8 +49,40 @@ public enum StopReason: String, Equatable, Sendable, Codable {
   case diskFull
 }
 
-/// Os estados do ciclo da sessão (especificação, seção 5) que os tickets 05 a 07 cobrem. Revisão,
-/// exportação pendente e sessão interrompida entram nos tickets 08 e 10.
+/// Por que o arquivo não pôde ser gravado na pasta de destino. O painel oferece **Escolher outro
+/// local**, que exporta o documento já processado sem reprocessar.
+public enum ExportFailure: Equatable, Sendable {
+  /// A pasta sumiu (apagada, volume removido) ou o caminho não é uma pasta.
+  case folderUnavailable(path: String)
+  /// A pasta existe, mas o arquivo não pôde ser gravado nela (sem permissão, disco).
+  case writeFailed(path: String)
+
+  init(_ error: ExportError) {
+    switch error {
+    case .folderUnavailable(let path): self = .folderUnavailable(path: path)
+    case .writeFailed(let path, _): self = .writeFailed(path: path)
+    }
+  }
+
+  /// A pasta de destino que falhou.
+  public var folder: URL {
+    switch self {
+    case .folderUnavailable(let path), .writeFailed(let path):
+      URL(fileURLWithPath: path, isDirectory: true)
+    }
+  }
+
+  /// Texto curto para o painel.
+  public var message: String {
+    switch self {
+    case .folderUnavailable: "A pasta de destino não está disponível."
+    case .writeFailed: "Não foi possível gravar na pasta de destino."
+    }
+  }
+}
+
+/// Os estados do ciclo da sessão (especificação, seção 5). A revisão (`reviewing`) entra no
+/// ticket 10.
 public enum SessionState: Equatable, Sendable {
   case ready
   case needsPermission(missing: Set<Permission>)
@@ -62,7 +94,12 @@ public enum SessionState: Equatable, Sendable {
   case paused(elapsed: TimeInterval)
   case processing(step: ProcessingStep, progress: Double)
   case saved(file: URL, version: Int, needsReview: Bool)
+  /// O texto está pronto e guardado, mas a pasta de destino não serve. **Escolher outro local**.
+  case exportPending(reason: ExportFailure)
   case failed(reason: SessionFailure, recoverable: Bool)
+  /// Ao abrir o app havia uma gravação que parou no meio: **Processar o que foi gravado** ou
+  /// **Descartar**. `Session.recovery` diz do que se trata.
+  case interrupted(sessionID: UUID)
 
   /// Nome estável do estado, o mesmo que o manifesto grava.
   public var kind: String {
@@ -73,7 +110,9 @@ public enum SessionState: Equatable, Sendable {
     case .paused: "paused"
     case .processing: "processing"
     case .saved: "saved"
+    case .exportPending: "exportPending"
     case .failed: "failed"
+    case .interrupted: "interrupted"
     }
   }
 }

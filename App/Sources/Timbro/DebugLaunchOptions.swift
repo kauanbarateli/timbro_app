@@ -21,6 +21,11 @@
   ///   `pause` e `resume` pausam e retomam a sessão (e o `collect` da ponte);
   ///   `mic-drop`, `mic-sound`, `sleep`, `disk-full` e `disk-ok` mudam o cenário falso da pausa,
   ///   da queda do microfone, do repouso do Mac e do disco (ticket 07);
+  ///   `recover` e `discard` agem como os botões do painel **Gravação interrompida**,
+  ///   `export-to:<pasta>` como **Escolher outro local**, `acknowledge-notice` como **Entendi**, e
+  ///   `destination-gone` e `destination-back` tiram e devolvem a pasta de destino (ticket 08);
+  ///   `TIMBRO_FAKE_FOLDER=/pasta` (variável de ambiente) fixa a pasta do modo falso entre
+  ///   execuções, e `TIMBRO_FAKE_KEEP_AUDIO=1` liga **Manter áudio**;
   ///   `...debug.dump-state` (userInfo `path`) grava o estado das janelas num JSON.
   struct DebugHooks {
     var openControls: Action
@@ -32,6 +37,12 @@
 
   enum DebugLaunchOptions {
     private static let prefix = "com.kauanbarateli.timbro.debug."
+
+    /// Verdadeiro nas execuções que só desenham telas e encerram: elas não retomam sessões do disco.
+    static var isRenderOnly: Bool {
+      let args = CommandLine.arguments
+      return args.contains("--render-states") || args.contains("--render-controls")
+    }
 
     static func apply(hooks: DebugHooks, controlsActions: ControlsActions) {
       let center = DistributedNotificationCenter.default()
@@ -107,38 +118,40 @@
       let micSwitched = MeetingAudioChoice(
         selected: firefox, activeApp: firefox,
         warning: .microphoneSwitched(deviceName: "MacBook Pro Microphone"))
-      let screens: [(String, PanelScreen, MeetingAudioChoice)] = [
-        ("01-controles", .controls, none),
-        ("02-controles-com-origem", .controls, chosen),
-        ("03-gravando-so-microfone", recordingNow, none),
-        ("04-gravando-duas-fontes", recordingNow, bothActive),
-        ("05-gravando-reuniao-muda", recordingNow, silent),
-        ("05b-gravando-microfone-sem-sinal", recordingNow, micStalled),
-        ("05c-gravando-reuniao-sem-sinal", recordingNow, meetingStalled),
-        ("05d-gravando-microfone-trocado", recordingNow, micSwitched),
-        ("05e-pausado-so-microfone", .paused(elapsed: 12 * 60 + 48, reason: .user), none),
-        ("05f-pausado-duas-fontes", .paused(elapsed: 12 * 60 + 48, reason: .user), bothActive),
-        ("05g-pausado-repouso", .paused(elapsed: 12 * 60 + 48, reason: .systemSleep), bothActive),
-        ("06-preparando", .preparing(step: .transcribing, progress: 0.72), none),
-        (
-          "07-salvo",
-          .saved(fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões"),
-          none
-        ),
-        ("08-permissao-microfone", .permission(missing: [.microphone]), none),
-        ("09-permissao-audio-do-sistema", .permission(missing: [.systemAudio]), none),
-        (
-          "10-permissao-microfone-e-audio", .permission(missing: [.microphone, .systemAudio]), none
-        ),
-        ("11-permissao-gravacao-de-tela", .permission(missing: [.screenRecording]), none),
-        (
-          "12-falha",
-          .failure(
-            title: "Não foi possível gravar",
-            message: "Não foi possível capturar o áudio do Firefox. Criar o tap de áudio falhou.",
-            canRetry: false), none
-        ),
-      ]
+      let screens: [(String, PanelScreen, MeetingAudioChoice)] =
+        [
+          ("01-controles", .controls, none),
+          ("02-controles-com-origem", .controls, chosen),
+          ("03-gravando-so-microfone", recordingNow, none),
+          ("04-gravando-duas-fontes", recordingNow, bothActive),
+          ("05-gravando-reuniao-muda", recordingNow, silent),
+          ("05b-gravando-microfone-sem-sinal", recordingNow, micStalled),
+          ("05c-gravando-reuniao-sem-sinal", recordingNow, meetingStalled),
+          ("05d-gravando-microfone-trocado", recordingNow, micSwitched),
+          ("05e-pausado-so-microfone", .paused(elapsed: 12 * 60 + 48, reason: .user), none),
+          ("05f-pausado-duas-fontes", .paused(elapsed: 12 * 60 + 48, reason: .user), bothActive),
+          ("05g-pausado-repouso", .paused(elapsed: 12 * 60 + 48, reason: .systemSleep), bothActive),
+          ("06-preparando", .preparing(step: .transcribing, progress: 0.72), none),
+          (
+            "07-salvo",
+            .saved(fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões"),
+            none
+          ),
+          ("08-permissao-microfone", .permission(missing: [.microphone]), none),
+          ("09-permissao-audio-do-sistema", .permission(missing: [.systemAudio]), none),
+          (
+            "10-permissao-microfone-e-audio", .permission(missing: [.microphone, .systemAudio]),
+            none
+          ),
+          ("11-permissao-gravacao-de-tela", .permission(missing: [.screenRecording]), none),
+          (
+            "12-falha",
+            .failure(
+              title: "Não foi possível gravar",
+              message: "Não foi possível capturar o áudio do Firefox. Criar o tap de áudio falhou.",
+              canRetry: false), none
+          ),
+        ] + recoveryScreens(none: none)
       for (name, screen, meetingAudio) in screens {
         render(
           screen: screen, to: folder.appending(path: "\(name).png"), scale: scale,
@@ -158,6 +171,38 @@
       write(
         FloatingIconView(model: model).background(Color(hex: 0xD9D9D9)),
         to: folder.appending(path: "13-icone-gravando.png"), scale: scale)
+    }
+
+    /// As telas do ticket 08: gravação interrompida, pasta indisponível (por volume removido e por
+    /// falta de permissão) e o aviso das sessões apagadas. O texto vem das mesmas funções que o
+    /// app usa.
+    private static func recoveryScreens(none: MeetingAudioChoice) -> [(
+      String, PanelScreen, MeetingAudioChoice
+    )] {
+      let saoPaulo = TimeZone(identifier: "America/Sao_Paulo")!
+      let summary = RecoverySummary(
+        sessionID: UUID(), startedAt: Date(timeIntervalSince1970: 1_796_144_602),
+        recordedDuration: 12 * 60 + 40, sourceName: DebugFakes.sourceApp.name)
+      let folder = URL.documentsDirectory.appending(path: "Reuniões").path
+      return [
+        ("20-interrompida", .interrupted(message: summary.message(timeZone: saoPaulo)), none),
+        (
+          "21-pasta-indisponivel",
+          .exportPending(
+            message: PanelScreen.exportPendingMessage(.folderUnavailable(path: folder))), none
+        ),
+        (
+          "21b-pasta-sem-permissao",
+          .exportPending(message: PanelScreen.exportPendingMessage(.writeFailed(path: folder))),
+          none
+        ),
+        (
+          "22-aviso-retencao",
+          .notice(
+            title: "Gravações antigas apagadas", message: RetentionNotice.message(removed: 2)),
+          none
+        ),
+      ]
     }
 
     /// As telas da separação de vozes (ticket 09): o campo do nome da outra pessoa, a linha do

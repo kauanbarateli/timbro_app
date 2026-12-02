@@ -1,0 +1,99 @@
+{
+  "activationPolicy" : "regular",
+  "appIsActive" : false,
+  "bridge" : {
+    "panelLine" : "Sem extensão",
+    "presence" : "none",
+    "signals" : 0
+  },
+  "controls" : {
+    "canBecomeKey" : true,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "contentSize" : "{317, 242}",
+    "frame" : "{{1087, 83}, {389, 314}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isOpen" : false,
+    "isVisible" : false,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "screen" : "controls"
+  },
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.e7NSt3ejwM\/fake",
+  "icon" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{1380, 46}, {74, 74}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true
+  },
+  "mainMenuTitles" : [
+    "Timbro"
+  ],
+  "session" : {
+    "exportPending" : {
+
+    },
+    "levels" : {
+      "microphone" : 0,
+      "remote" : 0
+    },
+    "meetingAudio" : {
+      "active" : "",
+      "selected" : "Firefox",
+      "subtitle" : "Microfone ativo",
+      "warning" : ""
+    },
+    "missingPermissions" : [
+
+    ],
+    "pauseReason" : "",
+    "recovery" : {
+
+    },
+    "retentionNotice" : "",
+    "sessionFolders" : [
+
+    ],
+    "state" : "ready",
+    "step" : "",
+    "stopReason" : "",
+    "usingFakes" : true
+  },
+  "statusItem" : {
+    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "hasImage" : true,
+    "isVisible" : true,
+    "menuItems" : [
+      "Abrir controles",
+      "Iniciar gravação",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  },
+  "voices" : {
+    "controlsHeight" : 242,
+    "model" : "missing",
+    "note" : "",
+    "otherPersonName" : ""
+  }
+}

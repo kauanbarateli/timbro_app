@@ -1,8 +1,28 @@
 import Darwin
 import Foundation
 
+/// O que a exportação fez com o arquivo.
+public enum ExportOutcome: Equatable, Sendable {
+  /// Um arquivo novo.
+  case created
+  /// O arquivo da própria sessão foi substituído.
+  case replaced
+  /// O arquivo da sessão tinha sido editado por fora e ficou como estava: a revisão saiu num
+  /// arquivo ao lado, "<Título> (revisado).md".
+  case revisedCopy
+}
+
 public struct ExportResult: Equatable, Sendable {
   public let url: URL
+  /// A versão do documento que foi gravada.
+  public let version: Int
+  public let outcome: ExportOutcome
+
+  init(url: URL, version: Int = 1, outcome: ExportOutcome = .created) {
+    self.url = url
+    self.version = version
+    self.outcome = outcome
+  }
 }
 
 public enum ExportError: Error, Equatable, Sendable {
@@ -13,46 +33,197 @@ public enum ExportError: Error, Equatable, Sendable {
 
 /// Grava o Markdown da sessão na pasta de destino, sem nunca sobrescrever arquivo de outra sessão
 /// (especificação, seção 11).
+///
+/// Três maneiras de gravar:
+/// - `export(_:to:timeZone:)`: grava, ou substitui o arquivo da própria sessão. Sem memória.
+/// - `export(_:to:sessionFolder:timeZone:)`: o mesmo, mas lembra o hash do que escreveu em
+///   `exportacoes.json`, na pasta da sessão, e não substitui um arquivo que a pessoa editou.
+/// - `exportNextVersion(of:sessionFolder:fallbackFolder:timeZone:)`: grava a **próxima versão** do
+///   documento (a revisão). Usa o registro para decidir entre substituir o arquivo e salvar ao
+///   lado.
 public struct MarkdownExporter: Sendable {
   /// Quantos arquivos com o mesmo nome o exportador tenta antes de desistir.
   private static let maximumAttempts = 1000
 
   public init() {}
 
+  /// Grava `document` em `folder`. O arquivo da própria sessão é substituído, mesmo editado. Para a
+  /// exportação que respeita edições, passe a pasta da sessão.
   public func export(
     _ document: SessionDocument, to folder: URL, timeZone: TimeZone = .current
   ) throws -> ExportResult {
-    try prepare(folder)
+    try prepare(folder, mayCreate: true)
+    return try place(
+      document, in: folder, named: document.title, replacing: .ifUntouched(nil), timeZone: timeZone
+    ).result
+  }
+
+  /// Grava `document` em `folder` e lembra o hash em `exportacoes.json`, em `sessionFolder`. Um
+  /// arquivo da própria sessão só é substituído se ainda tem o hash da última exportação: se a
+  /// pessoa o editou, ele fica, e o documento vai para o próximo nome livre ("(2)").
+  public func export(
+    _ document: SessionDocument, to folder: URL, sessionFolder: URL,
+    timeZone: TimeZone = .current
+  ) throws -> ExportResult {
+    var ledger = ExportLedger.read(in: sessionFolder)
+    try prepare(folder, mayCreate: true)
+    let placed = try place(
+      document, in: folder, named: document.title, replacing: .ifUntouched(ledger),
+      timeZone: timeZone)
+    remember(placed, in: &ledger, folder: folder, sessionFolder: sessionFolder)
+    return placed.result
+  }
+
+  /// **Gravar a próxima versão deste documento.** É o que a revisão usa para salvar.
+  ///
+  /// - O arquivo da última exportação ainda tem o hash que o exportador gravou: é substituído.
+  /// - A pessoa o editou por fora: ele fica intacto, e a revisão sai em "<Título> (revisado).md",
+  ///   ou "(revisado) (2)" se esse nome já existe. As próximas versões seguem a cópia.
+  /// - O arquivo sumiu: a revisão volta com o nome original.
+  /// - A pasta sumiu (apagada, volume removido): `ExportError.folderUnavailable`, e a pasta não é
+  ///   recriada. A sessão vai a `exportPending`.
+  /// - A sessão nunca exportou: é a primeira exportação, em `fallbackFolder`.
+  ///
+  /// A versão gravada nunca anda para trás: é a maior entre `document.version` e a da última
+  /// exportação mais um.
+  public func exportNextVersion(
+    of document: SessionDocument, sessionFolder: URL, fallbackFolder: URL,
+    timeZone: TimeZone = .current
+  ) throws -> ExportResult {
+    var ledger = ExportLedger.read(in: sessionFolder)
+    guard let last = ledger.last else {
+      return try export(
+        document, to: fallbackFolder, sessionFolder: sessionFolder, timeZone: timeZone)
+    }
+    var next = document
+    next.version = max(document.version, last.version + 1)
+
+    let folder = URL(fileURLWithPath: last.folder, isDirectory: true)
+    try prepare(folder, mayCreate: false)
+
+    let placed: Placed
+    if let current = try? Data(contentsOf: last.url) {
+      if ExportLedger.hash(of: current) == last.sha256 {
+        // Intocado: a versão nova ocupa o lugar da anterior.
+        placed = try place(
+          next, in: folder, named: Self.baseName(of: last.file), replacing: .onlyFile(last.file),
+          timeZone: timeZone)
+      } else {
+        // Editado por fora: o que a pessoa escreveu fica, e a revisão vai ao lado.
+        placed = try place(
+          next, in: folder, named: "\(document.title) (revisado)", replacing: .never,
+          timeZone: timeZone, outcome: .revisedCopy)
+      }
+    } else {
+      // Sumiu: volta com o nome original.
+      placed = try place(
+        next, in: folder, named: document.title, replacing: .ifUntouched(ledger),
+        timeZone: timeZone)
+    }
+    remember(placed, in: &ledger, folder: folder, sessionFolder: sessionFolder)
+    return placed.result
+  }
+
+  // MARK: Colocar o arquivo
+
+  /// Quando um arquivo que já existe, da própria sessão, pode ser substituído.
+  private enum Replacement {
+    /// Se o registro conhece o arquivo e o hash mudou, a pessoa o editou, e ele fica.
+    case ifUntouched(ExportLedger?)
+    /// Só o arquivo com este nome, que o chamador já conferiu.
+    case onlyFile(String)
+    /// Nunca: usado na cópia (revisado), que não pode pisar em nada.
+    case never
+  }
+
+  private struct Placed {
+    var result: ExportResult
+    var sha256: String
+  }
+
+  private func place(
+    _ document: SessionDocument, in folder: URL, named base: String, replacing: Replacement,
+    timeZone: TimeZone, outcome createdAs: ExportOutcome = .created
+  ) throws -> Placed {
     let data = Data(MarkdownRenderer.render(document, timeZone: timeZone).utf8)
+    let hash = ExportLedger.hash(of: data)
 
     for number in 1...Self.maximumAttempts {
-      let name = number == 1 ? "\(document.title).md" : "\(document.title) (\(number)).md"
+      let name = number == 1 ? "\(base).md" : "\(base) (\(number)).md"
       let destination = folder.appending(path: name, directoryHint: .notDirectory)
 
       if FileManager.default.fileExists(atPath: destination.path) {
         // O arquivo da própria sessão é atualizado. Qualquer outro, mesmo sem front matter, fica.
-        guard Self.sessionID(inFileAt: destination) == document.sessionID else { continue }
+        guard Self.sessionID(inFileAt: destination) == document.sessionID,
+          mayReplace(destination, under: replacing, in: folder)
+        else { continue }
         try write(data, replacing: destination)
-        return ExportResult(url: destination)
+        return Placed(
+          result: ExportResult(url: destination, version: document.version, outcome: .replaced),
+          sha256: hash)
       }
-      if try writeExclusively(data, to: destination) { return ExportResult(url: destination) }
+      if try writeExclusively(data, to: destination) {
+        return Placed(
+          result: ExportResult(url: destination, version: document.version, outcome: createdAs),
+          sha256: hash)
+      }
       // Outro processo criou o arquivo entre a checagem e a gravação: tenta o próximo número.
     }
     throw ExportError.writeFailed(path: folder.path, reason: "nomes de arquivo esgotados")
   }
 
+  private func mayReplace(_ file: URL, under replacement: Replacement, in folder: URL) -> Bool {
+    switch replacement {
+    case .never:
+      return false
+    case .onlyFile(let name):
+      return file.lastPathComponent == name
+    case .ifUntouched(let ledger):
+      guard
+        let record = ledger?.exports.last(where: {
+          $0.folder == folder.path && $0.file == file.lastPathComponent
+        })
+      else { return true }
+      guard let current = try? Data(contentsOf: file) else { return false }
+      return ExportLedger.hash(of: current) == record.sha256
+    }
+  }
+
+  /// "Reunião (2).md" é a versão de "Reunião": o nome base de um arquivo com número é o título.
+  private static func baseName(of file: String) -> String {
+    String(file.dropLast(".md".count))
+  }
+
+  private func remember(
+    _ placed: Placed, in ledger: inout ExportLedger, folder: URL, sessionFolder: URL
+  ) {
+    ledger.exports.append(
+      ExportLedger.Record(
+        version: placed.result.version, folder: folder.path,
+        file: placed.result.url.lastPathComponent, sha256: placed.sha256))
+    do {
+      try ledger.write(in: sessionFolder)
+    } catch {
+      // O arquivo já está no destino. Sem o registro, a próxima versão trata o arquivo como se
+      // fosse da própria sessão, sem conferir edições.
+      Log.session.error("Exportações: \(error.localizedDescription, privacy: .private)")
+    }
+  }
+
   // MARK: Pasta
 
-  /// A pasta precisa existir. Se só ela falta, mas a pasta de cima existe, é criada, como na
-  /// primeira gravação em Documentos/Reuniões. Volume removido não é recriado.
-  private func prepare(_ folder: URL) throws {
+  /// A pasta precisa existir. Com `mayCreate`, se só ela falta, mas a pasta de cima existe, é
+  /// criada, como na primeira gravação em Documentos/Reuniões. Volume removido não é recriado, e
+  /// uma pasta que a sessão já usou e foi apagada também não (`mayCreate: false`).
+  private func prepare(_ folder: URL, mayCreate: Bool) throws {
     var isDirectory: ObjCBool = false
     if FileManager.default.fileExists(atPath: folder.path, isDirectory: &isDirectory) {
       guard isDirectory.boolValue else { throw ExportError.folderUnavailable(path: folder.path) }
       return
     }
     let parent = folder.deletingLastPathComponent()
-    guard FileManager.default.fileExists(atPath: parent.path, isDirectory: &isDirectory),
+    guard mayCreate,
+      FileManager.default.fileExists(atPath: parent.path, isDirectory: &isDirectory),
       isDirectory.boolValue
     else { throw ExportError.folderUnavailable(path: folder.path) }
     do {

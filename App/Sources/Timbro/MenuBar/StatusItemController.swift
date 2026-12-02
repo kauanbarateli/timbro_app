@@ -49,6 +49,9 @@ final class StatusItemController: NSObject {
     case .paused:
       menu.addItem(item("Continuar gravação", #selector(resumeRecording)))
       menu.addItem(item("Encerrar gravação", #selector(stopRecording)))
+    case .interrupted:
+      // Há uma gravação a resolver antes de começar outra: o painel a mostra.
+      menu.addItem(item("Resolver gravação interrompida…", #selector(toggleControls)))
     case .processing:
       let preparing = item("Preparando transcrição…", #selector(toggleControls))
       preparing.isEnabled = false

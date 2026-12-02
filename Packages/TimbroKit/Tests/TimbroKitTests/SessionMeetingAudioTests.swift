@@ -99,7 +99,7 @@ struct SessionMeetingAudioTests {
       .sorted()
     #expect(
       names == [
-        "documento.json", "manifesto.json", "microfone.caf", "remota.caf",
+        "documento.json", "exportacoes.json", "manifesto.json", "microfone.caf", "remota.caf",
         "transcricao-bruta.json",
       ])
     let raw = try JSONDecoder().decode(

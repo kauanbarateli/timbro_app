@@ -21,6 +21,14 @@ struct ControlsActions {
   var pauseRecording: Action = {}
   var resumeRecording: Action = {}
   var retry: Action = {}
+  /// **Processar o que foi gravado**, no painel da gravação interrompida (ticket 08).
+  var recoverInterrupted: Action = {}
+  /// **Descartar**, no mesmo painel.
+  var discardInterrupted: Action = {}
+  /// **Escolher outro local**, no painel de pasta indisponível.
+  var chooseOtherFolder: Action = {}
+  /// **Entendi**, no aviso de sessões antigas apagadas.
+  var acknowledgeNotice: Action = {}
   /// Fecha a tela de resultado e volta aos controles.
   var dismiss: Action = {}
   var revealDestination: Action = {}
@@ -63,6 +71,21 @@ struct PanelScreenView: View {
           content: .failure(title: title, message: message, canRetry: canRetry),
           height: screen.size.height,
           primary: canRetry ? actions.retry : actions.dismiss, close: actions.dismiss,
+          openSystemSettings: {})
+      case .interrupted(let message):
+        NoticeScreen(
+          content: .interrupted(message: message), height: screen.size.height,
+          primary: actions.recoverInterrupted, secondary: actions.discardInterrupted,
+          close: actions.dismiss, openSystemSettings: {})
+      case .exportPending(let message):
+        NoticeScreen(
+          content: .exportPending(message: message), height: screen.size.height,
+          primary: actions.chooseOtherFolder, secondary: actions.dismiss, close: actions.dismiss,
+          openSystemSettings: {})
+      case .notice(let title, let message):
+        NoticeScreen(
+          content: .notice(title: title, message: message), height: screen.size.height,
+          primary: actions.acknowledgeNotice, close: actions.acknowledgeNotice,
           openSystemSettings: {})
       }
     }

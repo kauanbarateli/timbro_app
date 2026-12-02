@@ -3,9 +3,14 @@ import Foundation
 /// `manifesto.json`: o que a pasta da sessão precisa dizer para ser retomada. É regravado a cada
 /// transição de estado.
 struct SessionManifest: Codable, Equatable {
+  /// O estado de uma sessão salva cuja pasta a pessoa pediu para guardar (**Manter áudio**). A
+  /// retenção de 7 dias não a toca.
+  static let keptState = "kept"
+
   var schema = 1
   var id: UUID
-  /// O `kind` do estado: recording, processing, saved ou failed.
+  /// O `kind` do estado: recording, paused, processing, saved, exportPending ou failed. `kept`
+  /// depois de fechar uma sessão salva com **Manter áudio**.
   var state: String
   var step: String?
   var startedAt: Date
