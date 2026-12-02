@@ -1,12 +1,14 @@
-# Prova A · Roteiro para rodar nas suas calls
+# Prova A · Roteiro para rodar de manhã e nas suas calls
 
-Para o ticket [02](../tickets/02-prova-a-captura-em-duas-faixas.md). Tempo total: cerca de 10 min de preparo, uma call combinada de 17 min com mais 1 pessoa, uma chamada de WhatsApp e uma call natural de 15 min. Os cenários estão descritos em [PROVAS.md](../PROVAS.md#prova-a--captura).
+Para o ticket [02](../../docs/tickets/02-prova-a-captura-em-duas-faixas.md). Os cenários estão descritos em [PROVAS.md](../../docs/PROVAS.md#prova-a--captura) e o que já foi medido está em [RESULTADOS-A.md](../../docs/provas/RESULTADOS-A.md).
 
-**Antes de tudo:** avise quem estiver na call de que ela será gravada. Os arquivos ficam em `~/TimbroProvas/A/`, fora do git. Não commite nada dali.
+Tempo: uns 10 min de preparo e permissões, 10 min de teste sem call, uma call combinada de 17 min com mais 1 pessoa, uma chamada de WhatsApp e uma call natural de 15 min.
+
+**Avise quem estiver na call de que ela será gravada.** Os arquivos ficam em `~/TimbroProvas/A/`, fora do git. Não commite nada dali.
 
 **Uma diferença do PROVAS.md.** Em vez de gravar A1, A2 e A3 três vezes (um método por vez), o `scripts/metodos` grava os três métodos ao mesmo tempo, no mesmo take. A mesma fala vale para `tap-app`, `tap-pid` e `sck`, e a comparação fica justa. O custo é um pouco mais de CPU, que o A8 também mede.
 
-## 0. Preparo (uma vez)
+## 1. Preparo e permissões (uma vez)
 
 Use sempre o mesmo Terminal, porque o macOS dá as permissões para o app do terminal.
 
@@ -16,7 +18,13 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift build -c release
 ```
 
-Permissões. O macOS vai perguntar **Microfone**, **Áudio do sistema** e, no `sck`, **Gravação de Tela**. Só você pode aceitar. Aceite todas. Uma permissão concedida no meio de uma gravação deixa aquela gravação muda, então depois de aceitar rode de novo até aparecer ✓ nas duas linhas.
+Veja o estado das permissões sem disparar nenhum aviso:
+
+```bash
+.build/release/timbro-spike status
+```
+
+O macOS vai perguntar, só na primeira vez, **Microfone**, **Áudio do sistema** e, no `sck`, **Gravação de Tela**. Só você pode aceitar. Aceite todas. Uma permissão concedida no meio de uma gravação deixa aquela gravação muda, então depois de aceitar rode de novo até aparecer ✓ nas duas linhas do `selftest`.
 
 ```bash
 .build/release/timbro-spike selftest
@@ -26,7 +34,7 @@ Permissões. O macOS vai perguntar **Microfone**, **Áudio do sistema** e, no `s
 .build/release/timbro-spike record --method sck --source org.mozilla.firefox --out ~/TimbroProvas/A/_pre/sck --minutes 0.1 --sobrescrever
 ```
 
-Se o macOS pedir para fechar e abrir o Terminal de novo depois da Gravação de Tela, faça isso e volte ao bloco `cd` acima.
+Se o macOS pedir para fechar e abrir o Terminal de novo depois da Gravação de Tela, faça isso e volte ao bloco `cd` acima. Depois rode `status` outra vez: Microfone e Gravação de Tela devem estar "concedida".
 
 O bipe de prova (3 pulsos de 1 kHz):
 
@@ -40,11 +48,41 @@ Para tocar o bipe, abra uma aba do Firefox só com ele. Ela toca na hora, então
 open -a Firefox ~/TimbroProvas/bipe.wav
 ```
 
-Por que o bipe sai do seu Firefox e não do celular da outra pessoa: o supressor de ruído do Meet pode apagar um tom puro, e aí não haveria o que medir. Tocando do seu Firefox, o bipe entra na faixa remota pelo tap e, com alto-falante, volta pelo microfone. Se der, peça também que a outra pessoa toque um bipe do celular uma vez no A2 e me avise.
+Por que o bipe sai do seu Firefox e não do celular da outra pessoa: o supressor de ruído do Meet pode apagar um tom puro, e aí não haveria o que medir. Tocando do seu Firefox, o bipe entra na faixa remota pelo tap e, com alto-falante, volta pelo microfone. O `analyze` só reconhece como bipe um tom de 850 a 1150 Hz com 0,12 a 0,45 s, então se a outra pessoa tocar um bipe de outra frequência, ele não conta.
 
-**O roteiro falado.** Você lê os turnos **ímpares** e a outra pessoa os **pares**, de [PROVAS.md](../PROVAS.md#roteiro-falado). No turno 10, vocês dois falam juntos por uns 3 s, cada um repetindo a própria frase anterior. Se o texto acabar antes do tempo, comecem de novo.
+**O roteiro falado.** Você lê os turnos **ímpares** e a outra pessoa os **pares**, de [PROVAS.md](../../docs/PROVAS.md#roteiro-falado). No turno 10, vocês dois falam juntos por uns 3 s, cada um repetindo a própria frase anterior. Se o texto acabar antes do tempo, comecem de novo.
 
-## 1. Call combinada (Meet no Firefox, com mais 1 pessoa)
+## 2. Teste sem call (uns 10 min, sozinho)
+
+Eu já medi isto nesta máquina, com o app que me rodou. Aqui você confirma no **seu Terminal**, que tem a própria identidade nas permissões.
+
+Abra no Firefox um vídeo qualquer com som contínuo e deixe tocando em volume baixo. Depois:
+
+```bash
+.build/release/timbro-spike list | grep -iE "firefox|◆"
+```
+
+Deve aparecer uma linha com `◆ ▶` e o Firefox. Grave os três métodos ao mesmo tempo por 20 s:
+
+```bash
+scripts/metodos ~/TimbroProvas/A/T1 0.35 auto
+```
+
+Confira se a faixa remota tem som nos três (RMS da remota acima de −60 dBFS; "silêncio" ou −120 significa que a permissão faltou):
+
+```bash
+for m in tap-app tap-pid sck; do echo "── $m"; .build/release/timbro-spike analyze ~/TimbroProvas/A/T1/$m | sed -n '3,6p'; done
+```
+
+Segunda aba. Abra **outro** vídeo noutra aba, com os dois tocando, e rode:
+
+```bash
+.build/release/timbro-spike list | grep -iE "firefox|◆|tocando"
+```
+
+O esperado é continuar com **um** processo do Firefox tocando, o que indica que não há isolamento por aba. Se aparecerem dois, me avise: o `tap-pid` conseguiria isolar a aba do Meet.
+
+## 3. Call combinada (Meet no Firefox, com mais 1 pessoa)
 
 Entrem numa call do Meet no Firefox. Deixe no Firefox só a aba do Meet, a aba do bipe e, no A3, a aba do vídeo. Cada comando abaixo **ocupa o Terminal** até terminar sozinho. Espere ele imprimir "Gravando" antes de começar a falar.
 
@@ -56,6 +94,12 @@ Entrem numa call do Meet no Firefox. Deixe no Firefox só a aba do Meet, a aba d
 | 4 | A4 · minimizada | Fones ligados | 1,5 min |
 | 5 | A5 · troca de dispositivo | Fones ligados | 2 min |
 | 6 | A6 · pausas | Fones ligados | 5 min |
+
+Depois de cada bloco, confira em 5 s que a faixa remota gravou (troque `A1` pelo cenário):
+
+```bash
+.build/release/timbro-spike analyze ~/TimbroProvas/A/A1/tap-app | sed -n '3,6p'
+```
 
 ### Bloco 1 · A1 · Meet com fones (3 min)
 
@@ -139,7 +183,7 @@ scripts/metodos ~/TimbroProvas/A/A6 5 auto
 
 Os 5 min são de relógio. As faixas devem sair com 5 min menos as três pausas, cerca de 4 min 25 s, e com a mesma duração.
 
-## 2. Chamada de WhatsApp (A7)
+## 4. Chamada de WhatsApp (A7)
 
 Chamada individual no WhatsApp desktop, de pelo menos 3 min, com mais 1 pessoa. Antes de gravar, confirme que o WhatsApp aparece com áudio:
 
@@ -153,7 +197,7 @@ scripts/metodos ~/TimbroProvas/A/A7 3 auto net.whatsapp.WhatsApp
 
 Se `auto` disser que não achou processo, o WhatsApp ainda não está com a chamada conectada: espere o outro atender e rode de novo.
 
-## 3. Call natural longa (A8)
+## 5. Call natural longa (A8)
 
 Uma call de pelo menos 15 min, de preferência **sem fones**, para o bipe aparecer nas duas faixas. Se a call durar mais, troque o 15 por 30 ou 60.
 
@@ -165,7 +209,7 @@ scripts/metodos ~/TimbroProvas/A/A8 15 auto
 - Quando faltar cerca de 1 min: toque o bipe de novo.
 - O resto da call é normal. Não precisa ler o roteiro.
 
-## 4. Anotações
+## 6. Anotações
 
 Preencha rapidamente e me mande junto com o aviso de que terminou.
 
@@ -180,7 +224,7 @@ Preencha rapidamente e me mande junto com o aviso de que terminou.
 | A7 | | |
 | A8 | | |
 
-## 5. Se algo der errado
+## 7. Se algo der errado
 
 | Sintoma | O que fazer |
 |---|---|
@@ -190,4 +234,4 @@ Preencha rapidamente e me mande junto com o aviso de que terminou.
 | O macOS não pergunta e a gravação sai muda | Ajustes › Privacidade e Segurança › Microfone, Gravação de Tela e Áudio do Sistema: ative o Terminal. |
 | Quer usar permissões próprias, sem depender do Terminal (não validado) | `scripts/build.sh` e depois `SPIKE_APP=1 scripts/metodos ...` com os mesmos argumentos. |
 
-Quando terminar, me avise. Eu rodo `analyze` em cada pasta (`~/TimbroProvas/A/<cenário>/<método>`), preencho [RESULTADOS-A.md](RESULTADOS-A.md) e proponho a decisão D5.
+Quando terminar, me avise. Eu rodo `analyze` em cada pasta (`~/TimbroProvas/A/<cenário>/<método>`), preencho o [RESULTADOS-A.md](../../docs/provas/RESULTADOS-A.md) e proponho a decisão D5.

@@ -84,11 +84,13 @@ public enum BeepAligner {
         return LagResult(lagSeconds: (Double(best - L) + offset) / Envelope.rate, coefficient: ncc[best])
     }
 
-    /// Junta bipes separados por no máximo `maxGap` segundos num único padrão.
-    public static func group(_ beeps: [DetectedBeep], maxGap: Double) -> [BeepGroup] {
+    /// Junta bipes separados por no máximo `maxGap` segundos num único padrão. Um padrão não passa de `maxSpan`
+    /// segundos do primeiro ao último bipe (o de prova tem 3 pulsos em 1,4 s), para uma sequência de falsos
+    /// positivos não virar um padrão só.
+    public static func group(_ beeps: [DetectedBeep], maxGap: Double, maxSpan: Double = 3) -> [BeepGroup] {
         var groups: [BeepGroup] = []
         for beep in beeps.sorted(by: { $0.start < $1.start }) {
-            if var last = groups.last, beep.start - last.end <= maxGap {
+            if var last = groups.last, beep.start - last.end <= maxGap, beep.end - last.start <= maxSpan {
                 last.end = max(last.end, beep.end)
                 last.count += 1
                 groups[groups.count - 1] = last

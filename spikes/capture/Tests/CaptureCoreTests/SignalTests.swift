@@ -331,6 +331,29 @@ struct FolderAnalysisTests {
         #expect(report.driftMilliseconds == nil)
     }
 
+    @Test func tomLongoOuForaDe1kHzNaoViraBipe() throws {
+        let folder = try makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        // Remota: zumbido de 1 kHz por 1,2 s (como uma vogal sustentada) e três pulsos de 440 Hz. Nenhum é o bipe de prova.
+        var remote = Synth.noise(seconds: 12, amplitude: 0.002, seed: 41)
+        var pattern440: [Float] = []
+        for _ in 0..<3 { pattern440 += Synth.beep(hz: 440, seconds: 0.2); pattern440 += [Float](repeating: 0, count: Int(0.3 * 16_000)) }
+        for (i, v) in Synth.sine(hz: 1_000, seconds: 1.2, amplitude: 0.4).enumerated() { remote[Int(2 * 16_000) + i] += v }
+        for (i, v) in pattern440.enumerated() { remote[Int(7 * 16_000) + i] += v }
+        try write(Synth.noise(seconds: 12, amplitude: 0.002, seed: 42), to: folder.appendingPathComponent("microfone.caf"))
+        try write(remote, to: folder.appendingPathComponent("remota.caf"))
+        let report = try Analyzer.analyze(folder: folder)
+        #expect(report.beeps.isEmpty)
+    }
+
+    @Test func padraoDeBipesNaoEmendaAFalaQueVemDepois() {
+        // Pulsos a cada 0,5 s durante 10 s (como tons de voz em sequência) viram vários padrões, não um só.
+        let beeps = (0..<20).map { DetectedBeep(start: Double($0) * 0.5, end: Double($0) * 0.5 + 0.2, frequency: 1_000, rmsDbfs: -20) }
+        let groups = BeepAligner.group(beeps, maxGap: 1.5)
+        #expect(groups.count >= 3)
+        #expect(groups.allSatisfy { $0.end - $0.start <= 3.0 })
+    }
+
     @Test func linhaDoTempoVoltaDoJSON() throws {
         let folder = try makeFolder()
         defer { try? FileManager.default.removeItem(at: folder) }

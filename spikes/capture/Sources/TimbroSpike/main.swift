@@ -15,6 +15,7 @@ do {
     case "analyze": try AnalyzeCommand.run(rest)
     case "beep": try BeepCommand.run(rest)
     case "selftest": try await SelfTestCommand.run(rest)
+    case "status": try StatusCommand.run(rest)
     case "help", "--help", "-h": print(usage)
     default:
         printErr("comando desconhecido: \(command)\n")

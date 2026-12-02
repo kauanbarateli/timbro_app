@@ -104,7 +104,10 @@ public struct AnalysisReport: Codable, Sendable {
 }
 
 public enum Analyzer {
-    public static func analyze(folder: URL, windowSeconds: Double = 10, spans: [ClosedRange<Double>] = []) throws -> AnalysisReport {
+    /// `beepHz` é a faixa de frequência aceita para o bipe de prova (o `beep` gera 1 kHz). Sem esse filtro, trechos
+    /// tonais de voz (vogais sustentadas) viravam "bipes" e o agrupamento emendava a fala inteira num padrão só.
+    public static func analyze(folder: URL, windowSeconds: Double = 10, spans: [ClosedRange<Double>] = [],
+                               beepHz: ClosedRange<Double> = 850...1_150) throws -> AnalysisReport {
         let micURL = folder.appendingPathComponent("microfone.caf")
         let remoteURL = folder.appendingPathComponent("remota.caf")
         let fm = FileManager.default
@@ -149,8 +152,10 @@ public enum Analyzer {
         // Bipes: detecta nas duas faixas, agrupa por proximidade no tempo e mede a defasagem onde há nas duas.
         guard !micSamples.isEmpty, !remoteSamples.isEmpty else { return report }
         let detector = BeepDetector(sampleRate: rate)
-        let micBeeps = detector.detect(micSamples)
-        let remoteBeeps = detector.detect(remoteSamples)
+        // Um pulso do bipe de prova dura 200 ms; tons bem mais curtos ou mais longos não são o bipe.
+        func isBeep(_ b: DetectedBeep) -> Bool { beepHz.contains(b.frequency) && (0.12...0.45).contains(b.duration) }
+        let micBeeps = detector.detect(micSamples).filter(isBeep)
+        let remoteBeeps = detector.detect(remoteSamples).filter(isBeep)
         let all = (micBeeps + remoteBeeps)
         for group in BeepAligner.group(all, maxGap: 1.5) {
             let inMic = micBeeps.contains { $0.start >= group.start - 1 && $0.end <= group.end + 1 }

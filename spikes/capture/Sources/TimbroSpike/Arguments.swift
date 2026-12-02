@@ -67,4 +67,7 @@ timbro-spike · Prova A (captura em duas faixas)
 
   timbro-spike selftest [--mic <uid|default>] [--out <pasta>]
       Em ~15 s confere permissões e captura: toca um tom com o afplay e grava microfone + tap por PID.
+
+  timbro-spike status
+      Mostra o estado das permissões de Microfone e de Gravação de Tela sem pedir nada ao macOS.
 """

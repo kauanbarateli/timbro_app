@@ -1,6 +1,6 @@
 # Prova A · Resultados da captura em duas faixas
 
-**Status: parcial.** Os testes sem chamada estão feitos (seção 1). Os cenários A1 a A8 dependem das calls reais e seguem o [roteiro](ROTEIRO-A.md). As linhas pendentes estão marcadas e a decisão D5 abaixo é **provisória** até elas.
+**Status: parcial.** Os testes sem chamada estão feitos (seção 1). Os cenários A1 a A8 dependem das calls reais e seguem o [roteiro](../../spikes/capture/ROTEIRO.md). As linhas pendentes estão marcadas e a decisão D5 abaixo é **provisória** até elas.
 
 Gravações em `~/TimbroProvas/A/`, fora do git. O executável é `spikes/capture` (`timbro-spike`).
 
@@ -9,6 +9,8 @@ Gravações em `~/TimbroProvas/A/`, fora do git. O executável é `spikes/captur
 ### 1. Testes sem chamada
 
 Fonte de som sintética: `afplay` e duas abas do Firefox tocando tons puros (440 Hz e 880 Hz, em loop). O microfone era o de entrada do cabo dos fones, com saída nos fones.
+
+As gravações T1 a T5 foram feitas em 01/12/2026 com o Kauan na frente do Mac, que aceitou os avisos de Microfone e de Áudio do sistema. Depois disso nenhum aviso novo foi disparado. `timbro-spike status` confirma Microfone e Gravação de Tela como concedidos para o app que rodou os testes; o tap não tem consulta, e funcionou nesta sessão.
 
 | Teste | Método | Passou | Medida | Observação |
 |---|---|---|---|---|
@@ -19,7 +21,8 @@ Fonte de som sintética: `afplay` e duas abas do Firefox tocando tons puros (440
 | T3 · pausa | tap-pid | sim | Linha do tempo 16,11 s = relógio 21,12 s − pausa 5,01 s. Diferença de duração entre as faixas 0,0 ms. | Pausa por `SIGUSR1`. Teclas `p` e `q` testadas à parte em um pseudoterminal (3 gravações juntas, `scripts/metodos`). |
 | T4 · processo encerrado à força (`kill -9`) | tap-pid | sim, com ressalva | `microfone.caf` e `remota.caf` legíveis (6,84 s e 6,91 s) pelo `afinfo`, pelo `analyze` e por um leitor externo. | Sem `linha-do-tempo.json` e `niveis.csv`: eles só são escritos no fim. |
 | T5 · três métodos ao mesmo tempo | tap-app, tap-pid, sck | sim | Três processos gravando o mesmo microfone e fontes diferentes, sem lacuna. Cada um com 0 lacunas e 1 ressincronização do microfone. | Base do `scripts/metodos`. |
-| A1 a A8 | | **pendente** | Ver [roteiro](ROTEIRO-A.md). | |
+| T6 · `analyze` com faixas sintéticas de voz (`say`, vozes Luciana e Eddy, bipes de 1 kHz) | analyze, sem captura | sim, depois de um ajuste | Defasagem +83,8 ms no início e +94,0 ms no fim (construídas com 83,4 e 93,7), deriva +10,2 ms em 27 s (construída com 10,3), vazamento −20,0 dB (construído com −20). | A voz sintética tem vogais tonais que o detector tratava como bipe, e o agrupamento emendava a fala toda num padrão só. Corrigido: o `analyze` só aceita tom de 850 a 1150 Hz com 0,12 a 0,45 s, e um padrão não passa de 3 s. Testes novos cobrem as duas regras. |
+| A1 a A8 | | **pendente** | Ver [roteiro](../../spikes/capture/ROTEIRO.md). | |
 
 Custo medido nos testes curtos (7 a 16 s): pico de 13 MB de memória e cerca de 0,2 s de CPU por gravação, 3,7 MB por minuto para as duas faixas (CAF de 16 bits, 16 kHz, mono). A medição de 15 min fica para o A8.
 
@@ -87,7 +90,7 @@ O que mudaria a decisão, a conferir nas calls:
 ```bash
 cd spikes/capture
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-swift test                                         # 50 testes: posicionamento, pausas, CAF, correlação, análise
+swift test                                         # 52 testes: posicionamento, pausas, CAF, correlação, análise
 swift build -c release
 .build/release/timbro-spike selftest               # tom do afplay pelo tap-pid, com microfone
 .build/release/timbro-spike list
