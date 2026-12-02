@@ -80,7 +80,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let loginItem = LoginItemSetting.forThisApp()
     loginItem.applyAtLaunch()
     settings = SettingsWindowController(
-      preferences: AppPreferences.shared, integrations: IntegrationsModel(link: bridge.link),
+      preferences: AppPreferences.shared,
+      integrations: IntegrationsModel(link: bridge.link, claude: .forThisRun()),
       loginItem: loginItem, parakeetModel: Self.parakeetModel)
     // O formato escolhido em Configurações › Aparência vale na hora, sem reabrir o app.
     settings.model.onIconStyleApplied = { [weak self] style in

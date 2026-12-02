@@ -15,6 +15,9 @@
   ///   gravação**) e `freeze-preview` (value: nível de 0 a 1, ou vazio para soltar; fixa um quadro
   ///   da prévia para o PNG sair igual), `miniaturize` e `deminiaturize` (a janela vai ao Dock e
   ///   volta; a prévia para e retoma).
+  ///   Do ticket 22 (conector para o Claude): `claude-refresh` (o que a janela faz ao aparecer),
+  ///   `claude-desktop-install`, `claude-code-install` e `claude-remove`. Só agem com a pasta
+  ///   pessoal descartável do modo falso (`DebugClaudeConnector`): nunca na configuração de verdade.
   ///   Do ticket 23 (motor de transcrição): `engine` (value: apple ou parakeet, age como o clique na
   ///   linha; o Parakeet é recusado sem o modelo), `parakeet-install` (**Baixar**),
   ///   `parakeet-refresh` (o que a abertura da janela faz) e `snapshot-tall` (value: arquivo.png, a
@@ -44,6 +47,12 @@
       case "bridge-install": integrations.install()
       case "bridge-test": Task { await integrations.test() }
       case "bridge-remove": integrations.remove()
+      case "claude-refresh": withThrowawayConnector { $0.refresh() }
+      case "claude-desktop-install":
+        withThrowawayConnector { claude in Task { await claude.installInDesktop() } }
+      case "claude-code-install":
+        withThrowawayConnector { claude in Task { await claude.installInCode() } }
+      case "claude-remove": withThrowawayConnector { claude in Task { await claude.remove() } }
       case "preview-style":
         if let style = IconStyle(rawValue: value) { model.previewStyle = style }
       case "apply-style": model.applyPreviewStyle()
@@ -73,6 +82,36 @@
       }
       body(fake)
       loginItem.refresh()
+    }
+
+    /// Um teste nunca instala nem remove o conector de verdade: sem a pasta descartável, a ação é
+    /// recusada.
+    private func withThrowawayConnector(_ body: (ClaudeConnectorModel) -> Void) {
+      guard DebugClaudeConnector.isThrowaway(integrations.claude.locations.home) else {
+        return Log.ui.error("Conector: a ação só vale com a pasta pessoal descartável")
+      }
+      body(integrations.claude)
+    }
+
+    private var claudeInfo: [String: Any] {
+      let claude = integrations.claude
+      return [
+        "home": claude.locations.home.path,
+        "throwaway": DebugClaudeConnector.isThrowaway(claude.locations.home),
+        "harness": claude.summary.text,
+        "desktop": claude.desktop.summary,
+        "desktopDetail": String(describing: claude.desktop),
+        "code": claude.code.summary,
+        "codeDetail": String(describing: claude.code),
+        "message": claude.message?.text ?? "",
+        "messageIsError": claude.message?.isError ?? false,
+        "manualCommand": claude.manualCommand ?? "",
+        "openedPackages": DebugClaudeConnector.opened.map(\.path),
+        "canInstallDesktop": claude.canInstallDesktop,
+        "canInstallCode": claude.canInstallCode,
+        "canRemove": claude.canRemove,
+        "isWorking": claude.isWorking,
+      ]
     }
 
     /// O que o macOS faria por fora do app.
@@ -189,6 +228,7 @@
           },
           "canInstall": integrations.canInstall,
           "canRemove": integrations.canRemove,
+          "claude": claudeInfo,
         ],
       ]
     }
@@ -301,11 +341,48 @@
         isDirectory: true)
       defer { try? FileManager.default.removeItem(at: root) }
 
+      /// O conector numa pasta pessoal descartável, com um `timbro-mcp` e um `claude` de mentira:
+      /// nenhuma captura olha para o Claude de verdade.
+      func claudeModel(home: String, desktop: Bool = true, command: Bool = true)
+        -> ClaudeConnectorModel
+      {
+        let homeURL = root.appending(path: home, directoryHint: .isDirectory)
+        let app = root.appending(path: "\(home)-app/Timbro.app", directoryHint: .isDirectory)
+        var scripts = [
+          app.appending(path: "Contents/Helpers/\(ClaudeConnector.executableName)"):
+            "#!/bin/sh\nexit 0\n"
+        ]
+        if command {
+          scripts[homeURL.appending(path: ".local/bin/claude")] =
+            #"""
+            #!/bin/sh
+            [ "$2" = add ] && printf '{"mcpServers":{"timbro":{"command":"%s"}}}' "$7" > "$HOME/.claude.json"
+            [ "$2" = remove ] && printf '{}' > "$HOME/.claude.json"
+            exit 0
+            """#
+        }
+        for (file, text) in scripts {
+          try? FileManager.default.createDirectory(
+            at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+          try? Data(text.utf8).write(to: file)
+          chmod(file.path(percentEncoded: false), 0o755)
+        }
+        if desktop {
+          try? FileManager.default.createDirectory(
+            at: homeURL.appending(path: "Applications/Claude.app"),
+            withIntermediateDirectories: true)
+        }
+        let model = DebugClaudeConnector.model(home: homeURL, bundle: app)
+        model.refresh()
+        return model
+      }
+
       func make(
         link: TimbroKit.Link = TimbroKit.Link(), home: String = "home",
         parakeetModel: ModelInstallation = ModelInstallation(
           isInstalled: { false }, installer: { _ in }),
-        loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true
+        loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true,
+        claude: ClaudeConnectorModel? = nil
       ) -> SettingsWindowController {
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let preferences = Preferences(defaults: UserDefaults(suiteName: suite)!)
@@ -326,7 +403,8 @@
         setting.applyAtLaunch()
         let controller = SettingsWindowController(
           preferences: preferences,
-          integrations: IntegrationsModel(link: link, installer: installer),
+          integrations: IntegrationsModel(
+            link: link, claude: claude ?? claudeModel(home: "\(home)-claude"), installer: installer),
           loginItem: setting, parakeetModel: parakeetModel)
         controller.debugAppearance = appearance
         return controller
@@ -380,11 +458,16 @@
       chosen.model.keepAudio = true
       await capture("02b-arquivos-pasta-escolhida", .files, chosen)
 
-      await capture("03-integracoes-sem-ponte", .integrations, make())
+      // Integrações, na janela alta: o conector e a ponte cabem juntos.
+      let integrationsHeight: CGFloat = 1_000
+      await capture(
+        "03-integracoes-sem-ponte", .integrations, make(), height: integrationsHeight)
 
       let linked = make(link: linkedLink(), home: "home-instalada")
       linked.integrations.install()
-      await capture("03b-integracoes-instalada-e-vinculada", .integrations, linked)
+      await capture(
+        "03b-integracoes-instalada-e-vinculada", .integrations, linked,
+        height: integrationsHeight)
 
       let broken = make(link: linkedLink(), home: "home-quebrada")
       broken.integrations.install()
@@ -392,7 +475,39 @@
         try? FileManager.default.removeItem(atPath: path)
       }
       await broken.integrations.test()
-      await capture("03c-integracoes-com-falha", .integrations, broken)
+      await capture(
+        "03c-integracoes-com-falha", .integrations, broken, height: integrationsHeight)
+
+      // O conector (ticket 22): sem o Claude Desktop, sem o comando claude e instalado nos dois.
+      await capture(
+        "03d-conector-sem-claude-desktop", .integrations,
+        make(claude: claudeModel(home: "conector-sem-desktop", desktop: false)),
+        height: integrationsHeight)
+      let noCommand = claudeModel(home: "conector-sem-comando", command: false)
+      await noCommand.installInCode()
+      await capture(
+        "03e-conector-sem-comando-claude", .integrations, make(claude: noCommand),
+        height: integrationsHeight)
+      let connected = claudeModel(home: "conector-instalado")
+      await connected.installInCode()
+      await connected.installInDesktop()
+      // O que o Claude Desktop faria depois de a pessoa confirmar: extrair o pacote na pasta dele.
+      if let package = DebugClaudeConnector.opened.last {
+        let extracted = connected.locations.home.appending(
+          path: "Library/Application Support/Claude/Claude Extensions/local.mcpb.timbro.timbro")
+        try? FileManager.default.createDirectory(at: extracted, withIntermediateDirectories: true)
+        let ditto = try? Process.run(
+          URL(filePath: "/usr/bin/ditto"), arguments: ["-x", "-k", package.path, extracted.path])
+        ditto?.waitUntilExit()
+      }
+      connected.refresh()
+      await capture(
+        "03f-conector-instalado", .integrations, make(claude: connected),
+        height: integrationsHeight)
+      await connected.remove()
+      await capture(
+        "03g-conector-removido", .integrations, make(claude: connected),
+        height: integrationsHeight)
 
       await capture("04-instrucoes", .instructions, make())
 

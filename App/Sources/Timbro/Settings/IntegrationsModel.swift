@@ -2,9 +2,10 @@ import Foundation
 import Observation
 import TimbroKit
 
-/// O bloco **Extensão do navegador** de Configurações › Integrações: o estado da ponte e as
+/// Configurações › Integrações. Aqui, o bloco **Extensão do navegador**: o estado da ponte e as
 /// ações **Instalar ponte**, **Testar** e **Remover**. O trabalho de verdade é do
-/// `BridgeInstaller`, que o ticket 11 deixou nos scripts e o 18 trouxe para dentro do app.
+/// `BridgeInstaller`, que o ticket 11 deixou nos scripts e o 18 trouxe para dentro do app. O bloco
+/// **Harness** é do `ClaudeConnectorModel` (ticket 22).
 @MainActor
 @Observable
 final class IntegrationsModel {
@@ -14,6 +15,7 @@ final class IntegrationsModel {
   }
 
   let link: TimbroKit.Link
+  let claude: ClaudeConnectorModel
   @ObservationIgnored private let installer: BridgeInstaller
 
   private(set) var status: BridgeInstaller.Status
@@ -22,8 +24,12 @@ final class IntegrationsModel {
   private(set) var message: Message?
   private(set) var isTesting = false
 
-  init(link: TimbroKit.Link, installer: BridgeInstaller = BridgeInstaller()) {
+  init(
+    link: TimbroKit.Link, claude: ClaudeConnectorModel,
+    installer: BridgeInstaller = BridgeInstaller()
+  ) {
     self.link = link
+    self.claude = claude
     self.installer = installer
     status = installer.status()
   }

@@ -1,0 +1,15 @@
+Filtering the log data using "subsystem == "com.kauanbarateli.timbro" AND category == "mcp""
+Timestamp               Ty Process[PID:TID]
+I  timbro-mcp[24555:6e1456] [com.kauanbarateli.timbro:mcp] Ferramenta list_meetings
+I  timbro-mcp[24555:6e1456] [com.kauanbarateli.timbro:mcp] Ferramenta read_meeting
+I  timbro-mcp[24555:6e1456] [com.kauanbarateli.timbro:mcp] Ferramenta search_meetings
+I  timbro-mcp[24555:6e1456] [com.kauanbarateli.timbro:mcp] Ferramenta read_meeting
+I  timbro-mcp[24555:6e1456] [com.kauanbarateli.timbro:mcp] Ferramenta read_meeting
+I  timbro-mcp[24558:6e1469] [com.kauanbarateli.timbro:mcp] Ferramenta list_meetings
+I  timbro-mcp[24558:6e1469] [com.kauanbarateli.timbro:mcp] Ferramenta read_meeting
+I  timbro-mcp[24558:6e1469] [com.kauanbarateli.timbro:mcp] Ferramenta search_meetings
+I  timbro-mcp[24558:6e1469] [com.kauanbarateli.timbro:mcp] Ferramenta read_meeting
+I  timbro-mcp[24558:6e1469] [com.kauanbarateli.timbro:mcp] Ferramenta read_meeting
+I  timbro-mcp[24558:6e1469] [com.kauanbarateli.timbro:mcp] Ferramenta list_meetings
+I  timbro-mcp[24582:6e1511] [com.kauanbarateli.timbro:mcp] Ferramenta list_meetings
+E  timbro-mcp[24582:6e1511] [com.kauanbarateli.timbro:mcp] Pasta de destino: <private>

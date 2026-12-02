@@ -17,7 +17,9 @@
 //                                                      # reset-destination, keep-audio on|off, language <id>, own-name <texto>, terms <texto>,
 //                                                      # timestamps on|off, bridge-install|bridge-test|bridge-remove, snapshot <arquivo.png>,
 //                                                      # appearance claro|escuro|sistema, open-at-login on|off, login-item approval|allow|removed|fail,
-//                                                      # login-item-settings (os de início de sessão só com o registrador falso)
+//                                                      # login-item-settings (os de início de sessão só com o registrador falso),
+//                                                      # claude-refresh|claude-desktop-install|claude-code-install|claude-remove
+//                                                      # (ticket 22; só com o conector numa pasta descartável)
 //   swift timbro-debug.swift screens <real|single|two-right|two-left|small|x,y,w,h;x,y,w,h>   # troca os monitores por uma geometria inventada e avisa o app (ticket 19)
 //   swift timbro-debug.swift dump-accessibility <arquivo.json>   # a árvore de acessibilidade de cada janela (ticket 19)
 //   swift timbro-debug.swift a11y snapshot <icon|controls|review|settings>:<arquivo.png>   # salva a janela como está, com o anel de foco (ticket 19)

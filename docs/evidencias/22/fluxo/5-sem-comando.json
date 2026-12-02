@@ -1,0 +1,23 @@
+{
+  "claude": {
+    "canInstallCode": true,
+    "canInstallDesktop": true,
+    "canRemove": false,
+    "code": "Não instalado",
+    "codeDetail": "notInstalled",
+    "desktop": "Não instalado",
+    "desktopDetail": "notInstalled",
+    "harness": "Não instalado",
+    "home": "$TRABALHO/home",
+    "isWorking": false,
+    "manualCommand": "claude mcp add --scope user timbro -- '$TRABALHO/home/Library/Application Support/Timbro/bin/timbro-mcp'",
+    "message": "O comando claude não foi encontrado. Copie o comando e cole no Terminal.",
+    "messageIsError": true,
+    "openedPackages": [
+      "$TRABALHO/home/Library/Application Support/Timbro/Conector/Timbro.mcpb"
+    ],
+    "throwaway": true
+  },
+  "pasta": "timbro-t22.K7LTY0 / Reuniões",
+  "tab": "integrations"
+}

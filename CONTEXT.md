@@ -23,6 +23,7 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Documento da sessão** | `SessionDocument` | Modelo com falantes, falas, lacunas e versão. O Markdown é sempre gerado a partir dele. |
 | **Versão** | `version` | Cada Markdown salvo de uma sessão. A revisão gera uma nova versão. |
 | **Ponte** | `Bridge` / `timbro-bridge` | Executável auxiliar que o navegador abre por Native Messaging e que repassa mensagens ao app por um socket local. |
+| **Conector** | `ClaudeConnector` / `timbro-mcp` | Servidor MCP local e só de leitura sobre as reuniões salvas, que o Claude Desktop ou o Claude Code abrem. É o **Harness** de Configurações › Integrações. |
 | **Modo de processamento** | `ProcessingMode` | **Local** (padrão), **API** ou **Harness**. O piloto implementa só o Local. |
 | **Formato do ícone** | `IconStyle` | A forma do ícone flutuante, escolhida em Configurações › Aparência: **Redondo** (padrão), **Pílula**, **Quadrado**, **Orbe** ou **Timbro**. Os três primeiros são as formas clássicas; os outros dois são os ícones animados. |
 | **Pose** | `IconPose` | O que o ícone flutuante mostra, uma por estado da sessão: repouso, gravando, pausado, processando, escrevendo, salvo e falha. Com **Reduzir Movimento**, cada pose é uma imagem fixa. |

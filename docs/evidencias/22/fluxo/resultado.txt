@@ -1,0 +1,73 @@
+Timbro (build Debug), macOS 27.2.1; claude: o CLI de verdade, com HOME descartável
+
+== telas (--render-settings) ==
+  ok      Integrações desenhada em claro e escuro
+
+== antes ==
+  ok      o conector vive na pasta descartável
+  ok      Harness: Não instalado, nos dois
+  ok      instalar ligado, Remover desligado
+
+== Instalar no Claude Desktop ==
+  ok      o app abriria o pacote no Claude Desktop e pede a confirmação lá
+  ok      quem instala é o Claude Desktop: o estado ainda é Não instalado
+  ok      o .mcpb leva o executável com permissão de execução
+  ok      ao voltar, o Claude Desktop aparece instalado
+  ok      e a mensagem deixa de pedir a confirmação
+
+== Instalar no Claude Code ==
+  ok      o Claude Code aparece instalado
+  ok      a entrada user do .claude.json aponta para a cópia
+  ok      a cópia é igual ao timbro-mcp do app e executável
+
+== o log durante a conversa ==
+
+== conversa com o servidor do Claude Desktop (o comando do manifest.json) ==
+  ok      server/discover é recusado com -32601, e o cliente volta ao initialize
+  ok      initialize devolve a versão pedida e a capacidade tools
+  ok      serverInfo é timbro, com a versão do Info.plist embutido
+  ok      tools/list: list_meetings, read_meeting e search_meetings, só de leitura
+  ok      lista as duas reuniões sintéticas, da mais nova para a mais antiga, e não a nota
+  ok      lê a reunião: front matter e falas
+  ok      a busca acha a fala sem ligar para acentos, com horário e falante
+  ok      um caminho no lugar do id não lê nada
+  ok      uma nota que não é do Timbro não se lê
+  ok      fecha a entrada e o servidor termina com 0
+  ok      nada além das respostas na saída, e nada na saída de erro
+
+== conversa com o servidor do Claude Code (o comando do .claude.json), trocando a pasta ==
+  ok      server/discover é recusado com -32601, e o cliente volta ao initialize
+  ok      initialize devolve a versão pedida e a capacidade tools
+  ok      serverInfo é timbro, com a versão do Info.plist embutido
+  ok      tools/list: list_meetings, read_meeting e search_meetings, só de leitura
+  ok      lista as duas reuniões sintéticas, da mais nova para a mais antiga, e não a nota
+  ok      lê a reunião: front matter e falas
+  ok      a busca acha a fala sem ligar para acentos, com horário e falante
+  ok      um caminho no lugar do id não lê nada
+  ok      uma nota que não é do Timbro não se lê
+  ok      com a pasta trocada em Configurações, o mesmo processo lê a pasta nova
+  ok      fecha a entrada e o servidor termina com 0
+  ok      nada além das respostas na saída, e nada na saída de erro
+
+== pasta sem acesso: o erro vai ao log como dado privado ==
+  ok      a resposta diz que não há acesso, sem o caminho
+  ok      o log registrou as chamadas
+  ok      o erro da pasta aparece como <private>
+  ok      nenhum título, nome, trecho ou caminho no log
+
+== Remover ==
+  ok      os dois voltam a Não instalado
+  ok      a mensagem diz de onde saiu e manda reabrir o Claude Desktop
+  ok      a extensão e as configurações dela saíram do Claude Desktop
+  ok      a lista de extensões guarda só a outra
+  ok      a entrada timbro saiu do .claude.json
+  ok      a cópia e o pacote gerados foram apagados
+
+== sem o claude e sem o Claude Desktop ==
+  ok      sem o claude, a janela oferece o comando para copiar
+  ok      sem o Claude Desktop, o estado diz e o botão desliga
+
+== o Claude de verdade ficou como estava ==
+  ok      nenhuma extensão nem arquivo do conector nasceu ou sumiu na pasta pessoal
+
+Tudo certo.
