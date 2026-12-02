@@ -3,7 +3,7 @@
   "pins" : [
     {
       "identity" : "fluidaudio",
-      "kind" : "localSourceControl",
+      "kind" : "remoteSourceControl",
       "location" : "https://github.com/FluidInference/FluidAudio",
       "state" : {
         "revision" : "84f3724aa6fd7b53cb90360270acdf0276665fb4",
