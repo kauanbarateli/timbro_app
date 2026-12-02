@@ -24,6 +24,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     return .parakeet()
   }
 
+  /// O Claude Code que Configurações mostra: o do Mac, ou o do `--fake-session`.
+  static var claudeCode: ClaudeCodeModel {
+    #if DEBUG
+      if DebugFakes.isEnabled { return DebugClaude.model }
+    #endif
+    return ClaudeCodeModel()
+  }
+
   func applicationDidFinishLaunching(_ notification: Notification) {
     let microphone = MicrophoneChoice()
     meetingAudio = makeMeetingAudioChoice()
@@ -71,6 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     recording.session.onWarningChange = { [meetingAudio] warning in
       meetingAudio?.warning = warning
     }
+    recording.session.onOrganizationChange = { [weak self] in self?.organizationDidChange() }
 
     bridge = BridgeController(session: recording.session)
     controlsController.setLink(bridge.link)
@@ -81,7 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     loginItem.applyAtLaunch()
     settings = SettingsWindowController(
       preferences: AppPreferences.shared, integrations: IntegrationsModel(link: bridge.link),
-      loginItem: loginItem, parakeetModel: Self.parakeetModel)
+      loginItem: loginItem, parakeetModel: Self.parakeetModel, claudeCode: Self.claudeCode)
     // O formato escolhido em Configurações › Aparência vale na hora, sem reabrir o app.
     settings.model.onIconStyleApplied = { [weak self] style in
       self?.iconController.apply(style: style)
@@ -114,6 +123,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   func applicationWillTerminate(_ notification: Notification) {
+    // Encerra o `claude` em andamento; a organização fica pendente para a próxima abertura.
+    recording?.session.cancelOrganizations()
     bridge?.stop()
   }
 
@@ -223,9 +234,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 
-  /// **Entendi**, no aviso de sessões apagadas pela retenção.
+  /// **Entendi**, no aviso de sessões apagadas pela retenção ou no de uma organização que falhou.
   private func acknowledgeNotice() {
-    recording.acknowledgeRetentionNotice()
+    if recording.session.retentionNotice != nil {
+      recording.acknowledgeRetentionNotice()
+    } else {
+      recording.session.dismissOrganizationProblem()
+    }
     refreshScreen()
     controlsController.close()
   }
@@ -309,16 +324,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   /// Mostra no painel a tela que o estado da sessão pede, e a devolve.
   @discardableResult
-  private func refreshScreen() -> PanelScreen {
+  private func refreshScreen(opening: Bool = true) -> PanelScreen {
     let session = recording.session
-    let screen = PanelScreen(
+    var screen = PanelScreen(
       state: session.state, pauseReason: session.pauseReason,
       voiceNote: session.savedNote, recovery: session.recovery,
       retentionNotice: session.retentionNotice)
+    // Uma organização que falhou com o painel dela já fechado avisa na tela pronta (ticket 24).
+    if case .ready = session.state, session.retentionNotice == nil,
+      let problem = session.organizationProblem
+    {
+      screen = .notice(title: "Reunião não organizada", message: problem.message)
+    }
     controlsController.show(screen: screen)
     if case .notice(let title, _) = screen { announcer.announce(.notice(title: title)) }
-    if screen.opensItself, !controlsController.isOpen { openControlsForAttention() }
+    if opening, screen.opensItself, !controlsController.isOpen { openControlsForAttention() }
     return screen
+  }
+
+  /// A organização pelo Claude avançou sem a sessão mudar de estado. Só a falha pede atenção; o
+  /// resto atualiza o painel sem abri-lo.
+  private func organizationDidChange() {
+    let session = recording.session
+    var failed = session.state.kind == "ready" && session.organizationProblem != nil
+    if case .failed = session.organization { failed = true }
+    refreshScreen(opening: failed)
+    if let announcement = StateAnnouncement.organization(session.organization) {
+      announcer.announce(announcement)
+    }
   }
 
   private func makeMeetingAudioChoice() -> MeetingAudioChoice {
@@ -364,6 +397,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       case "recover": recording.recover()
       case "discard": recording.discard()
       case "acknowledge-notice": acknowledgeNotice()
+      // Do ticket 24: **Tentar de novo** na organização que falhou.
+      case "organize-retry": recording.session.retryOrganization()
       // Do ticket 17: o ícone flutuante como está agora, num PNG, sem gravação de tela.
       case _ where action.hasPrefix("icon-snapshot:"):
         _ = iconController.debugSnapshot(
@@ -413,6 +448,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       Task {
         await DebugMeetInjector.run(on: link, startedAt: startedAt, sessionID: sessionID)
       }
+    }
+
+    /// Ticket 24: o andamento, o aviso e o que o Claude falso recebeu.
+    private func organizationDebugInfo() -> [String: Any] {
+      let session = recording.session
+      var status = "off"
+      var failure = ""
+      switch session.organization {
+      case .off: break
+      case .organizing: status = "organizing"
+      case .organized: status = "organized"
+      case .failed(let reason):
+        status = "failed"
+        failure = reason.logCode
+      }
+      var info: [String: Any] = [
+        "status": status, "failure": failure, "note": session.organization.note ?? "",
+        "problem": session.organizationProblem?.message ?? "",
+      ]
+      if DebugFakes.isEnabled { info["claude"] = DebugClaude.shared?.debugInfo ?? ["mode": "off"] }
+      return info
     }
 
     private func processingStep() -> String {
@@ -557,6 +613,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           "controlsHeight": controlsController.screen.size.height,
         ],
         "settings": settings.debugInfo,
+        "organization": organizationDebugInfo(),
         "fakeWorkFolder": DebugFakes.isEnabled ? DebugFakes.workFolder.path : "",
       ]
     }

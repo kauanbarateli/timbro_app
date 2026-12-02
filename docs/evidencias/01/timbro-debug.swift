@@ -13,11 +13,14 @@
 //   swift timbro-debug.swift session review|review-next|review-previous|review-confirm|review-play|review-save   # janela de revisão (ticket 10)
 //   swift timbro-debug.swift session review-name:<nome>|review-select:<id>|review-move-first:<id>               # idem
 //   swift timbro-debug.swift session review-leave|review-leave-confirm|review-leave-cancel                      # idem
+//   swift timbro-debug.swift session organize-retry                    # Tentar de novo na organização que falhou (ticket 24)
+//   swift timbro-debug.swift session claude-ok|claude-slow|claude-limit|claude-timeout|claude-logged-out|claude-absent|claude-bad   # o Claude falso, com TIMBRO_FAKE_CLAUDE na abertura
 //   swift timbro-debug.swift settings <ação> [valor]   # janela de Configurações (ticket 18): open [aba], close, set-destination <pasta>,
 //                                                      # reset-destination, keep-audio on|off, language <id>, own-name <texto>, terms <texto>,
 //                                                      # timestamps on|off, bridge-install|bridge-test|bridge-remove, snapshot <arquivo.png>,
 //                                                      # appearance claro|escuro|sistema, open-at-login on|off, login-item approval|allow|removed|fail,
 //                                                      # login-item-settings (os de início de sessão só com o registrador falso)
+//                                                      # organize on|off, claude-refresh (ticket 24)
 //   swift timbro-debug.swift screens <real|single|two-right|two-left|small|x,y,w,h;x,y,w,h>   # troca os monitores por uma geometria inventada e avisa o app (ticket 19)
 //   swift timbro-debug.swift dump-accessibility <arquivo.json>   # a árvore de acessibilidade de cada janela (ticket 19)
 //   swift timbro-debug.swift a11y snapshot <icon|controls|review|settings>:<arquivo.png>   # salva a janela como está, com o anel de foco (ticket 19)

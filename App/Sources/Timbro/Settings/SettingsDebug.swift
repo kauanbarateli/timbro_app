@@ -37,6 +37,8 @@
         model.destinationFolder = URL(fileURLWithPath: value, isDirectory: true)
       case "reset-destination": model.restoreDefaultDestination()
       case "keep-audio": model.keepAudio = (value == "on")
+      case "organize": model.organizeWithClaude = (value == "on")
+      case "claude-refresh": Task { await model.claudeCode.refresh() }
       case "language": model.language = value
       case "own-name": model.ownName = value
       case "terms": model.termsText = value
@@ -153,6 +155,8 @@
           "effectiveDestination": model.effectiveDestination.path,
           "destinationLabel": model.destinationLabel,
           "keepAudio": model.keepAudio,
+          "organizeWithClaude": model.organizeWithClaude,
+          "claudeCode": model.claudeCode.statusText,
           "language": model.language,
           "ownName": model.ownName,
           "termsText": model.termsText,
@@ -167,6 +171,7 @@
         "stored": [
           "destinationFolder": stored.destinationFolder?.path ?? "",
           "keepAudio": stored.keepAudio,
+          "organizeWithClaude": stored.organizeWithClaude,
           "iconStyle": stored.iconStyle.rawValue,
           "openAtLogin": stored.openAtLogin,
           "openAtLoginApplied": stored.openAtLoginApplied,
@@ -305,7 +310,8 @@
         link: TimbroKit.Link = TimbroKit.Link(), home: String = "home",
         parakeetModel: ModelInstallation = ModelInstallation(
           isInstalled: { false }, installer: { _ in }),
-        loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true
+        loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true,
+        claude: ClaudeStatus = .ready
       ) -> SettingsWindowController {
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let preferences = Preferences(defaults: UserDefaults(suiteName: suite)!)
@@ -327,7 +333,8 @@
         let controller = SettingsWindowController(
           preferences: preferences,
           integrations: IntegrationsModel(link: link, installer: installer),
-          loginItem: setting, parakeetModel: parakeetModel)
+          loginItem: setting, parakeetModel: parakeetModel,
+          claudeCode: ClaudeCodeModel(check: { claude }))
         controller.debugAppearance = appearance
         return controller
       }
@@ -338,6 +345,7 @@
       ) async {
         controller.navigation.tab = tab
         await controller.model.loadLanguages()
+        await controller.model.claudeCode.refresh()
         controller.snapshot(to: folder.appending(path: "\(name).png"), scale: scale, height: height)
         controller.window?.orderOut(nil)
       }
@@ -379,6 +387,13 @@
         .appending(path: "Documents/Projetos/Reuniões", directoryHint: .isDirectory)
       chosen.model.keepAudio = true
       await capture("02b-arquivos-pasta-escolhida", .files, chosen)
+
+      // **Organizar com o Claude** (ticket 24): sem login, sem o Claude Code, e desligado.
+      await capture("02c-arquivos-claude-sem-login", .files, make(claude: .loggedOut))
+      let organizeOff = make(claude: .notFound)
+      organizeOff.model.organizeWithClaude = false
+      await capture("02d-arquivos-sem-claude-desligado", .files, organizeOff)
+      await capture("02e-arquivos-inteira", .files, make(), height: 840)
 
       await capture("03-integracoes-sem-ponte", .integrations, make())
 

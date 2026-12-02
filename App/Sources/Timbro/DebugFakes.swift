@@ -8,7 +8,8 @@
   /// para uma pasta temporária, que `dump-state` informa. O cenário (permissão do áudio do sistema,
   /// faixa remota muda ou caída, microfone caído, repouso do Mac e disco cheio) muda em tempo real
   /// pelos ganchos `session <ação>`. `session meet-signals` acrescenta sinais do Meet inventados
-  /// (`DebugMeetScript`) para a sugestão de nomes do ticket 14; sem ela, nenhum sinal chega.
+  /// (`DebugMeetScript`) para a sugestão de nomes do ticket 14; sem ela, nenhum sinal chega. A
+  /// organização pelo Claude (ticket 24) usa o `DebugClaude`.
   ///
   /// `TIMBRO_FAKE_FOLDER=/caminho` fixa a pasta de trabalho, em vez de uma nova por processo: um
   /// Timbro falso aberto depois de um `kill -9` encontra a gravação que o anterior deixou
@@ -114,11 +115,15 @@
         },
         instructions: { preferences.instructions },
         // **Manter áudio** do modo falso: `TIMBRO_FAKE_KEEP_AUDIO=1` na abertura, ou a preferência.
-        keepAudioProvider: { [keep = scenario.keepAudio] in keep || preferences.keepAudio })
+        keepAudioProvider: { [keep = scenario.keepAudio] in keep || preferences.keepAudio },
+        // A organização pelo Claude (ticket 24) só com `TIMBRO_FAKE_CLAUDE=<modo>` (`DebugClaude`).
+        organizer: DebugClaude.shared.map { MeetingOrganizer(claude: $0) },
+        organizesWithClaude: { preferences.organizeWithClaude })
     }
 
     /// Muda o cenário. Devolve `false` se a ação não é de cenário.
     static func apply(scenarioAction action: String) -> Bool {
+      if DebugClaude.shared?.apply(action) == true { return true }
       switch action {
       case "deny-system-audio": scenario.setSystemAudio(.denied)
       case "grant-system-audio": scenario.setSystemAudio(.granted)
