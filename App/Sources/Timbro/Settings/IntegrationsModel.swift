@@ -78,7 +78,7 @@ final class IntegrationsModel {
 
   var installedPath: String? {
     switch status {
-    case .installed(let path), .installedElsewhere(let path): path
+    case .installed(let path), .installedElsewhere(let path), .developmentCopy(let path): path
     default: nil
     }
   }
@@ -87,9 +87,14 @@ final class IntegrationsModel {
 
   func install() {
     checks = []
+    let wasDevelopmentCopy = if case .developmentCopy = status { true } else { false }
     do {
       status = try installer.install()
-      message = Message(text: "Ponte instalada. A extensão já pode se conectar.", isError: false)
+      message = Message(
+        text: wasDevelopmentCopy
+          ? "Ponte instalada em /Applications. A cópia de desenvolvimento foi removida."
+          : "Ponte instalada. A extensão já pode se conectar.",
+        isError: false)
     } catch let error as BridgeInstaller.InstallError {
       refresh()
       message = Message(text: error.message, isError: true)

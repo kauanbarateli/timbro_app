@@ -1,0 +1,14 @@
+cd App && xcodegen generate --spec project.yml
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at ~/Desktop/Aplicativos/Timbro/.claude/worktrees/t03-prova-meet-ef8d9d/App/Timbro.xcodeproj
+AVISO: App/Signing.local.xcconfig não existe. O app vai ser assinado ad-hoc e o macOS vai pedir as
+       permissões de microfone e áudio a cada build. Rode: make signing
+Compilando o Timbro…
+Compilado: build/DerivedData/Build/Products/Debug/Timbro.app
+App/Scripts/install-host.sh build/DerivedData/Build/Products/Debug/Timbro.app/Contents/Helpers/timbro-bridge
+Manifesto:  ~/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json
+Executável: ~/Library/Application Support/Timbro/bin/timbro-bridge
+Extensão:   timbro@kauanbarateli
+Para remover: make uninstall-host

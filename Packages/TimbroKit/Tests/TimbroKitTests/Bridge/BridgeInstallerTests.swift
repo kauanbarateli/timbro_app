@@ -199,6 +199,87 @@ struct BridgeInstallerTests {
     #expect(!FileManager.default.fileExists(atPath: bench.installer().manifestURL.path))
   }
 
+  @Test(
+    "com o app em /Applications e a cópia de desenvolvimento registrada, Instalar ponte troca o manifesto e apaga a cópia"
+  )
+  func installInApplicationsReplacesTheDevelopmentCopy() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    // O make install-host de antes: executável copiado e manifesto apontando para ele.
+    let development = bench.installer()
+    try development.install()
+    let copy = bench.supportBin.appending(path: "timbro-bridge").path(percentEncoded: false)
+    // Um arquivo de sessão ao lado: nada disto pode ser apagado.
+    let sessions = bench.supportBin.deletingLastPathComponent().appending(path: "Sessoes")
+    try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+
+    let installer = bench.installer(appBundle: URL(filePath: "/Applications/Timbro.app"))
+    #expect(installer.status() == .developmentCopy(path: copy))
+    #expect(installer.status().isInstalled)
+
+    let status = try installer.install()
+
+    let bundled = bench.bundledBridge.path(percentEncoded: false)
+    #expect(status == .installed(path: bundled))
+    #expect(try bench.manifestJSON()["path"] as? String == bundled)
+    #expect(!FileManager.default.fileExists(atPath: copy))
+    #expect(!FileManager.default.fileExists(atPath: bench.supportBin.path))
+    #expect(FileManager.default.fileExists(atPath: sessions.path))
+  }
+
+  @Test(
+    "com a cópia de desenvolvimento como única coisa em Application Support/Timbro, a pasta some junto"
+  )
+  func installInApplicationsRemovesEmptyFolders() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.installer().install()
+
+    try bench.installer(appBundle: URL(filePath: "/Applications/Timbro.app")).install()
+
+    #expect(
+      !FileManager.default.fileExists(
+        atPath: bench.supportBin.deletingLastPathComponent().path(percentEncoded: false)))
+  }
+
+  @Test(
+    "fora de /Applications, a cópia de desenvolvimento é a instalação de agora, e não outro lugar")
+  func developmentCopyIsInstalledOutsideApplications() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer()
+    try installer.install()
+    let copy = bench.supportBin.appending(path: "timbro-bridge").path(percentEncoded: false)
+
+    #expect(installer.status() == .installed(path: copy))
+  }
+
+  @Test("Remover, com o app em /Applications, apaga o manifesto e não toca no executável do app")
+  func removeInApplications() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer(appBundle: URL(filePath: "/Applications/Timbro.app"))
+    try installer.install()
+
+    #expect(try installer.remove() == .removed)
+
+    #expect(!FileManager.default.fileExists(atPath: installer.manifestURL.path))
+    #expect(FileManager.default.isExecutableFile(atPath: bench.bundledBridge.path))
+  }
+
+  @Test("Testar reconhece a instalação em /Applications: manifesto e executável passam")
+  func testRecognizesTheApplicationsInstall() throws {
+    let bench = try InstallBench(appFolder: "Applications-falso")
+    defer { bench.cleanUp() }
+    let installer = bench.installer(appBundle: URL(filePath: "/Applications/Timbro.app"))
+    try installer.install()
+
+    let checks = installer.test()
+    #expect(checks[0].passed)
+    #expect(checks[1].passed)
+    #expect(checks[1].detail == bench.bundledBridge.path(percentEncoded: false))
+  }
+
   @Test("sem o timbro-bridge dentro do app, instalar falha sem escrever nada")
   func bridgeMissing() throws {
     let bench = try InstallBench()
@@ -329,6 +410,12 @@ struct BridgeInstallerTextTests {
     #expect(BridgeInstaller.Status.installed(path: "/x").summary == "Instalada")
     #expect(
       BridgeInstaller.Status.installedElsewhere(path: "/x").summary == "Instalada em outro lugar")
+    #expect(
+      BridgeInstaller.Status.installedElsewhere(path: "/Applications/Timbro.app/x").summary
+        == "Instalada em /Applications")
+    #expect(
+      BridgeInstaller.Status.developmentCopy(path: "/x").summary
+        == "Instalada (cópia de desenvolvimento)")
     #expect(
       BridgeInstaller.Status.broken(problem: "o executável /x não existe").summary
         == "Com problema: o executável /x não existe")

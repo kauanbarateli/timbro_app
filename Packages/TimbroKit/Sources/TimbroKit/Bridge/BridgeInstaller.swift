@@ -89,6 +89,10 @@ public struct BridgeInstaller: Sendable {
     /// O manifesto é do Timbro e aponta para outro executável que existe: outra instalação (por
     /// exemplo, a de `/Applications` com este app rodando do `~/Desktop`).
     case installedElsewhere(path: String)
+    /// O app roda de `/Applications`, mas o manifesto ainda aponta para a cópia de desenvolvimento
+    /// (`make install-host`, em `Application Support/Timbro/bin`). Funciona, e **Instalar ponte**
+    /// troca o manifesto pelo executável do app e apaga a cópia, que fica sem uso.
+    case developmentCopy(path: String)
     /// O manifesto é do Timbro, mas não funciona: o executável sumiu, o manifesto não se lê ou não
     /// aceita a extensão. Instalar de novo conserta.
     case broken(problem: String)
@@ -97,7 +101,7 @@ public struct BridgeInstaller: Sendable {
 
     public var isInstalled: Bool {
       switch self {
-      case .installed, .installedElsewhere: true
+      case .installed, .installedElsewhere, .developmentCopy: true
       default: false
       }
     }
@@ -115,8 +119,11 @@ public struct BridgeInstaller: Sendable {
     }
     if let problem = problem(in: manifest) { return .broken(problem: problem) }
     let path = manifest.path ?? ""
-    return path == targetExecutableURL.path(percentEncoded: false)
-      ? .installed(path: path) : .installedElsewhere(path: path)
+    if path == targetExecutableURL.path(percentEncoded: false) { return .installed(path: path) }
+    if runsFromApplications, path == copiedExecutableURL.path(percentEncoded: false) {
+      return .developmentCopy(path: path)
+    }
+    return .installedElsewhere(path: path)
   }
 
   // MARK: Instalar
@@ -138,7 +145,7 @@ public struct BridgeInstaller: Sendable {
     switch status() {
     case .foreign(let description): throw InstallError.foreignManifest(description: description)
     case .installedElsewhere(let path): throw InstallError.installedElsewhere(path: path)
-    case .notInstalled, .installed, .broken: break
+    case .notInstalled, .installed, .developmentCopy, .broken: break
     }
     guard let bundled = locations.bundledBridge,
       FileManager.default.isExecutableFile(atPath: bundled.path(percentEncoded: false))
@@ -147,6 +154,9 @@ public struct BridgeInstaller: Sendable {
     do {
       if !(runsFromApplications) { try copyExecutable(from: bundled) }
       try writeManifest(pointingTo: targetExecutableURL)
+      // O manifesto já aponta para o executável do app: a cópia de desenvolvimento, se existe,
+      // ficou sem uso.
+      if runsFromApplications { removeCopiedExecutable() }
     } catch let error as InstallError {
       throw error
     } catch {
@@ -224,16 +234,29 @@ public struct BridgeInstaller: Sendable {
       }
       if FileManager.default.fileExists(atPath: copiedExecutableURL.path(percentEncoded: false)) {
         try FileManager.default.removeItem(at: copiedExecutableURL)
-        // A pasta `bin` e a do app só somem se ficaram vazias: nada de apagar sessões.
-        let bin = copiedExecutableURL.deletingLastPathComponent()
-        removeIfEmpty(bin)
-        removeIfEmpty(bin.deletingLastPathComponent())
+        removeEmptyFolders()
         removedSomething = true
       }
     } catch {
       throw InstallError.io(error.localizedDescription)
     }
     return removedSomething ? .removed : .nothingToRemove
+  }
+
+  /// Apaga a cópia do executável em `Application Support/Timbro/bin`, se existe. Um erro aqui não
+  /// derruba a instalação: a cópia que sobra não atrapalha nada.
+  private func removeCopiedExecutable() {
+    guard FileManager.default.fileExists(atPath: copiedExecutableURL.path(percentEncoded: false))
+    else { return }
+    try? FileManager.default.removeItem(at: copiedExecutableURL)
+    removeEmptyFolders()
+  }
+
+  /// A pasta `bin` e a do app só somem se ficaram vazias: nada de apagar sessões.
+  private func removeEmptyFolders() {
+    let bin = copiedExecutableURL.deletingLastPathComponent()
+    removeIfEmpty(bin)
+    removeIfEmpty(bin.deletingLastPathComponent())
   }
 
   private func removeIfEmpty(_ folder: URL) {
@@ -369,7 +392,9 @@ extension BridgeInstaller.Status {
     switch self {
     case .notInstalled: "Não instalada"
     case .installed: "Instalada"
-    case .installedElsewhere: "Instalada em outro lugar"
+    case .installedElsewhere(let path):
+      path.hasPrefix("/Applications/") ? "Instalada em /Applications" : "Instalada em outro lugar"
+    case .developmentCopy: "Instalada (cópia de desenvolvimento)"
     case .broken(let problem): "Com problema: \(problem)"
     case .foreign: "Há um manifesto de outra origem"
     }

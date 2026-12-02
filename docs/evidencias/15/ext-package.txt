@@ -1,0 +1,36 @@
+$ make ext-package
+pnpm --dir Extension run package
+$ node scripts/package.mjs
+Extensão (firefox) empacotada em <repo>/Extension/dist
+Building web extension from <repo>/Extension/dist
+Your web extension is ready: <repo>/build/extension/timbro-0.1.0-sem-assinatura.xpi
+XPI sem assinatura: <repo>/build/extension/timbro-0.1.0-sem-assinatura.xpi
+(exit 0)
+
+$ unzip -Z1 build/extension/timbro-0.1.0-sem-assinatura.xpi
+icons/
+background.js
+manifest.json
+content.js
+popup.css
+popup.js
+popup.html
+icons/timbro-icone-claro.svg
+icons/timbro-icone-escuro.svg
+
+manifest.json dentro do XPI (campos principais):
+{
+  "manifest_version": 3,
+  "name": "Timbro",
+  "version": "0.1.0",
+  "permissions": [
+    "nativeMessaging",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://meet.google.com/*"
+  ]
+}
+id: timbro@kauanbarateli · strict_min_version: 140.0
+
+assinatura (META-INF) no XPI: 0 arquivo(s). É sem assinatura de propósito: o Firefox normal não o instala; use make ext-sign.
