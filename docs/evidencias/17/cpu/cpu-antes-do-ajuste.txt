@@ -1,0 +1,9 @@
+CPU do Timbro, build Debug com --fake-session, macOS 27.2.1, Apple M5
+(% de um núcleo; acordares por segundo entre parênteses; média de 4 amostras de 2 s)
+
+formato    repouso                gravando               gravando sem relógio 
+round      0.0% (0)               7.9% (2)               2.3% (1)              
+pill       0.0% (0)               8.6% (2)               2.3% (1)              
+square     0.0% (0)               8.2% (6)               2.5% (0)              
+orb        4.5% (1)               9.9% (4)               2.3% (2)              
+timbro     0.0% (0)               8.2% (30)              2.4% (0)              

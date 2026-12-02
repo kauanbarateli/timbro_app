@@ -38,6 +38,7 @@ struct SettingsView: View {
   var navigation: SettingsNavigation
   var model: SettingsModel
   var integrations: IntegrationsModel
+  var preview: AppearancePreview
   var chooseFolder: () -> Void
 
   var body: some View {
@@ -57,6 +58,7 @@ struct SettingsView: View {
     // A janela tem o tamanho fixo de `SettingsStyle.windowSize`; a view enche o que ela der.
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Palette.panel)
+    .reduceMotionOverride()
     // A faixa de abas ocupa a barra de título, ao lado dos botões do semáforo.
     .ignoresSafeArea()
     .preferredColorScheme(.dark)
@@ -65,7 +67,7 @@ struct SettingsView: View {
   @ViewBuilder
   private var content: some View {
     switch navigation.tab {
-    case .appearance: AppearanceTab()
+    case .appearance: AppearanceTab(model: model, preview: preview)
     case .files: FilesTab(model: model, chooseFolder: chooseFolder)
     case .integrations: IntegrationsTab(model: integrations)
     case .instructions: InstructionsTab(model: model)

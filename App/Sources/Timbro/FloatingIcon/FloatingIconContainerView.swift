@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import TimbroKit
 
 /// Vista que recebe o mouse do ícone e separa clique de arraste.
 ///
@@ -10,6 +11,8 @@ final class FloatingIconContainerView: NSView {
   var onClick: (() -> Void)?
   var onDragBegan: (() -> Void)?
   var onDragEnd: ((NSPoint) -> Void)?
+  /// O formato do ícone: só a forma dele responde ao mouse.
+  var style: IconStyle = .round
   /// Posição do ponteiro na tela. Os testes de desenvolvimento trocam esta função.
   var pointerLocation: () -> NSPoint = { NSEvent.mouseLocation }
 
@@ -36,12 +39,12 @@ final class FloatingIconContainerView: NSView {
   override var mouseDownCanMoveWindow: Bool { false }
   override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
-  /// Só o círculo responde. A margem da sombra deixa o clique passar para a vista de baixo.
+  /// Só a forma do ícone responde. A margem da sombra e os cantos de fora dela deixam o clique
+  /// passar para a vista de baixo.
   override func hitTest(_ point: NSPoint) -> NSView? {
     let local = convert(point, from: superview)
-    let center = NSPoint(x: bounds.midX, y: bounds.midY)
-    let radius = Metrics.Icon.diameter / 2
-    return hypot(local.x - center.x, local.y - center.y) <= radius ? self : nil
+    let fromCenter = CGPoint(x: local.x - bounds.midX, y: local.y - bounds.midY)
+    return style.contains(fromCenter) ? self : nil
   }
 
   override func mouseDown(with event: NSEvent) {

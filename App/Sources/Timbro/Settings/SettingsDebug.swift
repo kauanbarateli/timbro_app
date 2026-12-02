@@ -10,6 +10,11 @@
   ///   `set-destination` (value: caminho, sem o NSOpenPanel), `reset-destination`, `keep-audio`
   ///   (on/off), `language`, `own-name`, `terms`, `timestamps` (on/off), `bridge-install`,
   ///   `bridge-test`, `bridge-remove` e `snapshot` (value: arquivo.png, a janela de verdade).
+  ///   Do ticket 17 (Aparência): `preview-style` (value: round, pill, square, orb ou timbro, o
+  ///   cartão marcado), `apply-style` (**Usar este formato**), `simulate` (on/off, **Simular
+  ///   gravação**) e `freeze-preview` (value: nível de 0 a 1, ou vazio para soltar; fixa um quadro
+  ///   da prévia para o PNG sair igual), `miniaturize` e `deminiaturize` (a janela vai ao Dock e
+  ///   volta; a prévia para e retoma).
   /// - `--render-settings <pasta> [escala]`: desenha as quatro abas, com dados de exemplo e uma
   ///   pasta pessoal descartável para a ponte, e encerra.
   extension SettingsWindowController {
@@ -28,9 +33,26 @@
       case "bridge-install": integrations.install()
       case "bridge-test": Task { await integrations.test() }
       case "bridge-remove": integrations.remove()
+      case "preview-style":
+        if let style = IconStyle(rawValue: value) { model.previewStyle = style }
+      case "apply-style": model.applyPreviewStyle()
+      case "simulate": preview.setSimulating(value == "on")
+      case "freeze-preview": freezePreview(level: Float(value))
+      case "miniaturize": window?.miniaturize(nil)
+      case "deminiaturize": window?.deminiaturize(nil)
       case "snapshot": _ = snapshot(to: URL(fileURLWithPath: value), scale: 2)
       default: Log.ui.error("Ação de Ajustes desconhecida")
       }
+    }
+
+    /// Fixa o quadro da prévia num nível (ou solta, com `nil`). Só para os PNGs de evidência.
+    func freezePreview(level: Float?) {
+      guard let level else {
+        preview.source.debugFrozen = nil
+        return
+      }
+      let trail: [Float] = [1, 0.7, 0.9, 0.5, 0.75, 0.35].map { $0 * level }
+      preview.source.debugFrozen = AmplitudeSource.Frame(time: 0.6, level: level, trail: trail)
     }
 
     var debugInfo: [String: Any] {
@@ -39,6 +61,14 @@
       return [
         "isOpen": isOpen,
         "tab": navigation.tab.rawValue,
+        "appearance": [
+          "iconStyle": model.iconStyle.rawValue,
+          "previewStyle": model.previewStyle.rawValue,
+          "canApply": model.canApplyPreviewStyle,
+          "simulating": preview.isSimulating,
+          "previewVisible": preview.isVisible,
+          "previewFrames": IconFrameCounter.previews,
+        ],
         "model": [
           "destinationFolder": model.destinationFolder?.path ?? "",
           "effectiveDestination": model.effectiveDestination.path,
@@ -54,6 +84,7 @@
         "stored": [
           "destinationFolder": stored.destinationFolder?.path ?? "",
           "keepAudio": stored.keepAudio,
+          "iconStyle": stored.iconStyle.rawValue,
           "language": storedInstructions.language,
           "ownName": storedInstructions.ownName,
           "terms": storedInstructions.terms,
@@ -161,7 +192,22 @@
         controller.window?.orderOut(nil)
       }
 
-      await capture("01-aparencia", .appearance, make())
+      // Uma captura por formato, em repouso e gravando com um quadro fixo da amplitude simulada.
+      for style in IconStyle.allCases {
+        let controller = make()
+        controller.model.previewStyle = style
+        await capture("01-aparencia-\(style.rawValue)", .appearance, controller)
+      }
+      let simulated = make()
+      simulated.model.previewStyle = .orb
+      simulated.preview.setSimulating(true)
+      simulated.freezePreview(level: 0.85)
+      await capture("01b-aparencia-orbe-gravando", .appearance, simulated)
+      let applied = make()
+      applied.model.previewStyle = .timbro
+      applied.model.applyPreviewStyle()
+      applied.model.previewStyle = .pill
+      await capture("01c-aparencia-timbro-em-uso-pilula-marcada", .appearance, applied)
       await capture("02-arquivos", .files, make())
 
       let chosen = make()

@@ -1,0 +1,172 @@
+{
+  "activationPolicy" : "regular",
+  "appIsActive" : false,
+  "bridge" : {
+    "panelLine" : "Sem extensão",
+    "presence" : "none",
+    "signals" : 0
+  },
+  "controls" : {
+    "canBecomeKey" : true,
+    "canBecomeMain" : false,
+    "canReview" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "contentSize" : "{317, 242}",
+    "frame" : "{{0, 0}, {389, 254}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isOpen" : false,
+    "isVisible" : false,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "screen" : "controls"
+  },
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/TimbroDebug-55590",
+  "icon" : {
+    "accessibilityLabel" : "Timbro, pronto para gravar",
+    "amplitude" : {
+      "level" : 0,
+      "target" : 0
+    },
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "clockRate" : 0,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{1380, 46}, {74, 74}}",
+    "frames" : 2,
+    "hidesOnDeactivate" : false,
+    "hits" : {
+      "center" : true,
+      "corner" : false,
+      "edge" : true,
+      "outside" : false
+    },
+    "iconFrame" : "{{1394, 60}, {46, 46}}",
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "pose" : "idle",
+    "reduceMotion" : false,
+    "style" : "orb",
+    "windowSize" : "{74, 74}"
+  },
+  "mainMenuTitles" : [
+    "Timbro"
+  ],
+  "review" : {
+    "open" : false
+  },
+  "session" : {
+    "exportPending" : {
+
+    },
+    "levels" : {
+      "microphone" : 0,
+      "remote" : 0
+    },
+    "meetingAudio" : {
+      "active" : "",
+      "selected" : "Firefox",
+      "subtitle" : "Microfone ativo",
+      "warning" : ""
+    },
+    "missingPermissions" : [
+
+    ],
+    "pauseReason" : "",
+    "recovery" : {
+
+    },
+    "retentionNotice" : "",
+    "savedVersion" : 0,
+    "sessionFolders" : [
+
+    ],
+    "state" : "ready",
+    "step" : "",
+    "stopReason" : "",
+    "usingFakes" : true
+  },
+  "settings" : {
+    "appearance" : {
+      "canApply" : false,
+      "iconStyle" : "orb",
+      "previewFrames" : 3,
+      "previewStyle" : "orb",
+      "previewVisible" : true,
+      "simulating" : false
+    },
+    "integrations" : {
+      "canInstall" : true,
+      "canRemove" : true,
+      "checks" : [
+
+      ],
+      "extension" : "Não conectada",
+      "isTesting" : false,
+      "link" : "Nenhuma aba vinculada",
+      "message" : "",
+      "messageIsError" : false,
+      "status" : "Instalada",
+      "statusDetail" : "installed(path: \"~\/Library\/Application Support\/Timbro\/bin\/timbro-bridge\")"
+    },
+    "isOpen" : true,
+    "model" : {
+      "destinationFolder" : "",
+      "destinationLabel" : "Documentos \/ Reuniões",
+      "effectiveDestination" : "~\/Documents\/Reuniões",
+      "keepAudio" : false,
+      "language" : "pt-BR",
+      "languages" : [
+        "pt-BR"
+      ],
+      "ownName" : "",
+      "termsText" : "",
+      "timestamps" : true
+    },
+    "stored" : {
+      "destinationFolder" : "",
+      "iconStyle" : "orb",
+      "keepAudio" : false,
+      "language" : "pt-BR",
+      "ownName" : "",
+      "terms" : [
+
+      ],
+      "timestamps" : true
+    },
+    "tab" : "appearance"
+  },
+  "statusItem" : {
+    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "hasImage" : true,
+    "isVisible" : true,
+    "menuItems" : [
+      "Abrir controles",
+      "Iniciar gravação",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  },
+  "voices" : {
+    "controlsHeight" : 242,
+    "model" : "missing",
+    "note" : "",
+    "otherPersonName" : ""
+  }
+}

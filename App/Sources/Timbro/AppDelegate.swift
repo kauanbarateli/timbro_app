@@ -42,7 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       ),
       microphone: microphone, meetingAudio: meetingAudio)
 
-    iconController = FloatingIconController()
+    iconController = FloatingIconController(style: AppPreferences.shared.iconStyle)
     iconController.onClick = actions.toggleControls
     iconController.onDragBegan = { [weak self] in self?.controlsController.close() }
     iconController.show()
@@ -60,6 +60,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if BridgeController.shouldServe { bridge.start() }
     settings = SettingsWindowController(
       preferences: AppPreferences.shared, integrations: IntegrationsModel(link: bridge.link))
+    // O formato escolhido em Configurações › Aparência vale na hora, sem reabrir o app.
+    settings.model.onIconStyleApplied = { [weak self] style in
+      self?.iconController.apply(style: style)
+    }
+    trackLevels()
     resumePendingSessionsSoon()
 
     #if DEBUG
@@ -110,7 +115,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Abre o painel junto do ícone. Se o menu da barra abriu o painel, o ícone continua sendo a
   /// âncora, porque ele é quem fica na tela.
   private func toggleControls() {
-    controlsController.toggle(anchoredTo: iconController.circleFrame)
+    controlsController.toggle(anchoredTo: iconController.iconFrame)
   }
 
   /// **Iniciar gravação**. Com uma gravação interrompida por resolver, não começa outra: mostra o
@@ -229,13 +234,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if state.kind == "reviewing" { controlsController.close() }
     // O nome da outra pessoa vale para uma gravação só.
     if state.kind == "ready" { VoiceSeparation.shared.otherPersonName = "" }
-    iconController.setRecording(state.kind == "recording")
+    iconController.setPose(IconPose(state: state))
     // Os painéis Gravando e Pausado dizem de quais fontes a gravação vem.
     let isOngoing = state.kind == "recording" || state.kind == "paused"
     meetingAudio.activeApp = isOngoing ? recording.session.sourceApp : nil
     statusItemController.update(state: state)
     // Fim, falha e falta de permissão aparecem sozinhos: a pessoa pode estar em outro app.
     if screen.opensItself, !controlsController.isOpen { toggleControls() }
+  }
+
+  /// Leva o nível do áudio da sessão ao ícone, a cada mudança (até 30 vezes por segundo). Só
+  /// guarda um número: quem redesenha é o glifo, no próprio relógio.
+  private func trackLevels() {
+    let session = recording.session
+    let levels = withObservationTracking {
+      session.levels
+    } onChange: { [weak self] in
+      Task { @MainActor in self?.trackLevels() }
+    }
+    iconController.setLevel(IconAmplitude.level(of: levels))
   }
 
   /// Mostra no painel a tela que o estado da sessão pede, e a devolve.
@@ -285,6 +302,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       case "recover": recording.recover()
       case "discard": recording.discard()
       case "acknowledge-notice": acknowledgeNotice()
+      // Do ticket 17: o ícone flutuante como está agora, num PNG, sem gravação de tela.
+      case _ where action.hasPrefix("icon-snapshot:"):
+        _ = iconController.debugSnapshot(
+          to: URL(fileURLWithPath: String(action.dropFirst("icon-snapshot:".count))), scale: 4)
       case _ where action.hasPrefix("export-to:"):
         // **Escolher outro local**, sem o seletor de pastas do macOS.
         recording.export(to: URL(fileURLWithPath: String(action.dropFirst("export-to:".count))))

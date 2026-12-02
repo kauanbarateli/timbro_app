@@ -10,6 +10,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
   let model: SettingsModel
   let integrations: IntegrationsModel
   let navigation = SettingsNavigation()
+  /// A prévia da aba Aparência (ticket 17).
+  let preview = AppearancePreview()
   private(set) var window: NSWindow?
 
   init(preferences: Preferences, integrations: IntegrationsModel) {
@@ -67,7 +69,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
   func makeWindowIfNeeded() -> NSWindow {
     if let window { return window }
     let view = SettingsView(
-      navigation: navigation, model: model, integrations: integrations,
+      navigation: navigation, model: model, integrations: integrations, preview: preview,
       chooseFolder: { [weak self] in self?.chooseFolder() })
     let window = NSWindow(
       contentRect: NSRect(origin: .zero, size: SettingsStyle.windowSize),

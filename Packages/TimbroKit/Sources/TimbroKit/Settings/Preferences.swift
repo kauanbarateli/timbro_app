@@ -9,6 +9,7 @@ public struct Preferences: Sendable {
     static let destination = "files.destinationFolder"
     static let keepAudio = "files.keepAudio"
     static let instructions = "instructions.local"
+    static let iconStyle = "appearance.iconStyle"
   }
 
   /// `~/Documents/Reuniões`, a pasta padrão dos arquivos.
@@ -45,6 +46,15 @@ public struct Preferences: Sendable {
   public var keepAudio: Bool {
     get { defaults.bool(forKey: Key.keepAudio) }
     nonmutating set { defaults.set(newValue, forKey: Key.keepAudio) }
+  }
+
+  /// O formato do ícone flutuante, aplicado em Configurações › Aparência. Sem nada guardado, ou
+  /// com um nome que este app não conhece (de uma versão mais nova), vale o Redondo.
+  public var iconStyle: IconStyle {
+    get {
+      defaults.string(forKey: Key.iconStyle).flatMap(IconStyle.init(rawValue:)) ?? .default
+    }
+    nonmutating set { defaults.set(newValue.rawValue, forKey: Key.iconStyle) }
   }
 
   /// As instruções do modo Local. Sem nada guardado, ou com o que não se lê, vale o padrão.

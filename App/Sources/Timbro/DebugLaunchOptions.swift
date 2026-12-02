@@ -10,6 +10,8 @@
   ///   exercitar o fluxo todo sem permissões do macOS.
   /// - `--render-states <pasta> [escala]`: desenha cada tela do painel e o ícone em gravação em
   ///   PNGs fora da tela e encerra.
+  /// - `--render-icons <pasta> [escala]`: desenha os cinco formatos do ícone em cada pose, com e sem
+  ///   Reduzir Movimento, e uma folha de contato da amplitude simulada por formato (ticket 17).
   /// - `--render-review <pasta>`: desenha a janela **Revisar falantes** com uma reunião inventada,
   ///   em PNGs, e encerra (ticket 10).
   /// - `--render-settings <pasta> [escala]`: desenha as abas da janela de Configurações (ticket 18)
@@ -54,7 +56,8 @@
     /// Verdadeiro nas execuções que só desenham telas e encerram: elas não retomam sessões do disco.
     static var isRenderOnly: Bool {
       let args = CommandLine.arguments
-      return args.contains("--render-states") || args.contains("--render-controls")
+      return ["--render-states", "--render-controls", "--render-icons"].contains(
+        where: args.contains)
     }
 
     static func apply(hooks: DebugHooks, controlsActions: ControlsActions) {
@@ -100,6 +103,11 @@
       if let index = args.firstIndex(of: "--render-states"), index + 1 < args.count {
         let scale = index + 2 < args.count ? Double(args[index + 2]) ?? 2 : 2
         renderStates(into: args[index + 1], scale: scale)
+        NSApp.terminate(nil)
+      }
+      if let index = args.firstIndex(of: "--render-icons"), index + 1 < args.count {
+        let scale = index + 2 < args.count ? Double(args[index + 2]) ?? 2 : 2
+        IconDebugRender.run(into: args[index + 1], scale: scale)
         NSApp.terminate(nil)
       }
       if let index = args.firstIndex(of: "--render-review"), index + 1 < args.count {
@@ -240,10 +248,13 @@
       render(
         screen: recordingScreen, to: folder.appending(path: "02c-gravando-sem-extensao.png"),
         scale: scale, actions: actions, link: TimbroKit.Link())
-      let model = FloatingIconModel()
-      model.isRecording = true
       write(
-        FloatingIconView(model: model).background(Color(hex: 0xD9D9D9)),
+        IconComposite(style: .round, pose: .recording) {
+          StaticGlyph(
+            style: .round, input: IconDebugRender.input(for: .recording, reduceMotion: false))
+        }
+        .padding(Metrics.Icon.shadowInset)
+        .background(Color(hex: 0xD9D9D9)),
         to: folder.appending(path: "13-icone-gravando.png"), scale: scale)
     }
 
