@@ -37,6 +37,36 @@ echo "reinstalar"
 codigo=$?
 espera "reinstala o que ele mesmo instalou" "[ $codigo -eq 0 ] && [ -f '$MANIFESTO' ]"
 
+echo "reconhece o manifesto que o Instalar ponte do app grava (JSONEncoder, outra formatação)"
+cat > "$MANIFESTO" <<JSON
+{
+  "allowed_extensions" : [
+    "timbro@kauanbarateli"
+  ],
+  "description" : "Ponte do Timbro",
+  "name" : "com.kauanbarateli.timbro",
+  "path" : "$BINARIO",
+  "type" : "stdio"
+}
+JSON
+"$AQUI/install-host.sh" "$FALSO" > "$TMP/saida" 2>&1
+codigo=$?
+espera "reinstala sobre o manifesto do app" "[ $codigo -eq 0 ] && grep -q '\"path\": \"$BINARIO\"' '$MANIFESTO'"
+cat > "$MANIFESTO" <<JSON
+{
+  "allowed_extensions" : [
+    "timbro@kauanbarateli"
+  ],
+  "description" : "Ponte do Timbro",
+  "name" : "com.kauanbarateli.timbro",
+  "path" : "$BINARIO",
+  "type" : "stdio"
+}
+JSON
+"$AQUI/uninstall-host.sh" > /dev/null 2>&1
+espera "uninstall-host remove o manifesto do app" "[ ! -e '$MANIFESTO' ]"
+"$AQUI/install-host.sh" "$FALSO" > /dev/null 2>&1
+
 echo "substitui o host de TESTE do ticket 12"
 "$AQUI/uninstall-host.sh" > /dev/null 2>&1
 mkdir -p "$SUPORTE/ext-test"

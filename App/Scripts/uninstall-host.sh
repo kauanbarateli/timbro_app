@@ -11,7 +11,7 @@ BINARIO="$PASTA/timbro-bridge"
 MANIFESTO="$HOME/Library/Application Support/Mozilla/NativeMessagingHosts/$NOME.json"
 
 if [ -f "$MANIFESTO" ]; then
-  if grep -q "\"path\": \"$BINARIO\"" "$MANIFESTO"; then
+  if [ "$(/usr/bin/plutil -extract path raw -o - "$MANIFESTO" 2>/dev/null)" = "$BINARIO" ]; then
     rm "$MANIFESTO"
     echo "Removido: $MANIFESTO"
   else

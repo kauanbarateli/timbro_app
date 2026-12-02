@@ -31,8 +31,8 @@ substitui_teste=0
 if [ -e "$MANIFESTO" ]; then
   if grep -q "$MARCA_TESTE" "$MANIFESTO"; then
     substitui_teste=1
-  elif grep -q "\"path\": \"$BINARIO\"" "$MANIFESTO"; then
-    :  # é deste script: reinstalar
+  elif [ "$(/usr/bin/plutil -extract path raw -o - "$MANIFESTO" 2>/dev/null)" = "$BINARIO" ]; then
+    :  # é deste script ou do Instalar ponte do app (mesmo executável): reinstalar
   else
     echo "erro: $MANIFESTO já existe e não é do host de teste nem deste script" >&2
     echo "      (provavelmente a ponte de verdade, em /Applications). Não vou sobrescrever." >&2
