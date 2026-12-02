@@ -61,6 +61,7 @@ O que as gravações de 10 min (T7 e T8) já mostram:
 4. **O CAF com tamanho de dados −1** (que significa "até o fim do arquivo") é legível depois de uma queda. A recuperação do ticket 08 não precisa consertar o áudio, mas precisa gravar a linha do tempo de forma incremental, porque hoje ela só é escrita no fim.
 5. **Início de cada faixa:** o tap começa uns 55 a 76 ms depois da origem, o `sck` uns 131 a 173 ms e o microfone uns 115 a 309 ms. Isso é absorvido pelo posicionamento por horário de host. Buffers do tap: cerca de 10,7 ms. Buffers do `sck`: cerca de 20 ms.
 6. **A fonte pode ter quedas curtas de áudio, e o gravador as preenche com silêncio.** Em 20 min de gravação (T7 e T8) houve quedas de 0,2 a 0,7 s (no T8, iguais nos três métodos no mesmo instante), sem relação com carga de CPU (T9) e sem causa determinada. O posicionamento por horário de host mantém a linha do tempo alinhada. Mas o gravador hoje só chama de **lacuna** um salto de 0,5 s ou mais. Quedas menores aparecem como "ressincronização". O ticket 07 deve anotar no `.md` toda inserção de silêncio a partir de uns 100 ms, senão o texto perde palavras sem aviso.
+7. **O `sck` por app grava mudo, sem erro, quando o app tem mais de um processo principal e o filtro pega só um (investigação de 02/12, ticket 06).** O ScreenCaptureKit lista um `SCRunningApplication` por processo principal. Com o Firefox do dia a dia e um segundo Firefox em outro perfil (`--no-remote --profile`, mesmo bundle ID), são duas entradas; a ordem da lista muda entre chamadas, e um Firefox aberto depois de montar o filtro nunca entra nele. A faixa sai com os buffers todos e nível −120 dBFS, sem lacuna. A Prova A não pegou isso porque os testes T2 e T8 tinham um Firefox só. Corrigido no spike e na fonte do app: o filtro cobre todos os processos do bundle ID e é refeito quando o conjunto muda. O tap por bundle ID não tem o problema. Detalhes e números em `docs/evidencias/06/README.md`, seção "Captura real em 02/12".
 
 ### 6. Decisão proposta (provisória)
 
@@ -70,6 +71,7 @@ Motivos até aqui:
 
 - Os três métodos capturam o Firefox com o mesmo nível (−25,5 dBFS) e têm as mesmas quedas da fonte em 10 min. Nenhum se destaca pela qualidade. O `sck` gasta metade da CPU (0,5 % contra 1,0 %) e tem horário de buffer sem jitter, vantagens que não pesam mais que a permissão.
 - O tap pede só a permissão de **Áudio do sistema**. O `sck` pede **Gravação de Tela**, mais ampla, porque dá acesso à tela.
+- O `sck` por app exige cuidado que o tap não exige: o filtro é por processo principal e precisa ser refeito quando um abre ou fecha (observação 7). Está feito, mas é mais uma peça para manter.
 - `tap-app` é melhor que `tap-pid`: o PID muda a cada abertura do app e um app como o WhatsApp pode tocar por mais de um processo. O tap por app reconstrói quando o conjunto de processos muda.
 
 O que mudaria a decisão, a conferir nas calls:

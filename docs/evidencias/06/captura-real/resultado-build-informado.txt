@@ -1,0 +1,16 @@
+Timbro real com ScreenCaptureKit, macOS 27.2.1
+Firefox em execução antes do teste (processos principais): 1
+
+== A · o Firefox de teste abre depois de a gravação começar ==
+  [A] níveis da faixa remota (RMS 0-1, ~1 por s): 0 0 0 0 0 0 0 0 0 0 
+  [A] pico 0; amostras com som (>= 0,002): 0 de 10
+  [A] a sessão terminou em: saved
+  info    cenário A no build informado: 0 de 10 amostras com som
+
+== B · o Firefox de teste já estava aberto e tocando ==
+  [B] níveis da faixa remota (RMS 0-1, ~1 por s): 0.0573 0.0505 0.0715 0.0493 0.1068 0.1305 0.1008 0.0885 0.1318 0.0159 
+  [B] pico 0.1318; amostras com som (>= 0,002): 10 de 10
+  [B] a sessão terminou em: saved
+  info    cenário B no build informado: 10 de 10 amostras com som
+
+Fim (informativo).
