@@ -62,7 +62,7 @@ make run
 6. **Extensão (ticket 12).** Siga [docs/evidencias/12/README.md](evidencias/12/README.md): carregue a extensão pelo `about:debugging`, fixe o ícone, confira o tema claro e o escuro e os estados do popup.
 7. **Configurações (ticket 18).** Abra com ⌘, ou pelo botão de ajustes do painel. Confira as abas contra as pranchas 04 a 07. Em Integrações, **Testar** deve passar nos três itens, porque o host da ponte já está instalado.
    - **Tema:** com a janela aberta, troque Ajustes do Sistema › Aparência entre claro e escuro. A janela muda na hora; a faixa de abas e as prévias ficam escuras, e o painel e o ícone flutuante não mudam. Confira também a cor dos interruptores com a janela ativa e as abas ao lado dos botões do semáforo.
-   - **Geral:** pelo `make run`, **Abrir ao iniciar sessão** aparece parado, com o aviso de Timbro de desenvolvimento. O teste de verdade é na seção 4.
+   - **Geral:** pelo `make run`, **Abrir ao iniciar sessão** aparece parado, com o aviso de que, fora de Aplicativos, o Timbro não abre ao iniciar sessão. O teste de verdade é na seção 4.
    - **Aparência (ticket 17):** clique em cada um dos cinco formatos, use **Simular gravação** e depois **Usar este formato**. O ícone flutuante troca no mesmo lugar, e a escolha fica depois de fechar e abrir o app. Ligue Reduzir Movimento em Ajustes do Sistema › Acessibilidade › Tela e confira que o ícone gravando vira uma pose parada.
    - Checklist completo em [docs/evidencias/17/README.md](evidencias/17/README.md#o-que-falta-para-o-kauan).
 8. **Gravação interrompida (ticket 08).** Durante uma gravação real, rode `kill -9` no Timbro e reabra com `make run`. Detalhes em [docs/evidencias/08/README.md](evidencias/08/README.md).
