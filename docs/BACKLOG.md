@@ -38,6 +38,7 @@
 | [21](tickets/21-modo-api.md) | Modo API | 18, Q5 | 3 | AFK + chave de teste | 1,5 | Arquivo gerado por um provedor configurado. |
 | [22](tickets/22-modo-harness.md) | Modo Harness | 18, Q6 | 3 | AFK + ambiente | 1,5 | Arquivo formatado pelo ambiente de agentes. |
 | [23](tickets/23-motor-parakeet.md) | Motor Parakeet selecionável | 04, 09, 18 | 2 | AFK | 1 | A mesma gravação transcrita pelo Parakeet, escolhido em Configurações. |
+| [24](tickets/24-organizar-com-o-claude.md) | Organizar com o Claude | 18 | 2 | AFK + aprovação | 2 | Reunião salva vira, sozinha, o `.md` organizado pelo Claude Code logado. |
 
 ## Dependências e caminho crítico
 
@@ -72,6 +73,7 @@ graph LR
   T16 --> T20[20 Chrome e Chromium]
   T18 --> T21[21 API]
   T18 --> T22[22 Harness]
+  T18 --> T24[24 Organizar com o Claude]
 ```
 
 **Caminho crítico do piloto:** 01 → 05 → 06 → 09 → 10 → 14 → 16, cerca de 9 dias úteis. As provas 02 e 04 precisam terminar antes do 06 e do 09. A cadeia da extensão (03 → 11 e 12 → 13) corre em paralelo e precisa terminar antes do 14.
@@ -135,3 +137,4 @@ Cada ticket tem o que entrega, bloqueios, trilha, áreas que toca, critérios de
 - [21 · Modo API](tickets/21-modo-api.md)
 - [22 · Modo Harness](tickets/22-modo-harness.md)
 - [23 · Motor Parakeet selecionável](tickets/23-motor-parakeet.md)
+- [24 · Organizar com o Claude](tickets/24-organizar-com-o-claude.md)

@@ -413,7 +413,18 @@ versao: 1
 - **Pasta padrão:** Documentos/Reuniões. A pasta é escolhida em Configurações › Arquivos.
 - **Pasta indisponível** (volume removido, pasta apagada, sem permissão): `exportPending`. A sessão fica guardada, **Escolher outro local** exporta sem reprocessar e a exportação é tentada de novo ao abrir o app. A pasta escolhida ali vale só para aquela sessão; o destino padrão muda em Configurações.
 - **Nova versão:** se o arquivo no disco ainda tem o hash da última exportação, a revisão o substitui. Se foi editado por fora, a revisão é salva como `<Título> (revisado).md`, e o original fica intacto. Se o arquivo sumiu, a revisão é salva com o nome original.
-- Seções de resumo ou texto formatado por IA ficam para os modos API e Harness, em seção própria.
+- Resumo, decisões, tarefas, tópicos e falas limpas vêm da organização pelo Claude (11.1).
+
+### 11.1 Organização pelo Claude [D19]
+
+- **Quando.** Logo depois que o `.md` é salvo, com **Organizar com o Claude** ligado (Configurações › Arquivos, ligado por padrão). De novo depois de salvar a revisão de falantes, para os nomes novos entrarem. A transcrição continua local: sai do Mac só o texto, nunca o áudio.
+- **Como.** O app roda o Claude Code do Mac em modo não interativo (`claude -p`), logado na conta do Kauan, sem ferramentas e numa pasta vazia: o Claude recebe o texto pela entrada padrão e devolve Markdown, sem ler nem escrever arquivos. O uso conta no plano dele. Serve porque o Timbro é de uso pessoal (D2): a documentação proíbe oferecer o login do claude.ai num produto distribuído, e para isso existe o modo API (ticket 21).
+- **O que volta.** Resumo, decisões, tarefas com responsável (e prazo, quando alguém falou), as falas agrupadas por tópico e as falas limpas: erros de transcrição corrigidos, pontuação, frases picadas juntadas, sem mudar o sentido nem quem falou, com o horário de cada fala.
+- **Onde.** O `.md` organizado substitui o da transcrição, com o mesmo nome e pelas regras de nova versão (hash em `exportacoes.json`; arquivo editado por fora não é sobrescrito). O front matter é escrito pelo app, não pelo Claude, e ganha `organizado: true`. A transcrição original continua no `documento.json` da pasta da sessão enquanto ela existir (seção 12); depois disso, fica só a versão organizada.
+- **Reunião longa.** A resposta tem limite de tamanho. As falas vão em partes, e o resumo, as decisões e as tarefas saem de uma passada sobre a reunião inteira.
+- **Conferência.** Resposta vazia, cortada, sem as seções ou com falas faltando é recusada.
+- **Falha.** Sem Claude Code, sem login, limite do plano, tempo esgotado ou resposta recusada: fica o `.md` da transcrição, e o painel avisa com **Tentar de novo**. Nada se perde.
+- **Logs.** Nem o texto enviado nem a resposta vão para o log.
 
 ## 12. Armazenamento, privacidade e permissões
 
@@ -430,6 +441,7 @@ versao: 1
 - **Sem App Sandbox e sem notarização no piloto.** Simplifica o socket, os taps e a gravação em qualquer pasta.
 - **Logs.** `os.Logger` com nomes, textos e caminhos marcados como privados. Legenda e transcrição nunca vão para o log.
 - **Modo Local.** Nenhuma chamada de rede além do download explícito de modelo.
+- **Organização pelo Claude [D19].** Com **Organizar com o Claude** ligado, o texto de cada reunião vai à Anthropic pelo Claude Code logado; o áudio nunca sai. Desligado, nada sai do Mac.
 - **API e Harness (depois do piloto).** Chave no Keychain. O painel diz se sai áudio ou só texto. **Testar conexão** não envia áudio de reunião.
 - **Gravação visível.** O ícone flutuante e o item da barra de menus mostram o estado de gravação. O indicador de microfone do macOS também aparece. Avise os participantes de que a reunião está sendo gravada.
 
@@ -484,6 +496,7 @@ As telas novas são implementadas direto em SwiftUI e no popup com a identidade 
 | D16 | Áudio apagado ao salvar ou dispensar a revisão, pendentes por 7 dias, **Manter áudio** desligado **[Q4]**. | Manter sempre, ou apagar logo após o primeiro arquivo. | Preserva a revisão com trechos de áudio sem acumular gravações. |
 | D17 | Consultar e pedir a permissão do áudio do sistema pelo framework privado TCC (`TCCAccessPreflight`, `TCCAccessRequest`). | Descobrir só pela falha ou pelo silêncio do tap. | Não há API pública. Vale porque o app não vai para a loja (D2). Se os símbolos sumirem, a checagem de nível cobre. |
 | D18 | Parakeet v3 como segundo motor, escolhido em Configurações, com a Apple como padrão até as faixas reais da call (decisão do Kauan, 02/12). | Trocar o padrão já, ou esperar as faixas reais para mexer no motor. | A Apple reprova com 3 vozes sintéticas. O Parakeet já roda pelo FluidAudio do app, pesa 469 MB e permite transcrever a mesma gravação pelos dois motores na call. Pela regra da prova, o WhisperKit continua sendo o próximo se o Parakeet não passar em pt-BR real. |
+| D19 | Organizar cada reunião com o Claude logo depois de salvar, pelo Claude Code do Mac (`claude -p`) logado na conta do Kauan, trocando o `.md` pela versão organizada (decisão do Kauan, 02/12). | Modo API com chave (Q5), ou só o conector MCP, em que o Claude lê quando se pede. | Automático e sem custo além do plano. A transcrição segue local, e sai só o texto. Vale por ser uso pessoal (D2). |
 
 ## 15. Decisões de teste
 
@@ -525,5 +538,5 @@ Chrome e Chromium, modos API e Harness, importação da transcrição oficial do
 | Q2 | Sugestões que passam no limiar entram direto no primeiro `.md`? | **Decidida em 01/12/2026:** sim. Grupos incertos ficam como **Participante N**, e a revisão é opcional (D14). |
 | Q3 | A extensão pode enviar ao app o texto da legenda junto do nome? O dado não sai do Mac. | **Decidida em 01/12/2026:** sim, ligado por padrão e desligável (D15). |
 | Q4 | O áudio é apagado quando a revisão é salva ou dispensada, com sessões pendentes guardadas por 7 dias e **Manter áudio** desligado por padrão? | **Decidida em 01/12/2026:** sim (D16). |
-| Q5 | Formato do modo API, como compatível com OpenAI ou outro provedor. | Aberta, para depois do MCP (Q6, 02/12/2026). Quando vier, a recomendação é a Messages API da Anthropic, com a chave no Keychain e o Claude Opus 5.5 (cerca de US$ 0,30 por uma reunião de 3h). |
+| Q5 | Formato do modo API, como compatível com OpenAI ou outro provedor. | **Decidida em 02/12/2026 (D19):** a organização automática usa o Claude Code logado na conta do Kauan, não uma API com chave (seção 11.1, ticket 24). O modo API (ticket 21) fica como alternativa, sem data; se vier, a recomendação é a Messages API da Anthropic, com a chave no Keychain e o Claude Opus 5.5 (cerca de US$ 0,30 por uma reunião de 3h). |
 | Q6 | Contrato do Harness: nome, endereço, autenticação, dados aceitos, prazo e resposta. | **Decidida em 02/12/2026:** a IA chega primeiro por MCP. O Timbro expõe um servidor MCP local, só leitura, sobre as reuniões salvas, e o Claude Desktop ou o Claude Code, logados na conta do Kauan, o consomem. O Timbro não guarda chave nem login, e nada sai do Mac sem um pedido feito no app da IA. Ferramentas, formato e instalação ficam no ticket 22. |
