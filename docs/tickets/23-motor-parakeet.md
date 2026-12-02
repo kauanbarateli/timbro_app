@@ -1,6 +1,6 @@
 # 23 · Motor Parakeet selecionável
 
-**Status:** feito, menos o download real pelo botão **Baixar** e uma gravação real curta com o Parakeet (último critério), que são seus. O WER do `ParakeetTranscriber` real sobre as faixas sintéticas é igual ao do spike nas quatro. Roteiro em [docs/evidencias/23/README.md](../evidencias/23/README.md).
+**Status:** feito e integrado na `main`, menos o download real pelo botão **Baixar**, que é seu. O WER do `ParakeetTranscriber` real sobre as faixas sintéticas é igual ao do spike nas quatro. A gravação real curta foi feita na `main` pelo ScreenCaptureKit, com a faixa sintética de 3 vozes: Parakeet 4,7% a 6,5%, Apple 14,8%. Roteiro em [docs/evidencias/23/README.md](../evidencias/23/README.md).
 
 Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [resultados da A2](../provas/RESULTADOS-A2.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -14,6 +14,6 @@ Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [r
 - [x] Escolha do motor em Configurações (preferência própria, padrão Apple). O Parakeet só fica escolhível com o modelo baixado, pelo botão **Baixar (469 MB)** com progresso, no padrão do modelo de vozes do ticket 09. Sem rede depois do download.
 - [x] O motor é congelado ao iniciar a gravação, como as instruções (seção 7), e gravado no manifesto. **Tentar novamente** e a recuperação usam o motor congelado. Se o modelo sumir, o app volta à Apple e avisa no painel.
 - [x] Atribuições exigidas pela licença CC-BY-4.0 da NVIDIA visíveis no app (especificação, seção 12: tela **Licenças**, ou um bloco em Configurações).
-- [x] Fluxo falso (`--fake-session`) e evidência em `docs/evidencias/23/`. Se o Timbro tiver a Gravação de Áudio do Sistema, uma gravação real curta com o Parakeet. *(O fluxo falso e a evidência estão feitos; a gravação real curta é sua, no roteiro do README da evidência.)*
+- [x] Fluxo falso (`--fake-session`) e evidência em `docs/evidencias/23/`. Se o Timbro tiver a Gravação de Áudio do Sistema, uma gravação real curta com o Parakeet. *(O fluxo falso e a evidência estão feitos. A gravação real curta foi feita na `main` com o ScreenCaptureKit, porque o tap ainda espera a permissão: `docs/evidencias/23/gravar-real.sh`.)*
 
 **Evidência.** Testes verdes, o WER do Parakeet no app sobre as faixas sintéticas, capturas da escolha do motor e do download.

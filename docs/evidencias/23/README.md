@@ -73,10 +73,25 @@ Em `Packages/TimbroKit/Tests/TimbroKitTests/`:
 
 `make-test.txt`, `make-lint.txt` e `make-build.txt` são a saída de `make test` (681 testes do `TimbroKit` em 84 suítes e 258 da extensão, mais o teste dos scripts do host), `make lint` e `make build`, todos com exit 0.
 
+## Gravação real com os dois motores (02/12, na `main`)
+
+Feita pelo orquestrador depois da integração, com o Timbro de verdade (build Debug, sem `--fake-session`), o Parakeet de verdade e a captura de verdade pelo ScreenCaptureKit. O tap padrão ainda espera a Gravação de Áudio do Sistema do Timbro. [`gravar-real.sh`](gravar-real.sh) toca a faixa sintética `3vozes` da prova A2 (77 s, três vozes) num Firefox de perfil descartável. Ele escolhe o motor na janela de Configurações, grava, encerra e mede o WER do `.md` contra `3vozes.txt` com o `score` de `spikes/engines`. O modelo do Parakeet foi copiado do cache da prova para `~/Library/Application Support/Timbro/Modelos/`, como diz a seção abaixo; nada foi baixado.
+
+| Rodada | WER | S / D / I | Termos | Pronto depois de encerrar |
+|---|---|---|---|---|
+| Parakeet, 1ª (carrega o modelo) | 6,5% | 6 / 3 / 2 | 15 de 18 | 16 s |
+| Parakeet, 2ª | 4,7% | 6 / 1 / 1 | 15 de 18 | 3 s |
+| Apple | 14,8% | 6 / 19 / 0 | 12 de 18 | 3 s |
+| *Spike, arquivo direto: Parakeet / Apple* | *4,7% / 17,2%* | | *15 / 11 de 18* | |
+
+- O manifesto de cada sessão traz o motor escolhido (`instructions.engine`), com `captureMethod` `screenCaptureKit`, e nenhuma caiu na Apple por falta do modelo.
+- Com a captura real no caminho, o resultado repete o da prova: a Apple omite falas inteiras das vozes secundárias (19 palavras apagadas), e o Parakeet erra só nomes como "Markdown", "Meet" e "Orbe".
+- Os `.md` estão em [`gravacao-real/`](gravacao-real/) (voz sintética, sem reunião real). Todo o texto saiu como **Participante 1**, porque o modelo de vozes ainda não está na pasta do app. O primeiro download dele é seu (roteiro da manhã, item 5).
+
 ## O que não foi verificado
 
-- **O download de verdade pelo botão.** Só com o instalador falso. O caminho real é `AsrModels.download(to:version:)` do FluidAudio, e a barra junta as quatro operações dele (`ParakeetInstallProgress`, testada com operações sintéticas, não com o download real). Confira na primeira vez: a barra deve só crescer, e o botão deve virar "Baixado".
-- **Uma gravação real com o Parakeet.** O app não tem permissão de microfone para o agente, e a sessão do ticket 02 usa o Timbro de verdade. O que vale no lugar: o WER do `ParakeetTranscriber` real sobre as faixas sintéticas (acima) e o fluxo completo com o Parakeet falso.
+- **O download de verdade pelo botão.** Só com o instalador falso. O caminho real é `AsrModels.download(to:version:)` do FluidAudio, e a barra junta as quatro operações dele (`ParakeetInstallProgress`, testada com operações sintéticas, não com o download real). Como o modelo já foi copiado para a pasta do app, para conferir o botão tire a pasta antes (`mv ~/Library/Application\ Support/Timbro/Modelos/parakeet-tdt-0.6b-v3 ~/Desktop/`), reabra Configurações e clique **Baixar (469 MB)**: a barra deve só crescer, e o botão deve virar "Baixado".
+- **Voz humana com o Parakeet.** A gravação real acima usa voz sintética, e o microfone não entra (fones com fio).
 - **As faixas reais da call.** O padrão continua a Apple até elas decidirem. A ficha do modelo diz que o português do treino é sobretudo o de Portugal, e isso só se mede com pt-BR real.
 
 ## Para você usar o Parakeet agora
