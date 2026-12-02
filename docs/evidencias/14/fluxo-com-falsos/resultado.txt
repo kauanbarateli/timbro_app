@@ -1,0 +1,40 @@
+Timbro com --fake-session, macOS 27.2.1
+
+== A · controle: sem a ação, sem sinais ==
+  ok      a pasta da sessão não tem sinais.jsonl
+  ok      o painel diz que não há extensão
+  ok      nenhum grupo tem sugestão no documento
+  ok      o .md traz Participante 1 e Participante 2, como sempre
+
+== B · com sinais do Meet ==
+  ok      o Link aceitou todos os sinais e o painel mostra o Meet vinculado
+sinais.jsonl da sessão (o arquivo não vai para o git): 23 linhas
+  participants 1
+  speaking     20
+  caption      2
+  timelineAt de 0.5 a 40.3 s, seq de 1 a 23
+  ok      o sinais.jsonl tem os 23 sinais: 1 lista, 20 do indicador e 2 legendas
+  ok      Bruno Lima passa no limiar e é aplicado (3 de 3 falas, pelo indicador)
+  ok      Ana Souza passa no limiar dos grupos 1 e 3, mas é homônimo: alternativa, nunca aplicada
+  ok      o grupo 1 tem 4 falas votadas (legenda e orador em destaque), o grupo 3 tem 3
+  ok      nenhum grupo foi confirmado: só a sugestão aplicada muda o nome exibido
+  ok      o primeiro .md traz Bruno Lima e mantém Participante 1 e 3 no lugar de Ana Souza
+  ok      as falas do Bruno aparecem com o nome no arquivo
+  ok      o painel oferece Revisar falantes
+  ok      as janelas de revisão do que o fluxo gravou foram desenhadas
+
+== C · revisão: a alternativa não se aceita sozinha ==
+  ok      a janela abre com os três grupos; 1 e 3 como alternativa, 2 como sugestão aceitável
+  ok      o texto do grupo 1 diz Alternativa, com a origem e as falas
+  ok      o texto do grupo 2 diz Sugestão
+  ok      o VoiceOver lê alternativa no grupo 1
+  ok      as opções de nome são os participantes do Meet
+  ok      Return não aceita a alternativa: nada confirmado, nada a salvar
+  ok      Return aceita a sugestão que não é alternativa (grupo 2)
+  ok      digitar o nome e confirmar vale no grupo 1
+  ok      o grupo 3 segue como alternativa
+  ok      a nova versão foi salva
+  ok      o documento guarda os dois nomes confirmados
+  ok      o segundo .md traz Ana Souza e Bruno Lima, e o grupo 3 segue Participante 3
+
+Tudo certo.

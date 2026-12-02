@@ -13,7 +13,9 @@
   /// - `--render-icons <pasta> [escala]`: desenha os cinco formatos do ícone em cada pose, com e sem
   ///   Reduzir Movimento, e uma folha de contato da amplitude simulada por formato (ticket 17).
   /// - `--render-review <pasta>`: desenha a janela **Revisar falantes** com uma reunião inventada,
-  ///   em PNGs, e encerra (ticket 10).
+  ///   em PNGs, e encerra (ticket 10). `07-alternativa` é o grupo com uma alternativa (ticket 14).
+  ///   Com `--review-session <pasta da sessão>`, desenha também cada grupo do `documento.json` dessa
+  ///   pasta, com os participantes do `sinais.jsonl`: a revisão do que o fluxo falso gravou.
   /// - `--render-settings <pasta> [escala]`: desenha as abas da janela de Configurações (ticket 18)
   ///   em PNGs fora da tela e encerra.
   /// - `--preferences-suite <nome>`: guarda as preferências num `UserDefaults(suiteName:)`, para o
@@ -29,6 +31,8 @@
   ///   `pause` e `resume` pausam e retomam a sessão (e o `collect` da ponte);
   ///   `mic-drop`, `mic-sound`, `sleep`, `disk-full` e `disk-ok` mudam o cenário falso da pausa,
   ///   da queda do microfone, do repouso do Mac e do disco (ticket 07);
+  ///   `meet-signals` entrega ao `Link` de verdade os sinais de uma reunião do Meet inventada, com a
+  ///   sessão gravando (ticket 14, `DebugMeetScript.swift`);
   ///   `recover` e `discard` agem como os botões do painel **Gravação interrompida**,
   ///   `export-to:<pasta>` como **Escolher outro local**, `acknowledge-notice` como **Entendi**, e
   ///   `destination-gone` e `destination-back` tiram e devolvem a pasta de destino (ticket 08);
@@ -111,7 +115,10 @@
         NSApp.terminate(nil)
       }
       if let index = args.firstIndex(of: "--render-review"), index + 1 < args.count {
-        renderReview(into: args[index + 1])
+        let session = args.firstIndex(of: "--review-session").flatMap {
+          $0 + 1 < args.count ? args[$0 + 1] : nil
+        }
+        renderReview(into: args[index + 1], sessionFolder: session)
         NSApp.terminate(nil)
       }
       if let index = args.firstIndex(of: "--render-settings"), index + 1 < args.count {
@@ -133,15 +140,15 @@
     /// A janela **Revisar falantes** com uma reunião inventada (`ReviewFixture`), em PNGs. O
     /// próprio AppKit desenha o conteúdo da janela, com o `Menu`, o campo de nome e o foco de
     /// verdade, sem mostrar nada e sem a permissão de gravação de tela.
-    private static func renderReview(into directory: String) {
+    private static func renderReview(into directory: String, sessionFolder: String?) {
       let folder = URL(fileURLWithPath: directory, isDirectory: true)
       try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       func capture(
-        _ name: String, hasTrack: Bool = true, prepare: (ReviewModel) -> Void = { _ in }
+        _ name: String, context: ReviewContext = ReviewFixture.context(),
+        prepare: (ReviewModel) -> Void = { _ in }
       ) {
         let model = ReviewModel(
-          context: ReviewFixture.context(withTrack: hasTrack), player: SilentClipPlayer(),
-          onSave: { _ in }, onLeave: {})
+          context: context, player: SilentClipPlayer(), onSave: { _ in }, onLeave: {})
         prepare(model)
         let controller = ReviewWindowController(model: model)
         guard let data = controller.debugSnapshotPNG() else {
@@ -156,7 +163,9 @@
         $0.select("voz-1")
         $0.nameDraft = "Ca"
       }
-      capture("04-sem-a-faixa-de-audio", hasTrack: false) { $0.select("voz-3") }
+      capture("04-sem-a-faixa-de-audio", context: ReviewFixture.context(withTrack: false)) {
+        $0.select("voz-3")
+      }
       capture("05-depois-de-confirmar") {
         $0.select("voz-2")
         $0.confirmSelected()
@@ -164,6 +173,34 @@
       capture("06-tocando-o-trecho") {
         $0.select("voz-3")
         $0.togglePlayback()
+      }
+      capture("07-alternativa", context: ReviewFixture.context(withAlternative: true)) {
+        $0.select("voz-1")
+      }
+      if let sessionFolder { renderSessionReview(sessionFolder: sessionFolder, capture: capture) }
+    }
+
+    /// A revisão do que uma sessão do modo falso gravou: o `documento.json` e os participantes do
+    /// `sinais.jsonl` da pasta, um PNG por grupo de voz.
+    private static func renderSessionReview(
+      sessionFolder: String,
+      capture: (String, ReviewContext, (ReviewModel) -> Void) -> Void
+    ) {
+      let folder = URL(fileURLWithPath: sessionFolder, isDirectory: true)
+      // Como a `Session` lê o `documento.json`: datas em ISO 8601.
+      let decoder = JSONDecoder()
+      decoder.dateDecodingStrategy = .iso8601
+      guard let data = try? Data(contentsOf: folder.appending(path: "documento.json")),
+        let document = try? decoder.decode(SessionDocument.self, from: data)
+      else {
+        Log.ui.error("Não consegui ler o documento da sessão")
+        return
+      }
+      let context = ReviewContext.load(
+        document: document, remoteTrack: nil,
+        signalLog: folder.appending(path: SignalLog.fileName))
+      for group in Review.groups(in: document) {
+        capture("sessao-grupo-\(group.number)", context) { $0.select(group.id) }
       }
     }
 

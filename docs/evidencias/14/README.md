@@ -11,6 +11,10 @@ O agente trabalhou **sem permissões do macOS e sem gravação real da Prova B**
 | `cenario-sintetico/` | Uma das reuniões sintéticas na **pasta de cenário**, o formato que a gravação real precisa ter (`documento.json`, `verdade.json` e `sinais.jsonl`). É inventada: nomes de teste, falas de lista de palavras. O `sinais.jsonl` não está aqui porque o `.gitignore` do repositório recusa esse nome de propósito (sinais de reunião não vão para o git); `TIMBRO_REPLAY_EXPORT_SYNTHETIC` o gera. |
 | `Packages/TimbroKit/Tests/TimbroKitTests/Golden/reuniao-com-nomes-sugeridos.md` | O **arquivo-ouro** do primeiro `.md` com um nome sugerido pelos sinais: o mesmo arquivo de `reuniao-tres-participantes.md`, com o Participante 2 chamado **Ana Souza**. |
 
+| `verificar-fluxo.sh`, `fluxo-com-falsos/` | O **app inteiro** com sinais do Meet inventados: 26 verificações, todas ok (`resultado.txt`), com os estados (`*.json`), os dois `.md` e o resumo do `sinais.jsonl`. Veja "O fluxo no app" abaixo. |
+| `telas/` | A janela **Revisar falantes** com uma alternativa: da reunião inventada de `--render-review` (`01`) e do que o fluxo gravou (`02` a `04`). |
+| `make-test-fluxo-falso.txt` | `make test`, `make lint` e `make build` depois do fluxo falso: 613 testes do `TimbroKit` e 258 da extensão, mais os scripts do host e da instalação. |
+
 Nada aqui é áudio, transcrição ou sinal de reunião real.
 
 ## O algoritmo, passo a passo
@@ -75,6 +79,35 @@ A `SessionConfiguration` recebe `attributionRules`; sem ela valem os padrões.
 - **`ReviewTests`, `ReviewModelTests`**: o texto da alternativa, o rótulo do VoiceOver, e Return que não a aceita.
 - **`AttributionReplayMetricsTests`** (5): precisão e cobertura calculadas como em `PROVAS.md`, com números conhecidos de uma tabela, e a pasta de cenário que vai e volta do disco.
 
+## O fluxo no app (modo falso)
+
+`timbro-debug.swift session meet-signals`, com `--fake-session` e a sessão gravando, "vincula" uma aba do Meet inventada e manda os sinais pelo `Link` de verdade, no formato da extensão (`hello`, `link.request` e 23 sinais, um a cada 70 ms por causa da regra 7 do contrato). O `Link` aplica as regras 2 a 7, a `Session` grava o `sinais.jsonl`, o `process()` chama `NameAttribution`, o exportador escreve o `.md` e a revisão lê o resultado. Sem a ação o modo falso continua sem sinais. O cenário está em `App/Sources/Timbro/DebugMeetScript.swift`: o transcritor e o diarizer falsos devolvem as falas e as três vozes da reunião só quando a pasta da sessão tem o `sinais.jsonl`.
+
+A reunião é inventada. Duas pessoas de nome **Ana Souza** (a lista de participantes repete o nome; o Meet acende "Ana Souza" nas falas dos dois grupos) e **Bruno Lima**, em três vozes:
+
+| Grupo | Falas | Sinais | Resultado |
+|---|---|---|---|
+| Participante 1 | 4 | indicador nas quatro, legenda em duas | passa no limiar com **Ana Souza**, mas é homônimo: **alternativa** |
+| Participante 2 | 3 | indicador nas três | **Bruno Lima**, aplicado: entra no primeiro `.md` |
+| Participante 3 | 3 | indicador nas três | passa no limiar com **Ana Souza**, mas é homônimo: **alternativa** |
+
+O nome que passa em dois grupos é o caso da regra 4. Aqui ele é bloqueado pelo homônimo (a lista tem dois "Ana Souza"); a regra do "mais votos vence", com e sem empate, está em `NameAttributionTests`.
+
+`verificar-fluxo.sh` percorre três gravações e confere 26 pontos (`fluxo-com-falsos/resultado.txt`):
+
+- **A · controle.** Sem a ação: nenhum `sinais.jsonl`, painel "Sem extensão", nenhum grupo com sugestão, `.md` com Participante 1 e 2.
+- **B · com sinais.** O `Link` aceita os 23 e o painel diz **Meet vinculado · Firefox**. O `sinais.jsonl` tem 1 lista, 20 do indicador e 2 legendas (`B1-sinais-resumo.txt`). O `documento.json` guarda Bruno Lima aplicado (3 de 3, orador em destaque) e Ana Souza como alternativa nos grupos 1 e 3, sem nenhum `confirmedName`. O primeiro `.md` traz `falantes: [Você, Participante 1, Bruno Lima, Participante 3]`, as três falas do Bruno com o nome e nenhum "Ana Souza" (`B1-primeiro-arquivo.md`).
+- **C · revisão.** A janela abre com **Alternativa: Ana Souza · orador em destaque e legenda · 4 de 4 falas** no grupo 1 e **Sugestão: Bruno Lima · orador em destaque · 3 de 3 falas** no grupo 2; o VoiceOver lê "alternativa"; as opções de nome são os participantes do Meet (Ana Souza, Bruno Lima). **Return na alternativa não confirma nada** (`hasChanges` falso). Return na sugestão do grupo 2 a confirma. Digitar "Ana Souza" no grupo 1 e confirmar vale. **Salvar revisão** grava a versão 2: `falantes: [Você, Ana Souza, Bruno Lima, Participante 3]`, quatro falas com Ana Souza, e o grupo 3 segue Participante 3 (`C5-segundo-arquivo.md`).
+
+As capturas de `telas/` vêm de `Timbro --render-review --review-session <pasta da sessão>`, que lê o `documento.json` e o `sinais.jsonl` do que o fluxo gravou: `02` (grupo 1: alternativa, **Confirmar** apagado e as duas opções de nome), `03` (grupo 2: sugestão aplicada, **Confirmar** ativo) e `04` (grupo 3). `01` é o caso da reunião inventada de `--render-review` (Bernardo Lima: o grupo 2 levou o nome, o grupo 1 o guarda como alternativa). Nas capturas o botão **Ouvir trecho** aparece apagado porque a janela é desenhada sem a faixa de áudio (`--render-review` não a tem).
+
+Limites do que isto prova:
+
+- O `Link`, a `Session`, o `NameAttribution`, o exportador, `ReviewModel` e a janela são o código de verdade. **Os sinais, as falas e as vozes não**: o diarizador falso decide os grupos, e o que ele devolve combina com os sinais por construção. O fluxo mostra que a costura funciona, não que o Meet traz nomes certos (isso é a Prova B).
+- O `.md` diz `duracao: "00:00:05"` e tem falas até 00:00:37: como em todos os fluxos do modo falso, o transcritor combinado devolve falas além do que o tom gravou.
+- As teclas de verdade (Return, setas) e o VoiceOver seguem para o Kauan: `session review-*` chama os mesmos métodos que as teclas.
+- Na primeira rodada, o Timbro de outra sessão (ticket 19, `--preferences-suite …t19-pr…`) abriu no meio do fluxo, recebeu alguns comandos e escreveu em arquivos de estado deste. As verificações daquela rodada não valem; o script agora **aborta** se aparece um Timbro que não é o dele, e a rodada em `fluxo-com-falsos/` rodou sozinha.
+
 ## O replay
 
 Precisão e cobertura como em [PROVAS.md](../../PROVAS.md#prova-b--identificação): **precisão** é grupos com sugestão correta sobre grupos com sugestão (a aplicada, a que iria ao primeiro `.md`); **cobertura** é o tempo de fala remota em grupos com sugestão sobre o tempo total. Sempre com o número de grupos e falas.
@@ -114,12 +147,11 @@ Com `TIMBRO_REPLAY_WRITE_BASELINE=1` o teste grava `baseline.json` na pasta com 
 
 - **Nenhum número da Prova B.** Não há gravação real com sinais e diarização (`~/TimbroProvas/B/B3/sinais.jsonl` tem uma linha que não é sinal). O replay real, a decisão de aplicar ou não direto no arquivo (95%, **[Q2]**) e a calibração dos atrasos e limiares dependem dela.
 - **A similaridade da legenda.** A especificação pede "similaridade de pelo menos 0,5" sem dizer qual. Usei Dice sobre bigramas de letras. Uma legenda que cobre só um terço da fala dá cerca de 0,5, e uma que cobre menos fica abaixo: o voto dela cai para o do tempo (1 voto). Se os dados reais mostrarem legendas curtas demais, a métrica (por exemplo, a fração da legenda contida na fala) ou o limiar mudam em `TextSimilarity` e `AttributionRules`, sem tocar no resto.
-- **A janela de revisão com uma alternativa, desenhada.** Mudei só o texto e o botão **Confirmar**, e a captura de `--render-review` usa um documento de ticket 10 sem alternativa; não regenerei as telas.
-- **O app inteiro com sinais.** O `--fake-session` não tem sinais do Meet, então nenhum fluxo do app mostra um nome sugerido. A costura é provada em `SessionAttributionTests`, com a `Session` de verdade e o arquivo de sinais.
+- **O app com a extensão de verdade.** O fluxo falso injeta os sinais pelo `Link`; a ponte, a extensão e o Meet reais, com a aba e as vozes de uma chamada, dependem da gravação da Prova B.
 
 ## Propostas para a especificação (não aplicadas)
 
 - Seção 9, passo 2: dizer que a sobreposição total é a soma das sobreposições por nome (a união dos intervalos do nome), que indicador e legenda do mesmo nome valem o maior dos dois votos, que a similaridade é Dice sobre bigramas, e que falas com `uncertainVoice` não votam.
 - Seção 9, passo 4: o empate entre grupos não dá o nome a nenhum, e o homônimo é alternativa mesmo com um só grupo.
 - Seção 4.2: `Suggestion.isAlternative`, e que `votes` e `totalVotes` contam falas, com os pesos só na decisão.
-- `AGENTS.md`: uma linha com o comando do replay real.
+- `AGENTS.md`: a linha do ticket 14 (o gancho `meet-signals` e o comando do replay real) já foi acrescentada, como o ticket pediu.

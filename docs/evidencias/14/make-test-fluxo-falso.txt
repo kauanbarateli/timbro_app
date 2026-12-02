@@ -1,0 +1,17 @@
+make test (exit 0), resumo das linhas que contam:
+✔ Test run with 613 tests in 75 suites passed after 0.978 seconds.
+ Test Files  9 passed (9)
+      Tests  258 passed (258)
+host: tudo certo
+install-app: tudo certo
+
+make lint (exit 0):
+swift format lint --strict --recursive Packages/TimbroKit App/Sources
+Extensão (firefox) empacotada em .../Extension/dist
+errors          0              
+notices         0              
+warnings        0              
+
+make build (exit 0):
+Compilando o Timbro…
+Compilado: build/DerivedData/Build/Products/Debug/Timbro.app

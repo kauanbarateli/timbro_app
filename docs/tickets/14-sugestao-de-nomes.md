@@ -16,4 +16,6 @@ Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [b
 
 **Estado.** Falta só o replay com a gravação real da Prova B (`TIMBRO_REPLAY_DIR`, como rodar em [docs/evidencias/14](../evidencias/14/README.md)); o ticket fica em andamento até lá. O replay sintético (72 grupos, 418 falas) dá precisão de 100% e cobertura de 70,8%, e **não é resultado da Prova B**.
 
+O app também foi percorrido com sinais do Meet inventados (`session meet-signals`, modo falso): o nome aplicado entra no primeiro `.md`, a alternativa aparece só na revisão e não se aceita com Return. Sai de `docs/evidencias/14/verificar-fluxo.sh`, em [fluxo-com-falsos](../evidencias/14/fluxo-com-falsos/resultado.txt); é prova da costura, não da precisão do Meet.
+
 Evidência: [docs/evidencias/14](../evidencias/14/README.md).

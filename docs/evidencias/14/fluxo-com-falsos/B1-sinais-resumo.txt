@@ -1,0 +1,5 @@
+sinais.jsonl da sessão (o arquivo não vai para o git): 23 linhas
+  participants 1
+  speaking     20
+  caption      2
+  timelineAt de 0.5 a 40.3 s, seq de 1 a 23

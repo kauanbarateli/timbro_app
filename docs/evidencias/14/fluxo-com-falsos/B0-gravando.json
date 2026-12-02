@@ -1,0 +1,177 @@
+{
+  "activationPolicy" : "regular",
+  "appIsActive" : false,
+  "bridge" : {
+    "fakeSignals" : {
+      "scheduled" : 23,
+      "sent" : 23
+    },
+    "panelLine" : "Meet vinculado · Firefox",
+    "presence" : "linked(Optional(TimbroKit.BrowserKind.firefox))",
+    "signals" : 23
+  },
+  "controls" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "canReview" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "contentSize" : "{346, 197}",
+    "frame" : "{{1087, 83}, {389, 291}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isOpen" : false,
+    "isVisible" : false,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "screen" : "recording"
+  },
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.zOgNnTAFy7\/falso",
+  "icon" : {
+    "accessibilityLabel" : "Timbro, gravando",
+    "amplitude" : {
+      "level" : 0.99999994039535522,
+      "target" : 1
+    },
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "clockRate" : 30,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{1380, 46}, {74, 74}}",
+    "frames" : 483,
+    "hidesOnDeactivate" : false,
+    "hits" : {
+      "center" : true,
+      "corner" : false,
+      "edge" : true,
+      "outside" : false
+    },
+    "iconFrame" : "{{1394, 60}, {46, 46}}",
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "pose" : "recording",
+    "reduceMotion" : false,
+    "style" : "round",
+    "windowSize" : "{74, 74}"
+  },
+  "mainMenuTitles" : [
+    "Timbro"
+  ],
+  "review" : {
+    "open" : false
+  },
+  "session" : {
+    "exportPending" : {
+
+    },
+    "levels" : {
+      "microphone" : 0.21209199726581573,
+      "remote" : 0.14174820482730865
+    },
+    "meetingAudio" : {
+      "active" : "Firefox",
+      "selected" : "Firefox",
+      "subtitle" : "Microfone e áudio da reunião ativos",
+      "warning" : ""
+    },
+    "missingPermissions" : [
+
+    ],
+    "pauseReason" : "",
+    "recovery" : {
+
+    },
+    "retentionNotice" : "",
+    "savedVersion" : 0,
+    "sessionFolders" : [
+      "adce82f7-ca3c-414d-860b-6b15eb331653"
+    ],
+    "state" : "recording",
+    "step" : "",
+    "stopReason" : "",
+    "usingFakes" : true
+  },
+  "settings" : {
+    "appearance" : {
+      "canApply" : false,
+      "iconStyle" : "round",
+      "previewFrames" : 0,
+      "previewStyle" : "round",
+      "previewVisible" : false,
+      "simulating" : false
+    },
+    "integrations" : {
+      "canInstall" : true,
+      "canRemove" : true,
+      "checks" : [
+
+      ],
+      "extension" : "Conectada · Firefox",
+      "isTesting" : false,
+      "link" : "Meet vinculado · Firefox",
+      "message" : "",
+      "messageIsError" : false,
+      "status" : "Instalada",
+      "statusDetail" : "installed(path: \"~\/Library\/Application Support\/Timbro\/bin\/timbro-bridge\")"
+    },
+    "isOpen" : false,
+    "model" : {
+      "destinationFolder" : "",
+      "destinationLabel" : "Documentos \/ Reuniões",
+      "effectiveDestination" : "~\/Documents\/Reuniões",
+      "keepAudio" : false,
+      "language" : "pt-BR",
+      "languages" : [
+        "pt-BR"
+      ],
+      "ownName" : "",
+      "termsText" : "",
+      "timestamps" : true
+    },
+    "stored" : {
+      "destinationFolder" : "",
+      "iconStyle" : "round",
+      "keepAudio" : false,
+      "language" : "pt-BR",
+      "ownName" : "",
+      "terms" : [
+
+      ],
+      "timestamps" : true
+    },
+    "tab" : "files"
+  },
+  "statusItem" : {
+    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "hasImage" : true,
+    "isVisible" : true,
+    "menuItems" : [
+      "Abrir controles",
+      "Pausar gravação",
+      "Encerrar gravação",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  },
+  "voices" : {
+    "controlsHeight" : 197,
+    "model" : "installed",
+    "note" : "",
+    "otherPersonName" : ""
+  }
+}

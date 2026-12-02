@@ -7,7 +7,8 @@
   /// permissão do macOS e sem tocar em Documentos. Só no build Debug, com `--fake-session`. Tudo vai
   /// para uma pasta temporária, que `dump-state` informa. O cenário (permissão do áudio do sistema,
   /// faixa remota muda ou caída, microfone caído, repouso do Mac e disco cheio) muda em tempo real
-  /// pelos ganchos `session <ação>`.
+  /// pelos ganchos `session <ação>`. `session meet-signals` acrescenta sinais do Meet inventados
+  /// (`DebugMeetScript`) para a sugestão de nomes do ticket 14; sem ela, nenhum sinal chega.
   ///
   /// `TIMBRO_FAKE_FOLDER=/caminho` fixa a pasta de trabalho, em vez de uma nova por processo: um
   /// Timbro falso aberto depois de um `kill -9` encontra a gravação que o anterior deixou
@@ -274,6 +275,9 @@
         try await Task.sleep(for: .milliseconds(300))
       }
       if track.lastPathComponent == "remota.caf" {
+        // Com sinais do Meet na pasta da sessão (`session meet-signals`), a conversa é a de
+        // `DebugMeetScript`: três pessoas, falas suficientes para a sugestão de nomes (ticket 14).
+        if DebugMeetScript.isActive(forTrack: track) { return DebugMeetScript.segments }
         return [
           Segment(start: 2.4, end: 5.0, text: "Bom dia! Pode falar, estamos ouvindo."),
           Segment(start: 7.8, end: 10.5, text: "Entendido. Vou revisar o orçamento até sexta."),
@@ -328,6 +332,8 @@
     func diarize(track: URL) async throws -> [VoiceTurn] {
       guard model.isInstalled else { throw DiarizationError.modelMissing }
       try await Task.sleep(for: .milliseconds(1500))
+      // O cenário dos sinais do Meet traz as suas três vozes, uma por pessoa ou homônimo.
+      if DebugMeetScript.isActive(forTrack: track) { return DebugMeetScript.turns }
       // As duas falas de `CannedTranscriber`, cada uma de uma voz.
       let second = model.hasOneVoice ? "S1" : "S2"
       return [

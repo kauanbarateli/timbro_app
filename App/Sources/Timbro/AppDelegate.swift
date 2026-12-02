@@ -298,6 +298,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       // ponte sai por aqui, como no e2e do ticket 11.
       case "pause": recording.pause()
       case "resume": recording.resume()
+      // Do ticket 14: sinais do Meet inventados, entregues ao `Link` de verdade durante a gravação.
+      case "meet-signals": injectMeetSignals()
       // Do ticket 08: agem como os botões dos painéis de recuperação e de pasta indisponível.
       case "recover": recording.recover()
       case "discard": recording.discard()
@@ -333,6 +335,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !DebugFakes.apply(scenarioAction: action) {
           Log.ui.error("Ação de depuração desconhecida")
         }
+      }
+    }
+
+    /// `session meet-signals`: a extensão "vincula" a aba do Meet e manda os sinais de
+    /// `DebugMeetScript` pelo `Link`, que os aceita pelas regras do contrato e a `Session` grava no
+    /// `sinais.jsonl`. Só com o modo falso e com a sessão gravando.
+    private func injectMeetSignals() {
+      guard DebugFakes.isEnabled, case .recording(let startedAt) = recording.session.state,
+        let sessionID = DebugMeetInjector.recordingSessionID(
+          in: DebugFakes.workFolder.appending(path: "Sessoes", directoryHint: .isDirectory))
+      else {
+        Log.ui.error("meet-signals só vale com --fake-session e a sessão gravando")
+        return
+      }
+      let link = bridge.link
+      Task {
+        await DebugMeetInjector.run(on: link, startedAt: startedAt, sessionID: sessionID)
       }
     }
 
@@ -399,6 +418,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             "id": group.id.rawValue, "displayName": group.displayName,
             "utterances": group.utteranceCount, "flagged": group.flaggedCount,
             "confirmed": group.isConfirmed, "label": group.accessibilityLabel,
+            // Do ticket 14: o texto da sugestão ("Sugestão: …" ou "Alternativa: …") e se
+            // Confirmar a aceitaria.
+            "suggestion": group.suggestionDescription ?? "",
+            "isAlternative": group.suggestion?.isAlternative ?? false,
+            "confirmable": group.hasConfirmableSuggestion,
           ] as [String: Any]
         },
       ]
@@ -451,6 +475,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           "presence": String(describing: bridge.link.presence),
           "signals": bridge.link.signals.count,
           "panelLine": LinkRow.text(for: bridge.link.presence).line,
+          // `session meet-signals` (ticket 14): quantos sinais agendou e quantos já entregou.
+          "fakeSignals": [
+            "scheduled": DebugMeetInjector.scheduled, "sent": DebugMeetInjector.sent,
+          ],
         ],
         "voices": [
           "model": String(describing: VoiceSeparation.shared.modelState),

@@ -1,0 +1,83 @@
+{
+  "duration" : 3.5626876250025816,
+  "gaps" : [
+
+  ],
+  "reviewed" : false,
+  "sessionID" : "761749AD-B3E7-4151-9239-432F777495D5",
+  "sourceLabel" : "Firefox",
+  "speakers" : [
+    {
+      "id" : "voce",
+      "kind" : {
+        "you" : {
+
+        }
+      },
+      "provisionalLabel" : "Você"
+    },
+    {
+      "id" : "participante-1",
+      "kind" : {
+        "voiceGroup" : {
+          "_0" : 1
+        }
+      },
+      "provisionalLabel" : "Participante 1"
+    },
+    {
+      "id" : "participante-2",
+      "kind" : {
+        "voiceGroup" : {
+          "_0" : 2
+        }
+      },
+      "provisionalLabel" : "Participante 2"
+    }
+  ],
+  "startedAt" : "2026-12-02T08:45:39Z",
+  "title" : "Reunião de 02-12-2026 05h45",
+  "utterances" : [
+    {
+      "end" : 4,
+      "flags" : [
+
+      ],
+      "id" : "D71BE774-0538-4F27-8594-195B90C5D2DD",
+      "speakerID" : "voce",
+      "start" : 1.2,
+      "text" : "Bom dia, vamos começar a reunião."
+    },
+    {
+      "end" : 5,
+      "flags" : [
+
+      ],
+      "id" : "1E43C489-D3DA-412B-8B24-56750851028E",
+      "speakerID" : "participante-1",
+      "start" : 2.4,
+      "text" : "Bom dia! Pode falar, estamos ouvindo."
+    },
+    {
+      "end" : 9,
+      "flags" : [
+
+      ],
+      "id" : "D1ACCAB8-E234-42B6-A82B-AE7B8114C5D5",
+      "speakerID" : "voce",
+      "start" : 6.5,
+      "text" : "Preciso falar sobre o orçamento de dezembro."
+    },
+    {
+      "end" : 10.5,
+      "flags" : [
+
+      ],
+      "id" : "6B193325-75DC-4E6C-9957-446CD98AE9BF",
+      "speakerID" : "participante-2",
+      "start" : 7.8,
+      "text" : "Entendido. Vou revisar o orçamento até sexta."
+    }
+  ],
+  "version" : 1
+}
