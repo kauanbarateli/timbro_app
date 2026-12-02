@@ -73,8 +73,7 @@ Olhar capturas e responder. Pode ser no celular, pelo GitHub.
 
 - Painéis novos: Pausado (`docs/evidencias/07/telas/05e` a `05g`), recuperação e pasta indisponível (`08/telas/20` a `22`) e permissão (`06/telas/09`).
 - Janela **Revisar falantes** (`10/telas/`), as quatro abas de Configurações (`18/abas/`) e os ícones (`17/quadros/`, `17/abas/`, comparando com as pranchas 04, 05, 08, 09 e 10).
-- Acabamento P1 a P9 ([README do ticket 19](evidencias/19/README.md#proposto-precisa-da-sua-decisão)): diga quais entram.
-- Decisões da seção 5 do roteiro: texto **Extensão conectada**, tema claro ou escuro das Configurações, **Abrir ao iniciar sessão**.
+- ~~Acabamento P1 a P9~~ e ~~decisões da seção 5 do roteiro~~: respondidas em 02/12 (entram as nove propostas; Configurações seguem a aparência do macOS; abre ao iniciar sessão; vínculo automático do Meet vira ticket).
 
 ## Dia 2 · as calls
 
@@ -136,4 +135,4 @@ A cada reunião, anote em uma linha o que deu errado. Os critérios de aceite es
 - **Ticket 20 · Chrome e Chromium (1 dia com você):** o mesmo roteiro do Firefox nos dois navegadores.
 - **Tickets 21 e 22 · modos API e Harness:** esperam duas decisões suas, que podem ser tomadas a qualquer momento:
   - Q5: o formato do modo API, isto é, qual provedor e se sai áudio ou só texto;
-  - Q6: o contrato do Harness.
+  - ~~Q6: o contrato do Harness~~: decidido em 02/12, é um servidor MCP local que o Claude Desktop ou o Claude Code consomem com o seu login.

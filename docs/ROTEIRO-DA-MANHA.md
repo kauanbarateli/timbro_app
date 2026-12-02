@@ -102,7 +102,7 @@ O Timbro **não** abre sozinho no login, porque o ticket proíbe registrar item 
 
 ## 5. Decisões pequenas, quando der
 
-- **Painel com a extensão conectada e nenhuma aba vinculada (ticket 11).** Hoje mostra "Sem extensão", o que não é bem verdade. Proposta: um terceiro texto, **Extensão conectada**. Diga sim ou outro texto.
+- **Painel com a extensão conectada e nenhuma aba vinculada (ticket 11).** Hoje mostra "Sem extensão", o que não é bem verdade. Proposta: um terceiro texto, **Extensão conectada**. **Kauan, 02/12:** em vez de mais um texto, perguntou se a extensão pode se vincular sozinha quando a gravação começa. Dá: vira um ticket que muda a D8.
 - **Painel Pausado (ticket 07).** Foi feito em código, sem comparar com o quadro 6-99 do Figma. Confira `docs/evidencias/07/telas/05e`, `05f` e `05g`.
 - **Painéis de recuperação e de pasta indisponível (ticket 08).** Confira `docs/evidencias/08/telas/20` a `22`.
 - **Janela Revisar falantes (ticket 10).** Confira `docs/evidencias/10/telas/`.
@@ -111,11 +111,11 @@ O Timbro **não** abre sozinho no login, porque o ticket proíbe registrar item 
 - **Escopo da captura sempre visível (ticket 06).** Hoje o aviso "Todo o áudio do Firefox: outras abas com som entram na gravação" aparece no menu do chip e na dica do mouse. Deixá-lo fixo no painel custa uns 28 pt de altura. Recomendo manter como está.
 - **Motor padrão, depois da call (tickets 04 e 23).** Você decidiu preparar o Parakeet já, sem trocar o padrão. Ele está no app como segundo motor. Com as faixas reais da call, a sessão do ticket 04 mede Apple, Parakeet e WhisperKit em pt-BR de verdade. Aí você escolhe o padrão: Apple, Parakeet, ou um ticket novo para o WhisperKit `large-v3` turbo (1,6 GB), se o Parakeet errar o português do Brasil.
 - **Ícones e aba Aparência (ticket 17).** Compare `docs/evidencias/17/quadros/` e `abas/` com as pranchas 04, 05, 08, 09 e 10. O Orbe é o ponto mais subjetivo.
-- **Acabamento (ticket 19).** Nove propostas, de P1 a P9, em [docs/evidencias/19/README.md](evidencias/19/README.md#proposto-precisa-da-sua-decisão): respiro antes do botão em Gravando, hierarquia do Pausado por repouso, saída do painel mais rápida e sem animação no Esc, cursor branco no campo de nome, entre outras. Diga quais entram.
-- **Tema da janela de Configurações (tickets 17 e 18).** As pranchas 04 a 07 são claras e a janela é escura. Por isso os cartões da Aparência ganharam uma faixa clara atrás do ícone. A janela muda para o tema claro?
-- **Abrir ao iniciar sessão (ticket 15).** Hoje você abre o Timbro depois de reiniciar o Mac. Se quiser que ele abra sozinho, vira um ticket pequeno, com a opção em Configurações.
+- **Acabamento (ticket 19).** Nove propostas, de P1 a P9, em [docs/evidencias/19/README.md](evidencias/19/README.md#proposto-precisa-da-sua-decisão): respiro antes do botão em Gravando, hierarquia do Pausado por repouso, saída do painel mais rápida e sem animação no Esc, cursor branco no campo de nome, entre outras. **Kauan, 02/12: entram as nove.**
+- **Tema da janela de Configurações (tickets 17 e 18).** As pranchas 04 a 07 são claras e a janela é escura. Por isso os cartões da Aparência ganharam uma faixa clara atrás do ícone. A janela muda para o tema claro? **Kauan, 02/12: segue a aparência do macOS** (claro ou escuro).
+- **Abrir ao iniciar sessão (ticket 15).** Hoje você abre o Timbro depois de reiniciar o Mac. Se quiser que ele abra sozinho, vira um ticket pequeno, com a opção em Configurações. **Kauan, 02/12: sim, ligado por padrão, com a opção.**
 - **Tela de permissão (ticket 06).** Ganhou o link **Abrir Ajustes do Mac** e ficou com 198 pt de altura, contra 182 no quadro. Confira em `docs/evidencias/06/telas/09-permissao-audio-do-sistema.png`.
 
 ## 6. Decisões que podem esperar
 
-- Formato do modo API (Q5) e contrato do Harness (Q6), antes dos tickets 21 e 22.
+- Formato do modo API (Q5), antes do ticket 21. O Harness (Q6) foi decidido em 02/12: MCP local, que o Claude Desktop ou o Claude Code consomem com o login do Kauan.

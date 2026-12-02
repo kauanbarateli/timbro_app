@@ -107,9 +107,20 @@ final class RecordingController {
   }
 
   /// **Ver destino**: mostra o arquivo salvo no Finder.
+  ///
+  /// O painel não ativa o app (ticket 19), e desde o macOS 14 um app só traz outro para a frente se
+  /// ele mesmo estiver ativo. Sem ativar o Timbro e ceder a vez ao Finder, a janela do Finder abria
+  /// atrás do Meet, ou noutro Space, e o clique parecia não fazer nada.
   func revealDestination() {
     if case .saved(let file, _, _) = session.state {
-      NSWorkspace.shared.activateFileViewerSelecting([file])
+      NSApp.activate(ignoringOtherApps: true)
+      NSApp.yieldActivation(toApplicationWithBundleIdentifier: "com.apple.finder")
+      if FileManager.default.fileExists(atPath: file.path) {
+        NSWorkspace.shared.activateFileViewerSelecting([file])
+      } else {
+        // Movido ou apagado por fora: abre ao menos a pasta onde ele foi salvo.
+        NSWorkspace.shared.open(file.deletingLastPathComponent())
+      }
     }
     session.dismiss()
   }
