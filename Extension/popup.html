@@ -38,6 +38,14 @@
       <p id="note" class="note" role="status" hidden></p>
 
       <button id="primary" type="button" hidden></button>
+
+      <label class="pref" id="pref" hidden>
+        <span class="pref-text">
+          <span class="pref-title" id="auto-link-title">Vincular automaticamente</span>
+          <span class="pref-hint" id="auto-link-hint">Ao gravar o áudio do Firefox no Timbro, vincula a aba da reunião.</span>
+        </span>
+        <input id="auto-link" type="checkbox" role="switch" aria-labelledby="auto-link-title" aria-describedby="auto-link-hint" />
+      </label>
     </main>
     <script src="popup.js"></script>
   </body>

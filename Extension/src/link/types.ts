@@ -48,6 +48,8 @@ export interface PopupSnapshot {
   linkedElsewhere: boolean;
   /** O observador de nomes da aba está rodando (ticket 13). Sem ele, "Sem sinal de nomes" nunca aparece. */
   namesObserver: boolean;
+  /** A preferência "Vincular automaticamente" (8.5). Vem ligada. */
+  autoLink: boolean;
   lastFailure: LinkFailure | null;
   now: number;
 }

@@ -66,7 +66,7 @@ make run
    - O painel **Gravação interrompida** deve aparecer sozinho.
    - **Processar o que foi gravado** deve salvar tudo até a queda.
 9. **Revisão (ticket 10).** Depois de uma gravação com vozes separadas, clique **Revisar falantes** e siga o roteiro de [docs/evidencias/10/README.md](evidencias/10/README.md): setas, Espaço para ouvir, Return, ⌘S e Esc, e o VoiceOver com ⌘F5.
-10. **Vínculo de verdade (ticket 11).** Com uma gravação em andamento, rode `make ext-run`, abra um Meet e clique em **Vincular esta aba**. O painel do Timbro deve dizer **Meet vinculado · Firefox**. Detalhes em [docs/evidencias/11/README.md](evidencias/11/README.md).
+10. **Vínculo de verdade (ticket 11).** Rode `make ext-run`, abra um Meet nessa janela e inicie uma gravação no Timbro com **Áudio da reunião** em **Firefox**. Sem nenhum clique na extensão, o painel do Timbro deve dizer **Meet vinculado · Firefox** (D8). Detalhes em [docs/evidencias/11/README.md](evidencias/11/README.md).
 11. **Motor Parakeet (ticket 23).** O modelo já está em `~/Library/Application Support/Timbro/Modelos/`, copiado do cache da prova, sem download. Em Configurações › Instruções, escolha **Parakeet v3**, grave 1 minuto falando e confira o `.md`. A escolha vale a partir da próxima gravação. Para conferir o botão **Baixar (469 MB)**, siga "O que não foi verificado" em [docs/evidencias/23/README.md](evidencias/23/README.md). Se quiser o melhor texto já na call, deixe o Parakeet escolhido antes de gravar.
 12. **CPU do ícone (ticket 17).** Com uma gravação aberta e o painel recolhido, meça no Instruments (Time Profiler e Animation Hitches) cada um dos cinco formatos. O `top` estimou 4 a 5 pontos de um núcleo para a animação. Grave a tela dos cinco formatos gravando e da pose com Reduzir Movimento.
 13. **Teclado, VoiceOver e monitores (ticket 19).** Siga "O que é seu" em [docs/evidencias/19/README.md](evidencias/19/README.md#o-que-é-seu): nove itens com o VoiceOver (⌘F5), a Navegação por teclado completa, Reduzir Movimento, dois monitores e o Firefox em tela cheia. O mais importante para as calls: com o Meet na frente, clique no ícone, aperte Esc e confira que digitar no chat do Meet volta a funcionar.
@@ -102,7 +102,7 @@ O Timbro **não** abre sozinho no login, porque o ticket proíbe registrar item 
 
 ## 5. Decisões pequenas, quando der
 
-- **Painel com a extensão conectada e nenhuma aba vinculada (ticket 11).** Hoje mostra "Sem extensão", o que não é bem verdade. Proposta: um terceiro texto, **Extensão conectada**. **Kauan, 02/12:** em vez de mais um texto, perguntou se a extensão pode se vincular sozinha quando a gravação começa. Dá: vira um ticket que muda a D8.
+- **Painel com a extensão conectada e nenhuma aba vinculada (ticket 11).** Hoje mostra "Sem extensão", o que não é bem verdade. Proposta: um terceiro texto, **Extensão conectada**. **Kauan, 02/12:** em vez de mais um texto, perguntou se a extensão pode se vincular sozinha quando a gravação começa. **Feito:** a D8 mudou, e iniciar a gravação com o Firefox como origem vincula a aba da reunião sozinho.
 - **Painel Pausado (ticket 07).** Foi feito em código, sem comparar com o quadro 6-99 do Figma. Confira `docs/evidencias/07/telas/05e`, `05f` e `05g`.
 - **Painéis de recuperação e de pasta indisponível (ticket 08).** Confira `docs/evidencias/08/telas/20` a `22`.
 - **Janela Revisar falantes (ticket 10).** Confira `docs/evidencias/10/telas/`.

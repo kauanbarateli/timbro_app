@@ -16,7 +16,7 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Grupo de voz** | `VoiceGroup` | Conjunto de falas da faixa remota que a diarização atribui à mesma voz. |
 | **Rótulo provisório** | `provisionalLabel` | "Participante N", dado a um grupo de voz sem nome confirmado. A numeração segue a ordem da primeira fala. |
 | **Você** | `Speaker.you` | Falante da faixa do microfone. Usa o nome configurado quando existir. |
-| **Vínculo** | `Link` | Ligação entre uma aba do Meet e a sessão ativa, criada pelo clique em **Vincular esta aba**. Existe no máximo um por sessão. |
+| **Vínculo** | `Link` | Ligação entre uma aba do Meet e a sessão ativa. A extensão o cria sozinha quando a gravação começa com o Firefox como origem (**vínculo automático**, D8), ou ele nasce do clique em **Vincular esta aba**. Existe no máximo um por sessão. |
 | **Sinal** | `Signal` | Evento observado pela extensão na aba vinculada: orador em destaque (`speaking`), legenda com nome (`caption`) ou lista de participantes (`participants`). |
 | **Sugestão** | `Suggestion` | Nome proposto para um grupo de voz, com a contagem de falas que o sustentam e a origem dos sinais. |
 | **Revisão** | `Review` | Etapa em que a pessoa confirma ou renomeia grupos e corrige falas isoladas. |

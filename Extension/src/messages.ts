@@ -8,7 +8,8 @@ export type FromPopup =
   | { type: "popup.state"; tabId: number }
   | { type: "popup.link"; tabId: number }
   | { type: "popup.unlink"; tabId: number }
-  | { type: "popup.reconnect" };
+  | { type: "popup.reconnect" }
+  | { type: "popup.setAutoLink"; enabled: boolean };
 
 export type FromContent =
   | { type: "content.ready"; url: string; namesObserver: boolean }
@@ -23,6 +24,7 @@ export interface PopupReplies {
   "popup.link": LinkResult;
   "popup.unlink": { ok: true };
   "popup.reconnect": { ok: true };
+  "popup.setAutoLink": { ok: true };
 }
 
 export const isFromPopup = (value: unknown): value is FromPopup =>

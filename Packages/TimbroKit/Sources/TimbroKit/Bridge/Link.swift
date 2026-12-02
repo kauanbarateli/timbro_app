@@ -120,6 +120,7 @@ public final class Link {
   @ObservationIgnored private var phase: AppPhase = .idle
   @ObservationIgnored private var sessionID: String?
   @ObservationIgnored private var sessionStartedAt: Int64?
+  @ObservationIgnored private var sourceBrowser: BrowserKind?
   @ObservationIgnored private var pauses: [Pause] = []
   @ObservationIgnored private var current: Current?
   @ObservationIgnored private var recent: [Int64] = []
@@ -145,6 +146,7 @@ public final class Link {
     var app: AppPhase
     var sessionID: String?
     var linkID: String?
+    var sourceBrowser: BrowserKind?
   }
 
   public init(captionText: Bool = true, clock: any SessionClock = SystemClock()) {
@@ -321,9 +323,12 @@ public final class Link {
 
   // MARK: Mudanças da sessão
 
-  /// A `Session` chama depois de cada mudança de estado. Encerrar a gravação revoga o vínculo; o
-  /// `status` sai a cada mudança do que ele informa (progresso de transcrição não conta).
-  public func sessionDidChange(to state: SessionState, sessionID id: UUID?) {
+  /// A `Session` chama depois de cada mudança de estado, com o app de origem da gravação, se
+  /// houver. Encerrar a gravação revoga o vínculo; o `status` sai a cada mudança do que ele informa
+  /// (progresso de transcrição não conta).
+  public func sessionDidChange(
+    to state: SessionState, sessionID id: UUID?, sourceApp: SourceApp? = nil
+  ) {
     let next: AppPhase =
       switch state {
       case .recording: .recording
@@ -333,6 +338,7 @@ public final class Link {
         .idle
       }
     var outgoing: [Outbound] = []
+    sourceBrowser = sourceApp?.bridgeBrowser
 
     switch (phase, next) {
     case (.idle, .recording):
@@ -403,12 +409,15 @@ public final class Link {
 
   private var statusMessage: AppMessage {
     let status = currentStatus
-    return .status(app: status.app, sessionID: status.sessionID, linkID: status.linkID)
+    return .status(
+      app: status.app, sessionID: status.sessionID, linkID: status.linkID,
+      sourceBrowser: status.sourceBrowser)
   }
 
   private var currentStatus: Status {
     Status(
-      app: phase, sessionID: phase == .idle ? nil : sessionID, linkID: current?.linkID)
+      app: phase, sessionID: phase == .idle ? nil : sessionID, linkID: current?.linkID,
+      sourceBrowser: isActive ? sourceBrowser : nil)
   }
 
   private func statusIfChanged() -> [Outbound] {

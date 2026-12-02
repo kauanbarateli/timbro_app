@@ -64,11 +64,13 @@ public enum BridgeCodec {
   public static func encode(_ message: AppMessage) -> Data {
     var object: [String: Any] = ["v": 1]
     switch message {
-    case .status(let app, let sessionID, let linkID):
+    case .status(let app, let sessionID, let linkID, let sourceBrowser):
       object["type"] = "status"
       object["app"] = app.rawValue
       object["sessionId"] = sessionID ?? NSNull()
       object["linkId"] = linkID ?? NSNull()
+      // Ao contrário dos dois acima, não vai `null`: sem navegador de origem o campo não existe.
+      if let sourceBrowser { object["sourceBrowser"] = sourceBrowser.rawValue }
     case .linkAck(let linkID, let sessionID, let collect, let captionText):
       object["type"] = "link.ack"
       object["linkId"] = linkID
@@ -273,10 +275,12 @@ public enum BridgeCodec {
 
     switch type {
     case "status":
-      try only(object, ["v", "type", "app", "sessionId", "linkId"])
+      try only(object, ["v", "type", "app", "sessionId", "linkId", "sourceBrowser"])
       return .status(
         app: try enumeration("app", as: AppPhase.self), sessionID: try nullableUUID("sessionId"),
-        linkID: try nullableUUID("linkId"))
+        linkID: try nullableUUID("linkId"),
+        sourceBrowser: try object["sourceBrowser"] == nil
+          ? nil : enumeration("sourceBrowser", as: BrowserKind.self))
     case "link.ack":
       try only(object, ["v", "type", "linkId", "sessionId", "collect", "captionText"])
       return .linkAck(

@@ -395,6 +395,16 @@ async function partB() {
       await shot("sem-gravacao");
     });
 
+    // Esta parte exercita o clique em Vincular. A sessão falsa já grava com o Firefox como origem, então o vínculo
+    // automático (D8) tem de ser desligado antes; ele tem o e2e dele, em Extension/scripts/e2e/run-auto-link.mjs.
+    await step("Desligar o vínculo automático", async () => {
+      await switchTo(tabs.popup);
+      const toggle = ref(await m.enviar("WebDriver:FindElement", { using: "css selector", value: "#auto-link" }));
+      await m.enviar("WebDriver:ElementClick", { id: toggle });
+      await until("preferência guardada", async () => (await ext("return (await browser.storage.local.get('timbro.autoLink'))['timbro.autoLink'];")) === false);
+      note("A chave \"Vincular automaticamente\" se desliga no popup", true);
+    });
+
     // 2. iniciar a gravação no app leva o popup a Pronto sozinho
     await step("Gravação inicia", async () => {
       await sessionTo("recording", "start");

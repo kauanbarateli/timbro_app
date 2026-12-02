@@ -34,6 +34,7 @@ Os dias são uma sugestão: o que importa é a ordem. Depois de cada bloco, avis
    ```
 4. No seu Firefox, abra `about:debugging#/runtime/this-firefox`, clique em **Carregar extensão temporária…** e escolha `Extension/dist/manifest.json`. Fixe o ícone: peça de quebra-cabeça › Timbro › **Fixar na barra**.
    - Complemento temporário **some quando o Firefox fecha**. Até o bloco 8, repita este passo depois de reiniciar o Firefox.
+   - Se a extensão já estava carregada de antes do vínculo automático, rode os passos 1 e 3 de novo e clique em **Recarregar** nela, no `about:debugging`. O vínculo automático precisa do Timbro e da extensão novos.
 
 **Pronto quando** o popup, numa aba do Meet, mostra **Pronto para vincular** ou **Inicie a gravação no Timbro para vincular**.
 
@@ -41,8 +42,9 @@ Os dias são uma sugestão: o que importa é a ordem. Depois de cada bloco, avis
 
 Avise os participantes de que a reunião está sendo gravada.
 
-1. No Timbro: chip **Áudio da reunião** › **Firefox**, depois **Iniciar gravação**.
-2. Na aba do Meet: ícone da extensão › **Vincular esta aba**. O popup diz **Vinculada à gravação**, e o painel do Timbro diz **Meet vinculado · Firefox**.
+1. Entre na reunião pelo Firefox. No Timbro: chip **Áudio da reunião** › **Firefox**, depois **Iniciar gravação**.
+2. Não precisa clicar na extensão: ela vincula a aba da reunião sozinha. Confira no painel do Timbro **Meet vinculado · Firefox** (no popup, **Vinculada à gravação**).
+   - Com duas abas de reunião abertas e nenhuma tocando som, ela não escolhe: o popup pede **Vincular esta aba**. O mesmo se a chave **Vincular automaticamente**, no pé do popup, estiver desligada, ou depois de você clicar em **Desvincular** nesta gravação.
 3. Ligue as legendas do Meet (botão **CC**) e abra o painel **Pessoas** uma vez.
 4. Antes de encerrar, com a gravação ainda aberta, guarde os sinais (a pasta da sessão é apagada depois):
    ```bash
@@ -73,7 +75,7 @@ Olhar capturas e responder. Pode ser no celular, pelo GitHub.
 
 - Painéis novos: Pausado (`docs/evidencias/07/telas/05e` a `05g`), recuperação e pasta indisponível (`08/telas/20` a `22`) e permissão (`06/telas/09`).
 - Janela **Revisar falantes** (`10/telas/`), as quatro abas de Configurações (`18/abas/`) e os ícones (`17/quadros/`, `17/abas/`, comparando com as pranchas 04, 05, 08, 09 e 10).
-- ~~Acabamento P1 a P9~~ e ~~decisões da seção 5 do roteiro~~: respondidas em 02/12 (entram as nove propostas; Configurações seguem a aparência do macOS; abre ao iniciar sessão; vínculo automático do Meet vira ticket).
+- ~~Acabamento P1 a P9~~ e ~~decisões da seção 5 do roteiro~~: respondidas em 02/12 (entram as nove propostas; Configurações seguem a aparência do macOS; abre ao iniciar sessão; o vínculo automático do Meet virou a nova D8).
 
 ## Dia 2 · as calls
 

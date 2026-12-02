@@ -10,6 +10,10 @@ export type LinkRejectReason = "no_session" | "version";
 export type LinkCloseReason = "tab_closed" | "navigated" | "user";
 export type LinkRevokedReason = "session_ended" | "relinked_elsewhere";
 export type BridgeErrorCode = "app_closed" | "frame_too_large" | "bad_frame";
+export type BrowserName = "firefox" | "chrome" | "chromium";
+
+/** O navegador desta extensão, como vai no `hello` e como volta em `status.sourceBrowser`. */
+export const BROWSER = "firefox" satisfies BrowserName;
 
 // ── da extensão para o app ──────────────────────────────────────────────────
 
@@ -25,7 +29,7 @@ export interface SignalContext {
 }
 
 export const hello = (extensionVersion: string) =>
-  ({ v: PROTOCOL_VERSION, type: "hello", browser: "firefox", extensionVersion }) as const;
+  ({ v: PROTOCOL_VERSION, type: "hello", browser: BROWSER, extensionVersion }) as const;
 
 export const ping = () => ({ v: PROTOCOL_VERSION, type: "ping" }) as const;
 
@@ -77,7 +81,8 @@ export const clipCaptionText = (text: string): string => clip(text.replace(CONTR
 // ── do app para a extensão ──────────────────────────────────────────────────
 
 export type FromApp =
-  | { v: 1; type: "status"; app: AppState; sessionId: string | null; linkId: string | null }
+  /** `sourceBrowser`: o navegador de onde a gravação em curso tira o áudio da reunião. Ausente nos demais casos. */
+  | { v: 1; type: "status"; app: AppState; sessionId: string | null; linkId: string | null; sourceBrowser?: BrowserName }
   | { v: 1; type: "link.ack"; linkId: string; sessionId: string; collect: boolean; captionText: boolean }
   | { v: 1; type: "link.reject"; linkId: string | null; reason: LinkRejectReason }
   | { v: 1; type: "collect"; linkId: string; enabled: boolean }
@@ -104,7 +109,9 @@ export function parseFromApp(raw: unknown): FromApp | null {
       const sessionId = raw.sessionId === null ? null : isUUID(raw.sessionId) ? raw.sessionId : undefined;
       const linkId = raw.linkId === null ? null : isUUID(raw.linkId) ? raw.linkId : undefined;
       if (sessionId === undefined || linkId === undefined) return null;
-      return { v: 1, type: "status", app: raw.app, sessionId, linkId };
+      const source = raw.sourceBrowser;
+      if (source !== undefined && !isOneOf(source, ["firefox", "chrome", "chromium"] as const)) return null;
+      return { v: 1, type: "status", app: raw.app, sessionId, linkId, ...(source ? { sourceBrowser: source } : {}) };
     }
     case "link.ack":
       if (!isUUID(raw.linkId) || !isUUID(raw.sessionId) || typeof raw.collect !== "boolean" || typeof raw.captionText !== "boolean") return null;

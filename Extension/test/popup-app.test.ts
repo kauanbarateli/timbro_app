@@ -43,6 +43,10 @@ function fake(snapshot: PopupSnapshot, url: string | undefined = MEET): Fake {
       state.value = { ...state.value, link: null };
     },
     reconnect: async () => void calls.push("reconnect"),
+    setAutoLink: async (enabled) => {
+      calls.push(`autoLink:${enabled}`);
+      state.value = { ...state.value, autoLink: enabled };
+    },
     requestMeetPermission: async () => {
       calls.push("permission");
       return permission.value;
@@ -68,6 +72,12 @@ async function open(f: Fake) {
     note: () => (q("note").hidden ? null : q("note").textContent),
     button: () => (q("primary").hidden ? null : { label: q("primary").textContent, action: q("primary").dataset.action, disabled: (q("primary") as HTMLButtonElement).disabled }),
     glyph: () => q("glyph-use").getAttribute("href"),
+    autoLink: () => (q("pref").hidden ? null : (q("auto-link") as HTMLInputElement).checked),
+    toggleAutoLink: async () => {
+      (q("auto-link") as HTMLInputElement).click();
+      await new Promise((r) => setTimeout(r, 0));
+      await new Promise((r) => setTimeout(r, 0));
+    },
     click: async () => {
       (q("primary") as HTMLButtonElement).click();
       await new Promise((r) => setTimeout(r, 0));
@@ -176,6 +186,37 @@ describe("popup: botões", () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(f.api.link).toHaveBeenCalledTimes(1);
     release({ ok: true });
+  });
+});
+
+describe("popup: preferência 'Vincular automaticamente'", () => {
+  it.each(popupCases)("a chave está à mão em '$name', com o valor guardado", async ({ snapshot, url }) => {
+    expect((await open(fake(snapshot, url))).autoLink()).toBe(true);
+    expect((await open(fake({ ...snapshot, autoLink: false }, url))).autoLink()).toBe(false);
+  });
+
+  it("desligar e religar manda a escolha ao background", async () => {
+    const f = fake(connected());
+    const popup = await open(f);
+    await popup.toggleAutoLink();
+    expect(popup.autoLink()).toBe(false);
+    await popup.toggleAutoLink();
+    expect(popup.autoLink()).toBe(true);
+    expect(f.calls).toEqual(["autoLink:false", "autoLink:true"]);
+  });
+
+  it("tem nome e explicação para quem usa leitor de tela, e é uma chave liga/desliga", async () => {
+    const popup = await open(fake(connected()));
+    const input = popup.doc.getElementById("auto-link") as HTMLInputElement;
+    expect(input.getAttribute("role")).toBe("switch");
+    expect(popup.doc.getElementById(input.getAttribute("aria-labelledby")!)!.textContent).toBe("Vincular automaticamente");
+    expect(popup.doc.getElementById(input.getAttribute("aria-describedby")!)!.textContent).toBe("Ao gravar o áudio do Firefox no Timbro, vincula a aba da reunião.");
+  });
+
+  it("sem aba para descrever não há de onde ler a preferência: a chave não aparece", async () => {
+    const f = fake(connected());
+    f.tab.value = null;
+    expect((await open(f)).autoLink()).toBeNull();
   });
 });
 

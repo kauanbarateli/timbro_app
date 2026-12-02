@@ -36,7 +36,7 @@ private final class StatusLog {
   init(_ link: Link) {
     link.send = { [self] outbound in
       for message in outbound {
-        if case .status(let app, _, _) = message.message { phases.append(app) }
+        if case .status(let app, _, _, _) = message.message { phases.append(app) }
       }
     }
   }

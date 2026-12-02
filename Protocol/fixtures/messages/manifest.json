@@ -144,6 +144,13 @@
       "note": ""
     },
     {
+      "id": "status-recording-firefox",
+      "file": "valid/status-recording-firefox.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": "A gravação tira o áudio da reunião do Firefox: a extensão pode vincular a aba sozinha (P13)."
+    },
+    {
       "id": "status-recording-vinculado",
       "file": "valid/status-recording-vinculado.json",
       "direction": "app_to_extension",
@@ -573,6 +580,14 @@
       "expect": "invalid",
       "rule": "campo-obrigatorio",
       "note": "linkId precisa estar presente, mesmo nulo."
+    },
+    {
+      "id": "status-source-browser-desconhecido",
+      "file": "invalid/status-source-browser-desconhecido.json",
+      "direction": "app_to_extension",
+      "expect": "invalid",
+      "rule": "valor-fechado",
+      "note": "sourceBrowser fora de firefox, chrome e chromium. Fora de um navegador do contrato, o campo não vai."
     },
     {
       "id": "link-ack-collect-texto",

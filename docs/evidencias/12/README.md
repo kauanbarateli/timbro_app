@@ -51,6 +51,8 @@ O e2e usa a rede (abre `meet.google.com/abc-defg-hij`, um código falso) e leva 
 
 Você precisa de rede e de uma reunião do Meet à mão (pode ser uma call real; a extensão ainda não lê a página, só vincula).
 
+Desde 02/12 a extensão [vincula sozinha](../11/README.md#vínculo-automático-d8-0212) quando o app grava o áudio do Firefox. O host de teste abaixo não informa a origem da gravação, então os passos com o clique seguem valendo.
+
 1. Registre o host de teste no lugar da ponte (o app ainda não existe). Não mexe no manifesto da Prova B:
 
    ```bash

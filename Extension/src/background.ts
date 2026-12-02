@@ -6,6 +6,7 @@ import { isFromContent, isFromPopup, parseSignalDraft, type Broadcast } from "./
 
 const MEET_ORIGINS = ["https://meet.google.com/*"];
 const STORAGE_KEY = "timbro.links";
+const AUTO_LINK_KEY = "timbro.autoLink";
 const BADGE = "●";
 
 const deps: ControllerDeps = {
@@ -22,6 +23,15 @@ const deps: ControllerDeps = {
   },
   hasMeetPermission: () => browser.permissions.contains({ origins: MEET_ORIGINS }),
   getTab: (tabId) => browser.tabs.get(tabId).then((tab) => ({ url: tab.url }), () => null),
+  meetTabs: async () =>
+    (await browser.tabs.query({ url: MEET_ORIGINS })).flatMap((tab) =>
+      tab.id === undefined ? [] : [{ id: tab.id, url: tab.url, title: tab.title, audible: tab.audible, discarded: tab.discarded }],
+    ),
+  autoLinkPreference: {
+    // storage.local: a escolha vale depois de reiniciar o navegador.
+    load: async () => (await browser.storage.local.get(AUTO_LINK_KEY))[AUTO_LINK_KEY] as boolean | undefined,
+    save: (value) => browser.storage.local.set({ [AUTO_LINK_KEY]: value }),
+  },
   notifyContent: (tabId, message: ToContent) => void browser.tabs.sendMessage(tabId, message).catch(() => undefined),
   setBadge: (tabId, on) => {
     // O selo é só um ponto: aba vinculada. Branco sobre grafite, legível em barra clara e escura.
@@ -63,6 +73,9 @@ browser.runtime.onMessage.addListener((message: unknown, sender) => {
         case "popup.reconnect":
           controller.reconnect();
           return { ok: true };
+        case "popup.setAutoLink":
+          await controller.setAutoLink(message.enabled === true);
+          return { ok: true };
       }
     });
   }
@@ -85,11 +98,16 @@ browser.tabs.onRemoved.addListener((tabId) => {
 
 // Navegar: outra reunião, ou qualquer página fora do Meet, encerra o vínculo. O Firefox esconde a URL de abas fora das
 // permissões da extensão, e uma URL escondida (undefined) quer dizer "saiu do Meet". Recarregar a mesma reunião não encerra.
-browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (changeInfo.url === undefined && changeInfo.status !== "loading") return;
+// Um endereço novo (o Meet troca de página sem recarregar) ou uma aba que começa ou para de tocar som podem decidir o
+// vínculo automático.
+browser.tabs.onUpdated.addListener((tabId, changeInfo, updated) => {
+  const navigated = changeInfo.url !== undefined || changeInfo.status === "loading";
+  if (!navigated && changeInfo.audible === undefined) return;
   void ready.then(async () => {
-    if (!controller.isLinked(tabId)) return;
-    const tab = await browser.tabs.get(tabId).catch(() => null);
-    if (tab) controller.tabNavigated(tabId, tab.url ?? "");
+    if (navigated && controller.isLinked(tabId)) {
+      const tab = await browser.tabs.get(tabId).catch(() => null);
+      if (tab) controller.tabNavigated(tabId, tab.url ?? "");
+    }
+    if (changeInfo.url !== undefined || changeInfo.audible !== undefined) await controller.tabChanged(updated.url);
   });
 });
