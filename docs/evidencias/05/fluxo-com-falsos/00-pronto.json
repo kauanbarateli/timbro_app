@@ -1,0 +1,62 @@
+{
+  "activationPolicy" : "regular",
+  "appIsActive" : false,
+  "controls" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "contentSize" : "{317, 182}",
+    "frame" : "{{0, 0}, {389, 254}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isOpen" : false,
+    "isVisible" : false,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "screen" : "controls"
+  },
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/TimbroDebug-59870",
+  "icon" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{1380, 46}, {74, 74}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true
+  },
+  "mainMenuTitles" : [
+    "Timbro"
+  ],
+  "session" : {
+    "state" : "ready",
+    "usingFakes" : true
+  },
+  "statusItem" : {
+    "buttonFrame" : "{{911, 928.5}, {22, 22}}",
+    "hasImage" : true,
+    "isVisible" : true,
+    "menuItems" : [
+      "Abrir controles",
+      "Iniciar gravação",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  }
+}

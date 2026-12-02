@@ -41,6 +41,11 @@ final class FloatingIconController {
     panel.frame.insetBy(dx: Metrics.Icon.shadowInset, dy: Metrics.Icon.shadowInset)
   }
 
+  /// O ícone mostra que há uma gravação em andamento (especificação, seção 12).
+  func setRecording(_ isRecording: Bool) {
+    model.isRecording = isRecording
+  }
+
   func show() {
     panel.setFrameOrigin(resolvedOrigin(for: store.load()))
     panel.orderFrontRegardless()

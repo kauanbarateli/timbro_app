@@ -5,17 +5,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var iconController: FloatingIconController!
   private var controlsController: ControlsPanelController!
   private var statusItemController: StatusItemController!
+  private var recording: RecordingController!
 
   func applicationDidFinishLaunching(_ notification: Notification) {
+    let microphone = MicrophoneChoice()
+    recording = RecordingController(microphone: microphone, configuration: makeConfiguration())
     let actions = makeActions()
 
     controlsController = ControlsPanelController(
       actions: ControlsActions(
-        chooseMicrophone: actions.chooseMicrophone,
-        chooseMeetingAudio: actions.chooseMeetingAudio,
+        chooseMeetingAudio: { Log.ui.info("Áudio da reunião: menu de origem ainda não existe") },
         startRecording: actions.startRecording,
-        openSettings: actions.openSettings
-      ))
+        stopRecording: actions.stopRecording,
+        retry: { [recording] in recording?.retry() },
+        dismiss: { [weak self] in self?.dismissResult() },
+        revealDestination: { [weak self] in
+          self?.recording.revealDestination()
+          self?.controlsController.close()
+        },
+        openSettings: actions.openSettings,
+        openMicrophonePrivacy: { [recording] in recording?.openMicrophonePrivacy() }
+      ),
+      microphone: microphone)
 
     iconController = FloatingIconController()
     iconController.onClick = actions.toggleControls
@@ -25,6 +36,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     statusItemController = StatusItemController(actions: actions)
     MainMenu.install(actions: actions)
 
+    recording.session.onStateChange = { [weak self] state in self?.sessionDidChange(state) }
+
     #if DEBUG
       DebugLaunchOptions.apply(
         hooks: DebugHooks(
@@ -32,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           clickIcon: { [weak self] in self?.iconController.debugSimulateClick() },
           dragIcon: { [weak self] dx, dy in self?.iconController.debugSimulateDrag(dx: dx, dy: dy)
           },
+          session: { [weak self] action in self?.debugSessionAction(action) },
           dumpState: { [weak self] in self?.debugState() ?? [:] }),
         controlsActions: ControlsActions())
     #endif
@@ -49,9 +63,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private func makeActions() -> AppActions {
     AppActions(
       toggleControls: { [weak self] in self?.toggleControls() },
-      chooseMicrophone: { Log.ui.info("Microfone: menu de dispositivo ainda não existe") },
+      chooseMicrophone: { Log.ui.info("Microfone: use o chip no painel") },
       chooseMeetingAudio: { Log.ui.info("Áudio da reunião: menu de origem ainda não existe") },
-      startRecording: { Log.ui.info("Iniciar gravação: ainda sem ação (ticket 05)") },
+      startRecording: { [weak self] in self?.recording.start() },
+      stopRecording: { [weak self] in self?.recording.stop() },
       openSettings: { Log.ui.info("Ajustes: ainda sem janela (ticket 18)") },
       quit: { NSApp.terminate(nil) }
     )
@@ -63,7 +78,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     controlsController.toggle(anchoredTo: iconController.circleFrame)
   }
 
+  /// O **X** de uma tela de resultado: fecha o painel e volta a sessão a `ready`.
+  private func dismissResult() {
+    recording.dismiss()
+    controlsController.close()
+  }
+
+  // MARK: Sessão
+
+  /// Leva cada mudança de estado da sessão à interface: tela do painel, ícone e barra de menus.
+  private func sessionDidChange(_ state: SessionState) {
+    let screen = PanelScreen(state: state)
+    controlsController.show(screen: screen)
+    iconController.setRecording(state.kind == "recording")
+    statusItemController.update(state: state)
+    // Fim, falha e falta de permissão aparecem sozinhos: a pessoa pode estar em outro app.
+    if screen.opensItself, !controlsController.isOpen { toggleControls() }
+  }
+
+  private func makeConfiguration() -> SessionConfiguration? {
+    #if DEBUG
+      if DebugFakes.isEnabled { return DebugFakes.configuration() }
+    #endif
+    return nil
+  }
+
   #if DEBUG
+    private func debugSessionAction(_ action: String) {
+      switch action {
+      case "start": recording.start()
+      case "stop": recording.stop()
+      case "retry": recording.retry()
+      case "dismiss": dismissResult()
+      default: Log.ui.error("Ação de depuração desconhecida")
+      }
+    }
+
     private func debugState() -> [String: Any] {
       [
         "activationPolicy": NSApp.activationPolicy() == .regular ? "regular" : "outro",
@@ -72,6 +122,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "controls": controlsController.debugInfo,
         "statusItem": statusItemController.debugInfo,
         "mainMenuTitles": NSApp.mainMenu?.items.compactMap { $0.submenu?.title } ?? [],
+        "session": [
+          "state": recording.session.state.kind,
+          "usingFakes": DebugFakes.isEnabled,
+        ],
+        "fakeWorkFolder": DebugFakes.isEnabled ? DebugFakes.workFolder.path : "",
       ]
     }
   #endif

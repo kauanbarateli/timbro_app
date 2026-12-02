@@ -1,7 +1,7 @@
 import AppKit
 
 /// As ações do app, ligadas igualmente ao painel, ao item da barra de menus e ao menu do app.
-/// Gravação e ajustes ainda não existem: por enquanto só registram no log.
+/// Gravar, encerrar e ver o destino são reais. Os ajustes ainda não existem (ticket 18).
 typealias Action = @MainActor () -> Void
 
 struct AppActions {
@@ -9,6 +9,7 @@ struct AppActions {
   var chooseMicrophone: Action
   var chooseMeetingAudio: Action
   var startRecording: Action
+  var stopRecording: Action
   var openSettings: Action
   var quit: Action
 }

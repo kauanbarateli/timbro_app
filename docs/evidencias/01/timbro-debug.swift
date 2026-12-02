@@ -2,11 +2,12 @@
 //   swift timbro-debug.swift click-icon
 //   swift timbro-debug.swift drag-icon <dx> <dy>      # em pontos; dy positivo sobe
 //   swift timbro-debug.swift dump-state <arquivo.json>
+//   swift timbro-debug.swift session start|stop|retry|dismiss     # age como o painel (ticket 05)
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())
 guard let command = args.first else {
-  FileHandle.standardError.write(Data("uso: timbro-debug.swift click-icon | drag-icon dx dy | dump-state arquivo\n".utf8))
+  FileHandle.standardError.write(Data("uso: timbro-debug.swift click-icon | drag-icon dx dy | dump-state arquivo | session start|stop|retry|dismiss\n".utf8))
   exit(2)
 }
 
@@ -14,6 +15,8 @@ var info: [AnyHashable: Any] = [:]
 switch command {
 case "drag-icon":
   info = ["dx": Double(args.dropFirst().first ?? "0") ?? 0, "dy": Double(args.dropFirst(2).first ?? "0") ?? 0]
+case "session":
+  info = ["action": args.dropFirst().first ?? ""]
 case "dump-state":
   info = ["path": args.dropFirst().first ?? "/tmp/timbro-estado.json"]
 default:

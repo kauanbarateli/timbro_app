@@ -1,0 +1,23 @@
+Timbro (PID 59870) com --fake-session, macOS 27.2.1
+
+00 pronto:           sessão=ready | tela=controls {317, 182} | painel aberto=False | frame do painel={{0, 0}, {389, 254}}
+01 painel aberto:    sessão=ready | tela=controls {317, 182} | painel aberto=True | frame do painel={{1087, 83}, {389, 254}}
+02 gravando:         sessão=recording | tela=recording {346, 197} | painel aberto=True | frame do painel={{1058, 83}, {418, 269}}
+   item da barra de menus: {'buttonFrame': '{{911, 928.5}, {22, 22}}', 'hasImage': True, 'isVisible': True, 'menuItems': ['Abrir controles', 'Encerrar gravação', '—', 'Ajustes…', '—', 'Encerrar Timbro']}
+
+Estados vistos depois de Encerrar (a cada 0,25 s):
+   sessão=processing | tela=preparing {346, 153} | painel aberto=True | frame do painel={{1058, 83}, {418, 225}}
+   sessão=saved | tela=saved {346, 182} | painel aberto=True | frame do painel={{1058, 83}, {418, 254}}
+04 salvo:            sessão=saved | tela=saved {346, 182} | painel aberto=True | frame do painel={{1058, 83}, {418, 254}}
+
+Arquivo exportado: Documentos/Reuniões/Reunião de 02-12-2026 00h22.md
+
+Pasta da sessão antes de fechar:
+   <id>/documento.json
+   <id>/manifesto.json
+   <id>/microfone.caf
+   <id>/transcricao-bruta.json
+
+05 fechado:          sessão=ready | tela=controls {317, 182} | painel aberto=False | frame do painel={{1087, 83}, {389, 254}}
+Arquivos na pasta da sessão depois de fechar: 0 (a faixa é apagada, sem Manter áudio)
+Markdown continua em Documentos/Reuniões: 1 arquivo

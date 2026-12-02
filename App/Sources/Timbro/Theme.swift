@@ -16,6 +16,12 @@ enum Palette {
   static let primaryButton = Color.white
   static let primaryButtonHover = Color(hex: 0xEDEDED)
   static let primaryButtonText = Color(hex: 0x151515)
+  /// Trilho da barra de progresso (prancha 03).
+  static let progressTrack = Color(hex: 0x292929)
+  /// Onda sonora cinza do painel **Gravando** (prancha 03).
+  static let waveformGray = Color(hex: 0xADADAD)
+  /// Ícone em gravação: círculo branco com a onda grafite (prancha 03).
+  static let recordingIcon = Color.white
 }
 
 extension Color {
@@ -54,5 +60,13 @@ enum Metrics {
     static let controlRadius: CGFloat = 8
     static let chipHeight: CGFloat = 29
     static let buttonHeight: CGFloat = 34
+  }
+
+  /// Painéis da prancha 03 (Gravando, Preparando, Arquivo salvo), medidos nela: o painel mede
+  /// 346 pt, contra os 317 pt da prancha 02.
+  enum Status {
+    static let width: CGFloat = 346
+    static let cornerRadius: CGFloat = 15
+    static let padding: CGFloat = 19
   }
 }

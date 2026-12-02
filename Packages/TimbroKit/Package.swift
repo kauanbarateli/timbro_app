@@ -14,7 +14,12 @@ let package = Package(
       name: "TimbroKit",
       swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]
     ),
-    .testTarget(name: "TimbroKitTests", dependencies: ["TimbroKit"]),
+    .testTarget(
+      name: "TimbroKitTests",
+      dependencies: ["TimbroKit"],
+      // Arquivos-ouro do Markdown, escritos à mão a partir da seção 11 da especificação.
+      resources: [.copy("Golden")]
+    ),
   ],
   swiftLanguageModes: [.v6]
 )

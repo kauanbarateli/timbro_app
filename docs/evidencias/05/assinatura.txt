@@ -1,0 +1,26 @@
+$ codesign -dvv build/DerivedData/Build/Products/Debug/Timbro.app   (e-mail e team ID omitidos)
+Executable=<repo>/build/DerivedData/Build/Products/Debug/Timbro.app/Contents/MacOS/Timbro
+Identifier=com.kauanbarateli.timbro
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=5628 flags=0x0(none) hashes=165+7 location=embedded
+Signature size=4804
+Authority=Apple Development: <omitido>
+Authority=Apple Worldwide Developer Relations Certification Authority
+Authority=Apple Root CA
+Signed Time=2 Dec 2026 at 00:24:42
+Info.plist entries=27
+TeamIdentifier=<omitido>
+Sealed Resources version=2 rules=13 files=1
+Internal requirements count=1 size=200
+Total signatures=1
+Chosen signature=1
+
+$ codesign --verify --strict build/.../Timbro.app
+build/DerivedData/Build/Products/Debug/Timbro.app: valid on disk
+build/DerivedData/Build/Products/Debug/Timbro.app: satisfies its Designated Requirement
+
+$ plutil -p Info.plist (chaves de privacidade)
+  "NSAudioCaptureUsageDescription" => "O Timbro grava o áudio do app da chamada, como o Firefox ou o WhatsApp, para incluir as outras pessoas na transcrição."
+  "NSDocumentsFolderUsageDescription" => "O Timbro salva as transcrições das reuniões na pasta Documentos/Reuniões."
+  "NSMicrophoneUsageDescription" => "O Timbro grava a sua voz pelo microfone para transcrever a reunião no seu Mac."
+  "NSSpeechRecognitionUsageDescription" => "O Timbro transcreve a sua voz no próprio Mac, sem enviar o áudio para fora."
