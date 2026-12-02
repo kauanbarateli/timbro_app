@@ -22,9 +22,12 @@ As gravações T1 a T5 foram feitas em 01/12/2026 com o Kauan na frente do Mac, 
 | T4 · processo encerrado à força (`kill -9`) | tap-pid | sim, com ressalva | `microfone.caf` e `remota.caf` legíveis (6,84 s e 6,91 s) pelo `afinfo`, pelo `analyze` e por um leitor externo. | Sem `linha-do-tempo.json` e `niveis.csv`: eles só são escritos no fim. |
 | T5 · três métodos ao mesmo tempo | tap-app, tap-pid, sck | sim | Três processos gravando o mesmo microfone e fontes diferentes, sem lacuna. Cada um com 0 lacunas e 1 ressincronização do microfone. | Base do `scripts/metodos`. |
 | T6 · `analyze` com faixas sintéticas de voz (`say`, vozes Luciana e Eddy, bipes de 1 kHz) | analyze, sem captura | sim, depois de um ajuste | Defasagem +83,8 ms no início e +94,0 ms no fim (construídas com 83,4 e 93,7), deriva +10,2 ms em 27 s (construída com 10,3), vazamento −20,0 dB (construído com −20). | A voz sintética tem vogais tonais que o detector tratava como bipe, e o agrupamento emendava a fala toda num padrão só. Corrigido: o `analyze` só aceita tom de 850 a 1150 Hz com 0,12 a 0,45 s, e um padrão não passa de 3 s. Testes novos cobrem as duas regras. |
+| T7 · 10 min, `afplay` com tom baixo | tap-pid | sim, com ressalva | Faixas de 600,13 s e 600,13 s, diferença 0,0 ms. Relógio do microfone contra o de host −0,04 ms/min. Relógio do tap: desvio constante em 59,5 a 59,7 ms nos primeiros 5 min, ou seja −0,04 ms/min. | Entre 5:09 e 9:36 houve 7 quedas de 0,2 a 0,7 s na fonte (15 ressincronizações, 3,05 s no total, 0,5 %). O tom manteve a fase absoluta antes e depois de cada queda, então a linha do tempo ficou alinhada, com silêncio no lugar do trecho perdido. |
+| T8 · 10 min, Firefox com tom baixo | tap-app, tap-pid e sck juntos | sim, com ressalva | Faixas de 600,38 s, 600,37 s e 600,43 s, cada uma com as duas faixas de igual duração. Relógio do microfone −0,06 ms/min. | Duas quedas de cerca de 0,5 s, em 11,3 s e 20,6 s, **nos três métodos ao mesmo tempo** (o nível cai a −80 dBFS no mesmo instante). Depois disso, 579 s sem queda. Vem da fonte, não do método de captura. |
+| T9 · um minuto com todos os núcleos ocupados por 20 s | tap-app, tap-pid e sck juntos | sim | Nenhuma queda de áudio em nenhum método. | Carga de CPU não explica as quedas de T7 e T8. A causa não foi determinada. |
 | A1 a A8 | | **pendente** | Ver [roteiro](../../spikes/capture/ROTEIRO.md). | |
 
-Custo medido nos testes curtos (7 a 16 s): pico de 13 MB de memória e cerca de 0,2 s de CPU por gravação, 3,7 MB por minuto para as duas faixas (CAF de 16 bits, 16 kHz, mono). A medição de 15 min fica para o A8.
+Custo medido em 10 min (duas faixas por processo): memória com pico de 12 MB em todos os métodos, 3,66 MB por minuto (CAF de 16 bits, 16 kHz, mono). CPU média: 1,9 % no tap-pid sozinho (11,1 s), 1,0 % no tap-app e no tap-pid (6,0 s e 6,1 s) e 0,5 % no `sck` (3,1 s) quando os três gravam juntos. As medições com a call real ficam para o A8.
 
 ### 2. O que entra na faixa remota no Firefox
 
@@ -40,13 +43,15 @@ Custo medido nos testes curtos (7 a 16 s): pico de 13 MB de memória e cerca de 
 
 ### 4. Deriva em 15 min
 
-**Pendente (A8).** O gravador posiciona cada buffer pelo horário de host e mede, por faixa, o desvio do relógio do dispositivo contra o de host (`deriva.csv` e a seção "relógio" do `analyze`). A medida que decide é a defasagem do bipe no início e no fim.
+**Pendente (A8), com uma antecipação de 10 min sem call.** O gravador posiciona cada buffer pelo horário de host e mede, por faixa, o desvio do relógio do dispositivo contra o de host (`deriva.csv` e a seção "relógio" do `analyze`). A medida que decide é a defasagem do bipe no início e no fim, que só existe com som saindo no alto-falante.
 
-Antecipações dos testes curtos, que **não** substituem o A8:
+O que as gravações de 10 min (T7 e T8) já mostram:
 
-- A faixa remota do tap acompanha o relógio de host sem jitter relevante (p95 de 0 a 3 ms).
-- O horário de host dos buffers do **microfone** tem jitter de uns 15 ms (p95 entre 14 e 16 ms). Posicionar buffer a buffer corrige o jitter e gera cerca de uma ressincronização por segundo. Por isso o posicionador corrige só pela média de uma janela de 10 buffers e só acima de 20 ms, e corrige na hora só acima de 100 ms.
-- A inclinação da deriva medida em gravações de 7 a 16 s varia de −174 a +94 ms/min. É ruído de amostra curta. Só vale a partir de gravações de alguns minutos.
+- **Microfone:** deriva de −0,04 a −0,06 ms/min contra o horário de host, em três gravações. Em 15 min isso dá menos de 1 ms.
+- **Tap:** nos 5 min limpos do T7 o desvio ficou constante (59,69 ms no início, 59,5 ms aos 300 s), ou seja −0,04 ms/min. O `sck` tem horário de buffer perfeitamente linear (jitter 0,0 ms).
+- **Conclusão provisória:** posicionar pelo horário de host mantém as duas faixas alinhadas sem correção de deriva nesta máquina, com microfone e saída no mesmo dispositivo. O que o A8 ainda precisa mostrar é o caminho acústico (alto-falante para microfone) e, se der, um microfone em outro dispositivo, como Bluetooth.
+- O horário de host dos buffers do **microfone** tem jitter de uns 15 ms (p95 entre 14 e 16 ms). Posicionar buffer a buffer gera cerca de uma ressincronização por segundo. Por isso o posicionador corrige só pela média de uma janela de 10 buffers e só acima de 20 ms, e corrige na hora só acima de 100 ms.
+- A inclinação da deriva em gravações de 7 a 16 s varia de −174 a +94 ms/min. É ruído de amostra curta e só vale a partir de alguns minutos.
 
 ### 5. Observações que afetam os tickets seguintes
 
@@ -55,6 +60,7 @@ Antecipações dos testes curtos, que **não** substituem o A8:
 3. **As permissões ficam com o app responsável**, que aqui é o app que lançou o executável (Claude, ou o Terminal). No app real, que é um `.app` com `NSAudioCaptureUsageDescription`, ficam com o próprio Timbro.
 4. **O CAF com tamanho de dados −1** (que significa "até o fim do arquivo") é legível depois de uma queda. A recuperação do ticket 08 não precisa consertar o áudio, mas precisa gravar a linha do tempo de forma incremental, porque hoje ela só é escrita no fim.
 5. **Início de cada faixa:** o tap começa uns 55 a 76 ms depois da origem, o `sck` uns 131 a 173 ms e o microfone uns 115 a 309 ms. Isso é absorvido pelo posicionamento por horário de host. Buffers do tap: cerca de 10,7 ms. Buffers do `sck`: cerca de 20 ms.
+6. **A fonte pode ter quedas curtas de áudio, e o gravador as preenche com silêncio.** Em 20 min de gravação (T7 e T8) houve quedas de 0,2 a 0,7 s (no T8, iguais nos três métodos no mesmo instante), sem relação com carga de CPU (T9) e sem causa determinada. O posicionamento por horário de host mantém a linha do tempo alinhada. Mas o gravador hoje só chama de **lacuna** um salto de 0,5 s ou mais. Quedas menores aparecem como "ressincronização". O ticket 07 deve anotar no `.md` toda inserção de silêncio a partir de uns 100 ms, senão o texto perde palavras sem aviso.
 
 ### 6. Decisão proposta (provisória)
 
@@ -62,7 +68,7 @@ Antecipações dos testes curtos, que **não** substituem o A8:
 
 Motivos até aqui:
 
-- Os três métodos capturam o Firefox com o mesmo nível (−25,5 dBFS). Nenhum se destaca pela qualidade.
+- Os três métodos capturam o Firefox com o mesmo nível (−25,5 dBFS) e têm as mesmas quedas da fonte em 10 min. Nenhum se destaca pela qualidade. O `sck` gasta metade da CPU (0,5 % contra 1,0 %) e tem horário de buffer sem jitter, vantagens que não pesam mais que a permissão.
 - O tap pede só a permissão de **Áudio do sistema**. O `sck` pede **Gravação de Tela**, mais ampla, porque dá acesso à tela.
 - `tap-app` é melhor que `tap-pid`: o PID muda a cada abertura do app e um app como o WhatsApp pode tocar por mais de um processo. O tap por app reconstrói quando o conjunto de processos muda.
 
