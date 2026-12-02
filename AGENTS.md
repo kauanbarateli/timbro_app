@@ -31,7 +31,7 @@ Tudo roda pela raiz com `make`. O `xcode-select` desta máquina aponta para as C
 | `make test-host` | Testa `install-host`/`uninstall-host` e `install-app`/`uninstall-app` num `HOME` descartável (`TIMBRO_APPLICATIONS_DIR` troca `/Applications`). Já faz parte do `make test`. |
 | `make project` / `make build` / `make clean` | Só gerar o `.xcodeproj`, só compilar (`CONFIG=Release` para o build de instalação), ou apagar o gerado. |
 
-`make install` e `make install-host` não convivem: os dois gravam o manifesto `com.kauanbarateli.timbro`, e vale o último que rodou (o `install` aponta para `/Applications`, o `install-host` para a cópia em `bin`). As chaves da AMO nunca entram em arquivo: ficam em variáveis de ambiente locais ou no Keychain, e os scripts filtram a saída do `web-ext`. Atualize esta seção quando os comandos mudarem.
+`make install` e `make install-host` não convivem: os dois gravam o manifesto `com.kauanbarateli.timbro`. O `install` troca o do `install-host` e apaga a cópia em `bin`; o `install-host` recusa o do `install` (aponta para `/Applications`), então rode `make uninstall` antes de voltar à ponte de desenvolvimento. As chaves da AMO nunca entram em arquivo: ficam em variáveis de ambiente locais ou no Keychain, e os scripts filtram a saída do `web-ext`. Atualize esta seção quando os comandos mudarem.
 
 ### Assinatura
 

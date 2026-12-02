@@ -1,6 +1,6 @@
 # Roteiro da manhã · 02/12/2026
 
-O que os construtores deixaram pronto durante a noite e o que só você consegue conferir. Siga na ordem: primeiro as checagens rápidas no Mac, depois as calls.
+O que os construtores deixaram pronto durante a noite e o que só você consegue conferir. Siga na ordem: primeiro as checagens no Mac, depois as calls e, no fim do dia, a instalação de vez.
 
 ## Estado da `main`
 
@@ -20,7 +20,9 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 | 12 · Extensão do Firefox | Integrado e já funciona contra o app. Falta conferir na barra do seu Firefox. |
 | 13 · Sinais de nome | Integrado. O e2e com a extensão real e um DOM sintético passou na `main` (64 de 64). Os seletores do Meet são palpites até a call. |
 | 18 · Configurações | Integrado: Aparência, Arquivos (destino, prévia, **Manter áudio**), Instruções e Integrações com **Instalar ponte**, **Testar** e **Remover**. Feito sem as pranchas do Figma: falta aprovar as quatro abas. |
-| 14, 15 e 17 | Em construção. Este roteiro ganha uma seção quando cada um for integrado. |
+| 14 · Sugestão de nomes | Integrado: o algoritmo da seção 9 sugere o nome de cada grupo a partir dos sinais do Meet, e o nome entra no primeiro `.md`. Com 24 reuniões sintéticas, acertou 52 de 52 sugestões, cobrindo 71% da fala remota. **Não é a Prova B:** falta o replay com a gravação real da call. |
+| 15 · Instalação | Integrado: `make install` e `make uninstall` (Timbro em `/Applications`), `make ext-package` e `make ext-sign` (XPI não listado). Testado só em pastas descartáveis. Falta o que é seu: chaves da AMO, assinar, instalar e reiniciar o Mac (seção 3). |
+| 17 · Ícones e Aparência | Integrado: cinco formatos do ícone (Redondo, Pílula, Quadrado, Orbe, Timbro) com a amplitude real, poses fixas com Reduzir Movimento e a aba Aparência. Faltam o Instruments, a gravação de tela e aprovar contra as pranchas. |
 
 ## 1. Permissões que você vai aceitar
 
@@ -31,7 +33,7 @@ Os agentes nunca aceitaram diálogos por você. Hoje eles aparecem na primeira v
 
 Como o app é assinado com a sua identidade Apple Development, cada permissão é pedida uma vez e continua valendo nos próximos builds.
 
-## 2. Checagens no Mac (cerca de 45 min)
+## 2. Checagens no Mac (cerca de 1 hora)
 
 Na pasta do projeto:
 
@@ -53,12 +55,15 @@ make run
 5. **Modelo de vozes (ticket 09).** No painel de controles, clique **Baixar (21 MB)** uma vez, com a rede ligada. Esse é o primeiro download real do modelo. Confira se dá para digitar no campo **Nome da outra pessoa** com o Firefox em frente. Detalhes em [docs/evidencias/09/README.md](evidencias/09/README.md).
 6. **Extensão (ticket 12).** Siga [docs/evidencias/12/README.md](evidencias/12/README.md): carregue a extensão pelo `about:debugging`, fixe o ícone, confira o tema claro e o escuro e os estados do popup.
 7. **Configurações (ticket 18).** Abra com ⌘, ou pelo botão de ajustes do painel. Confira as quatro abas contra as pranchas 04 a 07. Em Integrações, **Testar** deve passar nos três itens, porque o host da ponte já está instalado.
+   - **Aparência (ticket 17):** clique em cada um dos cinco formatos, use **Simular gravação** e depois **Usar este formato**. O ícone flutuante troca no mesmo lugar, e a escolha fica depois de fechar e abrir o app. Ligue Reduzir Movimento em Ajustes do Sistema › Acessibilidade › Tela e confira que o ícone gravando vira uma pose parada.
+   - Checklist completo em [docs/evidencias/17/README.md](evidencias/17/README.md#o-que-falta-para-o-kauan).
 8. **Gravação interrompida (ticket 08).** Durante uma gravação real, rode `kill -9` no Timbro e reabra com `make run`. Detalhes em [docs/evidencias/08/README.md](evidencias/08/README.md).
    - O painel **Gravação interrompida** deve aparecer sozinho.
    - **Processar o que foi gravado** deve salvar tudo até a queda.
 9. **Revisão (ticket 10).** Depois de uma gravação com vozes separadas, clique **Revisar falantes** e siga o roteiro de [docs/evidencias/10/README.md](evidencias/10/README.md): setas, Espaço para ouvir, Return, ⌘S e Esc, e o VoiceOver com ⌘F5.
 10. **Vínculo de verdade (ticket 11).** Com uma gravação em andamento, rode `make ext-run`, abra um Meet e clique em **Vincular esta aba**. O painel do Timbro deve dizer **Meet vinculado · Firefox**. Detalhes em [docs/evidencias/11/README.md](evidencias/11/README.md).
 11. **Motor da Apple (ticket 04).** Siga a seção 3 de [spikes/engines/ROTEIRO.md](../spikes/engines/ROTEIRO.md): um comando, que pode pedir Reconhecimento de Fala, mede a Apple nas mesmas faixas sintéticas dos outros motores.
+12. **CPU do ícone (ticket 17).** Com uma gravação aberta e o painel recolhido, meça no Instruments (Time Profiler e Animation Hitches) cada um dos cinco formatos. O `top` estimou 4 a 5 pontos de um núcleo para a animação. Grave a tela dos cinco formatos gravando e da pose com Reduzir Movimento.
 
 ## 3. Calls do dia
 
@@ -70,12 +75,25 @@ Uma call de 15 minutos com 3 pessoas, **todas com fones**, cobre as provas e os 
 2. **O app de verdade na mesma call (tickets 09 e 13).**
    - Grave pelo Timbro com a aba vinculada e as legendas do Meet ligadas.
    - Antes de encerrar, copie o `sinais.jsonl`, como diz [docs/evidencias/13/README.md](evidencias/13/README.md).
-   - Depois, confira no `.md` se saíram **Participante 1, 2 e 3**, como em [docs/evidencias/09/README.md](evidencias/09/README.md).
+   - Depois, confira no `.md` se saíram três grupos, como em [docs/evidencias/09/README.md](evidencias/09/README.md). Com os sinais do Meet, os grupos que passarem no limiar já saem com o nome sugerido (ticket 14); os outros ficam **Participante N**.
    - Anote só as contagens.
 3. **Prova dos motores (ticket 04).** As faixas da call alimentam a seção 4 de [spikes/engines/ROTEIRO.md](../spikes/engines/ROTEIRO.md).
 4. **Depois da call.** Abra as sessões dos tickets 02 e 03 e diga que as gravações estão em `~/TimbroProvas/`. Elas rodam a análise, ajustam os seletores do Meet e completam os resultados.
+   - A sessão do ticket 14 roda o replay real com `TIMBRO_REPLAY_DIR=~/TimbroProvas/B`, no formato de [docs/evidencias/14/README.md](evidencias/14/README.md), e calibra os atrasos e limiares.
 
-## 4. Decisões pequenas, quando der
+## 4. Instalar de vez (ticket 15), por último
+
+Deixe para o fim do dia, depois das checagens: o `make install` troca a ponte de desenvolvimento pela do `/Applications`. O passo a passo, com a tabela de erros, está em [docs/evidencias/15/README.md](evidencias/15/README.md#roteiro-para-você). Em resumo:
+
+1. Crie as chaves em <https://addons.mozilla.org/developers/addon/api/key/> e deixe-as só no terminal ou no Keychain, nunca em arquivo.
+2. Assine a extensão com `make ext-sign` e instale o `.xpi` assinado pelo `about:addons` do seu Firefox de uso diário.
+3. Feche o Timbro e rode `make install`. Abra o Timbro de `/Applications` e confira **Testar** em Configurações › Integrações.
+4. Reinicie o Firefox e depois o Mac. O vínculo num Meet deve funcionar sem nenhum `make` nem **Instalar ponte**.
+5. Salve a captura do `about:addons` em `docs/evidencias/15/about-addons.png`.
+
+O Timbro **não** abre sozinho no login, porque o ticket proíbe registrar item de início de sessão. Para voltar à ponte de desenvolvimento depois do `make install`, rode `make uninstall` antes do `make install-host`.
+
+## 5. Decisões pequenas, quando der
 
 - **Painel com a extensão conectada e nenhuma aba vinculada (ticket 11).** Hoje mostra "Sem extensão", o que não é bem verdade. Proposta: um terceiro texto, **Extensão conectada**. Diga sim ou outro texto.
 - **Painel Pausado (ticket 07).** Foi feito em código, sem comparar com o quadro 6-99 do Figma. Confira `docs/evidencias/07/telas/05e`, `05f` e `05g`.
@@ -84,9 +102,11 @@ Uma call de 15 minutos com 3 pessoas, **todas com fones**, cobre as provas e os 
 - **Abas de Configurações (ticket 18).** Confira `docs/evidencias/18/abas/`. Com a janela inativa, o interruptor ligado aparece cinza; a cor de destaque, verde, só aparece na janela de verdade.
 - **Controles com nome e modelo (ticket 09).** O painel ganha o campo do nome e a linha do modelo, e fica com 242 pt de altura. Confira `docs/evidencias/09/telas/14` a `19`.
 - **Escopo da captura sempre visível (ticket 06).** Hoje o aviso "Todo o áudio do Firefox: outras abas com som entram na gravação" aparece no menu do chip e na dica do mouse. Deixá-lo fixo no painel custa uns 28 pt de altura. Recomendo manter como está.
+- **Ícones e aba Aparência (ticket 17).** Compare `docs/evidencias/17/quadros/` e `abas/` com as pranchas 04, 05, 08, 09 e 10. O Orbe é o ponto mais subjetivo.
+- **Tema da janela de Configurações (tickets 17 e 18).** As pranchas 04 a 07 são claras e a janela é escura. Por isso os cartões da Aparência ganharam uma faixa clara atrás do ícone. A janela muda para o tema claro?
+- **Abrir ao iniciar sessão (ticket 15).** Hoje você abre o Timbro depois de reiniciar o Mac. Se quiser que ele abra sozinho, vira um ticket pequeno, com a opção em Configurações.
 - **Tela de permissão (ticket 06).** Ganhou o link **Abrir Ajustes do Mac** e ficou com 198 pt de altura, contra 182 no quadro. Confira em `docs/evidencias/06/telas/09-permissao-audio-do-sistema.png`.
 
-## 5. Decisões que podem esperar
+## 6. Decisões que podem esperar
 
 - Formato do modo API (Q5) e contrato do Harness (Q6), antes dos tickets 21 e 22.
-- Chaves da AMO para assinar a extensão, no ticket 15.

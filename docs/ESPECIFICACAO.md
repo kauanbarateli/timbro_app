@@ -1,6 +1,6 @@
 # Timbro · Especificação técnica do piloto
 
-**Versão 0.5 · 02/12/2026 · Q1 a Q4 decididas. Integrados: captura em duas faixas, pausa e quedas, recuperação e versões, separação de vozes, revisão, ponte, sinais de nome e Configurações (tickets 06 a 11, 13 e 18).** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
+**Versão 0.6 · 02/12/2026 · Q1 a Q4 decididas. Integrados: captura em duas faixas, pausa e quedas, recuperação e versões, separação de vozes, revisão, ponte, sinais de nome, sugestão de nomes, instalação, ícones e Configurações (tickets 06 a 11, 13 a 15, 17 e 18).** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
 
 Marcações: **[prova]** depende das [provas técnicas](PROVAS.md). **[Q1]** a **[Q4]** apontam decisões tomadas em 01/12/2026, registradas na seção 18 e no registro de decisões.
 
@@ -126,7 +126,14 @@ struct Speaker {
   // Nome exibido: confirmedName, depois a sugestão aprovada pela regra do [Q2], depois provisionalLabel.
 }
 
-struct Suggestion { var name: String; var votes: Int; var totalVotes: Int; var origins: Set<SignalKind> }
+struct Suggestion {
+  var name: String
+  var votes: Int                       // falas do grupo com voto para name
+  var totalVotes: Int                  // falas do grupo com algum voto: o "4" de "3 de 4 falas"
+  var origins: Set<SignalKind>
+  var isApplied: Bool                  // passou no limiar e entra no .md (regra 7, [Q2])
+  var isAlternative: Bool              // outro grupo levou o nome, ou é homônimo (regra 4)
+}
 
 struct Utterance {
   var id: UUID
@@ -315,6 +322,8 @@ O app registra o host por usuário com o manifesto abaixo. Em instalação está
 
 O executável da ponte nunca pode ficar em Desktop, Documentos ou Downloads. Na Prova B, com o binário em `~/Desktop`, o Firefox abriu o processo e ele ficou parado ao carregar, provavelmente pela proteção de pastas do macOS. Em desenvolvimento, `make install-host` copia o executável para `~/Library/Application Support/Timbro/bin/` e aponta o manifesto para lá; `make uninstall-host` desfaz. O `install-host` só substitui o manifesto de teste do ticket 12 e recusa sobrescrever outro. Nos testes, `TIMBRO_BRIDGE_SOCKET` troca o caminho do socket no app e na ponte. **Instalar ponte**, em Configurações › Integrações, faz o mesmo que o `make install-host`, por um arquivo temporário, e recusa sobrescrever um manifesto de outra origem ou uma ponte do Timbro que já funciona em outro lugar. **Testar** confere o manifesto, o executável e o socket; **Remover** apaga só o que é do Timbro. O manifesto da extensão exige Firefox 140 ou superior (`strict_min_version`).
 
+**Instalação estável (ticket 15).** `make install` compila em Release, copia o `Timbro.app` para `/Applications` sem sudo e grava o manifesto apontando para o executável de dentro do app. Ele troca o manifesto de desenvolvimento e apaga a cópia em `bin`, e recusa sobrescrever qualquer outro, ou instalar com o Timbro aberto em `/Applications`. `make uninstall` desfaz, sem tocar em sessões nem preferências. Depois do `make install`, o `make install-host` recusa o manifesto de `/Applications`: para voltar à ponte de desenvolvimento, rode `make uninstall` antes. Com o app em `/Applications` e o manifesto ainda na cópia de desenvolvimento, Integrações mostra **Instalada (cópia de desenvolvimento)**, e **Instalar ponte** troca o manifesto e apaga a cópia. O app não se registra para abrir no início de sessão. A extensão sai como XPI não listado: `make ext-package` empacota sem assinatura e `make ext-sign` assina na AMO, com as chaves lidas só de `AMO_JWT_ISSUER` e `AMO_JWT_SECRET`.
+
 ```json
 {
   "name": "com.kauanbarateli.timbro",
@@ -339,7 +348,16 @@ Entradas: falas remotas com grupo de voz, sinais da sessão e a regra de aplica�
 6. **Chamada individual.** Com um único grupo remoto e um nome informado no painel (campo **Nome da outra pessoa**, ticket 09) ou na revisão, o nome vale para todas as falas remotas. Com mais de um grupo, o nome é ignorado.
 7. **Aplicação [Q2].** Sugestões que passam no limiar entram no primeiro `.md`. As demais aparecem só na revisão, que é opcional.
 
-Atrasos, limiares e pesos ficam numa estrutura de regras configurável e são calibrados com os dados reais da Prova B. Métricas, definidas em [PROVAS.md](PROVAS.md#prova-b--identificação): precisão de sugestão (sugestões corretas sobre sugestões feitas) e cobertura de sugestão (tempo de fala remota com sugestão sobre o tempo total de fala remota), sempre informadas juntas e com o número de falas avaliadas.
+**Como o ticket 14 leu as regras.** A especificação não definia estes pontos; ficam assim até a Prova B dizer outra coisa:
+
+- **Sobreposição (regra 2).** Para cada nome, é o tempo da fala coberto pela união dos intervalos dele. O indicador e a legenda do mesmo nome contam uma vez. Os 60% são sobre a soma das sobreposições de todos os nomes.
+- **Legenda (regra 2).** A similaridade é o coeficiente de Dice sobre bigramas de letras, sem caixa nem acento. Por nome e por fala vale o maior voto, de tempo ou de legenda, não a soma.
+- **Votos (regra 3).** Os 80% pesam os votos (a legenda vale 2). O texto da revisão conta falas, "3 de 4 falas".
+- **Falas incertas.** Falas com `uncertainVoice` não votam.
+- **Empate (regra 4).** Com empate entre dois grupos, nenhum leva o nome e os dois ficam com ele como alternativa. Um homônimo é sempre alternativa, mesmo com um grupo só. Return não aceita uma alternativa: a pessoa a escolhe ou a digita.
+- **Pausas.** Um indicador de fala aberto numa pausa fecha no início dela, lido do manifesto.
+
+Atrasos, limiares e pesos ficam em `AttributionRules` e são calibrados com os dados reais da Prova B. O replay roda com `TIMBRO_REPLAY_DIR` apontando para a pasta da gravação, no formato de `docs/evidencias/14/README.md`. Métricas, definidas em [PROVAS.md](PROVAS.md#prova-b--identificação): precisão de sugestão (sugestões corretas sobre sugestões feitas) e cobertura de sugestão (tempo de fala remota com sugestão sobre o tempo total de fala remota), sempre informadas juntas e com o número de falas avaliadas.
 
 ## 10. Revisão
 
@@ -420,8 +438,8 @@ versao: 1
 | Sessão interrompida | — | `interrupted` | Novo painel no layout da permissão: **Processar o que foi gravado** e **Descartar**. |
 | Revisão de falantes | — | `reviewing` | Nova janela na linguagem das Configurações. |
 | Popup da extensão | — | estados da seção 8.5 | Novo, com o símbolo adaptado para a barra do navegador. |
-| Configurações | 04 a 07 | — | Integrações ganha o bloco **Extensão do navegador** com estado, **Instalar ponte**, **Testar** e **Remover**. No piloto, API e Harness aparecem como "em breve". Arquivos traz o destino, a prévia do Markdown e **Manter áudio** (`files.keepAudio`). Feita em código, sem comparar com as pranchas (ticket 18); falta a aprovação. O método de captura segue sem controle na janela. |
-| Ícones animados | 05, 08, 09 e 10 | — | Amplitude real da captura (ticket 17). |
+| Configurações | 04 a 07 | — | Aparência mostra os cinco formatos do ícone com prévia animada e **Usar este formato** (`appearance.iconStyle`, ticket 17). Integrações ganha o bloco **Extensão do navegador** com estado, **Instalar ponte**, **Testar** e **Remover**. No piloto, API e Harness aparecem como "em breve". Arquivos traz o destino, a prévia do Markdown e **Manter áudio** (`files.keepAudio`). Feita em código, sem comparar com as pranchas (ticket 18); falta a aprovação. O método de captura segue sem controle na janela. |
+| Ícones animados | 05, 08, 09 e 10 | poses do ícone | Cinco formatos (Redondo, Pílula, Quadrado, Orbe, Timbro) com a amplitude real de `Session.levels` (ticket 17). Feitos em código, medidos pelas pranchas exportadas; falta a aprovação. As pranchas 04 a 07 têm conteúdo claro e a janela de Configurações é escura: os cartões ganharam uma faixa clara atrás do ícone. |
 
 As telas novas são implementadas direto em SwiftUI e no popup com a identidade existente. A aprovação é por captura de tela, sem desenhar antes no Figma (decisão D10). Para implementar quadros existentes, carregar `figma:figma-design-to-code` antes de qualquer `get_design_context` e consultar `figma:figma-swiftui`.
 
@@ -430,7 +448,7 @@ As telas novas são implementadas direto em SwiftUI e no popup com a identidade 
 - **Foco e teclado.** O painel abre com foco no botão principal. Tab percorre os controles na ordem visual. Esc fecha o painel. Abrir o painel não tira o foco da janela do Meet, porque o `NSPanel` não ativa o app.
 - **VoiceOver.** O ícone anuncia o estado ("Timbro, gravando, 12 minutos"). Cada transição de estado gera anúncio. A revisão lê grupo, nome e número de falas.
 - **Reduzir Movimento.** Ligar a opção nos Ajustes troca as animações por uma pose fixa por estado, mantendo o texto. Validar alternando com o app aberto.
-- **Amplitude real.** Tocar uma sequência conhecida de tons e silêncio: o Orbe e as barras do símbolo Timbro variam nos tons e voltam ao repouso no silêncio. A amplitude redesenha apenas a camada do ícone. Medir CPU no Instruments com o painel recolhido durante a gravação.
+- **Amplitude real.** Tocar uma sequência conhecida de tons e silêncio: o Orbe e as barras do símbolo Timbro variam nos tons e voltam ao repouso no silêncio. A amplitude redesenha apenas a camada do glifo, fora do `@Observable`. O relógio de animação (30 quadros por segundo) só existe gravando, processando e escrevendo. Repouso (o do Orbe incluído), pausado, salvo, falha e Reduzir Movimento são imagens paradas, e o salvo volta ao repouso depois de 2,5 s. Medido com o `top` no build Debug: 3,7 a 5,1 pontos de um núcleo de custo da animação gravando, 0% em repouso. Falta medir no Instruments com o painel recolhido durante a gravação; se pesar, a primeira alavanca é baixar para 20 quadros.
 
 ## 14. Registro de decisões
 
