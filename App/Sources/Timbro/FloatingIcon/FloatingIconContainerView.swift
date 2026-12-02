@@ -15,6 +15,9 @@ final class FloatingIconContainerView: NSView {
   var style: IconStyle = .round
   /// Posição do ponteiro na tela. Os testes de desenvolvimento trocam esta função.
   var pointerLocation: () -> NSPoint = { NSEvent.mouseLocation }
+  /// O que o VoiceOver lê do ícone, calculado a cada pergunta: "Timbro, gravando, 12 minutos" muda
+  /// com o relógio sem ninguém precisar avisar.
+  var spokenLabel: () -> String = { "Timbro" }
 
   private var mouseDownLocation: NSPoint = .zero
   private var windowOriginAtMouseDown: NSPoint = .zero
@@ -27,7 +30,6 @@ final class FloatingIconContainerView: NSView {
     addSubview(content)
     setAccessibilityElement(true)
     setAccessibilityRole(.button)
-    setAccessibilityLabel("Timbro")
     setAccessibilityHelp("Abre os controles de gravação.")
   }
 
@@ -82,6 +84,14 @@ final class FloatingIconContainerView: NSView {
   }
 
   // MARK: Acessibilidade
+
+  override func accessibilityLabel() -> String? { spokenLabel() }
+
+  /// Sem isto, o VoiceOver lê o ícone como botão "esmaecido": uma `NSView` solta não se diz ativa.
+  override func isAccessibilityEnabled() -> Bool { true }
+
+  /// O ícone é um botão sem filhos: o desenho de dentro não é lido à parte.
+  override func accessibilityChildren() -> [Any]? { [] }
 
   override func accessibilityPerformPress() -> Bool {
     onClick?()

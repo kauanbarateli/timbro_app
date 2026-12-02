@@ -1,0 +1,306 @@
+{
+  "controls" : {
+    "content" : {
+      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "ControlsPanel",
+    "isKey" : false,
+    "isVisible" : false,
+    "label" : "Gravar reunião",
+    "title" : ""
+  },
+  "icon" : {
+    "content" : {
+      "class" : "FloatingIconContainerView",
+      "enabled" : true,
+      "focused" : false,
+      "help" : "Abre os controles de gravação.",
+      "isElement" : true,
+      "label" : "Timbro, pronto para gravar",
+      "role" : "AXButton",
+      "selected" : false
+    },
+    "firstResponder" : "FloatingIconPanel",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Timbro",
+    "title" : ""
+  },
+  "settings" : {
+    "content" : {
+      "children" : [
+        {
+          "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Aparência",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Arquivos",
+              "role" : "AXButton",
+              "selected" : true
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Integrações",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Instruções",
+              "role" : "AXButton",
+              "selected" : false
+            }
+          ],
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Seções dos ajustes",
+          "role" : "AXGroup",
+          "selected" : false
+        },
+        {
+          "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Pasta dos arquivos"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Onde o Timbro salva o Markdown de cada reunião."
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Documentos \/ Reuniões"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "~\/Documents\/Reuniões"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : false,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Usar a padrão",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Escolher…",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Prévia do Markdown"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Assim fica Reunião de 01-12-2026 14h03.md."
+            },
+            {
+              "children" : [
+                {
+                  "children" : [
+                    {
+                      "class" : "AccessibilityNode",
+                      "enabled" : true,
+                      "focused" : false,
+                      "isElement" : true,
+                      "role" : "AXStaticText",
+                      "selected" : false,
+                      "value" : "---\ntimbro: 1\nsessao: 7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f\ndata: 2026-12-01T14:03:22-03:00\nduracao: \"00:42:10\"\norigem: Google Meet · Firefox\nfalantes: [Você, Participante 1, Participante 2]\nrevisado: false\nversao: 1\n---\n\n# Reunião de 01-12-2026 14h03\n\n## Transcrição\n\n**00:02:13 · Você** Vamos revisar o protótipo.\n\n**00:02:18 · Participante 1** Envio a primeira versão amanhã.\n\n**00:02:24 · Participante 2** Eu reviso assim que receber.\n"
+                    }
+                  ],
+                  "class" : "AppKitTextInteractionView",
+                  "enabled" : false,
+                  "focused" : false,
+                  "isElement" : true,
+                  "role" : "AXStaticText",
+                  "selected" : false,
+                  "value" : "---\ntimbro: 1\nsessao: 7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f\ndata: 2026-12-01T14:03:22-03:00\nduracao: \"00:42:10\"\norigem: Google Meet · Firefox\nfalantes: [Você, Participante 1, Participante 2]\nrevisado: false\nversao: 1\n---\n\n# Reunião de 01-12-2026 14h03\n\n## Transcrição\n\n**00:02:13 · Você** Vamos revisar o protótipo.\n\n**00:02:18 · Participante 1** Envio a primeira versão amanhã.\n\n**00:02:24 · Participante 2** Eu reviso assim que receber.\n"
+                },
+                {
+                  "children" : [
+                    {
+                      "class" : "NSAccessibilityScrollerPart",
+                      "enabled" : false,
+                      "focused" : false,
+                      "isElement" : true,
+                      "role" : "AXValueIndicator",
+                      "selected" : false,
+                      "value" : "0"
+                    },
+                    {
+                      "class" : "NSAccessibilityScrollerPart",
+                      "enabled" : false,
+                      "focused" : false,
+                      "isElement" : true,
+                      "role" : "AXButton",
+                      "selected" : false,
+                      "subrole" : "AXIncrementArrow"
+                    },
+                    {
+                      "class" : "NSAccessibilityScrollerPart",
+                      "enabled" : false,
+                      "focused" : false,
+                      "isElement" : true,
+                      "role" : "AXButton",
+                      "selected" : false,
+                      "subrole" : "AXDecrementArrow"
+                    },
+                    {
+                      "class" : "NSAccessibilityScrollerPart",
+                      "enabled" : false,
+                      "focused" : false,
+                      "isElement" : true,
+                      "role" : "AXButton",
+                      "selected" : false,
+                      "subrole" : "AXIncrementPage"
+                    },
+                    {
+                      "class" : "NSAccessibilityScrollerPart",
+                      "enabled" : false,
+                      "focused" : false,
+                      "isElement" : true,
+                      "role" : "AXButton",
+                      "selected" : false,
+                      "subrole" : "AXDecrementPage"
+                    }
+                  ],
+                  "class" : "NSScroller",
+                  "enabled" : true,
+                  "focused" : false,
+                  "isElement" : true,
+                  "role" : "AXScrollBar",
+                  "selected" : false,
+                  "value" : "0"
+                }
+              ],
+              "class" : "HostingScrollView",
+              "enabled" : false,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXScrollArea",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Áudio"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Manter áudio"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Guarda o áudio da gravação na pasta da sessão depois de salvar. Desligado, ele é apagado ao salvar."
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Manter áudio",
+              "role" : "AXCheckBox",
+              "selected" : false,
+              "subrole" : "AXToggle",
+              "value" : "0"
+            }
+          ],
+          "class" : "HostingScrollView",
+          "enabled" : false,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXScrollArea",
+          "selected" : false
+        }
+      ],
+      "class" : "NSHostingView<SettingsView>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "NSWindow",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Ajustes do Timbro",
+    "title" : "Ajustes do Timbro"
+  }
+}

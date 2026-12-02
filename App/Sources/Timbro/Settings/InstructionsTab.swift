@@ -32,7 +32,7 @@ struct InstructionsTab: View {
       }
 
       SettingsSection(title: "Seu nome", detail: "Como você aparece no Markdown. Vazio usa Você.") {
-        SettingsTextField(placeholder: "Você", text: $model.ownName)
+        SettingsTextField(label: "Seu nome", placeholder: "Você", text: $model.ownName)
       }
 
       SettingsSection(

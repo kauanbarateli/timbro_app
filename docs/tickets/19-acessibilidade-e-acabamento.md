@@ -1,6 +1,6 @@
 # 19 · Acessibilidade e acabamento
 
-**Status:** a fazer
+**Status:** em andamento
 
 Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -12,3 +12,5 @@ Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [b
 - [ ] Lista de ajustes de acabamento aplicada e aprovada por você.
 
 **Evidência.** Checklist preenchido e capturas antes e depois.
+
+**Andamento.** A parte que não depende de você está feita e registrada em [docs/evidencias/19](../evidencias/19/README.md): teclado e foco em todos os painéis, a árvore de acessibilidade e os anúncios de estado lidos de dentro do app, monitores simulados, Spaces e tela cheia, e a lista de acabamento (aplicado e proposto). Faltam as duas caixas acima: o roteiro com o VoiceOver e o Mac de verdade (seção **O que é seu** do README) e a sua aprovação das propostas P1 a P9.

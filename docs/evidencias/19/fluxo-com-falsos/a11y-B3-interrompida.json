@@ -1,0 +1,73 @@
+{
+  "controls" : {
+    "content" : {
+      "children" : [
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Gravação interrompida",
+          "role" : "AXHeading",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXStaticText",
+          "selected" : false,
+          "value" : "O Timbro fechou durante a gravação de 02\/12, às 06h24. Há menos de 1 min de áudio para processar."
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : true,
+          "isElement" : true,
+          "label" : "Processar o que foi gravado",
+          "role" : "AXButton",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Descartar",
+          "role" : "AXButton",
+          "selected" : false
+        }
+      ],
+      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "KeyViewProxy",
+    "isKey" : true,
+    "isVisible" : true,
+    "label" : "Gravar reunião",
+    "title" : ""
+  },
+  "icon" : {
+    "content" : {
+      "class" : "FloatingIconContainerView",
+      "enabled" : true,
+      "focused" : false,
+      "help" : "Abre os controles de gravação.",
+      "isElement" : true,
+      "label" : "Timbro, precisa de atenção",
+      "role" : "AXButton",
+      "selected" : false
+    },
+    "firstResponder" : "FloatingIconPanel",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Timbro",
+    "title" : ""
+  }
+}

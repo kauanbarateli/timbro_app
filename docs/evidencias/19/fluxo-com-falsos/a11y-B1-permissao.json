@@ -1,0 +1,82 @@
+{
+  "controls" : {
+    "content" : {
+      "children" : [
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Permitir áudio da reunião",
+          "role" : "AXHeading",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXStaticText",
+          "selected" : false,
+          "value" : "Autorize a captura do áudio do sistema para incluir as outras pessoas na transcrição."
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Abrir Ajustes do Mac",
+          "role" : "AXButton",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : true,
+          "isElement" : true,
+          "label" : "Tentar novamente",
+          "role" : "AXButton",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Fechar",
+          "role" : "AXButton",
+          "selected" : false
+        }
+      ],
+      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+    "isKey" : true,
+    "isVisible" : true,
+    "label" : "Gravar reunião",
+    "title" : ""
+  },
+  "icon" : {
+    "content" : {
+      "class" : "FloatingIconContainerView",
+      "enabled" : true,
+      "focused" : false,
+      "help" : "Abre os controles de gravação.",
+      "isElement" : true,
+      "label" : "Timbro, precisa de atenção",
+      "role" : "AXButton",
+      "selected" : false
+    },
+    "firstResponder" : "FloatingIconPanel",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Timbro",
+    "title" : ""
+  }
+}

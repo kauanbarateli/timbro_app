@@ -45,6 +45,35 @@ public enum IconPlacement {
   }
 }
 
+extension IconPlacement {
+  /// Onde o ícone fica depois que os monitores mudaram: um foi ligado, desligado, trocado por
+  /// outro ou reorganizado nos Ajustes do Mac.
+  ///
+  /// - `preferred` é a posição que a pessoa escolheu por último (a salva). Se ela voltou a cair
+  ///   num monitor, o ícone vai para lá: religar o monitor devolve o ícone ao lugar que ele tinha.
+  /// - Sem ela, ou com ela fora de todos os monitores, vale `current`: o ícone fica onde está,
+  ///   empurrado para dentro do monitor que o cobre, ou no canto padrão do monitor principal se
+  ///   nenhum o cobre.
+  public static func settle(
+    preferred: CGPoint?,
+    current: CGPoint,
+    iconSize: CGSize,
+    screens: [CGRect],
+    margin: CGFloat = defaultMargin
+  ) -> CGPoint {
+    guard !screens.isEmpty else { return current }
+    if let preferred, covers(preferred, iconSize: iconSize, screens: screens) {
+      return resolve(saved: preferred, iconSize: iconSize, screens: screens, margin: margin)
+    }
+    return resolve(saved: current, iconSize: iconSize, screens: screens, margin: margin)
+  }
+
+  private static func covers(_ origin: CGPoint, iconSize: CGSize, screens: [CGRect]) -> Bool {
+    let icon = CGRect(origin: origin, size: iconSize)
+    return screens.contains { !$0.intersection(icon).isNull && !$0.intersection(icon).isEmpty }
+  }
+}
+
 extension CGRect {
   fileprivate var area: CGFloat { width * height }
 }

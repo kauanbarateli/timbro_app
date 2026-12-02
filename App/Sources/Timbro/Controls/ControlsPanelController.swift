@@ -32,6 +32,7 @@ final class ControlsPanelController {
       .environment(VoiceSeparation.shared))
     hosting.sizingOptions = []
     panel.contentView = hosting
+    panel.onCancel = { [weak self] in self?.close() }
     trackControlsLayout()
   }
 
@@ -75,26 +76,33 @@ final class ControlsPanelController {
     let oldSize = presentation.screen.size
     presentation.screen = newScreen
     if case .controlsExtended(let extras) = newScreen {
-      panel.allowsKey = extras.showsName
+      panel.hasTextField = extras.showsName
     } else {
-      panel.allowsKey = false
+      panel.hasTextField = false
     }
     guard isOpen, let anchor, newScreen.size != oldSize else { return }
     place(anchoredTo: anchor)
   }
 
+  /// O ícone mudou de lugar sem a pessoa arrastar (os monitores mudaram): o painel aberto vai atrás
+  /// dele e escolhe de novo o lado em que cabe.
+  func reanchor(to anchor: NSRect) {
+    guard isOpen else { return }
+    place(anchoredTo: anchor)
+  }
+
+  /// Abre ou fecha a pedido da pessoa: o teclado vem para o painel quando ele abre.
   func toggle(anchoredTo anchor: NSRect) {
-    isOpen ? close() : open(anchoredTo: anchor)
+    isOpen ? close() : open(anchoredTo: anchor, byPerson: true)
   }
 
   /// Posiciona a janela junto do ícone, com o tamanho da tela atual.
   private func place(anchoredTo anchor: NSRect) {
     self.anchor = anchor
-    let screen = Self.screen(containing: anchor)
     let placement = ControlsPlacement.resolve(
       anchor: anchor,
       panelSize: presentation.screen.size,
-      visibleFrame: screen.visibleFrame,
+      visibleFrame: ScreenGeometry.visibleFrame(containing: anchor),
       gap: Metrics.Panel.gapToIcon,
       edgeInset: Metrics.Panel.screenEdgeInset
     )
@@ -105,7 +113,10 @@ final class ControlsPanelController {
     )
   }
 
-  func open(anchoredTo anchor: NSRect) {
+  /// Abre o painel. `byPerson` é verdadeiro quando a pessoa pediu (clique no ícone, menu, VoiceOver):
+  /// o painel vira a janela-chave, sem ativar o app, e o botão principal recebe o foco. Um painel
+  /// que abre sozinho não toma o teclado.
+  func open(anchoredTo anchor: NSRect, byPerson: Bool = false) {
     guard !isOpen else { return }
     isOpen = true
     closeGeneration += 1
@@ -118,17 +129,25 @@ final class ControlsPanelController {
     place(anchoredTo: anchor)
     // `orderFrontRegardless` mostra a janela sem ativar o app, sem tirar o foco do app da frente.
     panel.orderFrontRegardless()
+    panel.takesKeyboard = byPerson
+    presentation.keyboard.isActive = byPerson
+    if byPerson { panel.makeKey() }
     installClickMonitor()
     Log.ui.info("Painel Gravar reunião aberto")
 
     // O SwiftUI precisa desenhar o primeiro quadro fechado para a entrada animar.
-    Task { @MainActor in presentation.isPresented = true }
+    Task { @MainActor in
+      presentation.isPresented = true
+      if byPerson { presentation.keyboard.request += 1 }
+    }
   }
 
   func close() {
     guard isOpen else { return }
     isOpen = false
     presentation.isPresented = false
+    presentation.keyboard.isActive = false
+    panel.takesKeyboard = false
     removeClickMonitor()
     Log.ui.info("Painel Gravar reunião fechado")
 
@@ -160,13 +179,6 @@ final class ControlsPanelController {
 
   // MARK: Geometria
 
-  private static func screen(containing rect: NSRect) -> NSScreen {
-    let best = NSScreen.screens.max {
-      $0.frame.intersection(rect).area < $1.frame.intersection(rect).area
-    }
-    return best ?? NSScreen.main ?? NSScreen.screens[0]
-  }
-
   private static func unitPoint(for placement: ControlsPlacement) -> UnitPoint {
     switch (placement.vertical, placement.horizontal) {
     case (.below, .trailing): .topTrailing
@@ -177,12 +189,11 @@ final class ControlsPanelController {
   }
 }
 
-extension NSRect {
-  fileprivate var area: CGFloat { isNull ? 0 : width * height }
-}
-
 #if DEBUG
   extension ControlsPanelController {
+    /// A janela do painel, para o despejo da árvore de acessibilidade (ticket 19).
+    var debugWindow: NSWindow { panel }
+
     var debugInfo: [String: Any] {
       var canReview = false
       if case .saved(_, _, _, let value) = presentation.screen { canReview = value }

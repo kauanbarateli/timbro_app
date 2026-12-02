@@ -1,0 +1,8 @@
+Button: Aparência
+Button: Arquivos
+Button: Integrações
+Button: Instruções [selecionado]
+PopUpButton: Idioma [valor=Português (Brasil)]
+TextField: Seu nome
+TextArea: Nomes e termos preferidos [desligado]
+CheckBox: Horário em cada fala [valor=1]

@@ -22,6 +22,8 @@ enum Palette {
   static let progressTrack = Color(hex: 0x292929)
   /// Onda sonora cinza do painel **Gravando** (prancha 03).
   static let waveformGray = Color(hex: 0xADADAD)
+  /// Anel do foco do teclado (ticket 19).
+  static let focusRing = Color.white.opacity(0.9)
   /// Ícone em gravação: círculo branco com a onda grafite (prancha 03).
   static let recordingIcon = Color.white
 }

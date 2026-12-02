@@ -24,6 +24,13 @@ public struct Preferences: Sendable {
     self.defaults = defaults
   }
 
+  /// Onde o ícone flutuante guarda a posição: nas mesmas preferências do resto. Um conjunto à parte
+  /// (`--preferences-suite`, o modo falso) leva a posição junto, e um teste que arrasta o ícone não
+  /// mexe no lugar em que o Kauan deixou o dele.
+  public var placementStore: UserDefaultsPlacementStore {
+    UserDefaultsPlacementStore(defaults: defaults)
+  }
+
   /// A pasta escolhida em Configurações › Arquivos, ou `nil` para a padrão.
   public var destinationFolder: URL? {
     get {

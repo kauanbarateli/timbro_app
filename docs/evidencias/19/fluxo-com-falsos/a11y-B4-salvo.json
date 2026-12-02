@@ -1,0 +1,92 @@
+{
+  "controls" : {
+    "content" : {
+      "children" : [
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Transcrição salva",
+          "role" : "AXHeading",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXStaticText",
+          "selected" : false,
+          "value" : "Reunião de 02-12-2026 06h25.md"
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXStaticText",
+          "selected" : false,
+          "value" : "Documentos \/ Reuniões"
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : true,
+          "isElement" : true,
+          "label" : "Revisar falantes",
+          "role" : "AXButton",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Ver destino",
+          "role" : "AXButton",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "identifier" : "xmark",
+          "isElement" : true,
+          "label" : "Fechar",
+          "role" : "AXButton",
+          "selected" : false
+        }
+      ],
+      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "KeyViewProxy",
+    "isKey" : true,
+    "isVisible" : true,
+    "label" : "Gravar reunião",
+    "title" : ""
+  },
+  "icon" : {
+    "content" : {
+      "class" : "FloatingIconContainerView",
+      "enabled" : true,
+      "focused" : false,
+      "help" : "Abre os controles de gravação.",
+      "isElement" : true,
+      "label" : "Timbro, pronto para gravar",
+      "role" : "AXButton",
+      "selected" : false
+    },
+    "firstResponder" : "FloatingIconPanel",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Timbro",
+    "title" : ""
+  }
+}

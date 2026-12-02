@@ -5,6 +5,7 @@ import TimbroKit
 struct RecordingScreen: View {
   let elapsed: PanelScreen.Elapsed
   let actions: ControlsActions
+  @FocusState private var primaryFocused: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -39,6 +40,8 @@ struct RecordingScreen: View {
           Text("Encerrar gravação")
         }
         .buttonStyle(PrimaryButtonStyle())
+        .panelKeys(actions.stopRecording)
+        .panelPrimaryFocus($primaryFocused)
 
         Button(action: actions.pauseRecording) {
           PauseGlyph()
@@ -46,6 +49,7 @@ struct RecordingScreen: View {
             .frame(width: 9, height: 11.5)
         }
         .buttonStyle(SquareButtonStyle())
+        .panelKeys(actions.pauseRecording)
         .accessibilityLabel("Pausar gravação")
       }
       .padding(.bottom, 21)

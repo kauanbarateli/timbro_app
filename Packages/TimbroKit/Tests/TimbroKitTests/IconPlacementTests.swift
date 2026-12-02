@@ -75,6 +75,108 @@ struct IconPlacementTests {
   }
 }
 
+@Suite("Posição do ícone ao trocar de monitor")
+struct IconMonitorChangeTests {
+  /// O notebook (principal) e um monitor externo à direita, como no `IconPlacementTests`.
+  private let laptop = CGRect(x: 0, y: 0, width: 1440, height: 875)
+  private let external = CGRect(x: 1440, y: 100, width: 1920, height: 1080)
+  private let size = CGSize(width: 56, height: 56)
+  private var defaultSpot: CGPoint { CGPoint(x: 1440 - 56 - 24, y: 875 - 56 - 24) }
+
+  @Test("desconectar o monitor onde o ícone está o leva para a tela que sobrou")
+  func disconnectingTheMonitorMovesTheIconToTheRemainingOne() {
+    let onExternal = CGPoint(x: 2400, y: 600)
+    let origin = IconPlacement.settle(
+      preferred: onExternal, current: onExternal, iconSize: size, screens: [laptop], margin: 24)
+    #expect(origin == defaultSpot)
+    #expect(laptop.contains(CGRect(origin: origin, size: size)))
+  }
+
+  @Test("reconectar o monitor devolve o ícone ao lugar que a pessoa tinha escolhido")
+  func reconnectingTheMonitorBringsTheIconBack() {
+    let chosen = CGPoint(x: 2400, y: 600)
+    // O ícone ficou no notebook enquanto o monitor estava fora; a posição escolhida continua salva.
+    let origin = IconPlacement.settle(
+      preferred: chosen, current: defaultSpot, iconSize: size, screens: [laptop, external],
+      margin: 24)
+    #expect(origin == chosen)
+  }
+
+  @Test("sem posição escolhida, o ícone fica onde está, se ainda cabe")
+  func withoutAPreferenceTheIconStaysWhereItIs() {
+    let current = CGPoint(x: 300, y: 400)
+    let origin = IconPlacement.settle(
+      preferred: nil, current: current, iconSize: size, screens: [laptop, external], margin: 24)
+    #expect(origin == current)
+  }
+
+  @Test("trocar por um monitor menor empurra o ícone para dentro dele")
+  func aSmallerReplacementMonitorClampsTheIcon() {
+    let smaller = CGRect(x: 1440, y: 100, width: 1280, height: 720)
+    let chosen = CGPoint(x: 3200, y: 1100)  // cabia no monitor de 1920 × 1080
+    let origin = IconPlacement.settle(
+      preferred: chosen, current: chosen, iconSize: size, screens: [laptop, smaller], margin: 24)
+    #expect(smaller.contains(CGRect(origin: origin, size: size)) || origin == defaultSpot)
+  }
+
+  @Test("monitor reorganizado nos Ajustes: o ícone vai para a tela que cobre a posição")
+  func rearrangedMonitorsKeepTheIconVisible() {
+    // O externo passou para a esquerda do notebook: x negativo.
+    let left = CGRect(x: -1920, y: 0, width: 1920, height: 1080)
+    let chosen = CGPoint(x: 2400, y: 600)  // era o externo, que agora está em outro lugar
+    let origin = IconPlacement.settle(
+      preferred: chosen, current: chosen, iconSize: size, screens: [laptop, left], margin: 24)
+    #expect(origin == defaultSpot)
+  }
+
+  @Test("o ícone entre dois monitores vai inteiro para o que tem mais dele")
+  func iconStraddlingTwoMonitorsLandsOnTheOneWithMore() {
+    let straddling = CGPoint(x: 1440 - 14, y: 400)  // 14 pt no notebook, 42 pt no externo
+    let origin = IconPlacement.settle(
+      preferred: straddling, current: straddling, iconSize: size, screens: [laptop, external],
+      margin: 24)
+    #expect(origin.x == 1440)
+    #expect(external.contains(CGRect(origin: origin, size: size)))
+  }
+
+  @Test("a tela principal trocada muda o canto padrão")
+  func theDefaultCornerFollowsTheNewMainScreen() {
+    // O externo virou o principal (primeiro da lista), com a barra de menus dele.
+    let origin = IconPlacement.settle(
+      preferred: nil, current: CGPoint(x: -9000, y: -9000), iconSize: size,
+      screens: [external, laptop], margin: 24)
+    #expect(origin == CGPoint(x: external.maxX - 56 - 24, y: external.maxY - 56 - 24))
+  }
+
+  @Test("sem nenhuma tela, devolve a posição atual sem inventar uma")
+  func noScreensKeepsTheCurrentPosition() {
+    let current = CGPoint(x: 10, y: 20)
+    #expect(
+      IconPlacement.settle(
+        preferred: nil, current: current, iconSize: size, screens: [], margin: 24)
+        == current)
+  }
+
+  @Test("a área visível sem a barra de menus: o ícone salvo meio por baixo dela desce")
+  func savedHalfUnderTheMenuBarMovesDown() {
+    // Tela de 875 pt de altura com 24 pt de barra de menus no alto: a área visível acaba em 851.
+    let visible = CGRect(x: 0, y: 0, width: 1440, height: 851)
+    let saved = CGPoint(x: 700, y: 830)  // 21 pt dentro, 35 pt por baixo da barra
+    let origin = IconPlacement.settle(
+      preferred: saved, current: saved, iconSize: size, screens: [visible], margin: 24)
+    #expect(origin == CGPoint(x: 700, y: 851 - 56))
+  }
+
+  @Test("o ícone inteiro por baixo da barra de menus não cobre nenhuma tela: vai ao canto padrão")
+  func savedWhollyUnderTheMenuBarFallsToTheDefault() {
+    let visible = CGRect(x: 0, y: 0, width: 1440, height: 851)
+    let saved = CGPoint(x: 700, y: 860)
+    let origin = IconPlacement.settle(
+      preferred: saved, current: saved, iconSize: size, screens: [visible], margin: 24)
+    #expect(origin == CGPoint(x: 1440 - 56 - 24, y: 851 - 56 - 24))
+  }
+}
+
 @Suite("Persistência da posição do ícone")
 struct PlacementStoreTests {
   /// Cada teste usa um domínio de preferências próprio, apagado no fim.
@@ -115,6 +217,19 @@ struct PlacementStoreTests {
     UserDefaultsPlacementStore(defaults: defaults).save(CGPoint(x: 77, y: 99))
 
     #expect(UserDefaultsPlacementStore(defaults: defaults).load() == CGPoint(x: 77, y: 99))
+  }
+
+  @Test("a posição vai para as preferências de quem a guarda, não para as de verdade")
+  func placementFollowsThePreferencesItBelongsTo() {
+    let suite = "com.kauanbarateli.timbro.tests.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let before = UserDefaultsPlacementStore().load()
+
+    Preferences(defaults: defaults).placementStore.save(CGPoint(x: 31, y: 41))
+
+    #expect(UserDefaultsPlacementStore(defaults: defaults).load() == CGPoint(x: 31, y: 41))
+    #expect(UserDefaultsPlacementStore().load() == before)
   }
 
   @Test("ignora valores corrompidos")

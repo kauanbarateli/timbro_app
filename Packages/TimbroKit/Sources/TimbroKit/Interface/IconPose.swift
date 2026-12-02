@@ -50,4 +50,11 @@ public enum IconPose: Equatable, Sendable {
 
   /// "Timbro, gravando".
   public var accessibilityLabel: String { "Timbro, \(spokenState)" }
+
+  /// "Timbro, gravando, 12 minutos": o estado e, enquanto a gravação corre ou está pausada, há
+  /// quanto tempo (especificação, seção 13.1). Nas outras poses o tempo não diz nada.
+  public func accessibilityLabel(elapsed: TimeInterval?) -> String {
+    guard let elapsed, self == .recording || self == .paused else { return accessibilityLabel }
+    return "\(accessibilityLabel), \(SpokenDuration.approximate(elapsed))"
+  }
 }

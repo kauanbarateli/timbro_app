@@ -49,8 +49,9 @@ struct FloatingIconView: View {
     // A troca de pose é um fio de opacidade e cor, que ajuda a entender o que mudou: fica também
     // com Reduzir Movimento. O que se mexe (pulo, escala, barras) é que sai.
     .animation(.easeOut(duration: 0.2), value: pose)
-    .accessibilityElement()
-    .accessibilityLabel(pose.accessibilityLabel)
+    // Quem fala pelo ícone é a vista de AppKit em volta (`FloatingIconContainerView`), que recebe o
+    // clique e o `AXPress`: o desenho não é um segundo elemento para o VoiceOver.
+    .accessibilityHidden(true)
     .frame(width: windowSize(style).width, height: windowSize(style).height)
   }
 

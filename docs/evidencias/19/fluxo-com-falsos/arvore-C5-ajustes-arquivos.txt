@@ -1,0 +1,29 @@
+== settings {'firstResponder': 'NSWindow', 'isKey': False, 'isVisible': True, 'label': 'Ajustes do Timbro', 'title': 'Ajustes do Timbro'}
+  role=AXGroup | subrole=AXHostingView
+    role=AXGroup | label=Seções dos ajustes | enabled=True
+      role=AXButton | label=Aparência | enabled=True
+      role=AXButton | label=Arquivos | selected=True | enabled=True
+      role=AXButton | label=Integrações | enabled=True
+      role=AXButton | label=Instruções | enabled=True
+    role=AXScrollArea
+      role=AXStaticText | value=Pasta dos arquivos | enabled=True
+      role=AXStaticText | value=Onde o Timbro salva o Markdown de cada reunião. | enabled=True
+      role=AXStaticText | value=Documentos / Reuniões | enabled=True
+      role=AXStaticText | value=~/Documents/Reuniões | enabled=True
+      role=AXButton | label=Usar a padrão
+      role=AXButton | label=Escolher… | enabled=True
+      role=AXStaticText | value=Prévia do Markdown | enabled=True
+      role=AXStaticText | value=Assim fica Reunião de 01-12-2026 14h03.md. | enabled=True
+      role=AXScrollArea
+        role=AXStaticText | value=--- ⏎ timbro: 1 ⏎ sessao: 7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f ⏎ data: 2026-12-01T14:03:22…
+          role=AXStaticText | value=--- ⏎ timbro: 1 ⏎ sessao: 7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f ⏎ data: 2026-12-01T14:03:22… | enabled=True
+        role=AXScrollBar | value=0 | enabled=True
+          role=AXValueIndicator | value=0
+          role=AXButton | subrole=AXIncrementArrow
+          role=AXButton | subrole=AXDecrementArrow
+          role=AXButton | subrole=AXIncrementPage
+          role=AXButton | subrole=AXDecrementPage
+      role=AXStaticText | value=Áudio | enabled=True
+      role=AXStaticText | value=Manter áudio | enabled=True
+      role=AXStaticText | value=Guarda o áudio da gravação na pasta da sessão depois de salvar. Desligado, ele é apagado a… | enabled=True
+      role=AXCheckBox | subrole=AXToggle | label=Manter áudio | value=0 | enabled=True

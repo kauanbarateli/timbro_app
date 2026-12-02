@@ -1,0 +1,21 @@
+== settings {'firstResponder': 'NSWindow', 'isKey': False, 'isVisible': True, 'label': 'Ajustes do Timbro', 'title': 'Ajustes do Timbro'}
+  role=AXGroup | subrole=AXHostingView
+    role=AXGroup | label=Seções dos ajustes | enabled=True
+      role=AXButton | label=Aparência | enabled=True
+      role=AXButton | label=Arquivos | enabled=True
+      role=AXButton | label=Integrações | selected=True | enabled=True
+      role=AXButton | label=Instruções | enabled=True
+    role=AXScrollArea
+      role=AXStaticText | value=Modo de processamento | enabled=True
+      role=AXStaticText | value=Onde o áudio vira texto. | enabled=True
+      role=AXStaticText | value=Local, Transcreve neste Mac. O áudio não sai do computador., Ativo | enabled=True
+      role=AXStaticText | value=API, Transcreve por um serviço externo, com a sua chave., Em breve | enabled=True
+      role=AXStaticText | value=Harness, Encaminha o resultado para o seu harness., Em breve | enabled=True
+      role=AXStaticText | value=Extensão do navegador | enabled=True
+      role=AXStaticText | value=Liga o Timbro ao Google Meet para ler nomes e legendas. Hoje só no Firefox. | enabled=True
+      role=AXStaticText | value=Ponte, Instalada | enabled=True
+      role=AXStaticText | value=Extensão, Não conectada | enabled=True
+      role=AXStaticText | value=Vínculo, Nenhuma aba vinculada | enabled=True
+      role=AXButton | label=Instalar ponte | enabled=True
+      role=AXButton | label=Testar | enabled=True
+      role=AXButton | label=Remover | enabled=True

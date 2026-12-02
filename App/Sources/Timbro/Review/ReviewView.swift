@@ -111,6 +111,7 @@ struct ReviewView: View {
         .padding(.top, 26)
         .padding(.bottom, 22)
       }
+      .accessibilityLabel("Detalhes do grupo \(group.number)")
     } else {
       Text("Não há falantes para revisar.")
         .font(.system(size: 13))
@@ -419,6 +420,11 @@ private struct ReviewUtteranceRow: View {
     .padding(.vertical, 11)
   }
 
+  /// Com várias falas na lista, só "Mover fala" não diz qual: o tempo diz.
+  private var moveTitle: String {
+    "Mover a fala de \(ElapsedFormat.hoursMinutesSeconds(utterance.start))"
+  }
+
   private var marks: [String] {
     var marks: [String] = []
     if utterance.flags.contains(.uncertainVoice) { marks.append("voz incerta") }
@@ -451,7 +457,8 @@ private struct ReviewUtteranceRow: View {
       .menuStyle(.borderlessButton)
       .menuIndicator(.hidden)
       .fixedSize()
-      .accessibilityLabel("Mover fala")
+      .accessibilityLabel(moveTitle)
+      .accessibilityHint("Escolhe outro falante para esta fala")
     }
   }
 }

@@ -138,17 +138,21 @@ struct StatusRow: View {
 
 /// O campo de texto de uma linha, no tom dos chips do painel.
 struct SettingsTextField: View {
+  /// O nome do campo para o VoiceOver: o `prompt` some quando há texto, e o título da seção não é
+  /// o rótulo do campo.
+  var label: String
   var placeholder: String
   @Binding var text: String
 
   var body: some View {
-    TextField("", text: $text, prompt: Text(placeholder).foregroundStyle(Palette.secondaryText))
+    TextField(label, text: $text, prompt: Text(placeholder).foregroundStyle(Palette.secondaryText))
       .textFieldStyle(.plain)
       .font(.system(size: 12.5))
       .foregroundStyle(.white)
       .padding(.horizontal, 10)
       .frame(height: 30)
       .background(Palette.control, in: .rect(cornerRadius: Metrics.Panel.controlRadius))
+      .accessibilityLabel(label)
   }
 }
 

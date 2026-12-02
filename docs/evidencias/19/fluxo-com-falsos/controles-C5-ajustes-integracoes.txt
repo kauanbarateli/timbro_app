@@ -1,0 +1,7 @@
+Button: Aparência
+Button: Arquivos
+Button: Integrações [selecionado]
+Button: Instruções
+Button: Instalar ponte
+Button: Testar
+Button: Remover

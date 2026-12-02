@@ -1,0 +1,3 @@
+Button: Abrir Ajustes do Mac
+Button: Tentar novamente
+Button: Fechar

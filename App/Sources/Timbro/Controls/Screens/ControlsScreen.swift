@@ -38,6 +38,8 @@ struct ControlsScreen: View {
   @Environment(MeetingAudioChoice.self) private var meetingAudio
   @Environment(VoiceSeparation.self) private var voices
   @Environment(\.isOffscreenRender) private var isOffscreenRender
+  @FocusState private var primaryFocused: Bool
+  @FocusState private var nameFocused: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -71,6 +73,8 @@ struct ControlsScreen: View {
           Text("Iniciar gravação")
         }
         .buttonStyle(PrimaryButtonStyle())
+        .panelKeys(actions.startRecording)
+        .panelPrimaryFocus($primaryFocused)
 
         Button(action: actions.openSettings) {
           SlidersGlyph()
@@ -78,7 +82,9 @@ struct ControlsScreen: View {
             .frame(width: 10.8, height: 10.8)
         }
         .buttonStyle(SquareButtonStyle())
+        .panelKeys(actions.openSettings)
         .accessibilityLabel("Ajustes")
+        .accessibilityHint("Abre os ajustes do Timbro")
       }
       .padding(.top, 22)
     }
@@ -108,9 +114,11 @@ struct ControlsScreen: View {
         )
         .textFieldStyle(.plain)
         .foregroundStyle(.white)
+        .focused($nameFocused)
         .accessibilityLabel("Nome da outra pessoa")
         .accessibilityHint("Só para chamada individual. Vale para a próxima gravação.")
       }
+      .focusRing(nameFocused)
     }
   }
 
@@ -126,6 +134,7 @@ struct ControlsScreen: View {
         Spacer(minLength: 4)
         Button("Baixar (\(DiarizationModels.approximateDownloadMegabytes) MB)") { voices.install() }
           .buttonStyle(LinkButtonStyle())
+          .panelKeys(ringRadius: 4) { voices.install() }
           .accessibilityHint("Baixa o modelo uma vez. Depois funciona sem rede.")
       case .installing(let progress):
         Text("Baixando o modelo… \(Int((progress * 100).rounded()))%")
@@ -135,6 +144,7 @@ struct ControlsScreen: View {
         Spacer(minLength: 4)
         Button("Tentar de novo") { voices.install() }
           .buttonStyle(LinkButtonStyle())
+          .panelKeys(ringRadius: 4) { voices.install() }
       }
     }
     .font(.system(size: 11))
@@ -215,6 +225,16 @@ struct ControlsScreen: View {
     .menuIndicator(.hidden)
     .fixedSize()
     .accessibilityLabel("Microfone")
+    .accessibilityValue(selectedMicrophoneName)
+  }
+
+  /// O microfone que a gravação vai usar, para o VoiceOver ler com o chip: o escolhido, se ele
+  /// ainda está ligado, senão o padrão do sistema.
+  private var selectedMicrophoneName: String {
+    guard let uid = microphone.effectiveUID,
+      let device = microphone.devices.first(where: { $0.uid == uid })
+    else { return "Padrão do sistema" }
+    return device.name
   }
 }
 
@@ -239,5 +259,22 @@ private struct OtherPersonFieldSurface<Content: View>: View {
     .frame(maxWidth: .infinity)
     .frame(height: ControlsExtras.nameHeight)
     .background(Palette.control, in: .rect(cornerRadius: style.controlRadius))
+  }
+}
+
+extension View {
+  /// O anel de foco de um campo de texto. O SwiftUI não passa `isFocused` para o que está fora do
+  /// campo, então quem tem o `@FocusState` diz se ele está em foco.
+  fileprivate func focusRing(_ isFocused: Bool) -> some View {
+    modifier(NameFieldRing(isFocused: isFocused))
+  }
+}
+
+private struct NameFieldRing: ViewModifier {
+  var isFocused: Bool
+  @Environment(\.panelStyle) private var style
+
+  func body(content: Content) -> some View {
+    content.panelFocusRing(radius: style.controlRadius, isFocused: isFocused)
   }
 }

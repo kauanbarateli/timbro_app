@@ -1,0 +1,190 @@
+{
+  "activationPolicy" : "regular",
+  "announcements" : [
+    {
+      "key" : "interrupted",
+      "priority" : "high",
+      "text" : "Timbro, gravação interrompida. Há áudio para processar."
+    }
+  ],
+  "appIsActive" : false,
+  "bridge" : {
+    "panelLine" : "Sem extensão",
+    "presence" : "none",
+    "signals" : 0
+  },
+  "controls" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "canReview" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "contentSize" : "{317, 198}",
+    "frame" : "{{1093, 605}, {389, 270}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isOpen" : true,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "screen" : "interrupted"
+  },
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.orifdWH0tK\/fake",
+  "frontmostApp" : "SecurityAgent",
+  "icon" : {
+    "accessibilityHelp" : "Abre os controles de gravação.",
+    "accessibilityLabel" : "Timbro, precisa de atenção",
+    "amplitude" : {
+      "level" : 0,
+      "target" : 0
+    },
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "clockRate" : 0,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{1386, 838}, {74, 74}}",
+    "frames" : 2,
+    "hidesOnDeactivate" : false,
+    "hits" : {
+      "center" : true,
+      "corner" : false,
+      "edge" : true,
+      "outside" : false
+    },
+    "iconFrame" : "{{1400, 852}, {46, 46}}",
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "pose" : "failed",
+    "reduceMotion" : false,
+    "style" : "round",
+    "windowSize" : "{74, 74}"
+  },
+  "mainMenuTitles" : [
+    "Timbro"
+  ],
+  "review" : {
+    "open" : false
+  },
+  "screens" : {
+    "simulated" : false,
+    "visibleFrames" : [
+      "{{0, 60}, {1470, 862}}"
+    ]
+  },
+  "session" : {
+    "exportPending" : {
+
+    },
+    "levels" : {
+      "microphone" : 0,
+      "remote" : 0
+    },
+    "meetingAudio" : {
+      "active" : "",
+      "selected" : "Firefox",
+      "subtitle" : "Microfone ativo",
+      "warning" : ""
+    },
+    "missingPermissions" : [
+
+    ],
+    "pauseReason" : "",
+    "recovery" : {
+      "message" : "O Timbro fechou durante a gravação de 02\/12, às 06h24. Há menos de 1 min de áudio para processar.",
+      "recordedSeconds" : 4.4945624999999998,
+      "sessionID" : "c592281b-ff58-4629-beea-ab889f603e68",
+      "source" : "Firefox"
+    },
+    "retentionNotice" : "",
+    "savedVersion" : 0,
+    "sessionFolders" : [
+      "c592281b-ff58-4629-beea-ab889f603e68"
+    ],
+    "state" : "interrupted",
+    "step" : "",
+    "stopReason" : "",
+    "usingFakes" : true
+  },
+  "settings" : {
+    "appearance" : {
+      "canApply" : false,
+      "iconStyle" : "round",
+      "previewFrames" : 0,
+      "previewStyle" : "round",
+      "previewVisible" : false,
+      "simulating" : false
+    },
+    "integrations" : {
+      "canInstall" : true,
+      "canRemove" : true,
+      "checks" : [
+
+      ],
+      "extension" : "Não conectada",
+      "isTesting" : false,
+      "link" : "Nenhuma aba vinculada",
+      "message" : "",
+      "messageIsError" : false,
+      "status" : "Instalada",
+      "statusDetail" : "installed(path: \"\/Users\/kauanbarateli\/Library\/Application Support\/Timbro\/bin\/timbro-bridge\")"
+    },
+    "isOpen" : false,
+    "model" : {
+      "destinationFolder" : "",
+      "destinationLabel" : "Documentos \/ Reuniões",
+      "effectiveDestination" : "\/Users\/kauanbarateli\/Documents\/Reuniões",
+      "keepAudio" : false,
+      "language" : "pt-BR",
+      "languages" : [
+        "pt-BR"
+      ],
+      "ownName" : "",
+      "termsText" : "",
+      "timestamps" : true
+    },
+    "stored" : {
+      "destinationFolder" : "",
+      "iconStyle" : "round",
+      "keepAudio" : false,
+      "language" : "pt-BR",
+      "ownName" : "",
+      "terms" : [
+
+      ],
+      "timestamps" : true
+    },
+    "tab" : "files"
+  },
+  "statusItem" : {
+    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "hasImage" : true,
+    "isVisible" : true,
+    "menuItems" : [
+      "Abrir controles",
+      "Resolver gravação interrompida…",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  },
+  "voices" : {
+    "controlsHeight" : 198,
+    "model" : "missing",
+    "note" : "",
+    "otherPersonName" : ""
+  }
+}
