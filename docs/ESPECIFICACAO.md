@@ -233,7 +233,11 @@ Do app para a extensão:
 { "v": 1, "type": "pong" }
 ```
 
-Gerada pela ponte: `{ "v": 1, "type": "bridge.error", "code": "app_closed" }`.
+Gerada pela ponte: `{ "v": 1, "type": "bridge.error", "code": "app_closed" }`. Os códigos são `app_closed`, `frame_too_large` (mensagem acima de 64 KB) e `bad_frame` (quadro inválido).
+
+O app envia `status` em resposta a `hello` e também a cada mudança de estado da sessão, para o popup não depender de ser reaberto.
+
+Os casos de borda do contrato (contagem de caracteres por ponto de código, nome inválido, lista longa, `link.request` repetido ou com sessão pausada, mensagem desconhecida) estão decididos na tabela P1 a P12 do [README do Protocol](../Protocol/README.md), que vale como parte desta especificação.
 
 Valores fechados: `app` é `idle`, `recording`, `paused` ou `processing`. `reason` de `link.reject` é `no_session` ou `version`. `reason` de `link.close` é `tab_closed`, `navigated` ou `user`. `reason` de `link.revoked` é `session_ended` ou `relinked_elsewhere`. `kind` é `speaking`, `caption` ou `participants`. `text` só existe em `caption` e só é enviado quando `captionText` for verdadeiro **[Q3]**. O padrão é verdadeiro, com opção de desligar em Configurações › Integrações.
 
@@ -266,6 +270,7 @@ Estados do popup, todos novos no design:
 | Estado | Quando | Texto e ação |
 |---|---|---|
 | Fora do Meet | Aba ativa não é `meet.google.com/<código>` | "Abra uma reunião do Meet." |
+| Conectando | Porta nativa aberta e ainda sem `status` do app | "Conectando à ponte…", sem botão de vincular. |
 | Ponte indisponível | `connectNative` falha | "Instale a ponte em Timbro › Configurações › Integrações." |
 | App fechado | Ponte responde `app_closed` | "Abra o Timbro." |
 | Sem gravação | `status.app` é `idle` | "Inicie a gravação no Timbro para vincular." |
@@ -285,7 +290,9 @@ Estados do popup, todos novos no design:
 
 ### 8.7 Instalação da ponte
 
-O app registra o host por usuário com o manifesto abaixo. Em desenvolvimento, `path` aponta para o build atual. Em instalação estável, aponta para `/Applications`. **Remover** apaga o arquivo.
+O app registra o host por usuário com o manifesto abaixo. Em instalação estável, `path` aponta para o executável dentro de `/Applications/Timbro.app`. **Remover** apaga o arquivo.
+
+O executável da ponte nunca pode ficar em Desktop, Documentos ou Downloads. Na Prova B, com o binário em `~/Desktop`, o Firefox abriu o processo e ele ficou parado ao carregar, provavelmente pela proteção de pastas do macOS. Em desenvolvimento, `make install-host` copia o executável para `~/Library/Application Support/Timbro/bin/` e aponta o manifesto para lá. O manifesto da extensão exige Firefox 140 ou superior (`strict_min_version`).
 
 ```json
 {
