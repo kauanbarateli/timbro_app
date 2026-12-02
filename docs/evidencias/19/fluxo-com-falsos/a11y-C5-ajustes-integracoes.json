@@ -1,0 +1,227 @@
+{
+  "controls" : {
+    "content" : {
+      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "ControlsPanel",
+    "isKey" : false,
+    "isVisible" : false,
+    "label" : "Gravar reunião",
+    "title" : ""
+  },
+  "icon" : {
+    "content" : {
+      "class" : "FloatingIconContainerView",
+      "enabled" : true,
+      "focused" : false,
+      "help" : "Abre os controles de gravação.",
+      "isElement" : true,
+      "label" : "Timbro, pronto para gravar",
+      "role" : "AXButton",
+      "selected" : false
+    },
+    "firstResponder" : "FloatingIconPanel",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Timbro",
+    "title" : ""
+  },
+  "settings" : {
+    "content" : {
+      "children" : [
+        {
+          "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Aparência",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Arquivos",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Integrações",
+              "role" : "AXButton",
+              "selected" : true
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Instruções",
+              "role" : "AXButton",
+              "selected" : false
+            }
+          ],
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Seções dos ajustes",
+          "role" : "AXGroup",
+          "selected" : false
+        },
+        {
+          "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Modo de processamento"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Onde o áudio vira texto."
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Local, Transcreve neste Mac. O áudio não sai do computador., Ativo"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "API, Transcreve por um serviço externo, com a sua chave., Em breve"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Harness, Encaminha o resultado para o seu harness., Em breve"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Extensão do navegador"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Liga o Timbro ao Google Meet para ler nomes e legendas. Hoje só no Firefox."
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Ponte, Instalada"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Extensão, Não conectada"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Vínculo, Nenhuma aba vinculada"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Instalar ponte",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Testar",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Remover",
+              "role" : "AXButton",
+              "selected" : false
+            }
+          ],
+          "class" : "HostingScrollView",
+          "enabled" : false,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXScrollArea",
+          "selected" : false
+        }
+      ],
+      "class" : "NSHostingView<SettingsView>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "NSWindow",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Ajustes do Timbro",
+    "title" : "Ajustes do Timbro"
+  }
+}

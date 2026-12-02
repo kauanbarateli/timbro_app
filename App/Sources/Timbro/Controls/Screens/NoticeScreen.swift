@@ -24,6 +24,7 @@ struct NoticeScreen: View {
   var secondary: Action = {}
   let close: Action
   let openSystemSettings: Action
+  @FocusState private var primaryFocused: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -54,6 +55,7 @@ struct NoticeScreen: View {
           }
         }
         .buttonStyle(LinkButtonStyle())
+        .panelKeys(ringRadius: 4, openSystemSettings)
         .padding(.top, 10)
       }
 
@@ -64,6 +66,8 @@ struct NoticeScreen: View {
           Text(content.primaryTitle)
         }
         .buttonStyle(PrimaryButtonStyle())
+        .panelKeys(primary)
+        .panelPrimaryFocus($primaryFocused)
 
         if let secondaryTitle = content.secondaryTitle {
           Button(action: secondary) {
@@ -74,6 +78,7 @@ struct NoticeScreen: View {
               .frame(height: PanelStyle.compact.buttonHeight)
           }
           .buttonStyle(ControlButtonStyle())
+          .panelKeys(secondary)
         }
 
         if content.showsClose {
@@ -83,6 +88,7 @@ struct NoticeScreen: View {
               .foregroundStyle(.white)
           }
           .buttonStyle(SquareButtonStyle())
+          .panelKeys(close)
           .accessibilityLabel("Fechar")
         }
       }

@@ -217,6 +217,7 @@ private struct PreviewCard: View {
     .frame(height: PreviewStage.screenHeight)
     .onVisibilityChange { preview.setVisible($0) }
     .accessibilityElement(children: .ignore)
+    .accessibilityAddTraits(.isImage)
     .accessibilityLabel(
       "Prévia do formato \(style.title), \(preview.isSimulating ? "gravando, com áudio simulado" : "em repouso")"
     )

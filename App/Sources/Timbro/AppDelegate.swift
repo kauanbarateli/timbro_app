@@ -12,6 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var reviewWindow: ReviewWindowController?
   private var clipPlayer: (any ReviewAudioPlayer)?
   private var settings: SettingsWindowController!
+  /// Diz ao VoiceOver cada transição de estado (ticket 19).
+  private let announcer = AccessibilityAnnouncer()
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let microphone = MicrophoneChoice()
@@ -42,9 +44,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       ),
       microphone: microphone, meetingAudio: meetingAudio)
 
-    iconController = FloatingIconController(style: AppPreferences.shared.iconStyle)
+    iconController = FloatingIconController(
+      store: AppPreferences.shared.placementStore, style: AppPreferences.shared.iconStyle)
     iconController.onClick = actions.toggleControls
+    iconController.elapsed = { [weak self] in self?.recordingElapsed }
     iconController.onDragBegan = { [weak self] in self?.controlsController.close() }
+    iconController.onScreensChanged = { [weak self] in
+      guard let self else { return }
+      controlsController.reanchor(to: iconController.iconFrame)
+    }
     iconController.show()
 
     statusItemController = StatusItemController(actions: actions)
@@ -79,6 +87,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           },
           dumpState: { [weak self] in self?.debugState() ?? [:] }),
         controlsActions: ControlsActions())
+      ScreenGeometryDebug.install()
+      AccessibilityDebug.install(windows: { [weak self] in
+        guard let self else { return [] }
+        let named: [(String, NSWindow?)] = [
+          ("icon", iconController.debugWindow), ("controls", controlsController.debugWindow),
+          ("review", reviewWindow?.window), ("settings", settings.window),
+        ]
+        return named.compactMap { name, window in window.map { (name: name, window: $0) } }
+      })
     #endif
   }
 
@@ -116,6 +133,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// âncora, porque ele é quem fica na tela.
   private func toggleControls() {
     controlsController.toggle(anchoredTo: iconController.iconFrame)
+  }
+
+  /// Há quanto tempo a gravação corre, ou correu até a pausa. `nil` fora da gravação.
+  private var recordingElapsed: TimeInterval? {
+    switch recording.session.state {
+    case .recording(let startedAt): Date().timeIntervalSince(startedAt)
+    case .paused(let elapsed): elapsed
+    default: nil
+    }
+  }
+
+  /// Abre o painel sozinho, porque a pessoa precisa saber (arquivo salvo, falha, permissão). Ao
+  /// contrário de `toggleControls`, não toma o teclado: quem digita em outro app não pode apertar
+  /// um botão sem querer.
+  private func openControlsForAttention() {
+    controlsController.open(anchoredTo: iconController.iconFrame, byPerson: false)
   }
 
   /// **Iniciar gravação**. Com uma gravação interrompida por resolver, não começa outra: mostra o
@@ -235,12 +268,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // O nome da outra pessoa vale para uma gravação só.
     if state.kind == "ready" { VoiceSeparation.shared.otherPersonName = "" }
     iconController.setPose(IconPose(state: state))
+    if let announcement = StateAnnouncement(
+      state: state, pauseReason: recording.session.pauseReason)
+    {
+      announcer.announce(announcement)
+    }
     // Os painéis Gravando e Pausado dizem de quais fontes a gravação vem.
     let isOngoing = state.kind == "recording" || state.kind == "paused"
     meetingAudio.activeApp = isOngoing ? recording.session.sourceApp : nil
     statusItemController.update(state: state)
     // Fim, falha e falta de permissão aparecem sozinhos: a pessoa pode estar em outro app.
-    if screen.opensItself, !controlsController.isOpen { toggleControls() }
+    if screen.opensItself, !controlsController.isOpen { openControlsForAttention() }
   }
 
   /// Leva o nível do áudio da sessão ao ícone, a cada mudança (até 30 vezes por segundo). Só
@@ -264,7 +302,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       voiceNote: session.voiceSeparationNote, recovery: session.recovery,
       retentionNotice: session.retentionNotice)
     controlsController.show(screen: screen)
-    if screen.opensItself, !controlsController.isOpen { toggleControls() }
+    if case .notice(let title, _) = screen { announcer.announce(.notice(title: title)) }
+    if screen.opensItself, !controlsController.isOpen { openControlsForAttention() }
     return screen
   }
 
@@ -418,7 +457,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "review": reviewDebugInfo(),
         "activationPolicy": NSApp.activationPolicy() == .regular ? "regular" : "outro",
         "appIsActive": NSApp.isActive,
+        "frontmostApp": NSWorkspace.shared.frontmostApplication?.localizedName ?? "",
+        "screens": [
+          "simulated": ScreenGeometry.simulated != nil,
+          "visibleFrames": ScreenGeometry.visibleFrames.map { NSStringFromRect($0) },
+        ],
         "icon": iconController.debugInfo,
+        "announcements": announcer.history.map {
+          ["text": $0.text, "priority": $0.priority == .high ? "high" : "normal", "key": $0.key]
+        },
         "controls": controlsController.debugInfo,
         "statusItem": statusItemController.debugInfo,
         "mainMenuTitles": NSApp.mainMenu?.items.compactMap { $0.submenu?.title } ?? [],

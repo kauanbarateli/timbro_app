@@ -10,6 +10,7 @@ struct PausedScreen: View {
   let actions: ControlsActions
 
   @Environment(MeetingAudioChoice.self) private var meetingAudio
+  @FocusState private var primaryFocused: Bool
 
   var body: some View {
     let summary = PauseSummary(sourceApp: meetingAudio.activeApp, reason: reason)
@@ -59,6 +60,8 @@ struct PausedScreen: View {
           Text("Encerrar gravação")
         }
         .buttonStyle(PrimaryButtonStyle())
+        .panelKeys(actions.stopRecording)
+        .panelPrimaryFocus($primaryFocused)
 
         Button(action: actions.resumeRecording) {
           PlayGlyph()
@@ -66,6 +69,7 @@ struct PausedScreen: View {
             .frame(width: 10, height: 11.5)
         }
         .buttonStyle(SquareButtonStyle())
+        .panelKeys(actions.resumeRecording)
         .accessibilityLabel("Continuar gravação")
       }
       .padding(.bottom, 21)

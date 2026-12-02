@@ -15,6 +15,10 @@
 //   swift timbro-debug.swift settings <ação> [valor]   # janela de Configurações (ticket 18): open [aba], close, set-destination <pasta>,
 //                                                      # reset-destination, keep-audio on|off, language <id>, own-name <texto>, terms <texto>,
 //                                                      # timestamps on|off, bridge-install|bridge-test|bridge-remove, snapshot <arquivo.png>
+//   swift timbro-debug.swift screens <real|single|two-right|two-left|small|x,y,w,h;x,y,w,h>   # troca os monitores por uma geometria inventada e avisa o app (ticket 19)
+//   swift timbro-debug.swift dump-accessibility <arquivo.json>   # a árvore de acessibilidade de cada janela (ticket 19)
+//   swift timbro-debug.swift a11y snapshot <icon|controls|review|settings>:<arquivo.png>   # salva a janela como está, com o anel de foco (ticket 19)
+//   swift timbro-debug.swift a11y key <tab|backtab|return|space|escape|up|down|left|right|type:texto>   # entrega a tecla à janela que tem o teclado (ticket 19)
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -33,6 +37,12 @@ case "settings":
   info = ["action": args.dropFirst().first ?? "", "value": args.dropFirst(2).first ?? ""]
 case "dump-state":
   info = ["path": args.dropFirst().first ?? "/tmp/timbro-estado.json"]
+case "screens":
+  info = ["value": args.dropFirst().first ?? "real"]
+case "dump-accessibility":
+  info = ["path": args.dropFirst().first ?? "/tmp/timbro-acessibilidade.json"]
+case "a11y":
+  info = ["action": args.dropFirst().first ?? "", "value": args.dropFirst(2).first ?? ""]
 default:
   break
 }

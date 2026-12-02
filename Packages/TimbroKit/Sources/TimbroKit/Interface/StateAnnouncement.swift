@@ -1,0 +1,96 @@
+import Foundation
+
+/// O que o VoiceOver anuncia a cada transição de estado da sessão (especificação, seção 13.1).
+/// O ícone mostra o mesmo desenho para estados diferentes (a pose de atenção cobre a falta de
+/// permissão, a falha, a gravação interrompida e a pasta indisponível), então o anúncio parte do
+/// estado, não da pose.
+public struct StateAnnouncement: Equatable, Sendable {
+  public enum Priority: Equatable, Sendable {
+    case normal
+    /// Pede atenção já: permissão, falha, repouso do Mac, pasta indisponível, gravação interrompida.
+    case high
+  }
+
+  public var text: String
+  public var priority: Priority
+  /// Identifica a transição: o que muda sem ser transição (o progresso, o contador) não muda a
+  /// chave, e quem anuncia pula a repetição.
+  public var key: String
+
+  public init(text: String, priority: Priority = .normal, key: String) {
+    self.text = text
+    self.priority = priority
+    self.key = key
+  }
+
+  /// O anúncio do estado. `pauseReason` diz por que a gravação está pausada, que o estado não
+  /// carrega. Devolve `nil` só se algum estado novo ainda não tiver texto.
+  public init?(state: SessionState, pauseReason: PauseReason? = nil) {
+    switch state {
+    case .ready:
+      self.init(text: "Timbro, pronto para gravar", key: "ready")
+    case .needsPermission(let missing):
+      self.init(
+        text: "Timbro precisa de permissão: \(Self.permissionNames(missing))", priority: .high,
+        key: "needsPermission")
+    case .recording:
+      self.init(text: "Timbro, gravando", key: "recording")
+    case .paused:
+      if pauseReason == .systemSleep {
+        self.init(
+          text: "Timbro, gravação pausada porque o Mac entrou em repouso", priority: .high,
+          key: "paused.systemSleep")
+      } else {
+        self.init(text: "Timbro, gravação pausada", key: "paused.user")
+      }
+    case .processing(let step, _):
+      let spoken =
+        switch step {
+        case .transcribing: "transcrevendo a gravação"
+        case .separatingVoices: "separando as vozes"
+        case .writingMarkdown: "gerando o Markdown"
+        }
+      self.init(text: "Timbro, \(spoken)", key: "processing.\(step.rawValue)")
+    case .saved(_, _, let needsReview):
+      self.init(
+        text: needsReview
+          ? "Timbro, transcrição salva. Há falantes para revisar." : "Timbro, transcrição salva",
+        key: needsReview ? "saved.review" : "saved")
+    case .exportPending:
+      self.init(
+        text: "Timbro, pasta indisponível. A transcrição está guardada.", priority: .high,
+        key: "exportPending")
+    case .reviewing:
+      self.init(text: "Timbro, revisão de falantes aberta", key: "reviewing")
+    case .failed(let reason, _):
+      self.init(
+        text: "Timbro, \(reason.title.lowercasedFirst)", priority: .high,
+        key: "failed.\(reason.title)")
+    case .interrupted:
+      self.init(
+        text: "Timbro, gravação interrompida. Há áudio para processar.", priority: .high,
+        key: "interrupted")
+    }
+  }
+
+  /// O aviso de que a retenção apagou gravações antigas: aparece com a sessão em `ready`.
+  public static func notice(title: String) -> StateAnnouncement {
+    StateAnnouncement(text: "Timbro, \(title.lowercasedFirst)", key: "notice.\(title)")
+  }
+
+  private static func permissionNames(_ missing: Set<Permission>) -> String {
+    let needsMeetingAudio = missing.contains(.systemAudio) || missing.contains(.screenRecording)
+    switch (missing.contains(.microphone), needsMeetingAudio) {
+    case (true, true): return "microfone e áudio da reunião"
+    case (false, true): return "áudio da reunião"
+    default: return "microfone"
+    }
+  }
+}
+
+extension String {
+  fileprivate var lowercasedFirst: String {
+    guard let first else { return self }
+    return first.lowercased() + dropFirst()
+  }
+}

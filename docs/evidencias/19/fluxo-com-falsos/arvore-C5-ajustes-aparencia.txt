@@ -1,0 +1,28 @@
+== settings {'firstResponder': 'NSWindow', 'isKey': False, 'isVisible': True, 'label': 'Ajustes do Timbro', 'title': 'Ajustes do Timbro'}
+  role=AXGroup | subrole=AXHostingView
+    role=AXGroup | label=Seções dos ajustes | enabled=True
+      role=AXButton | label=Aparência | selected=True | enabled=True
+      role=AXButton | label=Arquivos | enabled=True
+      role=AXButton | label=Integrações | enabled=True
+      role=AXButton | label=Instruções | enabled=True
+    role=AXScrollArea
+      role=AXStaticText | value=Ícone flutuante | enabled=True
+      role=AXStaticText | value=Escolha o formato do ícone flutuante. | enabled=True
+      role=AXStaticText | value=Prévia na tela | enabled=True
+      role=AXStaticText | value=Formas clássicas | enabled=True
+      role=AXButton | label=Redondo | value=Em uso | selected=True | enabled=True
+      role=AXButton | label=Pílula | enabled=True
+      role=AXButton | label=Quadrado | enabled=True
+      role=AXStaticText | value=Ícones animados | enabled=True
+      role=AXButton | label=Orbe | enabled=True
+      role=AXButton | label=Timbro | enabled=True
+      role=AXImage | label=Prévia do formato Redondo, em repouso | enabled=True
+      role=AXStaticText | value=Visível sobre a reunião | enabled=True
+      role=AXStaticText | value=Redondo | enabled=True
+      role=AXButton | label=Usar este formato
+      role=AXButton | label=Simular gravação | enabled=True
+      role=AXStaticText | value=Tema | enabled=True
+      role=AXStaticText | value=O Timbro usa o tema escuro do painel, com qualquer aparência do Mac. | enabled=True
+      role=AXStaticText | value=Escuro | enabled=True
+      role=AXStaticText | value=Ativo | enabled=True
+      role=AXStaticText | value=Mais opções de aparência chegam depois. | enabled=True

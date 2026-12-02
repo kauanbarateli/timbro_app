@@ -1,0 +1,11 @@
+Button: Aparência [selecionado]
+Button: Arquivos
+Button: Integrações
+Button: Instruções
+Button: Redondo [selecionado, valor=Em uso]
+Button: Pílula
+Button: Quadrado
+Button: Orbe
+Button: Timbro
+Button: Usar este formato [desligado]
+Button: Simular gravação

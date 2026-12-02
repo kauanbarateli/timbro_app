@@ -1,0 +1,8 @@
+Button: Grupo 1: Participante 1, 1 fala [selecionado]
+Button: Grupo 2: Participante 2, 1 fala
+TextField: Nome do grupo 1
+Button: Confirmar [desligado]
+Button: Ouvir trecho
+MenuButton: Mais
+Button: Sair sem revisar
+Button: Salvar revisão

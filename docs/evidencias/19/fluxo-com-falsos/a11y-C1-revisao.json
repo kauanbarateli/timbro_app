@@ -1,0 +1,196 @@
+{
+  "controls" : {
+    "content" : {
+      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "ControlsPanel",
+    "isKey" : false,
+    "isVisible" : false,
+    "label" : "Gravar reunião",
+    "title" : ""
+  },
+  "icon" : {
+    "content" : {
+      "class" : "FloatingIconContainerView",
+      "enabled" : true,
+      "focused" : false,
+      "help" : "Abre os controles de gravação.",
+      "isElement" : true,
+      "label" : "Timbro, pronto para gravar",
+      "role" : "AXButton",
+      "selected" : false
+    },
+    "firstResponder" : "FloatingIconPanel",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Timbro",
+    "title" : ""
+  },
+  "review" : {
+    "content" : {
+      "children" : [
+        {
+          "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Grupo 1: Participante 1, 1 fala",
+              "role" : "AXButton",
+              "selected" : true
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Grupo 2: Participante 2, 1 fala",
+              "role" : "AXButton",
+              "selected" : false
+            }
+          ],
+          "class" : "HostingScrollView",
+          "enabled" : false,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Grupos de voz",
+          "role" : "AXScrollArea",
+          "selected" : false
+        },
+        {
+          "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Participante 1",
+              "role" : "AXHeading",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "1 fala"
+            },
+            {
+              "class" : "_SystemTextFieldCell",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Nome do grupo 1",
+              "role" : "AXTextField",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : false,
+              "focused" : false,
+              "help" : "Aceita a sugestão ou o nome digitado",
+              "isElement" : true,
+              "label" : "Confirmar",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "help" : "Toca a fala mais longa do grupo",
+              "isElement" : true,
+              "label" : "Ouvir trecho",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "3 s da fala mais longa"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Falas do grupo",
+              "role" : "AXHeading",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "00:00:02, Participante 1: Bom dia! Pode falar, estamos ouvindo."
+            },
+            {
+              "class" : "SwiftUIPopupButtonCell",
+              "enabled" : true,
+              "focused" : false,
+              "help" : "Escolhe outro falante para esta fala",
+              "isElement" : true,
+              "label" : "Mais",
+              "role" : "AXMenuButton",
+              "selected" : false,
+              "title" : "Mover a fala de 00:00:02"
+            }
+          ],
+          "class" : "HostingScrollView",
+          "enabled" : false,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Detalhes do grupo 1",
+          "role" : "AXScrollArea",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Sair sem revisar",
+          "role" : "AXButton",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Salvar revisão",
+          "role" : "AXButton",
+          "selected" : false
+        }
+      ],
+      "class" : "NSHostingView<ReviewView>",
+      "enabled" : false,
+      "focused" : true,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "KeyViewProxy",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Revisar falantes",
+    "title" : "Revisar falantes"
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "controls" : {
+    "content" : {
+      "children" : [
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Gravar reunião",
+          "role" : "AXHeading",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXStaticText",
+          "selected" : false,
+          "value" : "Voz e áudio da chamada"
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXMenuButton",
+          "selected" : false,
+          "title" : "Microfone",
+          "value" : "Padrão do sistema"
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "help" : "Todo o áudio do Firefox: outras abas com som entram na gravação",
+          "isElement" : true,
+          "role" : "AXMenuButton",
+          "selected" : false,
+          "title" : "Áudio da reunião",
+          "value" : "Todo o áudio do Firefox: outras abas com som entram na gravação"
+        },
+        {
+          "class" : "_SystemTextFieldCell",
+          "enabled" : true,
+          "focused" : false,
+          "help" : "Só para chamada individual. Vale para a próxima gravação.",
+          "isElement" : true,
+          "label" : "Nome da outra pessoa",
+          "role" : "AXTextField",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXStaticText",
+          "selected" : false,
+          "value" : "Modelo de vozes não baixado"
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "help" : "Baixa o modelo uma vez. Depois funciona sem rede.",
+          "isElement" : true,
+          "label" : "Baixar (21 MB)",
+          "role" : "AXButton",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : true,
+          "isElement" : true,
+          "label" : "Iniciar gravação",
+          "role" : "AXButton",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "help" : "Abre os ajustes do Timbro",
+          "isElement" : true,
+          "label" : "Ajustes",
+          "role" : "AXButton",
+          "selected" : false
+        }
+      ],
+      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "enabled" : false,
+      "focused" : true,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "KeyViewProxy",
+    "isKey" : true,
+    "isVisible" : true,
+    "label" : "Gravar reunião",
+    "title" : ""
+  },
+  "icon" : {
+    "content" : {
+      "class" : "FloatingIconContainerView",
+      "enabled" : true,
+      "focused" : false,
+      "help" : "Abre os controles de gravação.",
+      "isElement" : true,
+      "label" : "Timbro, pronto para gravar",
+      "role" : "AXButton",
+      "selected" : false
+    },
+    "firstResponder" : "FloatingIconPanel",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Timbro",
+    "title" : ""
+  }
+}

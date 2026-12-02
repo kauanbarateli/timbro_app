@@ -380,4 +380,13 @@ struct ReviewModelTests {
         "Grupo 3: Participante 3, 2 falas, 1 fala para conferir",
       ])
   }
+
+  @Test("um grupo com o nome confirmado diz isso, que o visto da lista não diz a quem ouve")
+  func confirmedGroupSaysSo() {
+    let (model, _, _) = make()
+
+    model.confirmSelected()
+
+    #expect(model.groups.first?.accessibilityLabel == "Grupo 1: Bernardo, 1 fala, nome confirmado")
+  }
 }

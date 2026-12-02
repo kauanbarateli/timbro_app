@@ -137,9 +137,12 @@ public struct ReviewGroup: Equatable, Sendable, Identifiable {
     return parts.joined(separator: " · ")
   }
 
-  /// O que o VoiceOver lê: o grupo, o nome e o número de falas, e o que falta decidir.
+  /// O que o VoiceOver lê: o grupo, o nome e o número de falas, se o nome está confirmado e o que
+  /// falta decidir.
   public var accessibilityLabel: String {
     var parts = ["Grupo \(number): \(displayName)", Self.falas(utteranceCount)]
+    // O visto da lista é só visual: quem ouve precisa saber que o nome já foi decidido.
+    if isConfirmed { parts.append("nome confirmado") }
     if !isConfirmed, let suggestion {
       if suggestion.name == displayName {
         parts.append("sugestão não confirmada")

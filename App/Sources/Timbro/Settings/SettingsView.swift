@@ -87,6 +87,8 @@ private struct SettingsTabStrip: View {
     }
     .frame(maxWidth: .infinity)
     .padding(.top, 6)
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel("Seções dos ajustes")
   }
 }
 

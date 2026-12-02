@@ -8,6 +8,11 @@ import TimbroKit
 final class FloatingIconController {
   var onClick: (() -> Void)?
   var onDragBegan: (() -> Void)?
+  /// Há quanto tempo a gravação corre (ou correu, se pausada). O ícone o diz ao VoiceOver.
+  var elapsed: (() -> TimeInterval?)?
+  /// Os monitores mudaram e o ícone foi reacomodado (ou ficou onde estava): quem está ancorado
+  /// nele, como o painel aberto, acompanha.
+  var onScreensChanged: (() -> Void)?
 
   private let panel: FloatingIconPanel
   private let container: FloatingIconContainerView
@@ -43,7 +48,10 @@ final class FloatingIconController {
     container.onClick = { [weak self] in self?.onClick?() }
     container.onDragBegan = { [weak self] in self?.onDragBegan?() }
     container.onDragEnd = { [weak self] origin in self?.finishDrag(at: origin) }
-    container.setAccessibilityLabel(model.pose.accessibilityLabel)
+    container.spokenLabel = { [weak self] in
+      guard let self else { return "Timbro" }
+      return self.model.pose.accessibilityLabel(elapsed: self.elapsed?())
+    }
     panel.contentView = container
 
     // O controlador vive até o app encerrar, então o observador nunca precisa ser removido.
@@ -51,7 +59,7 @@ final class FloatingIconController {
       forName: NSApplication.didChangeScreenParametersNotification,
       object: nil, queue: .main
     ) { [weak self] _ in
-      MainActor.assumeIsolated { self?.keepOnScreen(animated: false) }
+      MainActor.assumeIsolated { self?.screensChanged() }
     }
   }
 
@@ -68,14 +76,11 @@ final class FloatingIconController {
     doneTask = nil
     guard pose != model.pose else { return }
     model.pose = pose
-    container.setAccessibilityLabel(pose.accessibilityLabel)
-    announce(pose)
     if pose == .done {
       doneTask = Task { [weak self] in
         try? await Task.sleep(for: Self.doneDuration)
         guard !Task.isCancelled, let self, self.model.pose == .done else { return }
         self.model.pose = .idle
-        self.container.setAccessibilityLabel(IconPose.idle.accessibilityLabel)
       }
     }
   }
@@ -107,16 +112,6 @@ final class FloatingIconController {
     Log.ui.info("Ícone flutuante visível")
   }
 
-  /// O VoiceOver anuncia cada transição de estado (especificação, seção 13.1).
-  private func announce(_ pose: IconPose) {
-    NSAccessibility.post(
-      element: container, notification: .announcementRequested,
-      userInfo: [
-        .announcement: "Timbro, \(pose.spokenState)",
-        .priority: NSAccessibilityPriorityLevel.medium.rawValue,
-      ])
-  }
-
   // MARK: Posição
 
   private func finishDrag(at origin: NSPoint) {
@@ -128,30 +123,43 @@ final class FloatingIconController {
     Log.ui.debug("Posição do ícone salva")
   }
 
-  private func keepOnScreen(animated: Bool) {
+  /// Um monitor foi ligado, desligado ou reorganizado. A posição que a pessoa escolheu continua
+  /// guardada: se o monitor onde ela estava voltar, o ícone volta com ele. Enquanto não volta, ele
+  /// fica dentro de um monitor que existe.
+  private func screensChanged() {
     let current = panel.frame.origin
-    let resolved = resolvedOrigin(for: current, size: panel.frame.size)
-    guard resolved != current else { return }
-    panel.setFrame(
-      NSRect(origin: resolved, size: panel.frame.size), display: true, animate: animated)
+    let target = IconPlacement.settle(
+      preferred: store.load(), current: current, iconSize: panel.frame.size,
+      screens: paddedScreens, margin: IconPlacement.defaultMargin)
+    if target != current {
+      panel.setFrame(NSRect(origin: target, size: panel.frame.size), display: true)
+      Log.ui.info("Ícone reacomodado depois de mudar os monitores")
+    }
+    onScreensChanged?()
   }
 
   /// Áreas visíveis dos monitores, alargadas pela margem da sombra: o ícone pode encostar na
   /// borda, mas nunca fica debaixo da barra de menus ou do Dock.
   private func resolvedOrigin(for saved: NSPoint?, size: CGSize) -> NSPoint {
-    let inset = Metrics.Icon.shadowInset
-    let screens = NSScreen.screens.map { $0.visibleFrame.insetBy(dx: -inset, dy: -inset) }
-    return IconPlacement.resolve(
+    IconPlacement.resolve(
       saved: saved,
       iconSize: size,
-      screens: screens,
+      screens: paddedScreens,
       margin: IconPlacement.defaultMargin
     )
+  }
+
+  private var paddedScreens: [CGRect] {
+    let inset = Metrics.Icon.shadowInset
+    return ScreenGeometry.visibleFrames.map { $0.insetBy(dx: -inset, dy: -inset) }
   }
 }
 
 #if DEBUG
   extension FloatingIconController {
+    /// A janela do ícone, para o despejo da árvore de acessibilidade (ticket 19).
+    var debugWindow: NSWindow { panel }
+
     private func debugSend(_ type: NSEvent.EventType) {
       let local = NSPoint(x: panel.frame.width / 2, y: panel.frame.height / 2)
       guard
@@ -221,6 +229,7 @@ final class FloatingIconController {
           "level": Double(model.amplitude.debugLevels.level),
         ],
         "accessibilityLabel": container.accessibilityLabel() ?? "",
+        "accessibilityHelp": container.accessibilityHelp() ?? "",
         "hits": debugHits,
       ]) { $1 }
     }

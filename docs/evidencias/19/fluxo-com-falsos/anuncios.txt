@@ -1,0 +1,12 @@
+       Timbro, gravando
+       Timbro, gravação pausada
+       Timbro, gravando
+(alto) Timbro, gravação pausada porque o Mac entrou em repouso
+       Timbro, gravando
+       Timbro, transcrevendo a gravação
+       Timbro, separando as vozes
+       Timbro, gerando o Markdown
+       Timbro, transcrição salva. Há falantes para revisar.
+       Timbro, pronto para gravar
+(alto) Timbro precisa de permissão: áudio da reunião
+       Timbro, pronto para gravar

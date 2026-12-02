@@ -1,0 +1,116 @@
+Timbro (macOS 27.2.1) com --fake-session e --preferences-suite
+
+== A · painel Gravar reunião pelo teclado ==
+   app da frente antes: SecurityAgent
+   aberto pelo clique no ícone; foco em: Iniciar gravação
+   ✔ o painel é a janela-chave e o foco está em Iniciar gravação
+   ✔ o app da frente continua o mesmo (o NSPanel não ativa o app)
+   ✔ o painel é nonactivating e o ícone nunca vira janela-chave
+   Tab ×5 a partir do principal: Ajustes → Nome da outra pessoa → Baixar (21 MB) → Iniciar gravação → Ajustes
+   ✔ o Tab percorre os controles em ordem visual e volta ao principal
+   Return no principal: sessão=recording, foco em: Encerrar gravação
+   ✔ Return inicia a gravação e o foco vai ao botão Encerrar gravação
+   ✔ Tab chega ao Pausar gravação
+   ✔ Espaço pausa e a tela de pausa mantém o foco no principal
+   ✔ Tab chega ao Continuar gravação
+   ✔ Return retoma
+   ✔ Esc fecha o painel e a gravação continua
+   ✔ Esc devolve o teclado: o painel não é mais a janela-chave e o app não está ativo
+   ✔ o app da frente continua o mesmo depois do Esc
+   ✔ o painel que abriu sozinho (arquivo salvo) não toma o teclado
+   ✔ Esc não faz nada num painel que abriu sozinho: ele não tem o teclado
+
+== B · painéis que abrem sozinhos e o foco quando a pessoa os abre ==
+   ✔ permissão: abriu sozinho, sem o teclado
+   permissão, aberta pela pessoa: foco em Tentar novamente
+   ✔ permissão: o foco vai a Tentar novamente
+   Tab: Fechar → Abrir Ajustes do Mac
+   ✔ permissão: Tab vai a Fechar e depois ao atalho dos Ajustes do Mac (ordem visual, a partir do principal)
+   pasta indisponível, aberta pela pessoa: foco em Escolher outro local
+   ✔ pasta indisponível: o foco vai a Escolher outro local
+   ✔ pasta indisponível: Tab vai a Agora não
+   ✔ gravação interrompida: abriu sozinha, sem o teclado
+   gravação interrompida, aberta pela pessoa: foco em Processar o que foi gravado
+   ✔ gravação interrompida: o foco vai a Processar o que foi gravado
+   ✔ gravação interrompida: Tab vai a Descartar
+   salvo com revisão, aberto pela pessoa: foco em Revisar falantes
+   ✔ salvo com revisão: o foco vai a Revisar falantes
+   ✔ salvo com revisão: Tab vai a Ver destino
+
+== C · janelas Revisar falantes e Configurações ==
+   revisão aberta: Grupo 1: Participante 1, 1 fala
+   ✔ revisão: cada grupo diz o número, o nome e quantas falas tem
+   ✔ revisão: a lista de grupos e o detalhe têm nome
+   ✔ revisão: a seta para baixo escolhe o grupo seguinte
+   ✔ revisão: Espaço toca o trecho
+   ✔ revisão: Esc com correções por salvar pergunta antes de sair
+   anúncio da revisão ao confirmar: "Grupo 2 agora é Bernardo"
+   ✔ Configurações: as quatro abas são botões com nome, e a faixa tem rótulo
+   ✔ Configurações › Aparência: a aba marcada diz que está selecionada e o formato em uso diz Em uso
+   ✔ Configurações › Instruções: o campo Seu nome tem rótulo e o idioma tem valor
+
+== D · VoiceOver: rótulos e anúncios ==
+   ✔ o ícone diz o estado em repouso
+   gravando: "Timbro, gravando, menos de 1 minuto"
+   ✔ o ícone diz o estado e o tempo gravando
+   ✔ o ícone diz que está pausado
+   ✔ o ícone diz que precisa de atenção, e o anúncio diz de quê
+   anúncios, em ordem:
+            Timbro, gravando
+            Timbro, gravação pausada
+            Timbro, gravando
+     (alto) Timbro, gravação pausada porque o Mac entrou em repouso
+            Timbro, gravando
+            Timbro, transcrevendo a gravação
+            Timbro, separando as vozes
+            Timbro, gerando o Markdown
+            Timbro, transcrição salva. Há falantes para revisar.
+            Timbro, pronto para gravar
+     (alto) Timbro precisa de permissão: áudio da reunião
+            Timbro, pronto para gravar
+   ✔ cada transição de estado gerou um anúncio, e os urgentes vão com prioridade alta
+   ✔ nenhum controle sem rótulo, título ou valor no ícone nem no painel
+   ✔ nenhum controle sem rótulo em a11y-C1-revisao
+   ✔ nenhum controle sem rótulo em a11y-C5-ajustes-aparencia
+   ✔ nenhum controle sem rótulo em a11y-C5-ajustes-arquivos
+   ✔ nenhum controle sem rótulo em a11y-C5-ajustes-instrucoes
+   ✔ nenhum controle sem rótulo em a11y-C5-ajustes-integracoes
+
+== E · monitores simulados ==
+   monitores de verdade: ['{{0, 60}, {1470, 862}}']
+   dois monitores (simulados), ícone arrastado para o segundo: x=2086; salvo: x=2086y=838
+   ✔ o ícone está no segundo monitor e a posição ficou guardada
+   ✔ o painel abriu junto do ícone, dentro do segundo monitor
+   segundo monitor desligado: ícone em x=1386; salvo: x=2086y=838
+   ✔ desligar o monitor leva o ícone para um monitor que existe
+   ✔ o painel aberto acompanha o ícone e fica na tela
+   ✔ a posição que a pessoa escolheu continua guardada
+   ✔ religar o monitor devolve o ícone ao lugar que ele tinha
+   ✔ o painel aberto volta com o ícone
+   ✔ um monitor menor do que o lugar do ícone o traz para dentro
+   posição guardada fora de todos os monitores (a pessoa desligou o monitor e fechou o app):
+      salvo (9000, 9000) → ícone {{1386, 838}, {74, 74}}
+   ✔ o ícone volta para um monitor visível (9000, 9000)
+      salvo (-5000, 20) → ícone {{1386, 838}, {74, 74}}
+   ✔ o ícone volta para um monitor visível (-5000, 20)
+      salvo (2086, 838) → ícone {{1386, 838}, {74, 74}}
+   ✔ o ícone volta para um monitor visível (2086, 838)
+
+== F · Spaces e tela cheia ==
+   icon: nível=3 comportamento=['canJoinAllSpaces', 'fullScreenAuxiliary', 'stationary', 'ignoresCycle']
+   controls: nível=3 comportamento=['canJoinAllSpaces', 'fullScreenAuxiliary', 'stationary', 'ignoresCycle']
+   ✔ o ícone fica em todos os Spaces, sobre apps em tela cheia, sem sair com Mission Control
+   ✔ o painel fica em todos os Spaces e sobre apps em tela cheia
+   ✔ os dois são painéis flutuantes que não ativam o app
+   ✔ o ícone nunca vira janela-chave nem principal
+
+== G · capturas com o anel de foco ==
+   depois-01-controles-principal.png
+   depois-02-controles-baixar.png
+   depois-03-controles-nome.png
+   depois-04-controles-ajustes.png
+   depois-05-pausado.png
+   depois-06-salvo.png
+   ✔ as capturas do antes e do depois foram salvas
+
+Tudo conferido.

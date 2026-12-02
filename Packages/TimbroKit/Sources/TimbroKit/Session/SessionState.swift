@@ -25,6 +25,15 @@ public enum SessionFailure: Equatable, Sendable {
     }
   }
 
+  /// O título do painel de falha, o mesmo que o VoiceOver anuncia.
+  public var title: String {
+    switch self {
+    case .capture, .storage: "Não foi possível gravar"
+    case .transcription: "Não foi possível transcrever"
+    case .export: "Não foi possível salvar"
+    }
+  }
+
   var kind: String {
     switch self {
     case .capture: "capture"

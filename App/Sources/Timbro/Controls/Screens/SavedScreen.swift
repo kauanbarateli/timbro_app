@@ -9,6 +9,7 @@ struct SavedScreen: View {
   /// Há falante por conferir: **Revisar falantes** vira o botão principal (ticket 10).
   var canReview = false
   let actions: ControlsActions
+  @FocusState private var primaryFocused: Bool
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -57,16 +58,21 @@ struct SavedScreen: View {
             Text("Revisar falantes")
           }
           .buttonStyle(PrimaryButtonStyle())
+          .panelKeys(actions.reviewSpeakers)
+          .panelPrimaryFocus($primaryFocused)
 
           Button(action: actions.revealDestination) {
             Text("Ver destino")
           }
           .buttonStyle(SecondaryButtonStyle())
+          .panelKeys(actions.revealDestination)
         } else {
           Button(action: actions.revealDestination) {
             Text("Ver destino")
           }
           .buttonStyle(PrimaryButtonStyle())
+          .panelKeys(actions.revealDestination)
+          .panelPrimaryFocus($primaryFocused)
         }
 
         Button(action: actions.dismiss) {
@@ -75,6 +81,7 @@ struct SavedScreen: View {
             .foregroundStyle(.white)
         }
         .buttonStyle(SquareButtonStyle())
+        .panelKeys(actions.dismiss)
         .accessibilityLabel("Fechar")
       }
       .padding(.bottom, 21)

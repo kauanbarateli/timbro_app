@@ -11,6 +11,8 @@ final class ControlsPresentation {
   var screen: PanelScreen = .controls
   /// O Vínculo com a extensão, para a linha do painel de gravação.
   var link: TimbroKit.Link?
+  /// Se a pessoa abriu o painel e o teclado está com ele (ticket 19).
+  var keyboard = PanelKeyboard()
 }
 
 /// Ações do painel. Gravar, encerrar, tentar de novo e ver o destino são reais. Os Ajustes do
@@ -114,6 +116,7 @@ struct ControlsPanelView: View {
         .transition(.opacity)
     }
     .environment(\.link, presentation.link)
+    .environment(\.panelKeyboard, presentation.keyboard)
     .animation(.easeOut(duration: 0.14), value: screen.kind)
     // Sem o grupo, o SwiftUI projeta uma sombra para cada elemento de dentro do painel.
     .compositingGroup()

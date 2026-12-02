@@ -1,0 +1,7 @@
+Button: Aparência
+Button: Arquivos [selecionado]
+Button: Integrações
+Button: Instruções
+Button: Usar a padrão [desligado]
+Button: Escolher…
+CheckBox: Manter áudio [valor=0]
