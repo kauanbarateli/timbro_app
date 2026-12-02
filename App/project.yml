@@ -50,6 +50,14 @@ targets:
         copy:
           destination: wrapper
           subpath: Contents/Helpers
+      # O conector MCP para o Claude, também em Contents/Helpers (ticket 22).
+      - target: timbro-mcp
+        link: false
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
     info:
       path: Generated/Info.plist
       properties:
@@ -86,3 +94,29 @@ targets:
         PRODUCT_NAME: timbro-bridge
         PRODUCT_BUNDLE_IDENTIFIER: com.kauanbarateli.timbro.bridge
         SKIP_INSTALL: YES
+
+  # O conector MCP: o Claude Desktop e o Claude Code o abrem e falam por stdio. Só lê a pasta de
+  # destino; a lógica está em TimbroKit (MCPServer).
+  timbro-mcp:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Helpers/timbro-mcp
+    dependencies:
+      - package: TimbroKit
+    # O Info.plist vai dentro do binário: a versão anunciada ao cliente e o texto do pedido de
+    # acesso a Documentos, se o macOS o atribuir a este processo.
+    info:
+      path: Generated/timbro-mcp-Info.plist
+      properties:
+        CFBundleName: timbro-mcp
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        NSDocumentsFolderUsageDescription: "O conector do Timbro lê as transcrições salvas das reuniões, para o app de IA que você conectou. Ele só lê."
+    settings:
+      base:
+        PRODUCT_NAME: timbro-mcp
+        PRODUCT_BUNDLE_IDENTIFIER: com.kauanbarateli.timbro.mcp
+        SKIP_INSTALL: YES
+        GENERATE_INFOPLIST_FILE: NO
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES

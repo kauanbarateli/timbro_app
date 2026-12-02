@@ -1,0 +1,23 @@
+{
+  "claude": {
+    "canInstallCode": true,
+    "canInstallDesktop": true,
+    "canRemove": true,
+    "code": "Não instalado",
+    "codeDetail": "notInstalled",
+    "desktop": "Instalado (versão 0.1.0)",
+    "desktopDetail": "installed(version: \"0.1.0\")",
+    "harness": "Conectado",
+    "home": "$TRABALHO/home",
+    "isWorking": false,
+    "manualCommand": "",
+    "message": "Conector instalado no Claude Desktop.",
+    "messageIsError": false,
+    "openedPackages": [
+      "$TRABALHO/home/Library/Application Support/Timbro/Conector/Timbro.mcpb"
+    ],
+    "throwaway": true
+  },
+  "pasta": "timbro-t22.K7LTY0 / Reuniões",
+  "tab": "integrations"
+}

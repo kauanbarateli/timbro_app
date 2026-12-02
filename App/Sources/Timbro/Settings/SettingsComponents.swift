@@ -183,13 +183,14 @@ struct StatusRow: View {
   var label: String
   var value: String
   var tint: Color
+  var labelWidth: CGFloat = 64
 
   var body: some View {
     HStack(spacing: 8) {
       Text(label)
         .font(.system(size: 12))
         .foregroundStyle(SettingsStyle.secondaryText)
-        .frame(width: 64, alignment: .leading)
+        .frame(width: labelWidth, alignment: .leading)
       Circle().fill(tint).frame(width: 7, height: 7).accessibilityHidden(true)
       Text(value)
         .font(.system(size: 12.5))

@@ -1,11 +1,14 @@
+import AppKit
 import SwiftUI
 import TimbroKit
 
-/// Configurações › Integrações: os modos de processamento (só o Local no piloto) e o bloco
-/// **Extensão do navegador**, com o estado da ponte e as ações **Instalar ponte**, **Testar** e
-/// **Remover**.
+/// Configurações › Integrações: os modos de processamento (só o Local transcreve no piloto), o
+/// bloco **Harness**, com o conector para o Claude, e o bloco **Extensão do navegador**, com o
+/// estado da ponte e as ações **Instalar ponte**, **Testar** e **Remover**.
 struct IntegrationsTab: View {
   var model: IntegrationsModel
+  /// A pasta que o conector lê, como a aba **Arquivos** a mostra.
+  var destinationLabel: String
 
   var body: some View {
     VStack(alignment: .leading, spacing: 22) {
@@ -18,12 +21,18 @@ struct IntegrationsTab: View {
               name: "Local", detail: "Transcreve neste Mac. O áudio não sai do computador.",
               isActive: true)
             Divider().overlay(SettingsStyle.hairline)
-            ModeRow(name: "API", detail: "Transcreve por um serviço externo, com a sua chave.")
+            ModeRow(
+              name: "API", detail: "Transcreve por um serviço externo, com a sua chave.",
+              pill: .init(text: "Em breve"))
             Divider().overlay(SettingsStyle.hairline)
-            ModeRow(name: "Harness", detail: "Encaminha o resultado para o seu harness.")
+            ModeRow(
+              name: "Harness", detail: "O Claude lê as reuniões salvas por um conector neste Mac.",
+              pill: .init(text: model.claude.summary.text, tint: harnessTint))
           }
         }
       }
+
+      HarnessSection(model: model.claude, destinationLabel: destinationLabel)
 
       SettingsSection(
         title: "Extensão do navegador",
@@ -68,7 +77,22 @@ struct IntegrationsTab: View {
         }
       }
     }
-    .onAppear { model.refresh() }
+    .onAppear {
+      model.refresh()
+      model.claude.refresh()
+    }
+    // A instalação no Claude Desktop termina lá: ao voltar, a janela relê.
+    .onReceive(
+      NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+    ) { _ in model.claude.refresh() }
+  }
+
+  private var harnessTint: Color {
+    switch model.claude.summary {
+    case .connected: SettingsStyle.good
+    case .needsAttention: SettingsStyle.warning
+    case .notInstalled: SettingsStyle.secondaryText
+    }
   }
 
   private var bridgeTint: Color {
@@ -81,9 +105,15 @@ struct IntegrationsTab: View {
 }
 
 private struct ModeRow: View {
+  struct Pill {
+    var text: String
+    var tint = SettingsStyle.secondaryText
+  }
+
   var name: String
   var detail: String
   var isActive = false
+  var pill = Pill(text: "Ativo", tint: SettingsStyle.good)
 
   var body: some View {
     HStack(spacing: 12) {
@@ -100,15 +130,94 @@ private struct ModeRow: View {
           .foregroundStyle(SettingsStyle.secondaryText)
       }
       Spacer(minLength: 8)
-      if isActive {
-        SettingsPill(text: "Ativo", tint: SettingsStyle.good)
-      } else {
-        SettingsPill(text: "Em breve")
-      }
+      SettingsPill(text: pill.text, tint: pill.tint)
     }
     .padding(.horizontal, 14)
     .padding(.vertical, 11)
     .accessibilityElement(children: .combine)
+  }
+}
+
+/// O conector MCP para o Claude (ticket 22): o estado no Claude Desktop e no Claude Code e os
+/// botões de instalar e remover.
+private struct HarnessSection: View {
+  var model: ClaudeConnectorModel
+  var destinationLabel: String
+
+  var body: some View {
+    SettingsSection(
+      title: "Harness: conector para o Claude",
+      detail: "O Claude Desktop e o Claude Code listam, leem e buscam as reuniões salvas, sem "
+        + "poder mudá-las. Por aqui, o texto de uma reunião só vai para o Claude quando um pedido "
+        + "seu o lê."
+    ) {
+      SettingsCard {
+        VStack(alignment: .leading, spacing: 12) {
+          VStack(alignment: .leading, spacing: 8) {
+            StatusRow(
+              label: "Claude Desktop", value: model.desktop.summary, tint: desktopTint,
+              labelWidth: 96)
+            StatusRow(
+              label: "Claude Code", value: model.code.summary, tint: codeTint, labelWidth: 96)
+            StatusRow(
+              label: "Pasta lida", value: destinationLabel, tint: SettingsStyle.neutral,
+              labelWidth: 96)
+          }
+
+          HStack(spacing: 8) {
+            SettingsButton(title: "Instalar no Claude Desktop", kind: .primary) {
+              Task { await model.installInDesktop() }
+            }
+            .disabled(!model.canInstallDesktop)
+            SettingsButton(title: "Instalar no Claude Code") {
+              Task { await model.installInCode() }
+            }
+            .disabled(!model.canInstallCode)
+            SettingsButton(title: "Remover") { Task { await model.remove() } }
+              .disabled(!model.canRemove)
+              .accessibilityLabel("Remover o conector do Claude")
+            Spacer(minLength: 0)
+          }
+
+          if let command = model.manualCommand {
+            HStack(alignment: .center, spacing: 8) {
+              Text(command)
+                .font(.system(size: 11, design: .monospaced))
+                .foregroundStyle(SettingsStyle.ink)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .settingsField()
+              SettingsButton(title: "Copiar comando") { model.copyManualCommand() }
+            }
+          }
+
+          if let message = model.message {
+            Text(message.text)
+              .font(.system(size: 11.5))
+              .foregroundStyle(message.isError ? SettingsStyle.bad : SettingsStyle.good)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+      }
+    }
+  }
+
+  private var desktopTint: Color {
+    switch model.desktop {
+    case .installed: SettingsStyle.good
+    case .outdated, .broken: SettingsStyle.warning
+    case .appMissing, .notInstalled: SettingsStyle.neutral
+    }
+  }
+
+  private var codeTint: Color {
+    switch model.code {
+    case .installed: SettingsStyle.good
+    case .outdated, .installedElsewhere, .broken, .foreign: SettingsStyle.warning
+    case .notInstalled: SettingsStyle.neutral
+    }
   }
 }
 

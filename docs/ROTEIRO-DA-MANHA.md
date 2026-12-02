@@ -25,6 +25,7 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 | 17 · Ícones e Aparência | Integrado: cinco formatos do ícone (Redondo, Pílula, Quadrado, Orbe, Timbro) com a amplitude real, poses fixas com Reduzir Movimento e a aba Aparência. Faltam o Instruments, a gravação de tela e aprovar contra as pranchas. |
 | 19 · Acessibilidade e acabamento | A parte sem você está integrada: Tab, Espaço e Return em todo botão do painel, anel de foco, anúncios do VoiceOver, ícone de volta ao monitor religado. Também corrigiu um teste que mexia na posição do seu ícone. As propostas de acabamento P1 a P9, que você aprovou em 02/12, estão aplicadas. Faltam o VoiceOver de verdade, dois monitores físicos, olhar o acabamento no seu Mac e rodar de novo o fluxo de regressão do ticket, que precisa do Mac parado uns minutos. |
 | 23 · Motor Parakeet | Integrado: Configurações › Instruções escolhe entre **Apple** (padrão) e **Parakeet v3**. O motor fica congelado na gravação, e sem o modelo a sessão sai pela Apple com aviso. Numa gravação real com o ScreenCaptureKit e a faixa sintética de 3 vozes, o Parakeet fez 4,7% a 6,5% de WER e a Apple 14,8%. O modelo já está na pasta do app, copiado do cache da prova. Falta conferir o botão **Baixar** e decidir o padrão depois da call. |
+| 22 · Modo Harness | Conector MCP só de leitura: o Claude Desktop e o Claude Code listam, leem e buscam as reuniões salvas, e **Configurações › Integrações** instala e remove. Testado numa pasta pessoal descartável, com reuniões inventadas. Falta o que é seu: instalar no seu Claude Desktop e pedir um resumo (item 14 da seção 2). |
 
 ## 1. Permissões que você vai aceitar
 
@@ -73,6 +74,8 @@ make run
 12. **CPU do ícone (ticket 17).** Com uma gravação aberta e o painel recolhido, meça no Instruments (Time Profiler e Animation Hitches) cada um dos cinco formatos. O `top` estimou 4 a 5 pontos de um núcleo para a animação. Grave a tela dos cinco formatos gravando e da pose com Reduzir Movimento.
 13. **Teclado, VoiceOver e monitores (ticket 19).** Siga "O que é seu" em [docs/evidencias/19/README.md](evidencias/19/README.md#o-que-é-seu): treze itens com o VoiceOver (⌘F5), a Navegação por teclado completa, Reduzir Movimento, dois monitores, o Firefox em tela cheia e o acabamento P1 a P9 (menus pelo teclado, saída do painel, Aumentar Contraste). O mais importante para as calls: com o Meet na frente, clique no ícone, aperte Esc e confira que digitar no chat do Meet volta a funcionar.
 
+14. **Conector do Claude (ticket 22).** Grave com o `make run` uma reunião de teste de 1 minuto, só com a sua fala. Em Configurações › Integrações, clique **Instalar no Claude Desktop** e confirme no diálogo do Claude; ao voltar ao Timbro, o bloco deve mostrar **Instalado**. No Claude Desktop, peça: "Liste minhas reuniões do Timbro e resuma a mais recente". Se o macOS pedir ao Claude acesso a Documentos, permita. Confira o resumo contra o `.md` e marque o primeiro critério em [docs/tickets/22-modo-harness.md](tickets/22-modo-harness.md). Passo a passo e como desfazer em [docs/evidencias/22/README.md](evidencias/22/README.md#o-que-é-seu).
+
 ## 3. Calls do dia
 
 Uma call de 15 minutos com 3 pessoas, **todas com fones**, cobre as provas e os tickets que dependem de voz real. Avise os participantes de que a call será gravada. Gravações, `.md` e sinais de call real ficam em `~/TimbroProvas/`, nunca no git.
@@ -102,7 +105,7 @@ Deixe para o fim do dia, depois das checagens: o `make install` troca a ponte de
 6. Desligue o interruptor e confira que o Timbro sai da lista do macOS. Ligue de novo. Depois remova o Timbro pela lista do macOS, feche e abra o app: ele deve mostrar desligado e não se registrar sozinho.
 7. Salve a captura do `about:addons` em `docs/evidencias/15/about-addons.png`.
 
-Antes de um `make uninstall`, desligue **Abrir ao iniciar sessão**: o script não mexe no registro. Se depois de reinstalar o interruptor aparecer desligado, é só ligar. Para voltar à ponte de desenvolvimento depois do `make install`, rode `make uninstall` antes do `make install-host`.
+Antes de um `make uninstall`, desligue **Abrir ao iniciar sessão** e use **Remover** no conector do Claude: o script não mexe em nenhum dos dois. Se depois de reinstalar o interruptor aparecer desligado, é só ligar. Para voltar à ponte de desenvolvimento depois do `make install`, rode `make uninstall` antes do `make install-host`.
 
 ## 5. Decisões pequenas, quando der
 

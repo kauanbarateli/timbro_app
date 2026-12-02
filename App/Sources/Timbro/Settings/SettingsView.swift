@@ -75,7 +75,8 @@ struct SettingsView: View {
     case .general: GeneralTab(loginItem: loginItem)
     case .appearance: AppearanceTab(model: model, preview: preview)
     case .files: FilesTab(model: model, chooseFolder: chooseFolder)
-    case .integrations: IntegrationsTab(model: integrations)
+    case .integrations:
+      IntegrationsTab(model: integrations, destinationLabel: model.destinationLabel)
     case .instructions: InstructionsTab(model: model)
     }
   }
