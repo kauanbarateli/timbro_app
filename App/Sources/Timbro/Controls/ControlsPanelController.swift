@@ -32,7 +32,8 @@ final class ControlsPanelController {
       .environment(VoiceSeparation.shared))
     hosting.sizingOptions = []
     panel.contentView = hosting
-    panel.onCancel = { [weak self] in self?.close() }
+    // O Esc é uma ação de teclado, repetida muitas vezes por dia: fecha sem esperar animação.
+    panel.onCancel = { [weak self] in self?.close(animated: false) }
     trackControlsLayout()
   }
 
@@ -137,21 +138,34 @@ final class ControlsPanelController {
 
     // O SwiftUI precisa desenhar o primeiro quadro fechado para a entrada animar.
     Task { @MainActor in
+      // Um Esc antes deste quadro já fechou o painel, e a próxima abertura precisa partir fechada.
+      guard isOpen else { return }
       presentation.isPresented = true
       if byPerson { presentation.keyboard.request += 1 }
     }
   }
 
-  func close() {
+  /// Fecha o painel. Sem `animated`, a janela sai na hora.
+  func close(animated: Bool = true) {
     guard isOpen else { return }
     isOpen = false
-    presentation.isPresented = false
     presentation.keyboard.isActive = false
     panel.takesKeyboard = false
     removeClickMonitor()
     Log.ui.info("Painel Gravar reunião fechado")
 
     closeGeneration += 1
+    guard animated else {
+      var transaction = Transaction()
+      transaction.disablesAnimations = true
+      withTransaction(transaction) { presentation.isPresented = false }
+      // O estado fechado é desenhado antes de a janela sair, para a próxima abertura não mostrar
+      // por um quadro o painel como estava.
+      panel.contentView?.layoutSubtreeIfNeeded()
+      panel.orderOut(nil)
+      return
+    }
+    presentation.isPresented = false
     let generation = closeGeneration
     Task { @MainActor in
       try? await Task.sleep(for: .milliseconds(140))
@@ -200,8 +214,17 @@ final class ControlsPanelController {
       return panel.debugInfo.merging([
         "isOpen": isOpen, "screen": "\(presentation.screen.kind)",
         "contentSize": NSStringFromSize(presentation.screen.size),
-        "canReview": canReview,
+        "canReview": canReview, "chipMenu": ChipMenuDebug.info, "fieldCaret": debugFieldCaret,
       ]) { $1 }
+    }
+
+    /// A cor do cursor do campo que tem o teclado, em sRGB, ou vazio sem campo em edição.
+    private var debugFieldCaret: String {
+      guard let editor = panel.firstResponder as? NSTextView,
+        let color = editor.insertionPointColor.usingColorSpace(.sRGB)
+      else { return "" }
+      let parts = [color.redComponent, color.greenComponent, color.blueComponent]
+      return "#" + parts.map { String(format: "%02X", Int(($0 * 255).rounded())) }.joined()
     }
   }
 #endif

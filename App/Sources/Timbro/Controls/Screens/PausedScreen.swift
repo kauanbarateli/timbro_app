@@ -42,10 +42,11 @@ struct PausedScreen: View {
         .padding(.top, 14)
 
       // Pausa vinda do repouso: o motivo ocupa a linha do vínculo, que volta quando a pessoa pausa.
+      // No mesmo cinza da linha de cima: a explicação não pode pesar mais que o estado.
       if let detail = summary.detail {
         Text(detail)
           .font(.system(size: 11))
-          .foregroundStyle(.white)
+          .foregroundStyle(Palette.secondaryText)
           .lineLimit(1)
           .padding(.top, 3)
       } else {
@@ -76,7 +77,9 @@ struct PausedScreen: View {
     }
     .padding(.horizontal, Metrics.Status.padding)
     .padding(.top, 19)
-    .frame(width: Metrics.Status.width, height: 197, alignment: .topLeading)
+    .frame(
+      width: Metrics.Status.width, height: Metrics.Status.recordingHeight, alignment: .topLeading
+    )
     .environment(\.panelStyle, .roomy)
   }
 }

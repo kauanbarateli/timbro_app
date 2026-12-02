@@ -22,6 +22,9 @@ enum Palette {
   static let progressTrack = Color(hex: 0x292929)
   /// Onda sonora cinza do painel **Gravando** (prancha 03).
   static let waveformGray = Color(hex: 0xADADAD)
+  /// Contorno dos controles cinza com **Aumentar Contraste**: 5,3:1 sobre o painel e 4,6:1 sobre
+  /// o controle.
+  static let contrastBorder = Color(hex: 0x8A8A8A)
   /// Anel do foco do teclado (ticket 19).
   static let focusRing = Color.white.opacity(0.9)
   /// Ícone em gravação: círculo branco com a onda grafite (prancha 03).
@@ -70,5 +73,8 @@ enum Metrics {
     static let width: CGFloat = 346
     static let cornerRadius: CGFloat = 15
     static let padding: CGFloat = 19
+    /// Altura de **Gravando** e **Pausado**: os 197 pt da prancha mais 10 pt de respiro entre as
+    /// legendas e o botão, que ficavam mais juntos do que os blocos de cima entre si.
+    static let recordingHeight: CGFloat = 207
   }
 }

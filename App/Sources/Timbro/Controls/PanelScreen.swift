@@ -68,13 +68,16 @@ enum PanelScreen: Equatable {
     case .controls: CGSize(width: Metrics.Panel.width, height: Metrics.Panel.height)
     case .controlsExtended(let extras):
       CGSize(width: Metrics.Panel.width, height: extras.panelHeight)
-    case .recording, .paused: CGSize(width: Metrics.Status.width, height: 197)
+    case .recording, .paused:
+      CGSize(width: Metrics.Status.width, height: Metrics.Status.recordingHeight)
     case .preparing: CGSize(width: Metrics.Status.width, height: 153)
     case .saved(_, _, let note, _):
       CGSize(width: Metrics.Status.width, height: Self.savedHeight(note: note))
     case .permission: CGSize(width: Metrics.Panel.width, height: 198)
     case .failure, .notice: CGSize(width: Metrics.Panel.width, height: 190)
-    case .interrupted, .exportPending: CGSize(width: Metrics.Panel.width, height: 198)
+    case .interrupted(let message):
+      CGSize(width: Metrics.Panel.width, height: NoticeScreen.height(fitting: message))
+    case .exportPending: CGSize(width: Metrics.Panel.width, height: 198)
     }
   }
 

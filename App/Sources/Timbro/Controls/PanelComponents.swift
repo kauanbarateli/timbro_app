@@ -58,6 +58,7 @@ struct ControlSurface<Content: View>: View {
         isHovering && isEnabled ? Palette.controlHover : Palette.control,
         in: .rect(cornerRadius: style.controlRadius)
       )
+      .contrastBorder(radius: style.controlRadius)
       .contentShape(.rect(cornerRadius: style.controlRadius))
       .opacity(isEnabled ? 1 : 0.4)
       .scaleEffect(isPressed && !reduceMotion ? 0.97 : 1)
@@ -159,20 +160,28 @@ nonisolated struct SpinnerArc: Shape {
   }
 }
 
-/// Indicador de que algo está em andamento. Gira; com Reduzir Movimento, fica parado.
+/// Indicador de que algo está em andamento. Gira, uma volta por segundo; com Reduzir Movimento,
+/// fica parado. É uma animação linear que se repete: o SwiftUI interpola o ângulo sem reavaliar o
+/// corpo da view a cada quadro.
 struct ProgressSpinner: View {
   var size: CGFloat = 17
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var hasAppeared = false
+
+  /// Falso até o primeiro quadro, para a animação ter de onde partir.
+  private var isSpinning: Bool { hasAppeared && !reduceMotion }
 
   var body: some View {
-    TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { context in
-      let turn = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1)
-      SpinnerArc()
-        .stroke(.white, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-        .frame(width: size - 1.6, height: size - 1.6)
-        .rotationEffect(.degrees(reduceMotion ? 0 : turn * 360))
-        .frame(width: size, height: size)
-    }
-    .accessibilityHidden(true)
+    SpinnerArc()
+      .stroke(.white, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+      .frame(width: size - 1.6, height: size - 1.6)
+      // A repetição vale só para o giro: um `.animation` solto repetiria também uma mudança de
+      // lugar que viesse na mesma transação.
+      .animation(isSpinning ? .linear(duration: 1).repeatForever(autoreverses: false) : nil) {
+        $0.rotationEffect(.degrees(isSpinning ? 360 : 0))
+      }
+      .frame(width: size, height: size)
+      .onAppear { hasAppeared = true }
+      .accessibilityHidden(true)
   }
 }

@@ -56,7 +56,9 @@ struct RecordingScreen: View {
     }
     .padding(.horizontal, Metrics.Status.padding)
     .padding(.top, 19)
-    .frame(width: Metrics.Status.width, height: 197, alignment: .topLeading)
+    .frame(
+      width: Metrics.Status.width, height: Metrics.Status.recordingHeight, alignment: .topLeading
+    )
     .environment(\.panelStyle, .roomy)
   }
 }

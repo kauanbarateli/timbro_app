@@ -121,13 +121,13 @@ struct ControlsPanelView: View {
     // Sem o grupo, o SwiftUI projeta uma sombra para cada elemento de dentro do painel.
     .compositingGroup()
     .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 8)
-    // O painel cresce a partir do canto do ícone, e some mais rápido do que aparece.
-    // Com Reduzir Movimento, só a opacidade muda.
+    // O painel cresce a partir do canto do ícone, e some mais rápido do que aparece. A saída
+    // também é `easeOut`: o `easeIn` atrasa o começo, que é o que o olho vê. O **Esc** fecha sem
+    // animar (`ControlsPanelController.close`). Com Reduzir Movimento, só a opacidade muda.
     .scaleEffect(presentation.isPresented || reduceMotion ? 1 : 0.96, anchor: presentation.anchor)
     .opacity(presentation.isPresented ? 1 : 0)
     .animation(
-      presentation.isPresented ? .easeOut(duration: 0.16) : .easeIn(duration: 0.1),
-      value: presentation.isPresented
+      .easeOut(duration: presentation.isPresented ? 0.16 : 0.1), value: presentation.isPresented
     )
     .frame(
       width: size.width + Metrics.Panel.shadowInset * 2,
