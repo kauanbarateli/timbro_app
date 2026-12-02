@@ -1,0 +1,45 @@
+Timbro (PID 40356) com --fake-session, macOS 27.2.1
+Modelo de vozes falso, duas vozes na faixa remota. Tocador do trecho falso.
+
+== A · revisar, renomear, tocar o trecho e salvar ==
+salvo:               sessão=saved versão=1 | painel=saved revisar=True
+revisando:           sessão=reviewing versão=0 | painel=controls revisar=False
+                     aberta=True selecionado="Participante 1" campo="" mudanças=False tocando=False sair?=False
+   grupos:           Participante 1 (1 falas, 0 p/ conferir, confirmado=False); Participante 2 (1 falas, 0 p/ conferir, confirmado=False)
+nome digitado:       aberta=True selecionado="Participante 2" campo="Bernardo" mudanças=True tocando=False sair?=False
+   opções:           []
+confirmado e tocando: aberta=True selecionado="Bernardo" campo="Bernardo" mudanças=True tocando=True sair?=False
+   grupos:           Participante 1 (1 falas, 0 p/ conferir, confirmado=False); Bernardo (1 falas, 0 p/ conferir, confirmado=True)
+   anúncio:          Grupo 2 agora é Bernardo
+   trechos pedidos:  ['7.6–10.5']
+revisão salva:       sessão=saved versão=2 | painel=saved revisar=False
+   arquivos .md:
+      ./Reuniões/Reunião de 02-12-2026 03h02.md
+   pastas de sessão: 1
+
+== B · mover uma fala e sair sem salvar ==
+revisando:           aberta=True selecionado="Participante 1" campo="" mudanças=False tocando=False sair?=False
+fala movida:         aberta=True selecionado="Participante 2" campo="" mudanças=True tocando=False sair?=False
+   grupos:           Participante 1 (2 falas, 0 p/ conferir, confirmado=False); Participante 2 (0 falas, 0 p/ conferir, confirmado=False)
+   anúncio:          Fala movida para Participante 1
+Esc com mudança:     aberta=True selecionado="Participante 2" campo="" mudanças=True tocando=False sair?=True
+cancelou:            aberta=True selecionado="Participante 2" campo="" mudanças=True tocando=False sair?=False
+saiu:                sessão=ready versão=0 | painel=controls revisar=False | janela aberta=False
+   arquivos .md:
+      ./Reuniões/Reunião de 02-12-2026 03h02.md
+   pastas de sessão: 0
+
+== C · sair sem revisar, sem correção ==
+saiu direto:        sessão=ready versão=0 | painel=controls revisar=False | janela aberta=False
+   arquivos .md:
+      ./Reuniões/Reunião de 02-12-2026 03h02.md
+   pastas de sessão: 0
+
+== E · mover a única fala de um grupo e salvar ==
+fala movida:         aberta=True selecionado="Participante 2" campo="" mudanças=True tocando=False sair?=False
+   grupos:           Participante 1 (2 falas, 0 p/ conferir, confirmado=False); Participante 2 (0 falas, 0 p/ conferir, confirmado=False)
+revisão salva:       sessão=saved versão=2 | painel=saved revisar=False
+   falantes no arquivo: falantes: [Você, Participante 1]
+
+== D · só o microfone: nada a revisar ==
+salvo:               sessão=saved versão=1 | painel=saved revisar=False

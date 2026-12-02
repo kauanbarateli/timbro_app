@@ -4,7 +4,7 @@ import Testing
 @testable import TimbroKit
 
 /// A voz das outras pessoas, como o motor de transcrição a devolve para a faixa remota.
-private let meetingSpeech: [Segment] = [
+let meetingSpeech: [Segment] = [
   Segment(start: 6.1, end: 8.4, text: "Bom dia! Pode falar, estamos ouvindo."),
   Segment(start: 16, end: 19, text: "Entendido. Vou revisar o orçamento até sexta."),
   Segment(start: 21, end: 24, text: "Eu mando o prazo amanhã."),
@@ -16,7 +16,7 @@ private let meetingSpeech: [Segment] = [
 
 /// O que o diarizador achou: três vozes, que ele numera à sua maneira (a primeira a falar é "S2"),
 /// e duas vozes juntas entre 36 e 37,5 s.
-private let meetingTurns: [VoiceTurn] = [
+let meetingTurns: [VoiceTurn] = [
   VoiceTurn(group: "S2", start: 5.8, end: 8.9),
   VoiceTurn(group: "S1", start: 15.5, end: 19.5),
   VoiceTurn(group: "S3", start: 20.8, end: 24.2),

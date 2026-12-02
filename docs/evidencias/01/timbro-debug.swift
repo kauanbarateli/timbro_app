@@ -7,6 +7,9 @@
 //   swift timbro-debug.swift session mic-drop|mic-sound|sleep|disk-full|disk-ok   # cenário falso (ticket 07)
 //   swift timbro-debug.swift session diarization-model-missing|diarization-model-present|install-model   # modelo de vozes falso (ticket 09)
 //   swift timbro-debug.swift session diarization-one-voice|diarization-two-voices|set-name:<nome>       # chamada individual (ticket 09)
+//   swift timbro-debug.swift session review|review-next|review-previous|review-confirm|review-play|review-save   # janela de revisão (ticket 10)
+//   swift timbro-debug.swift session review-name:<nome>|review-select:<id>|review-move-first:<id>               # idem
+//   swift timbro-debug.swift session review-leave|review-leave-confirm|review-leave-cancel                      # idem
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())

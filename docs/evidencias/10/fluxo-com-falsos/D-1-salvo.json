@@ -1,0 +1,94 @@
+{
+  "activationPolicy" : "regular",
+  "appIsActive" : false,
+  "bridge" : {
+    "panelLine" : "Sem extensão",
+    "presence" : "none",
+    "signals" : 0
+  },
+  "controls" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "canReview" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "contentSize" : "{346, 182}",
+    "frame" : "{{1058, 83}, {418, 254}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isOpen" : true,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "screen" : "saved"
+  },
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/TimbroDebug-40356",
+  "icon" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{1380, 46}, {74, 74}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true
+  },
+  "mainMenuTitles" : [
+    "Timbro"
+  ],
+  "review" : {
+    "open" : false
+  },
+  "session" : {
+    "levels" : {
+      "microphone" : 0,
+      "remote" : 0
+    },
+    "meetingAudio" : {
+      "active" : "",
+      "selected" : "",
+      "subtitle" : "Microfone ativo",
+      "warning" : ""
+    },
+    "missingPermissions" : [
+
+    ],
+    "pauseReason" : "",
+    "savedVersion" : 1,
+    "state" : "saved",
+    "step" : "",
+    "stopReason" : "",
+    "usingFakes" : true
+  },
+  "statusItem" : {
+    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "hasImage" : true,
+    "isVisible" : true,
+    "menuItems" : [
+      "Abrir controles",
+      "Iniciar gravação",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  },
+  "voices" : {
+    "controlsHeight" : 182,
+    "model" : "installed",
+    "note" : "",
+    "otherPersonName" : ""
+  }
+}

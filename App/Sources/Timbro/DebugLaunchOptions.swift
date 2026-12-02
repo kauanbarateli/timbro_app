@@ -10,6 +10,8 @@
   ///   exercitar o fluxo todo sem permissões do macOS.
   /// - `--render-states <pasta> [escala]`: desenha cada tela do painel e o ícone em gravação em
   ///   PNGs fora da tela e encerra.
+  /// - `--render-review <pasta>`: desenha a janela **Revisar falantes** com uma reunião inventada,
+  ///   em PNGs, e encerra (ticket 10).
   /// - `--render-controls <arquivo.png> [escala]`: desenha o painel fora da tela num PNG e encerra,
   ///   sem precisar da permissão de gravação de tela.
   /// - Notificações distribuídas, sem permissão de acessibilidade (veja `docs/evidencias/01/`):
@@ -21,6 +23,10 @@
   ///   `pause` e `resume` pausam e retomam a sessão (e o `collect` da ponte);
   ///   `mic-drop`, `mic-sound`, `sleep`, `disk-full` e `disk-ok` mudam o cenário falso da pausa,
   ///   da queda do microfone, do repouso do Mac e do disco (ticket 07);
+  ///   `review`, `review-next`, `review-previous`, `review-confirm`, `review-name:<nome>`,
+  ///   `review-select:<id>`, `review-move-first:<id>`, `review-play`, `review-save`,
+  ///   `review-leave`, `review-leave-confirm` e `review-leave-cancel` percorrem a janela de revisão
+  ///   (ticket 10);
   ///   `...debug.dump-state` (userInfo `path`) grava o estado das janelas num JSON.
   struct DebugHooks {
     var openControls: Action
@@ -73,11 +79,52 @@
         renderStates(into: args[index + 1], scale: scale)
         NSApp.terminate(nil)
       }
+      if let index = args.firstIndex(of: "--render-review"), index + 1 < args.count {
+        renderReview(into: args[index + 1])
+        NSApp.terminate(nil)
+      }
       if let index = args.firstIndex(of: "--render-controls"), index + 1 < args.count {
         let path = args[index + 1]
         let scale = index + 2 < args.count ? Double(args[index + 2]) ?? 2 : 2
         renderControls(to: path, scale: scale, actions: controlsActions)
         NSApp.terminate(nil)
+      }
+    }
+
+    /// A janela **Revisar falantes** com uma reunião inventada (`ReviewFixture`), em PNGs. O
+    /// próprio AppKit desenha o conteúdo da janela, com o `Menu`, o campo de nome e o foco de
+    /// verdade, sem mostrar nada e sem a permissão de gravação de tela.
+    private static func renderReview(into directory: String) {
+      let folder = URL(fileURLWithPath: directory, isDirectory: true)
+      try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      func capture(
+        _ name: String, hasTrack: Bool = true, prepare: (ReviewModel) -> Void = { _ in }
+      ) {
+        let model = ReviewModel(
+          context: ReviewFixture.context(withTrack: hasTrack), player: SilentClipPlayer(),
+          onSave: { _ in }, onLeave: {})
+        prepare(model)
+        let controller = ReviewWindowController(model: model)
+        guard let data = controller.debugSnapshotPNG() else {
+          Log.ui.error("Não consegui desenhar a janela de revisão")
+          return
+        }
+        try? data.write(to: folder.appending(path: "\(name).png"))
+      }
+      capture("01-grupo-com-sugestao") { $0.select("voz-2") }
+      capture("02-falas-para-conferir") { $0.select("voz-3") }
+      capture("03-digitando-um-nome") {
+        $0.select("voz-1")
+        $0.nameDraft = "Ca"
+      }
+      capture("04-sem-a-faixa-de-audio", hasTrack: false) { $0.select("voz-3") }
+      capture("05-depois-de-confirmar") {
+        $0.select("voz-2")
+        $0.confirmSelected()
+      }
+      capture("06-tocando-o-trecho") {
+        $0.select("voz-3")
+        $0.togglePlayback()
       }
     }
 
@@ -123,6 +170,13 @@
         (
           "07-salvo",
           .saved(fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões"),
+          none
+        ),
+        (
+          "07b-salvo-com-revisao",
+          .saved(
+            fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões",
+            canReview: true),
           none
         ),
         ("08-permissao-microfone", .permission(missing: [.microphone]), none),

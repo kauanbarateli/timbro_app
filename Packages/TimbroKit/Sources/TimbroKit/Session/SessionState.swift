@@ -49,8 +49,8 @@ public enum StopReason: String, Equatable, Sendable, Codable {
   case diskFull
 }
 
-/// Os estados do ciclo da sessão (especificação, seção 5) que os tickets 05 a 07 cobrem. Revisão,
-/// exportação pendente e sessão interrompida entram nos tickets 08 e 10.
+/// Os estados do ciclo da sessão (especificação, seção 5) que os tickets 05 a 07 e 10 cobrem.
+/// Exportação pendente e sessão interrompida entram no ticket 08.
 public enum SessionState: Equatable, Sendable {
   case ready
   case needsPermission(missing: Set<Permission>)
@@ -61,7 +61,11 @@ public enum SessionState: Equatable, Sendable {
   /// Gravação pausada. `elapsed` é o tempo gravado até a pausa, em segundos.
   case paused(elapsed: TimeInterval)
   case processing(step: ProcessingStep, progress: Double)
+  /// `needsReview`: há grupo sem nome confirmado ou fala em dúvida, e o painel oferece **Revisar
+  /// falantes**.
   case saved(file: URL, version: Int, needsReview: Bool)
+  /// A janela de revisão de falantes está aberta (ticket 10). O painel fica fechado.
+  case reviewing
   case failed(reason: SessionFailure, recoverable: Bool)
 
   /// Nome estável do estado, o mesmo que o manifesto grava.
@@ -73,6 +77,7 @@ public enum SessionState: Equatable, Sendable {
     case .paused: "paused"
     case .processing: "processing"
     case .saved: "saved"
+    case .reviewing: "reviewing"
     case .failed: "failed"
     }
   }
