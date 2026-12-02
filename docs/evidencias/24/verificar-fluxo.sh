@@ -79,6 +79,8 @@ mkdir -p "$out" "$work/estados"
 isolate || { echo "Não consegui montar a cópia isolada do Timbro." >&2; exit 1; }
 app="$work/$name.app/Contents/MacOS/$name"
 defaults delete "$suite" 2>/dev/null || true
+# Desde a D20 (ticket 25), a organização vem desligada: este roteiro a liga no conjunto de teste.
+defaults write "$suite" files.organizeWithClaude -bool true
 
 tool() { "$work/gancho" "$@"; }
 launch() { # launch <modo do Claude falso>
