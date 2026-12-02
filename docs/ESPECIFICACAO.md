@@ -415,7 +415,12 @@ versao: 1
 - **Pasta da sessão:** `~/Library/Application Support/Timbro/Sessoes/<id>/` com `manifesto.json`, `microfone.caf`, `remota.caf`, `sinais.jsonl`, `transcricao-bruta.json`, `turnos-de-voz.json`, `documento.json` e `exportacoes.json`.
 - **Retenção [Q4].** A pasta da sessão é apagada quando a revisão é salva ou dispensada, salvo com **Manter áudio** ligado (desligado por padrão). Sessões interrompidas, com exportação pendente ou com revisão em aberto ficam até 7 dias e são limpas ao abrir o app, com aviso.
 - **Permissões.** Microfone (`NSMicrophoneUsageDescription`). Áudio do sistema: com tap, a permissão de gravação de áudio do sistema (`NSAudioCaptureUsageDescription`); com ScreenCaptureKit, a de gravação de tela e áudio do sistema. Reconhecimento de fala (`NSSpeechRecognitionUsageDescription`), se o motor exigir, e acesso à pasta Documentos na primeira exportação. Permissão negada leva a `needsPermission` com atalho para o painel certo dos Ajustes. A permissão do áudio do sistema não tem API pública de consulta: o app usa `TCCAccessPreflight` e `TCCAccessRequest` (D17). Se esses símbolos sumirem, ela fica como não decidida e a checagem de nível cobre o caso.
-- **Licenças.** Um bloco **Licenças** no fim de Configurações › Instruções, em vez de uma tela própria (ticket 23). Hoje traz o Parakeet v3 (NVIDIA, CC-BY-4.0, convertido para Core ML pela Fluid Inference) e o FluidAudio (Apache-2.0). Faltam as atribuições dos pesos da separação de vozes (pyannote, WeSpeaker), que o app usa desde o ticket 09, e as do WhisperKit, se ele entrar.
+- **Licenças.** Um bloco **Licenças** no fim de Configurações › Instruções, em vez de uma tela própria (ticket 23). Traz três itens:
+  - o Parakeet v3 (NVIDIA, CC-BY-4.0, convertido para Core ML pela Fluid Inference);
+  - os pesos da separação de vozes: o pipeline Community-1 do pyannote, com a segmentação, os embeddings do WeSpeaker ResNet34 e os parâmetros PLDA do VBx da BUT Speech@FIT. A licença é CC-BY-4.0, os pesos foram convertidos para Core ML pela Fluid Inference, e o bloco traz as três citações que o `NOTICE.md` do repositório `FluidInference/speaker-diarization-coreml` pede;
+  - o FluidAudio (Apache-2.0), que inclui o fastcluster (BSD de 2 cláusulas).
+
+  O WhisperKit entra no bloco se for adotado.
 - **Assinatura estável.** O macOS associa as permissões à assinatura do app. Com assinatura ad-hoc, cada build pede as permissões de novo. O app usa uma identidade Apple Development, que exige entrar com o Apple ID no Xcode.
 - **Sem App Sandbox e sem notarização no piloto.** Simplifica o socket, os taps e a gravação em qualquer pasta.
 - **Logs.** `os.Logger` com nomes, textos e caminhos marcados como privados. Legenda e transcrição nunca vão para o log.

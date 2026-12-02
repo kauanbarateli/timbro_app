@@ -34,7 +34,7 @@ Além do WER (tolerância de 2 pontos sobre o do spike), ele confere que os trec
 
 ## Capturas da aba Instruções
 
-Em [`capturas/`](capturas/), 640 × 1150 px (escala 1), de `Timbro --render-settings docs/evidencias/23/capturas 1`, que monta a janela de verdade e a desenha fora da tela numa altura que mostra também **Licenças**. Cada uma tem o seu estado do modelo:
+Em [`capturas/`](capturas/), 640 × 1150 px (escala 1), de `Timbro --render-settings docs/evidencias/23/capturas 1`, que monta a janela de verdade e a desenha fora da tela numa altura que mostra também **Licenças**. O bloco cita três itens: o Parakeet; a separação de vozes (pyannote Community-1, WeSpeaker e VBx da BUT Speech@FIT, CC-BY-4.0, completada na `main` em 02/12 pelo cartão do modelo do Hugging Face); e o FluidAudio, com o fastcluster. Cada captura tem o seu estado do modelo:
 
 | Captura | Estado |
 |---|---|

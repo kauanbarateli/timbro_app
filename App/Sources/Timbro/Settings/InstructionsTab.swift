@@ -135,9 +135,14 @@ struct InstructionsTab: View {
               "Modelo da NVIDIA, licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterado: convertido para Core ML pela Fluid Inference. Só é baixado se você escolher o motor Parakeet."
           )
           LicenseRow(
+            name: "Separação de vozes (pyannote Community-1)",
+            text:
+              "Segmentação do pyannote (Plaquet e Bredin, 2023), embeddings do WeSpeaker ResNet34 (Wang et al., 2023) e parâmetros PLDA do VBx, da BUT Speech@FIT (Landini et al., 2022). Licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterados: convertidos para Core ML pela Fluid Inference. Só são baixados pelo botão **Baixar (21 MB)** do modelo de vozes."
+          )
+          LicenseRow(
             name: "FluidAudio",
             text:
-              "Biblioteca da Fluid Inference, licença [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). Roda o Parakeet e separa as vozes da reunião."
+              "Biblioteca da Fluid Inference, licença [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0). Roda o Parakeet e separa as vozes da reunião. Inclui o fastcluster (© 2011 Daniel Müllner, © Google Inc.), licença [BSD de 2 cláusulas](https://opensource.org/license/bsd-2-clause)."
           )
         }
       }
