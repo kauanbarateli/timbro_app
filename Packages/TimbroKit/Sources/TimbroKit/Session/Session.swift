@@ -30,7 +30,13 @@ public final class Session {
   /// O vínculo com a extensão do navegador (ticket 11). A sessão só o avisa de cada mudança de
   /// estado; as regras do vínculo vivem em `Link`.
   @ObservationIgnored
-  public var link: Link?
+  public var link: Link? {
+    didSet {
+      link?.onSignalAccepted = { [weak self] signal, linkID in
+        self?.recordSignal(signal, linkID: linkID)
+      }
+    }
+  }
 
   @ObservationIgnored private let configuration: SessionConfiguration
   @ObservationIgnored private var active: ActiveSession?
@@ -357,6 +363,17 @@ public final class Session {
     if writeManifest { saveManifest() }
     link?.sessionDidChange(to: newState, sessionID: active?.id)
     onStateChange?(newState)
+  }
+
+  /// Acrescenta um sinal aceito pelo Vínculo ao `sinais.jsonl` da pasta da sessão.
+  private func recordSignal(_ signal: AcceptedSignal, linkID: String) {
+    guard let active else { return }
+    do {
+      try SignalLog(url: active.folder.appending(path: SignalLog.fileName))
+        .append(signal, linkID: linkID)
+    } catch {
+      Log.session.error("Sinais: \(String(describing: error), privacy: .public)")
+    }
   }
 
   private func saveManifest() {

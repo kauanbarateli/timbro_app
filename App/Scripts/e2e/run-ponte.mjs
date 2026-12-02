@@ -1,5 +1,7 @@
-// E2E do ticket 11: o Timbro de verdade (build Debug, `--fake-session`), o `timbro-bridge` instalado por
+// E2E dos tickets 11 e 13: o Timbro de verdade (build Debug, `--fake-session`), o `timbro-bridge` instalado por
 // `make install-host` e, de um lado, um cliente de Native Messaging; do outro, a extensão real num Firefox de perfil novo.
+// A Parte B inclui os sinais do adaptador do Meet (ticket 13): o script injeta na aba um DOM sintético com a estrutura
+// das fixtures (blocos, legenda, lista de pessoas) e confere o `sinais.jsonl` que o app grava na pasta da sessão.
 //
 // Pré-requisitos: `make install-host` (compila o app e registra o host), `pnpm --dir Extension build` e rede (a aba abre
 // meet.google.com/abc-defg-hij, um código falso). O script só encerra o que abriu: o app, o Firefox e as pontes deste
@@ -8,9 +10,9 @@
 //
 //   node App/Scripts/e2e/run-ponte.mjs
 //
-// Salva o relatório e as imagens do popup em docs/evidencias/11/.
+// Salva o relatório, as imagens do popup e o sinais.jsonl sintético em docs/evidencias/13/.
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +21,7 @@ import { GECKO_ID, launchFirefox } from "../../../Extension/scripts/e2e/launch.m
 import { NativeClient } from "./native-client.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const evidence = join(root, "docs", "evidencias", "11");
+const evidence = join(root, "docs", "evidencias", "13");
 const appBinary = join(root, "build", "DerivedData", "Build", "Products", "Debug", "Timbro.app", "Contents", "MacOS", "Timbro");
 const manifestPath = join(homedir(), "Library", "Application Support", "Mozilla", "NativeMessagingHosts", "com.kauanbarateli.timbro.json");
 const MEET = "https://meet.google.com/abc-defg-hij";
@@ -55,7 +57,7 @@ for (let waited = 0; others().length > 0; waited += 5) {
 }
 
 mkdirSync(join(evidence, "e2e"), { recursive: true });
-const work = mkdtempSync(join(tmpdir(), "timbro-e11-"));
+const work = mkdtempSync(join(tmpdir(), "timbro-e13-"));
 const socketPath = join(work, "p.sock");
 if (Buffer.byteLength(socketPath) > 100) fail(`Caminho de socket longo demais para o macOS: ${socketPath}`);
 const childEnv = { ...process.env, TIMBRO_BRIDGE_SOCKET: socketPath };
@@ -487,10 +489,152 @@ async function partB() {
       await pointPopupAt(await until("primeira aba", () => tabIdOf("https://meet.google.com/abc")));
     });
 
-    // 8. encerrar a gravação com o vínculo ativo
+    // 8. os sinais do adaptador do Meet (ticket 13): DOM sintético na aba, extensão real, `sinais.jsonl` no app
+    await step("Sinais do adaptador", async () => {
+      const work = (await dump()).fakeWorkFolder;
+      const sessions = join(work, "Sessoes");
+      /** O `sinais.jsonl` da sessão em andamento (a pasta mais recente que o tem), uma linha por sinal. */
+      const readRaw = () => {
+        if (!existsSync(sessions)) return "";
+        const files = readdirSync(sessions)
+          .map((id) => join(sessions, id, "sinais.jsonl"))
+          .filter((file) => existsSync(file))
+          .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+        return files[0] ? readFileSync(files[0], "utf8") : "";
+      };
+      const readSinais = () =>
+        readRaw()
+          .split("\n")
+          .filter(Boolean)
+          .map((line) => JSON.parse(line));
+      const untilSinais = (description, predicate, ms = 12_000) =>
+        until(description, async () => {
+          const all = readSinais();
+          return predicate(all) ? all : false;
+        }, ms);
+      async function expectSignal(name, predicate, ms) {
+        try {
+          const all = await untilSinais(name, predicate, ms);
+          return note(name, true, `${all.length} sinais no arquivo`);
+        } catch (error) {
+          return note(name, false, `${error.message} · no arquivo: ${readSinais().map((s) => `${s.kind}${s.state ? `:${s.state}` : ""}${s.name ? `:${s.name}` : ""}`).join(", ") || "nada"}`);
+        }
+      }
+      const is = (s, kind, fields) => s.kind === kind && Object.entries(fields).every(([key, value]) => JSON.stringify(s[key]) === JSON.stringify(value));
+
+      // O DOM sintético: dois blocos do mesmo tamanho, a região de legendas vazia e a lista de pessoas. Estrutura das
+      // fixtures. Monta com `createElement` (nada de innerHTML): o Meet pode exigir Trusted Types.
+      const H = `const h = (tag, attrs = {}, ...kids) => {
+        const el = document.createElement(tag);
+        for (const [key, value] of Object.entries(attrs)) key === 'style' ? (el.style.cssText = value) : el.setAttribute(key, value);
+        el.append(...kids);
+        return el;
+      };`;
+      const INJECT = `${H}
+        document.getElementById('timbro-e2e')?.remove();
+        const tile = (id, who) => h('div', { id: 't-' + id, 'data-participant-id': 'spaces/e2e/devices/' + id, style: 'width:200px;height:120px' }, h('div', { class: 'ind quiet' }), h('span', {}, who));
+        const item = (who) => h('div', { role: 'listitem', 'aria-label': who }, h('span', {}, who));
+        const host = h('div', { id: 'timbro-e2e', style: 'position:fixed;inset:0;z-index:2147483647;background:#fff;color:#000;font:16px sans-serif;overflow:auto' },
+          h('div', { id: 'grade' }, tile('ana', 'Ana Teste'), tile('bruno', 'Bruno Teste')),
+          h('div', { id: 'legendas', role: 'region', 'aria-label': 'Legendas' }),
+          h('div', { role: 'dialog' }, h('div', { id: 'pessoas', role: 'list', 'aria-label': 'Participantes' }, item('Ana Teste'), item('Bruno Teste'))));
+        document.body.appendChild(host);`;
+      const featureOnPage = (who) =>
+        script(
+          `const big = 'width:400px;height:240px', small = 'width:200px;height:120px';
+           document.getElementById('t-ana').style.cssText = arguments[0] === 'ana' ? big : small;
+           document.getElementById('t-bruno').style.cssText = arguments[0] === 'bruno' ? big : small;`,
+          [who],
+        );
+      const addCaption = (name, text) =>
+        script(
+          `${H}
+           document.getElementById('legendas').appendChild(h('div', { class: 'bloco' },
+             h('img', { alt: '', src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' }), h('div', {}, arguments[0]), h('div', {}, arguments[1])));`,
+          [name, text],
+        );
+      const growLastCaption = (text) => script("const blocks = document.querySelectorAll('#legendas .bloco'); blocks[blocks.length - 1].lastChild.textContent = arguments[0];", [text]);
+      const addPerson = (name) =>
+        script(
+          `${H}
+           document.getElementById('pessoas').appendChild(h('div', { role: 'listitem', 'aria-label': arguments[0] }, h('span', {}, arguments[0])));`,
+          [name],
+        );
+
+      // Sem vínculo, a extensão não lê a página (D8): nada chega ao app, mesmo com tudo na tela.
+      await navigateMeet(MEET); // página nova: zera os ~55 s que o Meet sem login leva para redirecionar
+      await waitState("pronto");
+      await switchTo(tabs.meet);
+      await script(INJECT);
+      await featureOnPage("ana");
+      await addCaption("Ana Teste", "Bom dia a todos.");
+      await sleep(3500);
+      const idle = await dump();
+      note("Sem vínculo o adaptador fica inerte: com destaque, legenda e lista na tela, nenhum sinal chega ao app", idle.bridge.signals === 0 && readRaw() === "", `${idle.bridge.signals} sinais no app, arquivo ${readRaw() === "" ? "ausente" : "existe"}`);
+
+      // Vincula: o adaptador começa a ler. A legenda que já estava na tela é só linha de base; a lista e o destaque saem.
+      await switchTo(tabs.popup);
+      await clickPrimary();
+      await waitState("vinculada");
+      await switchTo(tabs.meet);
+      await expectSignal("Ao vincular, a lista de pessoas e o orador em destaque chegam ao sinais.jsonl", (all) => all.some((s) => is(s, "participants", { names: ["Ana Teste", "Bruno Teste"] })) && all.some((s) => is(s, "speaking", { name: "Ana Teste", state: "start" })));
+      await sleep(2000);
+      note("A legenda que já estava na tela ao vincular não vira sinal (é só linha de base)", !readSinais().some((s) => s.kind === "caption"), `${readSinais().length} sinais`);
+
+      // Destaque muda de Ana para Bruno: end e start.
+      await featureOnPage("bruno");
+      await expectSignal("Mudar o destaque para Bruno: speaking end de Ana e start de Bruno", (all) => all.some((s) => is(s, "speaking", { name: "Ana Teste", state: "end" })) && all.some((s) => is(s, "speaking", { name: "Bruno Teste", state: "start" })));
+
+      // Legenda nova de Bruno, que cresce: o primeiro sinal traz o trecho, o segundo só o que cresceu.
+      await addCaption("Bruno Teste", "Combinado,");
+      await expectSignal("Legenda nova de Bruno: um sinal caption com o texto, depois de 700 ms sem mudar", (all) => all.some((s) => is(s, "caption", { name: "Bruno Teste", text: "Combinado," })));
+      await growLastCaption("Combinado, envio amanhã.");
+      await expectSignal("A legenda cresce: o segundo sinal carrega só o trecho novo", (all) => all.some((s) => is(s, "caption", { name: "Bruno Teste", text: "envio amanhã." })));
+
+      // Pessoa nova na lista: participants de novo, respeitando os 5 s entre listas.
+      await addPerson("Carla Teste");
+      await expectSignal("Pessoa nova na lista: participants com os três nomes (no mínimo 5 s depois da lista anterior)", (all) => all.some((s) => is(s, "participants", { names: ["Ana Teste", "Bruno Teste", "Carla Teste"] })), 15_000);
+
+      // Pausa: a extensão para de ler. Muda a página à vontade e nada chega.
+      await switchTo(tabs.popup);
+      command("session", "pause");
+      await waitState("pausado", 8000);
+      await switchTo(tabs.meet);
+      const beforePause = readSinais().length;
+      await featureOnPage("ana");
+      await addCaption("Ana Teste", "Texto escrito durante a pausa.");
+      await sleep(3500);
+      const duringPause = readSinais();
+      note("Em pausa o adaptador não lê a página: destaque e legenda mudaram e nenhum sinal chegou", duringPause.length === beforePause && !duringPause.some((s) => (s.text ?? "").includes("durante a pausa")), `${beforePause} → ${duringPause.length} sinais`);
+
+      // Retoma: o estado atual sai, mas o que foi escrito durante a pausa não volta como legenda; o que vem depois, sim.
+      await switchTo(tabs.popup);
+      command("session", "resume");
+      await waitState("vinculada", 8000);
+      await switchTo(tabs.meet);
+      await expectSignal("Ao retomar, o adaptador recomeça pelo estado atual: speaking start de Ana", (all) => all.slice(beforePause).some((s) => is(s, "speaking", { name: "Ana Teste", state: "start" })));
+      await addCaption("Ana Teste", "Voltei da pausa.");
+      await expectSignal("Depois de retomar, legenda nova volta a sair", (all) => all.some((s) => is(s, "caption", { name: "Ana Teste", text: "Voltei da pausa." })));
+      const final = readSinais();
+      note("A legenda escrita durante a pausa nunca virou sinal", !final.some((s) => (s.text ?? "").includes("durante a pausa")));
+
+      // O arquivo em si: um vínculo só, seq crescente, linha do tempo que não volta atrás, campos do contrato v1.
+      const increasing = final.every((s, i) => i === 0 || s.seq > final[i - 1].seq);
+      const timeline = final.every((s, i) => i === 0 || s.timelineAt >= final[i - 1].timelineAt - 1e-6);
+      note("sinais.jsonl: v=1, um só linkId, seq crescente e timelineAt que não volta atrás", final.every((s) => s.v === 1) && new Set(final.map((s) => s.linkId)).size === 1 && increasing && timeline, `${final.length} linhas, seq ${final[0]?.seq}…${final.at(-1)?.seq}, timelineAt até ${final.at(-1)?.timelineAt}`);
+      note("sinais.jsonl: cada kind traz só os seus campos (speaking: name e state; caption: name e text; participants: names)", final.every((s) => (s.kind === "speaking" ? s.name && s.state && s.text === undefined && s.names === undefined : s.kind === "caption" ? s.name && s.text && s.state === undefined && s.names === undefined : s.kind === "participants" ? Array.isArray(s.names) && s.name === undefined : false)));
+      const app = await dump();
+      note("O contador do app confere com o arquivo", app.bridge.signals === final.length, `${app.bridge.signals} no app · ${final.length} no arquivo`);
+      writeFileSync(join(evidence, "sinais-e2e.jsonl"), readRaw());
+      await switchTo(tabs.popup);
+      await shot("sinais-vinculada");
+      note("O popup segue em \"Vinculada\" enquanto os sinais chegam", (await popupState()) === "vinculada", `${await popupTitle()} · ${await popupDetail()}`);
+    });
+
+    // 9. encerrar a gravação com o vínculo ativo
     await step("Encerrar a gravação", async () => {
       await navigateMeet(MEET);
-      await relink();
+      if ((await popupState()) !== "vinculada") await relink();
       command("session", "stop");
       const state = await waitState(["sem-gravacao", "pronto"], 10_000);
       const app = await untilApp("vínculo apagado", isUnlinked);
@@ -500,7 +644,7 @@ async function partB() {
       await untilApp("sessão pronta", (s) => s.session.state === "ready");
     });
 
-    // 9. o app fecha de vez, reabre e a extensão volta sem clique
+    // 10. o app fecha de vez, reabre e a extensão volta sem clique
     await step("App fechado e reaberto", async () => {
       await navigateMeet(MEET);
       await sessionTo("recording", "start");
@@ -550,11 +694,11 @@ for (const pid of app.usedPids) rmSync(join(process.env.TMPDIR ?? "/tmp", `Timbr
 const checks = results.filter((r) => !r.heading);
 const failed = checks.filter((r) => !r.ok);
 const lines = [
-  "# E2E da ponte e do vínculo (ticket 11)",
+  "# E2E da ponte, do vínculo e dos sinais de nome (tickets 11 e 13)",
   "",
   `Execução: ${new Date().toISOString()} · macOS ${execFileSync("sw_vers", ["-productVersion"], { encoding: "utf8" }).trim()} · Firefox ${execFileSync(process.env.TIMBRO_FIREFOX_BIN ?? "/Applications/Firefox.app/Contents/MacOS/firefox", ["--version"], { encoding: "utf8" }).trim()}`,
   "",
-  "O app é o build Debug com `--fake-session` (microfone, transcrição e pastas falsos); a ponte é o `timbro-bridge` que o `make install-host` copiou; o socket é um caminho temporário, só deste teste (`TIMBRO_BRIDGE_SOCKET`). Nomes e legendas são sintéticos, e o código da reunião é falso.",
+  "O app é o build Debug com `--fake-session` (microfone, transcrição e pastas falsos); a ponte é o `timbro-bridge` que o `make install-host` copiou; o socket é um caminho temporário, só deste teste (`TIMBRO_BRIDGE_SOCKET`). Nomes e legendas são sintéticos (o DOM do Meet é injetado pelo script), e o código da reunião é falso.",
   "",
   `**${checks.length - failed.length} de ${checks.length} verificações passaram.**`,
   "",
@@ -566,5 +710,5 @@ for (const entry of results) {
 lines.push("");
 writeFileSync(join(evidence, "e2e.md"), lines.join("\n"));
 rmSync(work, { recursive: true, force: true });
-console.log(`\n${checks.length - failed.length} de ${checks.length} verificações passaram · relatório em docs/evidencias/11/e2e.md`);
+console.log(`\n${checks.length - failed.length} de ${checks.length} verificações passaram · relatório em docs/evidencias/13/e2e.md`);
 process.exit(failed.length === 0 ? 0 : 1);
