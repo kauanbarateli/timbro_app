@@ -1,0 +1,91 @@
+{
+  "id": "ponte-hello-e-ping",
+  "rule": "8.2",
+  "basis": "spec",
+  "description": "hello recebe status com o estado do app e o vínculo atual. ping recebe pong.",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": null
+  },
+  "steps": [
+    {
+      "at": 1764612001000,
+      "send": {
+        "v": 1,
+        "type": "hello",
+        "browser": "firefox",
+        "extensionVersion": "0.1.0"
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "status",
+          "app": "recording",
+          "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+          "linkId": null
+        }
+      ],
+      "accepted": []
+    },
+    {
+      "at": 1764612001100,
+      "send": {
+        "v": 1,
+        "type": "ping"
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "pong"
+        }
+      ],
+      "accepted": []
+    },
+    {
+      "at": 1764612001200,
+      "send": {
+        "v": 1,
+        "type": "link.request",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "tabId": 42,
+        "meetingCode": "abc-defg-hij",
+        "meetingTitle": "Revisão de produto",
+        "observedAt": 1764612001000
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.ack",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+          "collect": true,
+          "captionText": true
+        }
+      ],
+      "accepted": []
+    },
+    {
+      "at": 1764612001300,
+      "send": {
+        "v": 1,
+        "type": "hello",
+        "browser": "firefox",
+        "extensionVersion": "0.1.0"
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "status",
+          "app": "recording",
+          "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d"
+        }
+      ],
+      "accepted": []
+    }
+  ]
+}

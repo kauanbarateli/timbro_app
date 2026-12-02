@@ -1,0 +1,217 @@
+{
+  "id": "regra-6-nome-normalizado",
+  "rule": "8.3-6",
+  "basis": "spec",
+  "description": "Nomes passam por remoção de caracteres de controle e trim. O resultado precisa ter de 1 a 100 pontos de código, senão o sinal é descartado.",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": {
+      "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+      "lastSeq": 0
+    }
+  },
+  "steps": [
+    {
+      "at": 1764612001000,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612000900,
+        "kind": "speaking",
+        "name": "  Ana  ",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 1,
+          "observedAt": 1764612000900,
+          "receivedAt": 1764612001000,
+          "timelineAt": 0.9,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001100,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 2,
+        "observedAt": 1764612001000,
+        "kind": "speaking",
+        "name": "An\u0007a",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 2,
+          "observedAt": 1764612001000,
+          "receivedAt": 1764612001100,
+          "timelineAt": 1,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001200,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 3,
+        "observedAt": 1764612001100,
+        "kind": "speaking",
+        "name": "\u0007 Bia ",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 3,
+          "observedAt": 1764612001100,
+          "receivedAt": 1764612001200,
+          "timelineAt": 1.1,
+          "kind": "speaking",
+          "name": "Bia",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001300,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 4,
+        "observedAt": 1764612001200,
+        "kind": "speaking",
+        "name": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 4,
+          "observedAt": 1764612001200,
+          "receivedAt": 1764612001300,
+          "timelineAt": 1.2,
+          "kind": "speaking",
+          "name": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001400,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 5,
+        "observedAt": 1764612001300,
+        "kind": "speaking",
+        "name": "🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂🙂",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "invalid_name"
+    },
+    {
+      "at": 1764612001500,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 6,
+        "observedAt": 1764612001400,
+        "kind": "speaking",
+        "name": "   ",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "invalid_name"
+    },
+    {
+      "at": 1764612001600,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 7,
+        "observedAt": 1764612001500,
+        "kind": "speaking",
+        "name": "\u0007\u0007",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "invalid_name"
+    },
+    {
+      "at": 1764612001700,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 8,
+        "observedAt": 1764612001600,
+        "kind": "speaking",
+        "name": "",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "invalid_name"
+    },
+    {
+      "at": 1764612001800,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 9,
+        "observedAt": 1764612001700,
+        "kind": "speaking",
+        "name": "Carla",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 9,
+          "observedAt": 1764612001700,
+          "receivedAt": 1764612001800,
+          "timelineAt": 1.7,
+          "kind": "speaking",
+          "name": "Carla",
+          "state": "start"
+        }
+      ]
+    }
+  ]
+}

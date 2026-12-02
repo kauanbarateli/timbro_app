@@ -1,0 +1,13 @@
+{
+  "name": "timbro-protocol",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Contrato v1 da ponte do Timbro: esquema JSON, fixtures compartilhadas e testes de conformidade.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1"
+  }
+}

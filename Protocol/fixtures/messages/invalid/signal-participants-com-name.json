@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "type": "signal",
+  "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+  "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+  "seq": 17,
+  "observedAt": 1764612349000,
+  "kind": "participants",
+  "names": [
+    "Ana"
+  ],
+  "name": "Ana"
+}

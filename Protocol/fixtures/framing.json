@@ -1,0 +1,25 @@
+{
+  "descricao": "Casos de enquadramento do Native Messaging e do socket (especificação, 8.1): 4 bytes de tamanho na ordem nativa seguidos de JSON UTF-8. Cada caso diz como montar o fluxo de bytes e o que o decodificador deve produzir.",
+  "ordemDosBytes": "nativa (little-endian no Apple Silicon)",
+  "limiteDoCorpoEmBytes": 65536,
+  "como": {
+    "payloads": "lista de corpos, na ordem. {fixture} lê fixtures/messages/<caminho>, parseia e regrava compacto. {padded:{totalBytes}} é {\"v\":1,\"type\":\"ping\",\"pad\":\"xxx\"} com exatamente totalBytes bytes. {raw} é o texto UTF-8 tal qual.",
+    "chunking": "como o fluxo chega: \"all-at-once\", \"byte-by-byte\" ou uma lista de tamanhos, repetindo o último até o fim.",
+    "truncateAfterBytes": "o fluxo termina depois deste número de bytes (fim da conexão no meio de um quadro).",
+    "declaredLength": "no lugar do tamanho real, o cabeçalho declara este valor e nenhum corpo é enviado.",
+    "expect": "messages: quantidade de corpos entregues, na ordem. error: o decodificador recusa com este código e não entrega mais nada (frame_too_large, truncated)."
+  },
+  "cases": [
+    { "id": "um-quadro-inteiro", "payloads": [{ "fixture": "valid/hello-firefox.json" }], "chunking": "all-at-once", "expect": { "messages": 1 } },
+    { "id": "dois-quadros-na-mesma-leitura", "payloads": [{ "fixture": "valid/hello-firefox.json" }, { "fixture": "valid/ping.json" }], "chunking": "all-at-once", "expect": { "messages": 2 } },
+    { "id": "cabecalho-partido-no-meio", "payloads": [{ "fixture": "valid/ping.json" }], "chunking": [2, 2, 64], "expect": { "messages": 1 } },
+    { "id": "um-byte-por-vez", "payloads": [{ "fixture": "valid/link-request.json" }, { "fixture": "valid/ping.json" }], "chunking": "byte-by-byte", "expect": { "messages": 2 } },
+    { "id": "corpo-com-utf8-multibyte", "payloads": [{ "raw": "{\"v\":1,\"type\":\"hello\",\"browser\":\"firefox\",\"extensionVersion\":\"0.1.0\",\"nome\":\"Você 🙂\"}" }], "chunking": [5], "expect": { "messages": 1 } },
+    { "id": "corpo-no-limite-de-64-kb", "payloads": [{ "padded": { "totalBytes": 65536 } }], "chunking": [4096], "expect": { "messages": 1 } },
+    { "id": "corpo-acima-do-limite", "payloads": [{ "padded": { "totalBytes": 65537 } }], "chunking": [4096], "expect": { "error": "frame_too_large" } },
+    { "id": "tamanho-declarado-gigante", "declaredLength": 4294967295, "chunking": "all-at-once", "expect": { "error": "frame_too_large" } },
+    { "id": "limite-vale-mesmo-depois-de-um-quadro-bom", "payloads": [{ "fixture": "valid/ping.json" }, { "padded": { "totalBytes": 65537 } }], "chunking": [4096], "expect": { "messages": 1, "error": "frame_too_large" } },
+    { "id": "conexao-termina-no-cabecalho", "payloads": [{ "fixture": "valid/ping.json" }], "chunking": "all-at-once", "truncateAfterBytes": 2, "expect": { "error": "truncated" } },
+    { "id": "conexao-termina-no-corpo", "payloads": [{ "fixture": "valid/ping.json" }], "chunking": "all-at-once", "truncateAfterBytes": 10, "expect": { "error": "truncated" } }
+  ]
+}

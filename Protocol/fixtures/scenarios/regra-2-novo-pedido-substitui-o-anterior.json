@@ -1,0 +1,91 @@
+{
+  "id": "regra-2-novo-pedido-substitui-o-anterior",
+  "rule": "8.3-2",
+  "basis": "spec",
+  "description": "Um novo link.request com outro linkId substitui o vínculo. O anterior recebe link.revoked relinked_elsewhere antes do link.ack do novo, e seus sinais passam a ser descartados.",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": {
+      "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+      "lastSeq": 5
+    }
+  },
+  "steps": [
+    {
+      "at": 1764612001000,
+      "send": {
+        "v": 1,
+        "type": "link.request",
+        "linkId": "a3b8d1c2-5e6f-4a70-8b9c-0d1e2f3a4b5c",
+        "tabId": 42,
+        "meetingCode": "abc-defg-hij",
+        "meetingTitle": "Revisão de produto",
+        "observedAt": 1764612001000
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.revoked",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "reason": "relinked_elsewhere"
+        },
+        {
+          "v": 1,
+          "type": "link.ack",
+          "linkId": "a3b8d1c2-5e6f-4a70-8b9c-0d1e2f3a4b5c",
+          "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+          "collect": true,
+          "captionText": true
+        }
+      ],
+      "accepted": []
+    },
+    {
+      "at": 1764612001100,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 6,
+        "observedAt": 1764612001050,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "link_mismatch"
+    },
+    {
+      "at": 1764612001200,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "a3b8d1c2-5e6f-4a70-8b9c-0d1e2f3a4b5c",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612001150,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 1,
+          "observedAt": 1764612001150,
+          "receivedAt": 1764612001200,
+          "timelineAt": 1.15,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "start"
+        }
+      ]
+    }
+  ]
+}

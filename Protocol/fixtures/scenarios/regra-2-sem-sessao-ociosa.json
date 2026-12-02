@@ -1,0 +1,38 @@
+{
+  "id": "regra-2-sem-sessao-ociosa",
+  "rule": "8.3-2",
+  "basis": "spec",
+  "description": "Sem sessão ativa, link.request gera link.reject no_session.",
+  "app": {
+    "state": "idle",
+    "sessionId": null,
+    "sessionStartedAt": null,
+    "captionText": true,
+    "pauses": [],
+    "link": null
+  },
+  "steps": [
+    {
+      "at": 1764612000000,
+      "send": {
+        "v": 1,
+        "type": "link.request",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "tabId": 42,
+        "meetingCode": "abc-defg-hij",
+        "meetingTitle": "Revisão de produto",
+        "observedAt": 1764612001000
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.reject",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "reason": "no_session"
+        }
+      ],
+      "accepted": [],
+      "dropped": "no_session"
+    }
+  ]
+}

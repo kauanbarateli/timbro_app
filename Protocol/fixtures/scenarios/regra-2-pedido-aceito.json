@@ -1,0 +1,39 @@
+{
+  "id": "regra-2-pedido-aceito",
+  "rule": "8.3-2",
+  "basis": "spec",
+  "description": "Com sessão gravando, link.request gera link.ack com collect true e captionText conforme a configuração.",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": false,
+    "pauses": [],
+    "link": null
+  },
+  "steps": [
+    {
+      "at": 1764612001000,
+      "send": {
+        "v": 1,
+        "type": "link.request",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "tabId": 42,
+        "meetingCode": "abc-defg-hij",
+        "meetingTitle": "Revisão de produto",
+        "observedAt": 1764612001000
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.ack",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+          "collect": true,
+          "captionText": false
+        }
+      ],
+      "accepted": []
+    }
+  ]
+}

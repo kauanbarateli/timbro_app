@@ -1,0 +1,131 @@
+{
+  "descricao": "Cenários de comportamento do app para as regras da seção 8.3. O formato está descrito em Protocol/README.md.",
+  "scenarios": [
+    {
+      "id": "regra-1-versao-diferente",
+      "file": "regra-1-versao-diferente.json",
+      "rule": "8.3-1",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-2-sem-sessao-ociosa",
+      "file": "regra-2-sem-sessao-ociosa.json",
+      "rule": "8.3-2",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-2-sem-sessao-processando",
+      "file": "regra-2-sem-sessao-processando.json",
+      "rule": "8.3-2",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-2-pedido-aceito",
+      "file": "regra-2-pedido-aceito.json",
+      "rule": "8.3-2",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-2-novo-pedido-substitui-o-anterior",
+      "file": "regra-2-novo-pedido-substitui-o-anterior.json",
+      "rule": "8.3-2",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-2-pedido-repetido-com-o-mesmo-link-id",
+      "file": "regra-2-pedido-repetido-com-o-mesmo-link-id.json",
+      "rule": "8.3-2",
+      "basis": "proposta"
+    },
+    {
+      "id": "regra-2-pedido-com-a-sessao-pausada",
+      "file": "regra-2-pedido-com-a-sessao-pausada.json",
+      "rule": "8.3-2",
+      "basis": "proposta"
+    },
+    {
+      "id": "regra-3-link-ou-sessao-diferente",
+      "file": "regra-3-link-ou-sessao-diferente.json",
+      "rule": "8.3-3",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-3-sem-vinculo",
+      "file": "regra-3-sem-vinculo.json",
+      "rule": "8.3-3",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-3-depois-de-link-close",
+      "file": "regra-3-depois-de-link-close.json",
+      "rule": "8.3-3",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-4-seq-repetido-ou-menor",
+      "file": "regra-4-seq-repetido-ou-menor.json",
+      "rule": "8.3-4",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-5-pausa",
+      "file": "regra-5-pausa.json",
+      "rule": "8.3-5",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-5-sessao-encerrada",
+      "file": "regra-5-sessao-encerrada.json",
+      "rule": "8.3-5",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-6-nome-normalizado",
+      "file": "regra-6-nome-normalizado.json",
+      "rule": "8.3-6",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-6-legenda-cortada-em-500",
+      "file": "regra-6-legenda-cortada-em-500.json",
+      "rule": "8.3-6",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-6-legenda-sem-captiontext",
+      "file": "regra-6-legenda-sem-captiontext.json",
+      "rule": "8.3-6",
+      "basis": "proposta"
+    },
+    {
+      "id": "regra-6-lista-de-participantes",
+      "file": "regra-6-lista-de-participantes.json",
+      "rule": "8.3-6",
+      "basis": "spec"
+    },
+    {
+      "id": "regra-7-limite-de-20-sinais-por-segundo",
+      "file": "regra-7-limite-de-20-sinais-por-segundo.json",
+      "rule": "8.3-7",
+      "basis": "spec"
+    },
+    {
+      "id": "ponte-hello-e-ping",
+      "file": "ponte-hello-e-ping.json",
+      "rule": "8.2",
+      "basis": "spec"
+    },
+    {
+      "id": "ponte-hello-ocioso",
+      "file": "ponte-hello-ocioso.json",
+      "rule": "8.2",
+      "basis": "spec"
+    },
+    {
+      "id": "tolerancia-mensagem-malformada",
+      "file": "tolerancia-mensagem-malformada.json",
+      "rule": "8.3",
+      "basis": "proposta"
+    }
+  ]
+}

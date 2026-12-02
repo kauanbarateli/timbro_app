@@ -1,6 +1,6 @@
 # 03 · Prova B · sinais do Meet e contrato da ponte
 
-**Status:** a fazer
+**Status:** em andamento
 
 Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 

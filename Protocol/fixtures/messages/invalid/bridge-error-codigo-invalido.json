@@ -1,0 +1,5 @@
+{
+  "v": 1,
+  "type": "bridge.error",
+  "code": "socket_busy"
+}

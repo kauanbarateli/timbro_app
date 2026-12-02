@@ -1,0 +1,131 @@
+{
+  "id": "regra-5-pausa",
+  "rule": "8.3-5",
+  "basis": "spec",
+  "description": "Pausar envia collect false. Sinal recebido em pausa ou com observedAt dentro de uma pausa é descartado. Depois da retomada, collect true, e o timelineAt desconta a pausa (8.4).",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": {
+      "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+      "lastSeq": 0
+    }
+  },
+  "steps": [
+    {
+      "at": 1764612010000,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612009900,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 1,
+          "observedAt": 1764612009900,
+          "receivedAt": 1764612010000,
+          "timelineAt": 9.9,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612020000,
+      "event": "pause",
+      "replies": [
+        {
+          "v": 1,
+          "type": "collect",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "enabled": false
+        }
+      ],
+      "accepted": []
+    },
+    {
+      "at": 1764612025000,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 2,
+        "observedAt": 1764612024900,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "end"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "paused"
+    },
+    {
+      "at": 1764612040000,
+      "event": "resume",
+      "replies": [
+        {
+          "v": 1,
+          "type": "collect",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "enabled": true
+        }
+      ],
+      "accepted": []
+    },
+    {
+      "at": 1764612041000,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 3,
+        "observedAt": 1764612030000,
+        "kind": "speaking",
+        "name": "Bia",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [],
+      "dropped": "in_pause"
+    },
+    {
+      "at": 1764612042000,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 4,
+        "observedAt": 1764612041500,
+        "kind": "speaking",
+        "name": "Bia",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 4,
+          "observedAt": 1764612041500,
+          "receivedAt": 1764612042000,
+          "timelineAt": 21.5,
+          "kind": "speaking",
+          "name": "Bia",
+          "state": "start"
+        }
+      ]
+    }
+  ]
+}

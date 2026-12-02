@@ -1,0 +1,136 @@
+{
+  "id": "regra-1-versao-diferente",
+  "rule": "8.3-1",
+  "basis": "spec",
+  "description": "v diferente de 1 gera link.reject version e a mensagem é ignorada, sem alterar o estado do vínculo.",
+  "app": {
+    "state": "recording",
+    "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+    "sessionStartedAt": 1764612000000,
+    "captionText": true,
+    "pauses": [],
+    "link": {
+      "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+      "lastSeq": 0
+    }
+  },
+  "steps": [
+    {
+      "at": 1764612001000,
+      "send": {
+        "v": 2,
+        "type": "hello",
+        "browser": "firefox",
+        "extensionVersion": "0.1.0"
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.reject",
+          "linkId": null,
+          "reason": "version"
+        }
+      ],
+      "accepted": [],
+      "dropped": "version"
+    },
+    {
+      "at": 1764612001100,
+      "send": {
+        "v": 2,
+        "type": "link.request",
+        "linkId": "a3b8d1c2-5e6f-4a70-8b9c-0d1e2f3a4b5c",
+        "tabId": 42,
+        "meetingCode": "abc-defg-hij",
+        "meetingTitle": "Revisão de produto",
+        "observedAt": 1764612001000
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.reject",
+          "linkId": "a3b8d1c2-5e6f-4a70-8b9c-0d1e2f3a4b5c",
+          "reason": "version"
+        }
+      ],
+      "accepted": [],
+      "dropped": "version"
+    },
+    {
+      "at": 1764612001200,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 1,
+        "observedAt": 1764612001150,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "start"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 1,
+          "observedAt": 1764612001150,
+          "receivedAt": 1764612001200,
+          "timelineAt": 1.15,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "start"
+        }
+      ]
+    },
+    {
+      "at": 1764612001300,
+      "send": {
+        "v": 2,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 2,
+        "observedAt": 1764612001250,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "end"
+      },
+      "replies": [
+        {
+          "v": 1,
+          "type": "link.reject",
+          "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+          "reason": "version"
+        }
+      ],
+      "accepted": [],
+      "dropped": "version"
+    },
+    {
+      "at": 1764612001400,
+      "send": {
+        "v": 1,
+        "type": "signal",
+        "linkId": "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d",
+        "sessionId": "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f",
+        "seq": 2,
+        "observedAt": 1764612001350,
+        "kind": "speaking",
+        "name": "Ana",
+        "state": "end"
+      },
+      "replies": [],
+      "accepted": [
+        {
+          "seq": 2,
+          "observedAt": 1764612001350,
+          "receivedAt": 1764612001400,
+          "timelineAt": 1.35,
+          "kind": "speaking",
+          "name": "Ana",
+          "state": "end"
+        }
+      ]
+    }
+  ]
+}

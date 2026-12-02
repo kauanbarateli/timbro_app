@@ -1,0 +1,5 @@
+# pnpm 12 não roda scripts de instalação sem permissão explícita.
+# O esbuild só usa o script para validar o binário; o spawn-sync (dependência do web-ext) não precisa de nada.
+allowBuilds:
+  esbuild: true
+  spawn-sync: false

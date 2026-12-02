@@ -1,0 +1,27 @@
+{
+  "name": "timbro-spike-meet-signals",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prova B do Timbro: extensão MV3 de prova, host nativo e pontuação dos sinais do Meet. Descartável.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "pnpm build && web-ext lint --source-dir extension/dist --self-hosted",
+    "run": "pnpm build && web-ext run --source-dir extension/dist --firefox=/Applications/Firefox.app/Contents/MacOS/firefox",
+    "score": "node score/cli.ts",
+    "host:build": "DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift build -c release --package-path host",
+    "host:test": "DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test --package-path host"
+  },
+  "devDependencies": {
+    "@types/firefox-webext-browser": "^143.0.0",
+    "@types/node": "^24.0.0",
+    "ajv": "^8.17.1",
+    "esbuild": "^0.25.0",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0",
+    "web-ext": "^8.9.0"
+  }
+}
