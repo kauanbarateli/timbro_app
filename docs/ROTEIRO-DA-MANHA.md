@@ -11,7 +11,7 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 | 03 · Prova do Meet | Integrado com o B1. Faltam os cenários B2 a B9. |
 | 04 · Prova dos motores | Integrado com voz sintética: WhisperKit e Parakeet passam, a diarização acertou as 3 vozes. O motor da Apple, que o app usa hoje, foi medido às 07h e **reprova com 3 vozes** (17% e 20% de WER, omite falas inteiras); com 1 voz passa (7% a 10%). Faltam as faixas reais e a call de 3 pessoas. |
 | 05 · Microfone para Markdown | Integrado. Falta gravar 1 minuto de fala real. |
-| 06 · Áudio da reunião | Integrado e testado com fontes falsas. Falta uma chamada real (WhatsApp ou um vídeo no Firefox). |
+| 06 · Áudio da reunião | Integrado. O tap gravou uma reunião real no Meet pelo Firefox às 09h10, e o ScreenCaptureKit grava um Firefox de teste. Falta uma chamada de WhatsApp. |
 | 07 · Pausa e quedas | Integrado: pausa, repouso do Mac, disco cheio, troca de microfone. Falta desconectar um headset de verdade e aprovar o painel Pausado. |
 | 08 · Recuperação e versões | Integrado. O `kill -9` com fontes falsas recupera a gravação ao reabrir. Falta o `kill -9` com captura real e aprovar os quatro painéis novos. |
 | 09 · Separar participantes | Integrado com o FluidAudio. Com as 3 vozes sintéticas, o modelo real achou 3 grupos. Faltam o primeiro download real do modelo e a call de 3 pessoas. |
@@ -30,7 +30,8 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 
 Os agentes nunca aceitaram diálogos por você. Conferido às 07h, depois que você liberou as primeiras:
 
-- **Timbro.app:** Microfone e Gravação de Tela já estão liberados. **Falta a Gravação de Áudio do Sistema**, que o tap padrão do ticket 06 usa: sem ela, **Iniciar gravação** cai em **Permissão necessária**. Libere em Ajustes do Sistema › Privacidade e Segurança › Gravação de Tela e Áudio do Sistema, na parte **Somente áudio do sistema**: ligue o Timbro. Falta também o acesso à pasta Documentos, pedido na primeira exportação.
+- **Timbro.app:** Microfone, Gravação de Tela e Gravação de Áudio do Sistema liberados. Às 09h10 o tap padrão gravou 1 min 31 s de uma reunião real no Meet pelo Firefox: som da reunião em quase todas as amostras e `.md` salvo (contagens em `docs/evidencias/06/README.md`, o arquivo em `~/TimbroProvas/tap/`). Falta o acesso à pasta Documentos, pedido na primeira exportação.
+- **Abra o Timbro da `main` com `make run`.** Às 09h o Timbro aberto era um build antigo, de uma worktree de agente: o Spotlight e o Finder acham várias cópias do `Timbro.app` até o `make install`.
 - **Claude (o app que roda os agentes), para as provas:** Microfone e Gravação de Tela já estão liberados. A Gravação de Áudio do Sistema vai ser pedida quando um agente testar o tap. Acessibilidade e Reconhecimento de Fala ainda não foram pedidas; o motor da Apple rodou sem pedir.
 - **Gravação real com o ScreenCaptureKit:** o Timbro de verdade grava uma aba do Firefox e salva o `.md`. O silêncio que aparecia em metade das rodadas vinha de um filtro que pegava um só processo do Firefox (o seu e o de teste têm o mesmo identificador). Está corrigido e conferido na `main` com `docs/evidencias/06/verificar-captura-real.sh`: som em 9 de 10 e 9 de 9 amostras. Com o ScreenCaptureKit, o som de um segundo Firefox aberto também entra na faixa da reunião.
 - Com fones com fio, o som tocado no Mac não chega ao microfone: o teste do microfone (item 2 da seção 2) precisa da sua voz.

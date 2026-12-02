@@ -37,6 +37,8 @@ Tudo roda pela raiz com `make`. O `xcode-select` desta máquina aponta para as C
 
 O macOS associa as permissões de microfone e de áudio à assinatura do app. `App/Signing.xcconfig` (versionado) assina ad-hoc e inclui `App/Signing.local.xcconfig` quando ele existe. Esse arquivo fica fora do git e guarda o team da sua conta. Num worktree novo ele não existe: rode `make signing` uma vez, ou o `make build` avisa que está assinando ad-hoc e que as permissões serão pedidas a cada build. Confira com `codesign -dvv build/DerivedData/Build/Products/Debug/Timbro.app`. Não cole o team ID nem o e-mail do certificado em arquivos versionados, commits ou relatórios.
 
+Executado direto do shell (`.../Timbro.app/Contents/MacOS/Timbro`), o Timbro usa as permissões do app que o lançou (o terminal, ou o app dos agentes), não as dele. Para testar com as permissões do Timbro, como o tap com a Gravação de Áudio do Sistema, abra pelo LaunchServices: `open -n -a build/DerivedData/Build/Products/Debug/Timbro.app --args <argumentos>` (veja `docs/evidencias/06/README.md`, "Tap numa reunião real").
+
 ### Verificar a interface sem permissões do macOS
 
 Agentes não têm gravação de tela nem acessibilidade, e não aceitam diálogos de permissão pelo Kauan. No build Debug o Timbro oferece ganchos para verificar sem elas (veja `docs/evidencias/01/`):

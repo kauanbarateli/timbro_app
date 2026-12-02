@@ -174,9 +174,20 @@ docs/evidencias/06/verificar-captura-real.sh /caminho/Timbro # outro build, só 
 
 Feche qualquer Timbro antes. O Firefox de teste usa um perfil descartável e é encerrado pelo PID; o Firefox de quem usa a máquina não é tocado. `captura-real/resultado.txt` e `captura-real/resultado-build-informado.txt` são as saídas desta rodada.
 
+## Tap numa reunião real (02/12, 09h10)
+
+Depois que o Kauan liberou a Gravação de Áudio do Sistema, o orquestrador gravou pelo tap (`tapApp`) 1 min 31 s de uma reunião de verdade no Meet, no Firefox de uso diário. Usou o build da `main`, com preferências descartáveis e **Manter áudio** desligado. Aqui ficam só contagens; o `.md` fica em `~/TimbroProvas/tap/`, fora do git.
+
+- A faixa da reunião teve som em 21 de 25 amostras (~1 por s) na segunda metade. O nível ficou entre 0,1 e 0,45 de RMS, com quedas só nas pausas de fala.
+- O microfone ficou perto de 0,01 e virou uma fala de 1 palavra (**Você**): o Kauan quase não falou.
+- O arquivo salvou 10 s depois de encerrar, pela Apple: 2 falas e 234 palavras de **Participante 1**. Sem o modelo de vozes na pasta do app, a reunião não foi separada em vozes.
+- O manifesto traz `captureMethod` `tapApp`, a origem Firefox e uma lacuna. O detalhe da lacuna se perdeu com a pasta da sessão, apagada ao dispensar.
+
+**Como abrir o app para o tap.** Executado direto do shell (`.../Timbro.app/Contents/MacOS/Timbro`), o Timbro herda as permissões do app que o lançou, e o tap caiu em **Permissão necessária** (`systemAudio`) mesmo com a permissão dada ao Timbro. Aberto pelo `open -n -a .../Timbro.app --args …` (LaunchServices, como o Finder e o `make run`), ele usa as próprias permissões, e o tap gravou. Os roteiros que abrem o binário direto (`verificar-captura-real.sh`, os fluxos) usam as permissões de quem os roda.
+
 ## O que a verificação sem permissões não cobre
 
-- **O tap de processo de verdade** (`ProcessTapSource`, `CoreAudioHAL`): foi portado da Prova A e compila, mas não rodou dentro do `Timbro.app`. O comportamento com o Firefox (um processo só), com o WhatsApp (mais de um processo possível) e com a troca de saída de som são os da Prova A, e não foram refeitos.
+- **O tap com o WhatsApp e com a troca de saída de som.** O tap de processo (`ProcessTapSource`, `CoreAudioHAL`) gravou uma reunião real no Firefox (seção acima). O WhatsApp (mais de um processo possível) e a troca de saída de som seguem como na Prova A, sem refazer.
 - **O ScreenCaptureKit** (`ScreenCaptureAudioSource`): rodou de verdade em 02/12, na seção acima, com o Firefox. O WhatsApp e uma chamada longa ficam para o roteiro da manhã.
 - **O diálogo de permissão de áudio do sistema** abrir de fato pelo `TCCAccessRequest` (símbolo privado), e a âncora `Privacy_AudioCapture` dos Ajustes. Se algum dos dois falhar, o painel de permissão aparece com **Tentar novamente** e o caminho manual acima.
 - **O menu do chip** e o clique real do mouse (veja "Diferenças").
