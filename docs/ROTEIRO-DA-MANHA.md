@@ -9,7 +9,7 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 | 01 · Esqueleto do app | Integrado. Falta conferir com o mouse e a tela de verdade. |
 | 02 · Prova de captura | Integrado com medições sem call. Faltam os cenários A1, A2, A5, A7 e A8. |
 | 03 · Prova do Meet | Integrado com o B1. Faltam os cenários B2 a B9. |
-| 04 · Prova dos motores | Integrado com voz sintética: WhisperKit e Parakeet passam, a diarização acertou as 3 vozes. Faltam o motor da Apple, as faixas reais e a call de 3 pessoas. |
+| 04 · Prova dos motores | Integrado com voz sintética: WhisperKit e Parakeet passam, a diarização acertou as 3 vozes. O motor da Apple, que o app usa hoje, foi medido às 07h e **reprova com 3 vozes** (17% e 20% de WER, omite falas inteiras); com 1 voz passa (7% a 10%). Faltam as faixas reais e a call de 3 pessoas. |
 | 05 · Microfone para Markdown | Integrado. Falta gravar 1 minuto de fala real. |
 | 06 · Áudio da reunião | Integrado e testado com fontes falsas. Falta uma chamada real (WhatsApp ou um vídeo no Firefox). |
 | 07 · Pausa e quedas | Integrado: pausa, repouso do Mac, disco cheio, troca de microfone. Falta desconectar um headset de verdade e aprovar o painel Pausado. |
@@ -27,10 +27,12 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 
 ## 1. Permissões que você vai aceitar
 
-Os agentes nunca aceitaram diálogos por você. Hoje eles aparecem na primeira vez:
+Os agentes nunca aceitaram diálogos por você. Conferido às 07h, depois que você liberou as primeiras:
 
-- **Timbro.app:** Microfone, **Gravação de Áudio do Sistema** (o tap do ticket 06), acesso à pasta Documentos na primeira exportação e, talvez, Reconhecimento de Fala.
-- **Terminal, para as provas:** Microfone, Gravação de Áudio do Sistema e Gravação de Tela (esta só para o método `sck`). Reconhecimento de Fala para o motor da Apple na prova A2.
+- **Timbro.app:** Microfone e Gravação de Tela já estão liberados. **Falta a Gravação de Áudio do Sistema**, que o tap padrão do ticket 06 usa: sem ela, **Iniciar gravação** cai em **Permissão necessária**. Libere em Ajustes do Sistema › Privacidade e Segurança › Gravação de Tela e Áudio do Sistema, na parte **Somente áudio do sistema**: ligue o Timbro. Falta também o acesso à pasta Documentos, pedido na primeira exportação.
+- **Claude (o app que roda os agentes), para as provas:** Microfone e Gravação de Tela já estão liberados. A Gravação de Áudio do Sistema vai ser pedida quando um agente testar o tap. Acessibilidade e Reconhecimento de Fala ainda não foram pedidas; o motor da Apple rodou sem pedir.
+- **Gravação real com o ScreenCaptureKit:** o Timbro de verdade gravou uma aba do Firefox e salvou o `.md`, mas em duas de quatro rodadas a faixa da reunião veio em silêncio. A sessão do ticket 02 está investigando.
+- Com fones com fio, o som tocado no Mac não chega ao microfone: o teste do microfone (item 2 da seção 2) precisa da sua voz.
 
 Como o app é assinado com a sua identidade Apple Development, cada permissão é pedida uma vez e continua valendo nos próximos builds.
 
@@ -63,7 +65,7 @@ make run
    - **Processar o que foi gravado** deve salvar tudo até a queda.
 9. **Revisão (ticket 10).** Depois de uma gravação com vozes separadas, clique **Revisar falantes** e siga o roteiro de [docs/evidencias/10/README.md](evidencias/10/README.md): setas, Espaço para ouvir, Return, ⌘S e Esc, e o VoiceOver com ⌘F5.
 10. **Vínculo de verdade (ticket 11).** Com uma gravação em andamento, rode `make ext-run`, abra um Meet e clique em **Vincular esta aba**. O painel do Timbro deve dizer **Meet vinculado · Firefox**. Detalhes em [docs/evidencias/11/README.md](evidencias/11/README.md).
-11. **Motor da Apple (ticket 04).** Siga a seção 3 de [spikes/engines/ROTEIRO.md](../spikes/engines/ROTEIRO.md): um comando, que pode pedir Reconhecimento de Fala, mede a Apple nas mesmas faixas sintéticas dos outros motores.
+11. **Motor da Apple (ticket 04).** Feito às 07h, sem pedir permissão. Resultado em [docs/provas/RESULTADOS-A2.md](provas/RESULTADOS-A2.md): reprova com 3 vozes. Nada a fazer aqui.
 12. **CPU do ícone (ticket 17).** Com uma gravação aberta e o painel recolhido, meça no Instruments (Time Profiler e Animation Hitches) cada um dos cinco formatos. O `top` estimou 4 a 5 pontos de um núcleo para a animação. Grave a tela dos cinco formatos gravando e da pose com Reduzir Movimento.
 13. **Teclado, VoiceOver e monitores (ticket 19).** Siga "O que é seu" em [docs/evidencias/19/README.md](evidencias/19/README.md#o-que-é-seu): nove itens com o VoiceOver (⌘F5), a Navegação por teclado completa, Reduzir Movimento, dois monitores e o Firefox em tela cheia. O mais importante para as calls: com o Meet na frente, clique no ícone, aperte Esc e confira que digitar no chat do Meet volta a funcionar.
 
@@ -104,6 +106,7 @@ O Timbro **não** abre sozinho no login, porque o ticket proíbe registrar item 
 - **Abas de Configurações (ticket 18).** Confira `docs/evidencias/18/abas/`. Com a janela inativa, o interruptor ligado aparece cinza; a cor de destaque, verde, só aparece na janela de verdade.
 - **Controles com nome e modelo (ticket 09).** O painel ganha o campo do nome e a linha do modelo, e fica com 242 pt de altura. Confira `docs/evidencias/09/telas/14` a `19`.
 - **Escopo da captura sempre visível (ticket 06).** Hoje o aviso "Todo o áudio do Firefox: outras abas com som entram na gravação" aparece no menu do chip e na dica do mouse. Deixá-lo fixo no painel custa uns 28 pt de altura. Recomendo manter como está.
+- **Motor de transcrição (ticket 04).** O motor da Apple reprova com 3 vozes sintéticas. Pela regra da prova, o próximo é o WhisperKit `large-v3` turbo (download de 1,6 GB, 1 hora em 3 min). O Parakeet v3 é a opção leve (469 MB, 1 hora em 8 s). A decisão final sai das faixas reais da call, mas você pode adiantar: trocamos depois da call, ou já?
 - **Ícones e aba Aparência (ticket 17).** Compare `docs/evidencias/17/quadros/` e `abas/` com as pranchas 04, 05, 08, 09 e 10. O Orbe é o ponto mais subjetivo.
 - **Acabamento (ticket 19).** Nove propostas, de P1 a P9, em [docs/evidencias/19/README.md](evidencias/19/README.md#proposto-precisa-da-sua-decisão): respiro antes do botão em Gravando, hierarquia do Pausado por repouso, saída do painel mais rápida e sem animação no Esc, cursor branco no campo de nome, entre outras. Diga quais entram.
 - **Tema da janela de Configurações (tickets 17 e 18).** As pranchas 04 a 07 são claras e a janela é escura. Por isso os cartões da Aparência ganharam uma faixa clara atrás do ícone. A janela muda para o tema claro?

@@ -1,6 +1,6 @@
 # Prova A2 · Resultados do motor local
 
-**Status: parcial.** Rodada de madrugada, sem você, com **voz sintética**. WhisperKit (três modelos), Parakeet v3 e a diarização do FluidAudio estão medidos. **Faltam** o SpeechTranscriber da Apple (pode abrir o pedido de Reconhecimento de Fala do macOS, que só você aceita), as faixas das calls reais e a conferência da amostra. A recomendação abaixo é **provisória**.
+**Status: parcial.** Rodada de madrugada, sem você, com **voz sintética**. WhisperKit (três modelos), Parakeet v3 e a diarização do FluidAudio estão medidos. O SpeechTranscriber da Apple foi medido em 02/12 às 07h, com você diante do Mac (não pediu permissão nenhuma). **Faltam** as faixas das calls reais e a conferência da amostra. A recomendação abaixo é **provisória**.
 
 **Voz sintética é otimista.** A voz do `say` é limpa, regular e sem eco, sem sotaque, sem hesitação, sem codec de call e sem gente falando por cima. Os números daqui servem para **descartar o que claramente não serve** (o `small` do Whisper, por exemplo) e para medir **tempo, memória e tamanho**, que não dependem da voz. **A decisão final do motor e da diarização sai das faixas reais das calls** (cenários A1 a A8 da Prova A e a faixa remota da B3), com a transcrição de referência conferida à mão. Nenhum WER ou porcentagem de diarização desta página vale como resultado da prova.
 
@@ -8,10 +8,10 @@ O executável é `spikes/engines` (`timbro-engines`). O que rodar de manhã e na
 
 ## Recomendação provisória
 
-**Motor de transcrição.** Pela regra da prova, a ordem é Apple, WhisperKit, Parakeet, e o primeiro que passar vence. A Apple **ainda não foi medida**, então a recomendação é condicional:
+**Motor de transcrição.** Pela regra da prova, a ordem é Apple, WhisperKit, Parakeet, e o primeiro que passar vence.
 
-1. **Manter o SpeechTranscriber da Apple como motor do ticket 05** até medir. Se passar WER ≤ 15% e fator de tempo real ≤ 0,3 nas faixas reais, vence, sem dependência nem download.
-2. **Se a Apple não passar, WhisperKit com `large-v3-v20240930_turbo`** (o modelo completo, 1,6 GB no disco). Passou folgado em tudo nesta rodada: WER de 3,0% a 5,9%, fator de tempo real 0,05 (1 hora de áudio em 3 min), erros concentrados em nomes e termos em inglês. Escolho o completo, e não o quantizado de 632 MB, porque nas faixas limpas os dois empatam, mas numa rodada que saiu errada por acidente (ver seção 6) o completo perdeu bem menos (25% contra 38%). Ficou um indício de que o quantizado degrada mais em áudio ruim, que é o que uma call de verdade tem. Vale confirmar nas faixas reais; se empatar, o quantizado economiza 1 GB de disco.
+1. **A Apple não passou nas faixas de 3 vozes.** Com uma voz, fica entre 6,7% e 10,1% de WER. Com três, vai a 17,2% e 20,1%, acima do limite de 15%. O motivo são as omissões: ela some com falas inteiras das vozes secundárias ("Combinado. Eu reviso…", "Concordo. Fechado."). A faixa remota de uma call tem várias vozes, e a voz sintética é o caso otimista. Ela continua no app até a troca, porque é rápida (1 hora em 26 s), não baixa nada e passa com uma voz. A decisão final segue esperando as faixas reais.
+2. **Pela regra, o próximo é o WhisperKit com `large-v3-v20240930_turbo`** (o modelo completo, 1,6 GB no disco). Passou folgado em tudo nesta rodada: WER de 3,0% a 5,9%, fator de tempo real 0,05 (1 hora de áudio em 3 min), erros concentrados em nomes e termos em inglês. Escolho o completo, e não o quantizado de 632 MB, porque nas faixas limpas os dois empatam, mas numa rodada que saiu errada por acidente (ver seção 6) o completo perdeu bem menos (25% contra 38%). Ficou um indício de que o quantizado degrada mais em áudio ruim, que é o que uma call de verdade tem. Vale confirmar nas faixas reais; se empatar, o quantizado economiza 1 GB de disco.
 3. **Parakeet v3 fica como reserva leve.** É a opção mais rápida (fator 0,002, 1 hora em 8 s) e a mais econômica (modelo de 469 MB), com WER de 2,4% a 7,7%. Foi o mais sensível ao ruído (7,7% contra 5,9% na faixa de 3 vozes com ruído) e só foi testado com voz sintética. A ficha do modelo diz que o português do treino vem principalmente de Portugal, e isso só se mede com pt-BR real.
 4. **`whisperkit small` está descartado:** 15,5% de WER na faixa longa (141 palavras omitidas), 14,2% com ruído e só 11 a 15 dos 18 nomes e termos.
 
@@ -58,9 +58,9 @@ WER e, entre parênteses, nomes e termos reconhecidos (de 18 nas faixas curtas, 
 | WhisperKit `large-v3-v20240930_turbo_632MB` | 2,4% (17) | 5,3% (14) | 5,9% (15) | 5,9% (15) | 2,7% (130) | não rodou |
 | WhisperKit `small` | 4,7% (15) | 5,3% (15) | 8,9% (12) | 14,2% (11) | **15,5%** (107) | não rodou |
 | Parakeet v3 | 4,7% (16) | 2,4% (16) | 4,7% (15) | 7,7% (13) | 5,6% (130) | 5,4% (773) |
-| Apple SpeechTranscriber | **pendente** | | | | | |
+| Apple SpeechTranscriber | 7,7% (14) | 10,1% (13) | **17,2%** (11) | **20,1%** (8) | 7,1% (108) | 6,7% (668) |
 
-- **Mínimo da prova (WER ≤ 15%):** passam WhisperKit completo, WhisperKit quantizado e Parakeet em todas as faixas; o `small` falha na `longa` (15,5%) e passa raspando com ruído (14,2%).
+- **Mínimo da prova (WER ≤ 15%):** passam WhisperKit completo, WhisperKit quantizado e Parakeet em todas as faixas. A Apple falha nas duas faixas de 3 vozes (17,2% e 20,1%), e o `small` falha na `longa` (15,5%) e passa raspando com ruído (14,2%).
 - **As diferenças de 1 a 3 pontos entre os modelos grandes estão no ruído** da amostra (a transcrição de referência tem só 169 palavras nas faixas curtas, e 1 palavra são 0,6 ponto). Não dá para ordenar WhisperKit completo, quantizado e Parakeet por WER com estes dados. O que os separa é tempo, memória e peso, na seção 3.
 - **Nomes e termos são o ponto fraco de todos.** Erram, sempre ou quase: **Markdown** (saiu "EmarskDome", "maskdown", "mask done"), **Meet** ("Mac", "MET", "match") e **Orbe** ("orb", "org"). Nos modelos menores e com ruído, erram também Figma, Firefox, WhatsApp e "ícone flutuante". O quantizado de 632 MB acertou Markdown e Orbe na `1voz`, o que explica os 17 de 18 dele ali, mas não repetiu nas outras faixas. O motor da Apple e o viés de vocabulário (prompt do Whisper, contexto da Apple) ainda não foram testados e são o caminho natural para melhorar isso.
 - **A `longa` repete o mesmo texto 8 vezes**, então a contagem de termos nela (144) é a da `1voz` multiplicada por 8; o que ela mede é estabilidade em áudio comprido, não vocabulário novo. O Parakeet teve 35 inserções na `longa` e 188 na `hora` (5,4%), contra 12 e 56 do WhisperKit.
@@ -74,7 +74,7 @@ WER e, entre parênteses, nomes e termos reconhecidos (de 18 nas faixas curtas, 
 | WhisperKit `small` | 479 MB | 51 s | 6 a 7 s | 0,047 (`longa`) | cerca de 3 min | 142 MB (`longa`) | +18 MB (`longa`, não confio) |
 | Parakeet v3 | 469 MB | 46 s | 0,1 a 0,2 s | 0,002 | 8 s | 294 MB | 0 a +414 MB |
 | Diarização offline | 21 MB | 20 s | 0,2 s | 0,003 | 12 s | 863 MB | +690 MB (`longa`) |
-| Apple SpeechTranscriber | do sistema | **pendente** | | | | | |
+| Apple SpeechTranscriber | do sistema (0 MB) | 0 s | 0 s | 0,007 | 26 s | 236 MB | +1188 MB |
 
 - **Mínimo da prova (fator ≤ 0,3, 60 min em até 18 min):** todos passam por uma margem enorme. O WhisperKit completo processa 1 hora em 3 min (0,05, seis vezes abaixo do limite).
 - **Pico de memória de processo na primeira carga** (compilação do Core ML): 792 MB no completo, 750 MB no quantizado, 509 MB no `small`. Em uso normal cai para 150 a 490 MB.
@@ -114,14 +114,14 @@ Todas permitem uso pessoal e comercial. As licenças dos pesos foram lidas nos m
 ### 6. Limites desta rodada
 
 - **Voz sintética.** Ver o início da página. Os 2 a 6% de WER aqui não são a taxa que se espera de voz humana em call.
-- **A Apple não foi medida.** O `timbro-engines transcribe --engine apple` está escrito e compila, mas se recusa a rodar sem `--confirmo-permissao` e **não foi executado**. Comando pronto no [roteiro](../../spikes/engines/ROTEIRO.md#3-o-motor-da-apple-speechtranscriber-só-com-você-diante-do-mac).
+- **A Apple foi medida só com voz sintética**, nas mesmas faixas dos outros motores, em 02/12 às 07h. O macOS não pediu Reconhecimento de Fala. Os S/D/I mostram o padrão: 10/18/1 na `3vozes` e 23/11/0 com ruído, contra no máximo 2 omissões dos outros motores.
 - **Defeito do gerador, achado e corrigido.** A primeira versão da `3vozes` usou os nomes soltos `Eddy` e `Grandma`, que o `say` resolve para outro idioma. Duas das três vozes falavam português com voz de outro idioma e o WER saiu de 25% a 66%. Corrigido para o nome completo com idioma (`Eddy (Português (Brasil))`), com uma conferência no gerador que recusa voz que não seja pt-BR, e os resultados de 3 vozes foram refeitos. Aquele resultado errado ficou, por acaso, como um teste de áudio ruim (fala em português com voz estrangeira): o completo teve 24,9%, o quantizado 37,9%, o Parakeet 43,2% e o `small` 65,7%. **Não é um teste controlado**, só um indício de que o modelo completo aguenta mais áudio difícil. Os arquivos estão em `~/TimbroProvas/A2/resultados/descartados-voz-errada/`.
 - **Uma amostra pequena.** São 169 palavras por faixa curta e 12 turnos. Diferenças de 1 a 3 pontos de WER não significam nada.
 - **Não testado:** Parakeet `ultra` (variante do mesmo modelo, listada no FluidAudio), viés de vocabulário, Core ML em outras máquinas, mais de uma hora de áudio.
 
 ### 7. O que falta para fechar a prova
 
-1. **Apple SpeechTranscriber** nas faixas sintéticas e nas reais (você diante do Mac, para o possível pedido de permissão).
+1. **Apple SpeechTranscriber nas faixas reais** (as sintéticas já foram medidas).
 2. **Faixas reais** da Prova A (A1 a A8, remota e microfone) com a transcrição de referência do trecho lido, repetindo WhisperKit completo, Parakeet e Apple. Ver [ROTEIRO.md](../../spikes/engines/ROTEIRO.md#4-repetir-nas-faixas-reais-a-decisão).
 3. **Diarização na call de 3 pessoas** (faixa remota da B3), com o gabarito de quem falou quando.
 4. **Amostra da transcrição vencedora conferida por você.**
