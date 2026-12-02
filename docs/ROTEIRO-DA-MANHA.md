@@ -12,9 +12,12 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 | 04 · Prova dos motores | Integrado com voz sintética: WhisperKit e Parakeet passam, a diarização acertou as 3 vozes. Faltam o motor da Apple, as faixas reais e a call de 3 pessoas. |
 | 05 · Microfone para Markdown | Integrado. Falta gravar 1 minuto de fala real. |
 | 06 · Áudio da reunião | Integrado e testado com fontes falsas. Falta uma chamada real (WhatsApp ou um vídeo no Firefox). |
-| 11 · Ponte no app | Integrado. O e2e com a extensão real passou na `main` (49 de 49). Falta aprovar o painel e vincular num Meet de verdade. |
+| 07 · Pausa e quedas | Integrado: pausa, repouso do Mac, disco cheio, troca de microfone. Falta desconectar um headset de verdade e aprovar o painel Pausado. |
+| 09 · Separar participantes | Integrado com o FluidAudio. Com as 3 vozes sintéticas, o modelo real achou 3 grupos. Faltam o primeiro download real do modelo e a call de 3 pessoas. |
+| 11 · Ponte no app | Integrado. Falta aprovar o painel e vincular num Meet de verdade. |
 | 12 · Extensão do Firefox | Integrado e já funciona contra o app. Falta conferir na barra do seu Firefox. |
-| 07, 09 e 13 | Em construção. Este roteiro ganha uma seção quando cada um for integrado. |
+| 13 · Sinais de nome | Integrado. O e2e com a extensão real e um DOM sintético passou na `main` (64 de 64). Os seletores do Meet são palpites até a call. |
+| 08, 10 e 18 | Em construção. Este roteiro ganha uma seção quando cada um for integrado. |
 
 ## 1. Permissões que você vai aceitar
 
@@ -25,7 +28,7 @@ Os agentes nunca aceitaram diálogos por você. Hoje eles aparecem na primeira v
 
 Como o app é assinado com a sua identidade Apple Development, cada permissão é pedida uma vez e continua valendo nos próximos builds.
 
-## 2. Checagens rápidas no Mac (cerca de 25 min)
+## 2. Checagens rápidas no Mac (cerca de 30 min)
 
 Na pasta do projeto:
 
@@ -39,23 +42,36 @@ make run
 
 1. **Ícone e painel (ticket 01).** Siga a seção "Para o Kauan conferir de manhã" de [docs/evidencias/01/README.md](evidencias/01/README.md): ícone sobre o Firefox em tela cheia, clique real abrindo o painel sem tirar o foco do Firefox, e as duas capturas com ⇧⌘5.
 2. **Primeira gravação (ticket 05).** Siga [docs/evidencias/05/README.md](evidencias/05/README.md): grave 1 minuto falando, encerre e confira o `.md` em Documentos/Reuniões, com as falas como **Você**.
-3. **Áudio da reunião (ticket 06).** Siga a seção "Para o Kauan conferir de manhã" de [docs/evidencias/06/README.md](evidencias/06/README.md). O mais rápido é um vídeo com fala no Firefox: escolha **Firefox** no chip **Áudio da reunião**, grave 30 s e confira as falas do vídeo como **Participante 1**. Depois, se der, uma chamada curta de WhatsApp com alguém. Se o tap não funcionar, o mesmo roteiro mostra como trocar para o ScreenCaptureKit.
-4. **Extensão (ticket 12).** Siga [docs/evidencias/12/README.md](evidencias/12/README.md): carregue a extensão pelo `about:debugging`, fixe o ícone, confira o tema claro e o escuro e os estados do popup.
-5. **Vínculo de verdade (ticket 11).** Com uma gravação em andamento, rode `make ext-run`, abra um Meet e clique em **Vincular esta aba**. O painel do Timbro deve dizer **Meet vinculado · Firefox**. Detalhes em [docs/evidencias/11/README.md](evidencias/11/README.md). O host da ponte já está instalado em `~/Library/Application Support/Timbro/bin/`.
-6. **Motor da Apple (ticket 04).** Siga a seção 3 de [spikes/engines/ROTEIRO.md](../spikes/engines/ROTEIRO.md): um comando, que pode pedir Reconhecimento de Fala, mede a Apple nas mesmas faixas sintéticas dos outros motores.
+3. **Áudio da reunião (ticket 06).** Siga a seção "Para o Kauan conferir de manhã" de [docs/evidencias/06/README.md](evidencias/06/README.md). O mais rápido é um vídeo com fala no Firefox: escolha **Firefox** no chip **Áudio da reunião**, grave 30 s e confira as falas do vídeo como **Participante 1**. Se o tap não funcionar, o mesmo roteiro mostra como trocar para o ScreenCaptureKit.
+4. **Pausa, repouso e headset (ticket 07).** Siga a seção "Para o Kauan conferir de manhã" de [docs/evidencias/07/README.md](evidencias/07/README.md):
+   - desconecte o headset no meio de uma gravação e confira o aviso **Microfone trocado**;
+   - pause 15 s e confira que a duração do `.md` não conta a pausa;
+   - ponha o Mac em repouso com uma gravação aberta.
+5. **Modelo de vozes (ticket 09).** No painel de controles, clique **Baixar (21 MB)** uma vez, com a rede ligada. Esse é o primeiro download real do modelo. Confira se dá para digitar no campo **Nome da outra pessoa** com o Firefox em frente. Detalhes em [docs/evidencias/09/README.md](evidencias/09/README.md).
+6. **Extensão (ticket 12).** Siga [docs/evidencias/12/README.md](evidencias/12/README.md): carregue a extensão pelo `about:debugging`, fixe o ícone, confira o tema claro e o escuro e os estados do popup.
+7. **Vínculo de verdade (ticket 11).** Com uma gravação em andamento, rode `make ext-run`, abra um Meet e clique em **Vincular esta aba**. O painel do Timbro deve dizer **Meet vinculado · Firefox**. Detalhes em [docs/evidencias/11/README.md](evidencias/11/README.md).
+8. **Motor da Apple (ticket 04).** Siga a seção 3 de [spikes/engines/ROTEIRO.md](../spikes/engines/ROTEIRO.md): um comando, que pode pedir Reconhecimento de Fala, mede a Apple nas mesmas faixas sintéticas dos outros motores.
 
 ## 3. Calls do dia
 
-Uma call de 15 minutos com 3 pessoas lendo o roteiro de [docs/PROVAS.md](PROVAS.md#roteiro-falado) cobre as três provas ao mesmo tempo. Avise os participantes de que a call será gravada.
+Uma call de 15 minutos com 3 pessoas, **todas com fones**, cobre as provas e os tickets que dependem de voz real. Avise os participantes de que a call será gravada. Gravações, `.md` e sinais de call real ficam em `~/TimbroProvas/`, nunca no git.
 
-1. **Prova de captura (ticket 02).** [spikes/capture/ROTEIRO.md](../spikes/capture/ROTEIRO.md) começa pelas permissões e pelo teste sem call, depois traz os comandos de A1 a A8.
-2. **Prova do Meet (ticket 03).** [spikes/meet-signals/ROTEIRO.md](../spikes/meet-signals/ROTEIRO.md) explica como carregar a extensão de prova no seu Firefox e rodar B2 a B9.
-3. **Prova dos motores (ticket 04).** As faixas da call alimentam a seção 4 de [spikes/engines/ROTEIRO.md](../spikes/engines/ROTEIRO.md): a transcrição de referência do trecho lido e a diarização das 3 vozes reais decidem o motor.
-4. **Depois da call.** Abra as sessões dos tickets 02 e 03 e diga que as gravações estão em `~/TimbroProvas/`. Elas rodam a análise, ajustam os seletores e completam os resultados.
+1. **Provas de captura e do Meet (tickets 02 e 03).** Leiam o roteiro de [docs/PROVAS.md](PROVAS.md#roteiro-falado).
+   - Captura: [spikes/capture/ROTEIRO.md](../spikes/capture/ROTEIRO.md) traz os comandos de A1 a A8.
+   - Meet: [spikes/meet-signals/ROTEIRO.md](../spikes/meet-signals/ROTEIRO.md) traz B2 a B9.
+2. **O app de verdade na mesma call (tickets 09 e 13).**
+   - Grave pelo Timbro com a aba vinculada e as legendas do Meet ligadas.
+   - Antes de encerrar, copie o `sinais.jsonl`, como diz [docs/evidencias/13/README.md](evidencias/13/README.md).
+   - Depois, confira no `.md` se saíram **Participante 1, 2 e 3**, como em [docs/evidencias/09/README.md](evidencias/09/README.md).
+   - Anote só as contagens.
+3. **Prova dos motores (ticket 04).** As faixas da call alimentam a seção 4 de [spikes/engines/ROTEIRO.md](../spikes/engines/ROTEIRO.md).
+4. **Depois da call.** Abra as sessões dos tickets 02 e 03 e diga que as gravações estão em `~/TimbroProvas/`. Elas rodam a análise, ajustam os seletores do Meet e completam os resultados.
 
 ## 4. Decisões pequenas, quando der
 
 - **Painel com a extensão conectada e nenhuma aba vinculada (ticket 11).** Hoje mostra "Sem extensão", o que não é bem verdade. Proposta: um terceiro texto, **Extensão conectada**. Diga sim ou outro texto.
+- **Painel Pausado (ticket 07).** Foi feito em código, sem comparar com o quadro 6-99 do Figma. Confira `docs/evidencias/07/telas/05e`, `05f` e `05g`.
+- **Controles com nome e modelo (ticket 09).** O painel ganha o campo do nome e a linha do modelo, e fica com 242 pt de altura. Confira `docs/evidencias/09/telas/14` a `19`.
 - **Escopo da captura sempre visível (ticket 06).** Hoje o aviso "Todo o áudio do Firefox: outras abas com som entram na gravação" aparece no menu do chip e na dica do mouse. Deixá-lo fixo no painel custa uns 28 pt de altura. Recomendo manter como está.
 - **Tela de permissão (ticket 06).** Ganhou o link **Abrir Ajustes do Mac** e ficou com 198 pt de altura, contra 182 no quadro. Confira em `docs/evidencias/06/telas/09-permissao-audio-do-sistema.png`.
 
