@@ -7,11 +7,20 @@ let package = Package(
   products: [
     .library(name: "TimbroKit", targets: ["TimbroKit"])
   ],
+  dependencies: [
+    // Diarização da faixa remota (ticket 09). Versão fixa: a Prova A2 mediu esta. O trait
+    // "Diarizer" deixa de fora os backends de voz (TTS); o binário do NemoTextProcessing ainda é
+    // resolvido pelo SwiftPM, o que trava em algumas redes (veja spikes/engines/README.md).
+    .package(
+      url: "https://github.com/FluidInference/FluidAudio.git", exact: "0.18.5",
+      traits: ["Diarizer"])
+  ],
   targets: [
     // Núcleo testável, sem interface. Biblioteca: as APIs são `nonisolated` e quem chama
     // decide onde o trabalho roda.
     .target(
       name: "TimbroKit",
+      dependencies: [.product(name: "FluidAudio", package: "FluidAudio")],
       swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]
     ),
     .testTarget(

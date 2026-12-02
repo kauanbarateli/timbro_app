@@ -20,6 +20,24 @@ public struct AppleSpeechTranscriber: Transcriber {
     LocaleMatching.firstMatch(for: locale, in: await SpeechTranscriber.installedLocales) != nil
   }
 
+  /// As palavras do resultado com o tempo que o motor deu a cada uma (`.audioTimeRange`). Texto sem
+  /// tempo, como o espaço entre palavras, vai junto da palavra anterior. É o que deixa a montagem
+  /// dividir um trecho na fronteira entre dois falantes (ticket 09).
+  static func words(in text: AttributedString) -> [Segment.Word] {
+    var words: [Segment.Word] = []
+    for run in text.runs {
+      let piece = String(text[run.range].characters)
+      if let range = run.audioTimeRange {
+        words.append(
+          Segment.Word(start: range.start.seconds, end: range.end.seconds, text: piece))
+      } else if var last = words.popLast() {
+        last.text += piece
+        words.append(last)
+      }
+    }
+    return words
+  }
+
   public func transcribe(
     track: URL, language: Locale, vocabulary: [String],
     progress: @escaping @Sendable (Double) -> Void
@@ -48,7 +66,10 @@ public struct AppleSpeechTranscriber: Transcriber {
           let range = result.range
           let text = String(result.text.characters).trimmingCharacters(in: .whitespacesAndNewlines)
           if !text.isEmpty {
-            segments.append(Segment(start: range.start.seconds, end: range.end.seconds, text: text))
+            segments.append(
+              Segment(
+                start: range.start.seconds, end: range.end.seconds, text: text,
+                words: Self.words(in: result.text)))
           }
           progress(TranscriptionProgress.fraction(processed: range.end.seconds, total: total))
         }

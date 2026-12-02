@@ -1,0 +1,14 @@
+# Diarização com o modelo real em cache (ticket 09)
+# macOS 27.2.1. FluidAudio 0.18.5, modelo de ~/Library/Application Support/FluidAudio/Models.
+# Áudio: 3 vozes do say (Luciana, Felipe, Eddy), 3vozes.caf, e a verdade de 3vozes.verdade.json.
+
+◇ Test run started.
+◇ Suite "Diarização com o modelo real (opcional)" started.
+◇ Test "pela montagem, cada pessoa da verdade vira um só Participante, e nenhum é de duas" started.
+◇ Test "sem os pesos, o diarizador falha sem tocar na rede" started.
+◇ Test "três vozes do say geram três grupos" started.
+✔ Test "sem os pesos, o diarizador falha sem tocar na rede" passed after 0.001 seconds.
+✔ Test "pela montagem, cada pessoa da verdade vira um só Participante, e nenhum é de duas" passed after 2.774 seconds.
+✔ Test "três vozes do say geram três grupos" passed after 2.853 seconds.
+✔ Suite "Diarização com o modelo real (opcional)" passed after 2.853 seconds.
+✔ Test run with 3 tests in 1 suite passed after 2.853 seconds.

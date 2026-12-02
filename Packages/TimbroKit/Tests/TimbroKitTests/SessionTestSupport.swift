@@ -284,6 +284,30 @@ final class FakeDisk: Sendable {
   }
 }
 
+/// Diarizador falso: devolve os turnos combinados, ou a falha combinada, e registra a faixa que
+/// recebeu. Não toca em rede nem em modelo.
+final class ScriptedDiarizer: Diarizer {
+  enum Outcome {
+    case turns([VoiceTurn])
+    case failure(DiarizationError)
+  }
+  let outcome: Outcome
+  private let tracks = Mutex<[URL]>([])
+
+  init(_ turns: [VoiceTurn]) { outcome = .turns(turns) }
+  init(failing error: DiarizationError) { outcome = .failure(error) }
+
+  var receivedTracks: [URL] { tracks.withLock { $0 } }
+
+  func diarize(track: URL) async throws -> [VoiceTurn] {
+    tracks.withLock { $0.append(track) }
+    switch outcome {
+    case .turns(let turns): return turns
+    case .failure(let error): throw error
+    }
+  }
+}
+
 // MARK: Bancada
 
 let briefing: [Segment] = [
@@ -307,6 +331,8 @@ final class Bench {
   var source = ScriptedSource()
   var remote = ScriptedSource()
   var transcriber: ScriptedTranscriber
+  var diarizer: ScriptedDiarizer?
+  var otherPersonName: String?
   var userName: String?
   var keepAudio = false
   var levelCheck = LevelCheck()
@@ -347,6 +373,8 @@ final class Bench {
         levelCheck: levelCheck, stallCheck: stallCheck, diskCheck: disk.check,
         powerEvents: power,
         transcriber: transcriber,
+        diarizer: diarizer,
+        otherPersonName: { [otherPersonName] in otherPersonName },
         storageRoot: sessionsFolder,
         destination: { [destination] in destination },
         timeZone: sessionTimeZone, userName: userName, keepAudio: keepAudio,

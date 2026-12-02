@@ -5,6 +5,8 @@
 //   swift timbro-debug.swift session start|stop|retry|dismiss     # age como o painel (ticket 05)
 //   swift timbro-debug.swift session pause|resume                 # pausa e retoma a sessão, e avisa o vínculo (ticket 07)
 //   swift timbro-debug.swift session mic-drop|mic-sound|sleep|disk-full|disk-ok   # cenário falso (ticket 07)
+//   swift timbro-debug.swift session diarization-model-missing|diarization-model-present|install-model   # modelo de vozes falso (ticket 09)
+//   swift timbro-debug.swift session diarization-one-voice|diarization-two-voices|set-name:<nome>       # chamada individual (ticket 09)
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())

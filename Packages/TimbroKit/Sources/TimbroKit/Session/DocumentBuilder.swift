@@ -1,9 +1,10 @@
 import Foundation
 
-/// Do que o motor devolveu ao Documento da sessão. A faixa do microfone vira as falas de
-/// **Você**. A faixa remota ainda não tem diarização (ticket 09): todas as falas dela são de
-/// **Participante 1**, intercaladas por tempo com as suas. A atribuição entre vozes (tickets 09
-/// e 14) vai ocupar o lugar desta função.
+/// Do que os motores devolveram ao Documento da sessão. A faixa do microfone vira as falas de
+/// **Você**. A faixa remota vira as falas de **Participante 1, 2, 3…**, um por grupo de voz do
+/// diarizador, numerados pela ordem da primeira fala (`VoiceAssembly`). Sem turnos (diarizador
+/// ausente, modelo não baixado, faixa sem fala), toda a faixa remota é **Participante 1**,
+/// intercalada por tempo com **Você**.
 enum DocumentBuilder {
   /// A partir de quanto uma lacuna aparece no Markdown. O manifesto guarda todas, a partir de
   /// 100 ms; no texto, só as que a pessoa notaria (especificação, seção 6).
@@ -11,27 +12,25 @@ enum DocumentBuilder {
 
   static func build(
     sessionID: UUID, title: String, startedAt: Date, duration: TimeInterval,
-    sourceLabel: String, microphone: [Segment], remote: [Segment]?,
-    microphoneGaps: [TrackGap], remoteGaps: [TrackGap], userName: String?
+    sourceLabel: String, microphone: [Segment], remote: [Segment]?, turns: [VoiceTurn]? = nil,
+    microphoneGaps: [TrackGap], remoteGaps: [TrackGap], userName: String?,
+    remoteName: String? = nil, rules: VoiceAssembly.Rules = VoiceAssembly.Rules()
   ) -> SessionDocument {
+    let assembly = VoiceAssembly(rules: rules)
     let you = Speaker.you(name: userName)
     var utterances = utterances(from: microphone, speaker: you.id)
     var speakers = [you]
 
     if let remote {
-      let participant = Speaker(
-        id: "participante-1", kind: .voiceGroup(1), provisionalLabel: "Participante 1")
-      let spoken = Self.utterances(from: remote, speaker: participant.id)
-      // Um participante sem falas não entra na lista de falantes.
-      if !spoken.isEmpty {
-        speakers.append(participant)
-        utterances += spoken
-      }
+      let participants = Self.participants(from: remote, turns: turns ?? [], assembly: assembly)
+      speakers += participants.speakers(namedIfAlone: remoteName)
+      utterances += participants.utterances
     }
     // Estável: o que começa junto mantém a ordem da faixa, microfone primeiro.
-    utterances = utterances.enumerated().sorted {
-      ($0.element.start, $0.offset) < ($1.element.start, $1.offset)
-    }.map(\.element)
+    utterances = assembly.merged(
+      utterances.enumerated().sorted {
+        ($0.element.start, $0.offset) < ($1.element.start, $1.offset)
+      }.map(\.element))
 
     let gaps =
       reported(microphoneGaps, reason: .microphoneUnavailable)
@@ -42,6 +41,53 @@ enum DocumentBuilder {
       sourceLabel: sourceLabel, speakers: speakers, utterances: utterances,
       gaps: gaps.sorted { $0.start < $1.start })
   }
+
+  // MARK: Faixa remota
+
+  private struct Participants {
+    var numbers: [Int]
+    var utterances: [Utterance]
+
+    /// **Chamada individual** (especificação, seção 9, regra 6): com um único grupo remoto e um
+    /// nome informado, o nome vale para todas as falas remotas.
+    func speakers(namedIfAlone name: String?) -> [Speaker] {
+      let trimmed = name?.trimmingCharacters(in: .whitespacesAndNewlines)
+      let confirmed = numbers.count == 1 && !(trimmed?.isEmpty ?? true) ? trimmed : nil
+      return numbers.map {
+        Speaker(
+          id: SpeakerID(DocumentBuilder.speakerID($0)), kind: .voiceGroup($0),
+          provisionalLabel: "Participante \($0)", confirmedName: confirmed)
+      }
+    }
+  }
+
+  private static func speakerID(_ number: Int) -> String { "participante-\(number)" }
+
+  private static func participants(
+    from remote: [Segment], turns: [VoiceTurn], assembly: VoiceAssembly
+  ) -> Participants {
+    let pieces: [VoiceAssembly.Piece]
+    if turns.isEmpty {
+      // Sem turnos, um grupo só e nenhuma marca: é o resultado de antes da diarização.
+      pieces = remote.compactMap { segment in
+        let text = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return nil }
+        return VoiceAssembly.Piece(
+          start: segment.start, end: segment.end, text: text, group: "", flags: [])
+      }
+    } else {
+      pieces = assembly.assign(remote, to: turns)
+    }
+    let numbers = VoiceAssembly.participantNumbers(for: pieces)
+    let utterances = pieces.sorted { $0.start < $1.start }.map { piece in
+      Utterance(
+        start: piece.start, end: piece.end, text: piece.text,
+        speakerID: SpeakerID(speakerID(numbers[piece.group]!)), flags: piece.flags)
+    }
+    return Participants(numbers: numbers.values.sorted(), utterances: utterances)
+  }
+
+  // MARK: Microfone e lacunas
 
   private static func utterances(from segments: [Segment], speaker: SpeakerID) -> [Utterance] {
     segments.compactMap { segment -> Utterance? in

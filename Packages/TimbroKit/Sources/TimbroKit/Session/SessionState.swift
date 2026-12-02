@@ -1,7 +1,10 @@
 import Foundation
 
+/// As etapas reais do processamento, na ordem em que acontecem. `separatingVoices` só existe
+/// quando há faixa remota e um diarizador. `suggestingNames` entra com o ticket 14.
 public enum ProcessingStep: String, Equatable, Sendable {
   case transcribing
+  case separatingVoices
   case writingMarkdown
 }
 

@@ -1,0 +1,35 @@
+# Diarização com o modelo real, sem rede (ticket 09)
+# macOS 27.2.1. sandbox-exec com '(deny network*)': nenhuma conexão sai do processo.
+
+## O sandbox bloqueia mesmo a rede? (curl com limite de 5 s)
+curl: (6) Could not resolve host: huggingface.co
+000
+curl fora do sandbox: 200
+
+## Os testes com o modelo real e os do modelo (pasta, download explícito), dentro do sandbox, sem rede
+◇ Test run started.
+◇ Suite "Modelo de separação de vozes: pasta e download explícito" started.
+◇ Suite "Diarização com o modelo real (opcional)" started.
+◇ Test "diarizar sem o modelo falha com modelMissing e não cria a pasta" started.
+◇ Test "com o modelo já instalado, install não faz nada e não precisa de rede" started.
+◇ Test "pasta incompleta ou corrompida não dispara download: vira modelMissing e a pasta é limpa" started.
+◇ Test "com todos os arquivos, está instalado" started.
+◇ Test "a pasta padrão fica dentro da pasta do app" started.
+◇ Test "falta um arquivo qualquer: não está instalado" started.
+◇ Test "sem a pasta, o modelo não está instalado" started.
+◇ Test "sem os pesos, o diarizador falha sem tocar na rede" started.
+◇ Test "pela montagem, cada pessoa da verdade vira um só Participante, e nenhum é de duas" started.
+◇ Test "três vozes do say geram três grupos" started.
+✔ Test "diarizar sem o modelo falha com modelMissing e não cria a pasta" passed after 0.001 seconds.
+✔ Test "sem a pasta, o modelo não está instalado" passed after 0.001 seconds.
+✔ Test "a pasta padrão fica dentro da pasta do app" passed after 0.001 seconds.
+✔ Test "sem os pesos, o diarizador falha sem tocar na rede" passed after 0.001 seconds.
+✔ Test "com o modelo já instalado, install não faz nada e não precisa de rede" passed after 0.002 seconds.
+✔ Test "com todos os arquivos, está instalado" passed after 0.003 seconds.
+✔ Test "falta um arquivo qualquer: não está instalado" passed after 0.006 seconds.
+✔ Test "pasta incompleta ou corrompida não dispara download: vira modelMissing e a pasta é limpa" passed after 0.008 seconds.
+✔ Suite "Modelo de separação de vozes: pasta e download explícito" passed after 0.008 seconds.
+✔ Test "três vozes do say geram três grupos" passed after 2.861 seconds.
+✔ Test "pela montagem, cada pessoa da verdade vira um só Participante, e nenhum é de duas" passed after 2.933 seconds.
+✔ Suite "Diarização com o modelo real (opcional)" passed after 2.934 seconds.
+✔ Test run with 10 tests in 2 suites passed after 2.934 seconds.

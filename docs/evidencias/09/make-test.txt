@@ -1,0 +1,125 @@
+# make test no ticket 09 (macOS 27.2.1), sem rede e sem modelo: testes opcionais do modelo real ficam de fora
+# Saída resumida: sem as linhas de início e as de cada teste que passou.
+swift test --package-path Packages/TimbroKit
+Building for debugging...
+[Planning deferred tasks]
+[1 / 1]
+Build complete! (0,57 seg)
+Test Suite 'All tests' started at 2026-12-02 02:24:20.085.
+Test Suite 'All tests' passed at 2026-12-02 02:24:20.086.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+➜ Suite "Diarização com o modelo real (opcional)" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+➜ Test "sem os pesos, o diarizador falha sem tocar na rede" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+➜ Test "três vozes do say geram três grupos" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+➜ Test "pela montagem, cada pessoa da verdade vira um só Participante, e nenhum é de duas" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+	 " to "título vazio ou só de espaços volta ao padrão" started.
+[02:24:20.168] [INFO] [FluidAudio.OfflineDiarizerModels] Loading offline diarization models from /var/folders/jy/hkns7qbn311bc14ll7_0nj280000gn/T/timbro-modelos-289C70A1-7E5C-4902-9850-D339618470B9
+[02:24:20.170] [INFO] [FluidAudio.DownloadUtils] Host environment: macOS Version 27.2.1 (Build 26B131), arch=arm64, chip=Apple M5, cores=10/10, mem=16 GB, rosetta=false
+[02:24:20.170] [ERROR] [FluidAudio.DownloadUtils] Offline mode: required models missing or incomplete at /var/folders/jy/hkns7qbn311bc14ll7_0nj280000gn/T/timbro-modelos-289C70A1-7E5C-4902-9850-D339618470B9/speaker-diarization: ["Embedding.mlmodelc", "FBank.mlmodelc", "PldaRho.mlmodelc", "Segmentation.mlmodelc", "plda-parameters.json"]
+[02:24:20.170] [WARN] [FluidAudio.DownloadUtils] Offline mode: load failed and re-download blocked. FluidAudio offline mode: required models missing for speaker-diarization: Embedding.mlmodelc, FBank.mlmodelc, PldaRho.mlmodelc, Segmentation.mlmodelc, plda-parameters.json
+[02:24:20.170] [ERROR] [FluidAudio.OfflineDiarizer] Initial offline diarizer model load failed: FluidAudio offline mode: required models missing for speaker-diarization: Embedding.mlmodelc, FBank.mlmodelc, PldaRho.mlmodelc, Segmentation.mlmodelc, plda-parameters.json
+[02:24:20.170] [INFO] [FluidAudio.OfflineDiarizer] Attempting fallback download and compilation
+[02:24:20.170] [INFO] [FluidAudio.OfflineDiarizerModels] Loading offline diarization models from /var/folders/jy/hkns7qbn311bc14ll7_0nj280000gn/T/timbro-modelos-289C70A1-7E5C-4902-9850-D339618470B9
+[02:24:20.170] [ERROR] [FluidAudio.DownloadUtils] Offline mode: required models missing or incomplete at /var/folders/jy/hkns7qbn311bc14ll7_0nj280000gn/T/timbro-modelos-289C70A1-7E5C-4902-9850-D339618470B9/speaker-diarization: ["Embedding.mlmodelc", "FBank.mlmodelc", "PldaRho.mlmodelc", "Segmentation.mlmodelc", "plda-parameters.json"]
+[02:24:20.170] [WARN] [FluidAudio.DownloadUtils] Offline mode: load failed and re-download blocked. FluidAudio offline mode: required models missing for speaker-diarization: Embedding.mlmodelc, FBank.mlmodelc, PldaRho.mlmodelc, Segmentation.mlmodelc, plda-parameters.json
+[02:24:20.170] [ERROR] [FluidAudio.OfflineDiarizer] Fallback offline diarizer model load failed: FluidAudio offline mode: required models missing for speaker-diarization: Embedding.mlmodelc, FBank.mlmodelc, PldaRho.mlmodelc, Segmentation.mlmodelc, plda-parameters.json
+✔ Suite "Persistência da posição do ícone" passed after 0.039 seconds.
+✔ Suite "Nome de exibição" passed after 0.039 seconds.
+✔ Suite "Posição do ícone flutuante" passed after 0.039 seconds.
+✔ Suite "Apps com áudio no Mac" passed after 0.039 seconds.
+✔ Suite "Título da sessão" passed after 0.039 seconds.
+✔ Suite "Nível do áudio" passed after 0.039 seconds.
+✔ Suite "Contrato v1 da ponte" passed after 0.039 seconds.
+✔ Suite "Faixa em CAF" passed after 0.039 seconds.
+✔ Suite "Reamostragem para a taxa da faixa" passed after 0.039 seconds.
+✔ Suite "Progresso da transcrição" passed after 0.039 seconds.
+✔ Suite "Documento: microfone e faixa remota" passed after 0.039 seconds.
+✔ Suite "Montagem: grupos de voz na faixa remota" passed after 0.039 seconds.
+✔ Suite "Valores do front matter" passed after 0.039 seconds.
+✔ Suite "Posicionador de faixas" passed after 0.039 seconds.
+✔ Suite "Mistura de canais" passed after 0.039 seconds.
+✔ Suite "Origem do áudio da reunião" passed after 0.039 seconds.
+✔ Suite "Enquadramento da ponte" passed after 0.039 seconds.
+✔ Suite "Subtítulo do painel Gravando" passed after 0.039 seconds.
+✔ Suite "Nome da pasta no painel" passed after 0.039 seconds.
+✔ Suite "Modelo de separação de vozes: pasta e download explícito" passed after 0.039 seconds.
+✔ Suite "Exportação do Markdown" passed after 0.039 seconds.
+✔ Suite "Formato do tempo" passed after 0.039 seconds.
+✔ Suite "Idioma da transcrição" passed after 0.039 seconds.
+✔ Suite "Linha do tempo" passed after 0.039 seconds.
+✔ Suite "Posição do painel de controles" passed after 0.039 seconds.
+✔ Suite "Markdown da sessão" passed after 0.039 seconds.
+✔ Suite "Gravador de faixa" passed after 0.041 seconds.
+✔ Suite "Vínculo · cenários das regras de validação" passed after 0.053 seconds.
+✔ Suite "Dispositivos de microfone" passed after 0.072 seconds.
+✔ Suite "Vínculo · sessão, pausa e conexões" passed after 0.151 seconds.
+✔ Suite "Vínculo · gancho da Session" passed after 0.177 seconds.
+✔ Suite "Sessão: do microfone ao Markdown" passed after 0.225 seconds.
+✔ Suite "Sessão: separação das vozes da faixa remota" passed after 0.249 seconds.
+✔ Suite "Ponte · cliente de Native Messaging contra o app" passed after 0.295 seconds.
+✔ Suite "Servidor da ponte" passed after 0.351 seconds.
+✔ Suite "Ponte timbro-bridge" passed after 0.376 seconds.
+✔ Suite "Sessão: duas fontes, do microfone e do áudio da reunião ao Markdown" passed after 0.516 seconds.
+✔ Test run with 271 tests in 38 suites passed after 0.517 seconds.
+pnpm --dir Extension install --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 2h ago)
+Lockfile is up to date, resolution step is skipped
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: ~/Library/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +384
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 384, reused 384, downloaded 0, added 384, done
+
+devDependencies:
++ @types/firefox-webext-browser 143.0.1
++ @types/jsdom 30.0.0
++ @types/node 26.6.11
++ ajv 8.20.0
++ esbuild 0.28.2
++ jsdom 31.0.1
++ typescript 7.0.2
++ vitest 5.1.2
++ web-ext 10.8.0
+
+Done in 508ms using pnpm v12.18.0
+pnpm --dir Extension test
+$ vitest run
+
+ RUN  v5.1.2 <worktree>/Extension
+
+
+ Test Files  6 passed (6)
+      Tests  217 passed (217)
+   Start at  02:24:22
+   Duration  530ms (import 43%, tests 31%, transform 25%, worker 2%)
+
+App/Scripts/test-host-scripts.sh
+install-host em HOME vazio
+  ok    instala sem erro
+  ok    copia o executável para Application Support/Timbro/bin
+  ok    o executável não está em Desktop, Documentos nem Downloads
+  ok    o manifesto aponta para o executável copiado
+  ok    o manifesto aceita só a extensão do Timbro
+  ok    o manifesto é JSON válido
+  ok    o nome do host é com.kauanbarateli.timbro
+reinstalar
+  ok    reinstala o que ele mesmo instalou
+substitui o host de TESTE do ticket 12
+  ok    troca o manifesto de teste
+  ok    apaga a pasta ext-test que ficou sem uso
+recusa um manifesto desconhecido
+  ok    sai com erro
+  ok    não mexe no manifesto
+  ok    não copia o executável
+  ok    diz por que recusou
+uninstall-host
+  ok    mantém o manifesto desconhecido
+  ok    remove o manifesto e o executável que instalou
+  ok    não apaga as sessões do app
+  ok    rodar de novo não falha
+
+host: tudo certo
+exit 0

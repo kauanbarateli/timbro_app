@@ -24,6 +24,11 @@ final class ControlsPanel: NSPanel {
     setAccessibilityLabel("Gravar reunião")
   }
 
-  override var canBecomeKey: Bool { false }
+  /// Verdadeiro só quando o painel tem o campo do nome da outra pessoa (ticket 09). Com
+  /// `becomesKeyOnlyIfNeeded`, a janela vira a chave só ao clicar no campo, e continua sem ativar o
+  /// app: o Firefox segue sendo o app da frente.
+  var allowsKey = false
+
+  override var canBecomeKey: Bool { allowsKey }
   override var canBecomeMain: Bool { false }
 }

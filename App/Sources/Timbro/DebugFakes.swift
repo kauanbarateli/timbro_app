@@ -19,9 +19,33 @@
 
     static let scenario = DebugScenario()
 
+    /// O modelo de separação de vozes falso (ticket 09). Sai **sem baixar**, como o modelo de
+    /// verdade antes de a pessoa clicar em **Baixar**: a sessão falsa segue com Participante 1 e o
+    /// painel diz por quê. `diarization-model-present` e `install-model` mudam isso em tempo real.
+    static let voiceModel = FakeVoiceModel()
+
+    static let voiceSeparation = makeVoiceSeparation()
+
+    private static func makeVoiceSeparation() -> VoiceSeparation {
+      let model = voiceModel
+      return VoiceSeparation.standIn(
+        isInstalled: { model.isInstalled },
+        installer: { progress in
+          // Um download de mentira, sem rede: cinco passos.
+          for step in 1...5 {
+            try await Task.sleep(for: .milliseconds(200))
+            progress(Double(step) / 5)
+          }
+          model.setInstalled(true)
+        })
+    }
+
     static func configuration() -> SessionConfiguration {
       let folder = workFolder
       let scenario = scenario
+      let voiceModel = voiceModel
+      // O painel e a sessão falam com o mesmo modelo falso.
+      VoiceSeparation.shared = voiceSeparation
       // Como `~/Documents`, a pasta-mãe de `Reuniões` já existe; o exportador só cria a última.
       try? FileManager.default.createDirectory(
         at: folder.appending(path: "Documentos", directoryHint: .isDirectory),
@@ -36,6 +60,8 @@
         diskCheck: DiskCheck(interval: .seconds(1), freeBytes: { scenario.freeBytes }),
         powerEvents: DebugPowerEvents(scenario: scenario),
         transcriber: CannedTranscriber(),
+        diarizer: CannedDiarizer(model: voiceModel),
+        otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
         storageRoot: folder.appending(path: "Sessoes", directoryHint: .isDirectory),
         destination: { folder.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory) })
     }
@@ -53,6 +79,17 @@
       case "sleep": scenario.sleepNow()
       case "disk-full": scenario.setFreeBytes(150_000_000)
       case "disk-ok": scenario.setFreeBytes(50_000_000_000)
+      case "diarization-model-missing":
+        voiceModel.setInstalled(false)
+        voiceSeparation.refresh()
+      case "diarization-model-present":
+        voiceModel.setInstalled(true)
+        voiceSeparation.refresh()
+      case "install-model": voiceSeparation.install()
+      case "diarization-one-voice": voiceModel.setOneVoice(true)
+      case "diarization-two-voices": voiceModel.setOneVoice(false)
+      case _ where action.hasPrefix("set-name:"):
+        voiceSeparation.otherPersonName = String(action.dropFirst("set-name:".count))
       default: return false
       }
       return true
@@ -206,6 +243,37 @@
       return [
         Segment(start: 1.2, end: 4.0, text: "Bom dia, vamos começar a reunião."),
         Segment(start: 6.5, end: 9.0, text: "Preciso falar sobre o orçamento de dezembro."),
+      ]
+    }
+  }
+
+  /// Se o modelo de separação de vozes "está baixado", no modo falso.
+  nonisolated final class FakeVoiceModel: Sendable {
+    private struct State {
+      var installed = false
+      /// A faixa remota tem uma voz só, como numa chamada individual.
+      var oneVoice = false
+    }
+    private let state = Mutex(State())
+    var isInstalled: Bool { state.withLock { $0.installed } }
+    var hasOneVoice: Bool { state.withLock { $0.oneVoice } }
+    func setInstalled(_ value: Bool) { state.withLock { $0.installed = value } }
+    func setOneVoice(_ value: Bool) { state.withLock { $0.oneVoice = value } }
+  }
+
+  /// Separa a faixa remota falsa em duas vozes, com uma pausa para a etapa **Separando as vozes**
+  /// poder ser vista. Sem o modelo falso, falha como o de verdade: `modelMissing`, sem rede.
+  nonisolated struct CannedDiarizer: Diarizer {
+    let model: FakeVoiceModel
+
+    func diarize(track: URL) async throws -> [VoiceTurn] {
+      guard model.isInstalled else { throw DiarizationError.modelMissing }
+      try await Task.sleep(for: .milliseconds(1500))
+      // As duas falas de `CannedTranscriber`, cada uma de uma voz.
+      let second = model.hasOneVoice ? "S1" : "S2"
+      return [
+        VoiceTurn(group: "S1", start: 2.2, end: 5.2),
+        VoiceTurn(group: second, start: 7.6, end: 10.7),
       ]
     }
   }

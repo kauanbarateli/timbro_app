@@ -1,0 +1,47 @@
+Timbro (PID 74042) com --fake-session, macOS 27.2.1
+Origem escolhida no modo falso: Firefox. Modelo de vozes falso, sem rede.
+
+== A · modelo não baixado: a sessão não falha ==
+painel aberto:      sessão=ready etapa=- | tela=controls {317, 242} | modelo=missing | nome="" | nota=""
+salvo:              sessão=saved etapa=- | tela=saved {346, 216} | modelo=missing | nome="" | nota="As vozes não foram separadas: o modelo ainda não foi baixado."
+   etapas vistas: transcribing
+   arquivos da sessão:
+      <id>/documento.json
+      <id>/manifesto.json
+      <id>/microfone.caf
+      <id>/remota.caf
+      <id>/transcricao-bruta.json
+
+== B · Baixar (ação explícita), depois gravar ==
+depois de Baixar:   modelo=installed
+painel:             sessão=ready etapa=- | tela=controls {317, 219} | modelo=installed | nome="" | nota=""
+salvo:              sessão=saved etapa=- | tela=saved {346, 182} | modelo=installed | nome="" | nota=""
+   etapas vistas: transcribing → separatingVoices
+   arquivos da sessão:
+      <id>/documento.json
+      <id>/manifesto.json
+      <id>/microfone.caf
+      <id>/remota.caf
+      <id>/transcricao-bruta.json
+      <id>/turnos-de-voz.json
+
+== C · chamada individual: uma voz e o nome informado ==
+painel:             sessão=ready etapa=- | tela=controls {317, 219} | modelo=installed | nome="Bernardo" | nota=""
+salvo:              sessão=saved etapa=- | tela=saved {346, 182} | modelo=installed | nome="Bernardo" | nota=""
+   arquivos da sessão:
+      <id>/documento.json
+      <id>/manifesto.json
+      <id>/microfone.caf
+      <id>/remota.caf
+      <id>/transcricao-bruta.json
+      <id>/turnos-de-voz.json
+depois de fechar:   sessão=ready etapa=- | tela=controls {317, 219} | modelo=installed | nome="" | nota=""
+
+== D · só o microfone ==
+salvo:              sessão=saved etapa=- | tela=saved {346, 182} | modelo=installed | nome="" | nota=""
+   etapas vistas: transcribing
+   arquivos da sessão:
+      <id>/documento.json
+      <id>/manifesto.json
+      <id>/microfone.caf
+      <id>/transcricao-bruta.json

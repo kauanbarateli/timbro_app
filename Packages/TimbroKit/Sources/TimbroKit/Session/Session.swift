@@ -22,6 +22,10 @@ public final class Session {
   /// Por que a gravação acabou antes de a pessoa encerrar. `nil` numa gravação encerrada por ela.
   public private(set) var stopReason: StopReason?
 
+  /// Por que as vozes da faixa remota não foram separadas na última sessão processada (modelo não
+  /// baixado, falha do diarizador), ou `nil`. O painel de resultado mostra o texto.
+  public private(set) var voiceSeparationNote: String?
+
   /// A origem do áudio da reunião da gravação em andamento, ou `nil` quando grava só o microfone.
   public var sourceApp: SourceApp? { active?.sourceApp }
 
@@ -389,6 +393,7 @@ public final class Session {
         try? FileManager.default.removeItem(at: active.folder)
       }
       active = nil
+      voiceSeparationNote = nil
       transition(to: .ready)
     case .failed, .needsPermission:
       active = nil
@@ -416,6 +421,7 @@ public final class Session {
         transition(to: .failed(reason: .transcription(Self.describe(error)), recoverable: true))
         return
       }
+      let turns = await separateVoices(of: session, transcript: transcripts[.remote])
       transition(to: .processing(step: .writingMarkdown, progress: 0))
 
       let duration = session.duration ?? 0
@@ -425,9 +431,10 @@ public final class Session {
           meetingTitle: nil, startedAt: session.startedAt, timeZone: configuration.timeZone),
         startedAt: session.startedAt, duration: duration,
         sourceLabel: session.sourceApp?.name ?? "Microfone",
-        microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote],
+        microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote], turns: turns,
         microphoneGaps: session.reports[.microphone]?.gaps ?? [],
-        remoteGaps: session.reports[.remote]?.gaps ?? [], userName: configuration.userName)
+        remoteGaps: session.reports[.remote]?.gaps ?? [], userName: configuration.userName,
+        remoteName: configuration.otherPersonName())
       // O fim por falta de espaço entra no texto como nota, no ponto em que a gravação acabou.
       if stopReason == .diskFull {
         document.gaps.append(Gap(start: duration, end: duration, reason: .diskFull))
@@ -437,6 +444,7 @@ public final class Session {
       persist(
         RawTranscript(microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote]),
         as: "transcricao-bruta.json", in: session.folder)
+      if let turns { persist(turns, as: "turnos-de-voz.json", in: session.folder) }
       persist(document, as: "documento.json", in: session.folder)
     } else {
       transition(to: .processing(step: .writingMarkdown, progress: 0))
@@ -477,6 +485,36 @@ public final class Session {
       continuation.finish()
       await consumer.value
       throw error
+    }
+  }
+
+  /// Separa as vozes da faixa remota. Devolve `nil` quando não há o que separar (só o microfone,
+  /// ou sem diarizador). Se a separação não acontece (modelo não baixado, falha do diarizador), a
+  /// sessão **não falha**: o texto sai com a faixa inteira como **Participante 1**, como antes do
+  /// ticket 09, e `voiceSeparationNote` diz por quê.
+  private func separateVoices(of session: ActiveSession, transcript: [Segment]?) async
+    -> [VoiceTurn]?
+  {
+    voiceSeparationNote = nil
+    // Uma faixa remota sem nenhuma fala transcrita não tem vozes para separar.
+    guard let diarizer = configuration.diarizer, !(transcript ?? []).isEmpty,
+      let remote = session.tracks.first(where: { $0.role == .remote })
+    else { return nil }
+
+    transition(to: .processing(step: .separatingVoices, progress: 0))
+    do {
+      return try await diarizer.diarize(track: remote.recorder.url)
+    } catch {
+      Log.session.error("Separação de vozes: \(error.localizedDescription, privacy: .private)")
+      voiceSeparationNote = Self.describeSeparationFailure(error)
+      return nil
+    }
+  }
+
+  private static func describeSeparationFailure(_ error: any Error) -> String {
+    switch error as? DiarizationError {
+    case .modelMissing?: "As vozes não foram separadas: o modelo ainda não foi baixado."
+    default: "As vozes não foram separadas: \(describe(error))"
     }
   }
 
