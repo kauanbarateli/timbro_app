@@ -61,9 +61,24 @@ O FluidAudio entra por **ligação estática** no `TimbroKit`. O `timbro-bridge`
 
 Memória e tempo, da prova A2 (`docs/provas/RESULTADOS-A2.md`): cerca de 0,005 do tempo real, pico de 673 a 863 MB. Com as 3 vozes do `say`, o modelo real acerta 89,8% da fala no grupo certo.
 
+## Separação real pelo tap (02/12, 09h17 a 09h23)
+
+O Kauan baixou o modelo pelo botão **Baixar (21 MB)** às 09h10: os sete arquivos estão em `~/Library/Application Support/Timbro/Modelos/speaker-diarization`. Em seguida, o orquestrador gravou com o Timbro da `main`, aberto pelo `open`, com o tap e o Parakeet.
+
+- **A faixa sintética `3vozes`, com gabarito.** Ela tocou num tocador próprio (um `.app` mínimo com bundle ID próprio), escolhido como origem por `timbro-debug.swift session choose-app:<bundle ID>`. Assim o som não se mistura com o Firefox de quem usa a máquina. Resultado:
+  - 3 grupos e 13 turnos de voz;
+  - 91,1% da fala do gabarito no grupo certo, 0% no errado e 8,9% sem grupo (os turnos curtos, como no spike, que deu 89,8%);
+  - no `.md`, **Participante 1**, **2** e **3**.
+
+  O atraso da faixa dentro da gravação foi estimado pelo melhor alinhamento com o gabarito (3,65 s). A lacuna `startup` de 4,1 s é o tempo até o tocador começar a tocar.
+- **2 minutos de uma reunião real no Meet (Firefox).** Tudo saiu num grupo só, com 5 turnos e 363 palavras de **Participante 1**. Sem saber quantas pessoas falaram nesse trecho, não dá para dizer se a separação errou. Só as contagens ficam aqui; o `.md` está em `~/TimbroProvas/tap/`.
+- **A faixa `3vozes-sobreposicao`** foi interrompida no meio: o som do tocador saía no fone do Kauan, que estava na reunião. A pasta da sessão interrompida foi apagada.
+
+**Os testes que tocam som saem na saída do Mac.** Com fones, quem ouve é a pessoa na frente do Mac. Não rode durante uma reunião, e avise antes.
+
 ## O que não foi verificado
 
-- **O download de verdade.** `DiarizationModels.install` chama `ModelHub.download` do FluidAudio, e nenhum teste ou fluxo abriu a rede. O modelo usado aqui já estava em cache pelo spike. O roteiro abaixo faz o primeiro download real.
+- **O download de verdade** pelos testes e fluxos: `DiarizationModels.install` chama `ModelHub.download` do FluidAudio, e nenhum teste abriu a rede. O primeiro download real foi o do Kauan, às 09h10 de 02/12 (seção acima).
 - **Digitar no campo do nome.** O painel não é uma janela "ativa" (não rouba o foco do Firefox ou do Meet). `ControlsPanel.allowsKey` liga o teclado só quando a linha do nome existe, mas só dá para ver se digitar funciona com o painel aberto sobre o Firefox, no Mac de verdade.
 - **O tempo por palavra do `SpeechTranscriber` da Apple.** `AppleSpeechTranscriber.words(in:)` lê `audioTimeRange` de cada trecho do texto atribuído, mas nunca rodou com o motor real (pede Reconhecimento de Fala). A montagem usa o tempo por palavra só se as palavras juntas dão o texto do trecho; senão ignora, e o trecho cai na regra de maior sobreposição.
 - **A deduplicação de eco**, que espera o resultado da call da prova A (o ticket pede "se a Prova A mostrou vazamento").

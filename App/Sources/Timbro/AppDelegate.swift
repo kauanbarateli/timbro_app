@@ -340,6 +340,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         meetingAudio.selected = nil
         recording.start()
       case "choose-firefox": meetingAudio.selected = DebugFakes.sourceApp
+      // Qualquer app aberto como origem, pelo bundle ID: testar a captura real com um tocador
+      // próprio quando o Firefox de quem usa a máquina está tocando outra coisa.
+      case _ where action.hasPrefix("choose-app:"):
+        let bundleID = String(action.dropFirst("choose-app:".count))
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+        meetingAudio.selected = SourceApp(
+          bundleID: bundleID, name: running.first?.localizedName ?? bundleID)
       case "stop": recording.stop()
       case "retry": recording.retry()
       case "dismiss": dismissResult()

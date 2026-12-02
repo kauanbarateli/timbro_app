@@ -14,7 +14,7 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 | 06 · Áudio da reunião | Integrado. O tap gravou uma reunião real no Meet pelo Firefox às 09h10, e o ScreenCaptureKit grava um Firefox de teste. Falta uma chamada de WhatsApp. |
 | 07 · Pausa e quedas | Integrado: pausa, repouso do Mac, disco cheio, troca de microfone. Falta desconectar um headset de verdade e aprovar o painel Pausado. |
 | 08 · Recuperação e versões | Integrado. O `kill -9` com fontes falsas recupera a gravação ao reabrir. Falta o `kill -9` com captura real e aprovar os quatro painéis novos. |
-| 09 · Separar participantes | Integrado com o FluidAudio. Com as 3 vozes sintéticas, o modelo real achou 3 grupos. Faltam o primeiro download real do modelo e a call de 3 pessoas. |
+| 09 · Separar participantes | Integrado. Você baixou o modelo às 09h10. Pelo tap de verdade, as 3 vozes sintéticas saíram em 3 grupos, com 91% da fala no grupo certo e nada no errado. Dois minutos da sua reunião saíram num grupo só. Falta a call de 3 pessoas com gabarito. |
 | 10 · Revisão de falantes | Integrado: janela própria, renomear, mover fala, ⌘S grava nova versão. Faltam as teclas e o VoiceOver de verdade, ouvir um trecho real e aprovar a janela. |
 | 11 · Ponte no app | Integrado. Falta aprovar o painel e vincular num Meet de verdade. |
 | 12 · Extensão do Firefox | Integrado e já funciona contra o app. Falta conferir na barra do seu Firefox. |
@@ -57,7 +57,7 @@ make run
    - desconecte o headset no meio de uma gravação e confira o aviso **Microfone trocado**;
    - pause 15 s e confira que a duração do `.md` não conta a pausa;
    - ponha o Mac em repouso com uma gravação aberta.
-5. **Modelo de vozes (ticket 09).** No painel de controles, clique **Baixar (21 MB)** uma vez, com a rede ligada. Esse é o primeiro download real do modelo. Confira se dá para digitar no campo **Nome da outra pessoa** com o Firefox em frente. Detalhes em [docs/evidencias/09/README.md](evidencias/09/README.md).
+5. **Modelo de vozes (ticket 09).** Baixado por você às 09h10. Falta conferir se dá para digitar no campo **Nome da outra pessoa** com o Firefox em frente. Detalhes em [docs/evidencias/09/README.md](evidencias/09/README.md).
 6. **Extensão (ticket 12).** Siga [docs/evidencias/12/README.md](evidencias/12/README.md): carregue a extensão pelo `about:debugging`, fixe o ícone, confira o tema claro e o escuro e os estados do popup.
 7. **Configurações (ticket 18).** Abra com ⌘, ou pelo botão de ajustes do painel. Confira as quatro abas contra as pranchas 04 a 07. Em Integrações, **Testar** deve passar nos três itens, porque o host da ponte já está instalado.
    - **Aparência (ticket 17):** clique em cada um dos cinco formatos, use **Simular gravação** e depois **Usar este formato**. O ícone flutuante troca no mesmo lugar, e a escolha fica depois de fechar e abrir o app. Ligue Reduzir Movimento em Ajustes do Sistema › Acessibilidade › Tela e confira que o ícone gravando vira uma pose parada.

@@ -26,8 +26,8 @@
   ///   `com.kauanbarateli.timbro.debug.click-icon` simula um clique no ícone;
   ///   `...debug.drag-icon` (userInfo `dx`, `dy`) arrasta o ícone;
   ///   `...debug.session` (userInfo `action`: start, stop, retry, dismiss, start-mic-only,
-  ///   choose-firefox, deny-system-audio, grant-system-audio, remote-silent, remote-drop ou
-  ///   remote-sound) age como o painel e muda o cenário falso;
+  ///   choose-firefox, choose-app:<bundle ID>, deny-system-audio, grant-system-audio,
+  ///   remote-silent, remote-drop ou remote-sound) age como o painel e muda o cenário falso;
   ///   `pause` e `resume` pausam e retomam a sessão (e o `collect` da ponte);
   ///   `mic-drop`, `mic-sound`, `sleep`, `disk-full` e `disk-ok` mudam o cenário falso da pausa,
   ///   da queda do microfone, do repouso do Mac e do disco (ticket 07);
