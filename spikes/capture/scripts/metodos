@@ -1,9 +1,10 @@
 #!/bin/zsh
 # Grava os três métodos de captura ao mesmo tempo, no mesmo take, para a mesma fala valer para os três.
 #
-#   scripts/metodos <pasta> <minutos> <PID do processo do Meet> [bundle ID]
-#   scripts/metodos ~/TimbroProvas/A/A1 3 12345                # Firefox
-#   scripts/metodos ~/TimbroProvas/A/A7 3 12345 net.whatsapp.WhatsApp
+#   scripts/metodos <pasta> <minutos> <PID do processo do Meet | auto> [bundle ID]
+#   scripts/metodos ~/TimbroProvas/A/A1 3 auto                 # Firefox, PID escolhido sozinho
+#   scripts/metodos ~/TimbroProvas/A/A1 3 12345                # Firefox, PID dado
+#   scripts/metodos ~/TimbroProvas/A/A7 3 auto net.whatsapp.WhatsApp
 #
 # Grava em <pasta>/tap-app, <pasta>/tap-pid e <pasta>/sck (microfone e remota em cada uma).
 # Teclas: p = pausa e continua · q = encerra antes do tempo · Ctrl-C = encerra
@@ -15,7 +16,23 @@ BASE="${1/#\~/$HOME}"; MIN="$2"; PID_ALVO="$3"; BUNDLE="${4:-org.mozilla.firefox
 BIN="$HERE/../.build/release/timbro-spike"
 APP="$HERE/../.build/TimbroSpike.app"
 [[ -x "$BIN" ]] || { echo "Rode scripts/build.sh antes." >&2; exit 1; }
-[[ "$PID_ALVO" == <-> ]] || { echo "O PID precisa ser um número (veja: $BIN list)." >&2; exit 2; }
+if [[ "$PID_ALVO" == auto ]]; then
+  # Escolhe o processo de áudio do app que está tocando som agora (o do Firefox, ou o do bundle ID dado).
+  PID_ALVO=$("$BIN" list --json 2>/dev/null | python3 -I -c '
+import json, sys
+bundle = sys.argv[1]
+ps = json.load(sys.stdin)["processes"]
+def mesmo_app(p):
+    b = p.get("bundleID", "")
+    return b == bundle or b.startswith(bundle + ".") or (bundle == "org.mozilla.firefox" and p.get("firefox"))
+c = [p for p in ps if mesmo_app(p)]
+c.sort(key=lambda p: not p.get("playing"))
+print(c[0]["pid"] if c else "")
+' "$BUNDLE")
+  [[ -n "$PID_ALVO" ]] || { echo "Nenhum processo de áudio de $BUNDLE agora. Abra a chamada e rode de novo (veja: $BIN list)." >&2; exit 1; }
+  echo "PID escolhido automaticamente: $PID_ALVO"
+fi
+[[ "$PID_ALVO" == <-> ]] || { echo "O PID precisa ser um número ou 'auto' (veja: $BIN list)." >&2; exit 2; }
 mkdir -p "$BASE"
 
 typeset -a PIDS
