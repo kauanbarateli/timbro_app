@@ -41,6 +41,12 @@ public enum BridgeCodec {
     return .message(message)
   }
 
+  /// O quadro é um objeto JSON? É o que a ponte confere antes de repassar: o resto é do app.
+  public static func isJSONObject(_ data: Data) -> Bool {
+    if case .object? = try? JSONDecoder().decode(JSONValue.self, from: data) { return true }
+    return false
+  }
+
   /// Confere a conformidade com o esquema `fromExtension`.
   public static func decodeConformingExtensionMessage(_ data: Data) throws -> ExtensionMessage {
     let object = try conformingObject(data)
