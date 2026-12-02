@@ -1,6 +1,6 @@
 # Roteiro da manhã · 02/12/2026
 
-O que os construtores deixaram pronto durante a noite e o que só você consegue conferir. Siga na ordem: primeiro as checagens no Mac, depois as calls e, no fim do dia, a instalação de vez.
+O que os construtores deixaram pronto durante a noite e o que só você consegue conferir. Siga na ordem: primeiro as checagens no Mac, depois as calls e, no fim do dia, a instalação de vez. A ordem por dia, com o tempo de cada bloco, está no [cronograma](CRONOGRAMA.md).
 
 ## Estado da `main`
 
