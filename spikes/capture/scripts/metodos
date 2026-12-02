@@ -1,0 +1,62 @@
+#!/bin/zsh
+# Grava os três métodos de captura ao mesmo tempo, no mesmo take, para a mesma fala valer para os três.
+#
+#   scripts/metodos <pasta> <minutos> <PID do processo do Meet> [bundle ID]
+#   scripts/metodos ~/TimbroProvas/A/A1 3 12345                # Firefox
+#   scripts/metodos ~/TimbroProvas/A/A7 3 12345 net.whatsapp.WhatsApp
+#
+# Grava em <pasta>/tap-app, <pasta>/tap-pid e <pasta>/sck (microfone e remota em cada uma).
+# Teclas: p = pausa e continua · q = encerra antes do tempo · Ctrl-C = encerra
+# Para usar o TimbroSpike.app (permissões próprias) em vez do executável solto:  SPIKE_APP=1 scripts/metodos ...
+set -uo pipefail
+HERE="${0:A:h}"
+[[ $# -ge 3 ]] || { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+BASE="${1/#\~/$HOME}"; MIN="$2"; PID_ALVO="$3"; BUNDLE="${4:-org.mozilla.firefox}"
+BIN="$HERE/../.build/release/timbro-spike"
+APP="$HERE/../.build/TimbroSpike.app"
+[[ -x "$BIN" ]] || { echo "Rode scripts/build.sh antes." >&2; exit 1; }
+[[ "$PID_ALVO" == <-> ]] || { echo "O PID precisa ser um número (veja: $BIN list)." >&2; exit 2; }
+mkdir -p "$BASE"
+
+typeset -a PIDS
+run() {  # run <método> <fonte>
+  local method="$1" source="$2" out="$BASE/$1"
+  if [[ -n "${SPIKE_APP:-}" ]]; then
+    open -W -n -a "$APP" --stdout "$BASE/$method.log" --stderr "$BASE/$method.log" \
+      --args record --method "$method" --source "$source" --out "$out" --minutes "$MIN" --sobrescrever &
+  else
+    "$BIN" record --method "$method" --source "$source" --out "$out" --minutes "$MIN" --sobrescrever \
+      > "$BASE/$method.log" 2>&1 &
+  fi
+  PIDS+=($!)
+}
+signal_all() {  # signal_all <USR1|INT>
+  if [[ -n "${SPIKE_APP:-}" ]]; then pkill -"$1" -f "TimbroSpike.app/Contents/MacOS/timbro-spike"
+  else for p in $PIDS; do kill -"$1" "$p" 2>/dev/null; done; fi
+}
+trap 'signal_all INT' INT TERM
+
+echo "Gravando $MIN min nos três métodos em $BASE"
+echo "  tap-app $BUNDLE · tap-pid $PID_ALVO · sck $BUNDLE"
+echo "  p = pausa e continua · q = encerra · Ctrl-C = encerra"
+run tap-app "$BUNDLE"
+run tap-pid "$PID_ALVO"
+run sck "$BUNDLE"
+
+# Teclas e espera. As gravações terminam sozinhas ao fim dos minutos.
+while true; do
+  alive=0; for p in $PIDS; do kill -0 "$p" 2>/dev/null && alive=1; done
+  [[ $alive -eq 0 ]] && break
+  if read -t 1 -k 1 key 2>/dev/null; then
+    case "$key" in
+      p|P) signal_all USR1; echo "  pausa alternada" ;;
+      q|Q) signal_all INT;  echo "  encerrando" ;;
+    esac
+  fi
+done
+wait 2>/dev/null
+echo
+for m in tap-app tap-pid sck; do
+  echo "── $m"; grep -E "linha do tempo|microfone.caf|remota.caf|diferença|lacunas|erro|Erro" "$BASE/$m.log" | sed 's/^/  /'
+done
+echo "Análise: .build/release/timbro-spike analyze $BASE/<método>"

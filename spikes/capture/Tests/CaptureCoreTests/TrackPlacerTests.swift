@@ -147,27 +147,88 @@ struct TrackPlacerTests {
         #expect(track.written[32_000 ..< 80_000].allSatisfy { $0 == 0 })
     }
 
-    @Test func desvioEntreVinteMsEOLimiarViraRessincronizacao() {
+    @Test func desvioSustentadoEntreVinteEOitentaMsViraRessincronizacaoESegueOHost() {
         let timeline = Timeline(origin: 0)
-        var p = TrackPlacer(sampleRate: rate)
-        _ = p.place(hostStart: 0, frameCount: 1_600, timeline: timeline)
-        // Próximo buffer deveria começar em 0,1 s e começa em 0,16 s (+60 ms).
-        let r = p.place(hostStart: 0.16, frameCount: 1_600, timeline: timeline)
-        #expect(r.events.first?.kind == .resync)
-        #expect(r.events.first?.frames == 960)
-        #expect(p.framesWritten == Int64(0.16 * rate) + 1_600)
+        var track = FakeTrack()
+        track.feed(from: 0, seconds: 1, bufferFrames: 1_600, timeline: timeline)
+        // A partir de 1 s, a fonte entrega tudo 60 ms mais tarde que o horário previsto.
+        var events: [TrackPlacer.Event] = []
+        for i in 0..<40 {
+            let r = track.placer.place(hostStart: 1.0 + 0.06 + Double(i) * 0.1, frameCount: 1_600, timeline: timeline)
+            track.apply(r)
+            events += r.events
+        }
+        #expect(!events.isEmpty)
+        #expect(events.allSatisfy { $0.kind == .resync && $0.frames > 0 })
+        #expect(events.reduce(0) { $0 + $1.frames } >= 640)     // corrigiu o bastante para ficar dentro da tolerância
+        // Depois das correções, a faixa acompanha o horário de host com erro menor que a tolerância.
+        let hostPosition = Int64((1.0 + 0.06 + 4.0) * 16_000)
+        #expect(abs(track.placer.framesWritten - hostPosition) <= 320)
     }
 
-    @Test func sobreposicaoDescartaAmostrasDoInicio() {
+    @Test func jitterDe30MsParaUmLadoEOutroNaoViraCorrecao() {
+        let timeline = Timeline(origin: 0)
+        var p = TrackPlacer(sampleRate: rate)
+        var events: [TrackPlacer.Event] = []
+        let jitters: [Double] = [0, 0.030, -0.025, 0.028, -0.030, 0.022, -0.027, 0.03, -0.021, 0.026, -0.03, 0.025]
+        var total = 0
+        for (i, j) in jitters.enumerated() {
+            let r = p.place(hostStart: Double(i) * 0.1 + j, frameCount: 1_600, timeline: timeline)
+            events += r.events
+            for case .samples(let range) in r.ops { total += range.count }
+        }
+        #expect(events.isEmpty)
+        #expect(total == jitters.count * 1_600)
+    }
+
+    @Test func saltoDeCemMsOuMaisECorrigidoNaHora() {
         let timeline = Timeline(origin: 0)
         var p = TrackPlacer(sampleRate: rate)
         _ = p.place(hostStart: 0, frameCount: 1_600, timeline: timeline)
-        // Próximo buffer chega 50 ms cedo (800 quadros a menos).
-        let r = p.place(hostStart: 0.05, frameCount: 1_600, timeline: timeline)
+        let r = p.place(hostStart: 0.1 + 0.2, frameCount: 1_600, timeline: timeline)
         #expect(r.events.first?.kind == .resync)
-        #expect(r.events.first?.frames == -800)
-        #expect(r.ops == [.samples(800 ..< 1_600)])
-        #expect(p.framesWritten == 3_200 - 800)
+        #expect(r.events.first?.frames == 3_200)
+    }
+
+    @Test func relogioDoDispositivoMaisLentoGeraCorrecoesPequenasEEsparsas() {
+        let timeline = Timeline(origin: 0)
+        var p = TrackPlacer(sampleRate: rate)
+        var events: [TrackPlacer.Event] = []
+        // O dispositivo entrega 1600 quadros a cada 100,5 ms de host (5000 ppm mais lento). Em 60 s, 0,3 s de deriva.
+        for i in 0..<597 {
+            events += p.place(hostStart: Double(i) * 0.1005, frameCount: 1_600, timeline: timeline).events
+        }
+        let hostEnd = 597 * 0.1005
+        let error = abs(Double(p.framesWritten) / rate - hostEnd)
+        #expect(error < 0.06)
+        #expect(events.count >= 5 && events.count <= 20)
+        #expect(events.allSatisfy { $0.kind == .resync && $0.frames > 0 })
+    }
+
+    @Test func desvioBrutoIndependeDasCorrecoes() {
+        let timeline = Timeline(origin: 0)
+        var p = TrackPlacer(sampleRate: rate)
+        var offsets: [Int64] = []
+        for i in 0..<100 {
+            offsets += p.place(hostStart: Double(i) * 0.1005, frameCount: 1_600, timeline: timeline).rawOffsets
+        }
+        // 99 buffers depois do primeiro, cada um 0,5 ms (8 quadros) mais tarde que o anterior.
+        #expect(offsets.count == 99)
+        #expect(abs(offsets.last! - 99 * 8) <= 2)
+    }
+
+    @Test func sobreposicaoGrandeDescartaAmostrasDoInicio() {
+        let timeline = Timeline(origin: 10)
+        var p = TrackPlacer(sampleRate: rate)
+        _ = p.place(hostStart: 10.5, frameCount: 1_600, timeline: timeline)     // faixa começa 0,5 s depois da origem
+        // Próximo buffer chega 150 ms cedo (2400 quadros a menos): tudo o que ele traz já foi gravado.
+        let r = p.place(hostStart: 10.5 + 0.1 - 0.15, frameCount: 1_600, timeline: timeline)
+        #expect(r.events.first?.kind == .resync)
+        #expect(r.events.first?.frames == -2_400)
+        #expect(r.ops.isEmpty)
+        // O descarte que sobrou corta o começo do buffer seguinte.
+        let r2 = p.place(hostStart: 10.5 + 0.1 - 0.15 + 0.1, frameCount: 1_600, timeline: timeline)
+        #expect(r2.ops == [.samples(800 ..< 1_600)])
     }
 
     @Test func pausaNaoGravaENaoDeixaLacunaDepoisDeContinuar() {
@@ -241,13 +302,25 @@ struct TrackPlacerTests {
         #expect(p.framesWritten == 160_000)
     }
 
-    @Test func finishNaoFazNadaQuandoAFaixaJaEstaNoTamanhoCerto() {
+    @Test func finishPreencheArredondamentoDoUltimoBufferSemVirarEvento() {
         var timeline = Timeline(origin: 0)
         var p = TrackPlacer(sampleRate: rate)
         _ = p.place(hostStart: 0, frameCount: 16_000, timeline: timeline)
         timeline.finish(at: 1.005)
         let r = p.finish(timeline: timeline)
-        #expect(r.ops.isEmpty)
+        #expect(r.ops == [.silence(frames: 80)])
+        #expect(r.events.isEmpty)
+        #expect(p.framesWritten == 16_080)
+    }
+
+    @Test func finishCortaOExcessoQuandoAFaixaPassouDoFim() {
+        var timeline = Timeline(origin: 0)
+        var p = TrackPlacer(sampleRate: rate)
+        _ = p.place(hostStart: 0, frameCount: 16_000, timeline: timeline)
+        timeline.finish(at: 0.99)                                // a faixa tem 1,00 s, a linha do tempo 0,99 s
+        let r = p.finish(timeline: timeline)
+        #expect(r.truncateToFrames == 15_840)
+        #expect(p.framesWritten == 15_840)
     }
 
     @Test func bufferDepoisDoFimDaGravacaoEhIgnorado() {

@@ -72,6 +72,15 @@ public final class CAFWriter {
         framesWritten += Int64(frames)
     }
 
+    /// Corta a faixa para `frames` quadros (usado no fim, quando o último buffer passou da linha do tempo).
+    public func truncate(toFrames frames: Int64) throws {
+        guard frames >= 0, frames < framesWritten else { return }
+        let size = off_t(Self.dataChunkSizeOffset + 8 + 4) + off_t(frames * 2)
+        guard ftruncate(fd, size) == 0 else { throw CAFError.posix("ftruncate", errno) }
+        lseek(fd, size, SEEK_SET)
+        framesWritten = frames
+    }
+
     /// Grava o tamanho final do bloco de dados e fecha o arquivo.
     public func close() throws {
         guard !closed else { return }

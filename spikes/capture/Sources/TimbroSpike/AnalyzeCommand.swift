@@ -63,6 +63,9 @@ enum AnalyzeCommand {
                 print("  eventos:")
                 for e in interesting { print("    \(f(e.atSeconds, 1)) s  \(e.kind)\(e.track.map { " (\($0))" } ?? ""): \(e.detail)") }
             }
+            for (name, o) in (log.clockOffsets ?? [:]).sorted(by: { $0.key < $1.key }) {
+                print("  relógio \(name) contra o host: deriva \(f(o.slopeMsPerMinute, 2)) ms/min · jitter p95 \(f(o.jitterP95Ms, 1)) ms (máx \(f(o.jitterMaxMs, 1))) · desvio bruto máx \(f(o.maxAbsMs, 1)) ms · \(o.samples) buffers")
+            }
             if let res = log.resources {
                 print("  recursos: memória \(f(res.memoryStartMB, 0)) → pico \(f(res.memoryPeakMB, 0)) → \(f(res.memoryEndMB, 0)) MB · CPU \(f(res.cpuSeconds, 1)) s · \(f(res.bytesPerMinute / 1_048_576, 2)) MB por minuto (duas faixas)")
             }

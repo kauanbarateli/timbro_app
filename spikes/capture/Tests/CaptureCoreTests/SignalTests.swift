@@ -115,6 +115,18 @@ struct CAFWriterTests {
         try writer.close()
     }
 
+    @Test func truncarCortaOExcessoEOArquivoFechadoTemOTamanhoCerto() throws {
+        let url = temporaryURL()
+        defer { try? FileManager.default.removeItem(at: url) }
+        let writer = try CAFWriter(url: url)
+        try writer.append(Synth.sine(hz: 1_000, seconds: 2))
+        try writer.truncate(toFrames: 24_000)
+        try writer.append(Synth.sine(hz: 1_000, seconds: 0.5))
+        try writer.close()
+        #expect(writer.framesWritten == 32_000)
+        #expect(try AudioFileReader.info(url: url).frames == 32_000)
+    }
+
     @Test func amostrasForaDaFaixaSaoLimitadas() throws {
         let url = temporaryURL()
         defer { try? FileManager.default.removeItem(at: url) }
@@ -336,5 +348,24 @@ struct FolderAnalysisTests {
         #expect(back?.pauses.first?.durationSeconds == 5)
         #expect(back?.gaps.first?.durationSeconds == 1.5)
         #expect(back?.method == "tap-pid")
+    }
+}
+
+@Suite("Estatísticas do desvio de relógio")
+struct OffsetStatisticsTests {
+    @Test func retaComJitterDaInclinacaoEJitterResidual() {
+        // 600 pontos em 60 s: deriva de 0,5 ms/s (30 ms/min) e jitter de ±3 ms alternado.
+        let points = (0..<600).map { i -> (t: Double, ms: Double) in
+            let t = Double(i) * 0.1
+            return (t, 0.5 * t + (i % 2 == 0 ? 3 : -3))
+        }
+        let stats = OffsetStats.compute(points: points)
+        #expect(abs((stats?.slopeMsPerMinute ?? 0) - 30) < 0.5)
+        #expect(abs((stats?.jitterP95Ms ?? 0) - 3) < 0.3)
+        #expect(stats?.samples == 600)
+    }
+
+    @Test func poucosPontosNaoGeramEstatistica() {
+        #expect(OffsetStats.compute(points: [(t: 0, ms: 1)]) == nil)
     }
 }

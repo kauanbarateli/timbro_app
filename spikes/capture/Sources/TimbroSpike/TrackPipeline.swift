@@ -30,6 +30,7 @@ final class TrackPipeline: @unchecked Sendable {
         var tailPaddingSeconds: Double
         var levels: [Float]
         var errors: [String]
+        var offsets: [(t: Double, ms: Double)]
     }
 
     let name: String
@@ -43,6 +44,7 @@ final class TrackPipeline: @unchecked Sendable {
     private var meter = LevelMeter(blockFrames: 1_600)
     private var events: [TrackPlacer.Event] = []
     private var errors: [String] = []
+    private var offsets: [(t: Double, ms: Double)] = []
     private var buffers = 0
     private var firstHost: Double?
     private var firstAge: Double?
@@ -84,6 +86,9 @@ final class TrackPipeline: @unchecked Sendable {
             events.append(event)
             onEvent(name, event)
         }
+        for raw in result.rawOffsets {
+            offsets.append((t: Double(placer.framesWritten) / 16_000, ms: Double(raw) * 1000 / 16_000))
+        }
         do {
             for op in result.ops {
                 switch op {
@@ -107,6 +112,9 @@ final class TrackPipeline: @unchecked Sendable {
         queue.sync {
             let tail = placer.finish(timeline: timeline.snapshot())
             apply(tail, samples: [])
+            if let frames = tail.truncateToFrames {
+                do { try writer.truncate(toFrames: frames) } catch { errors.append("truncar: \(error)") }
+            }
             meter.flush()
             do { try writer.close() } catch { errors.append("fechar: \(error)") }
             let bytes = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int64) ?? nil
@@ -116,7 +124,7 @@ final class TrackPipeline: @unchecked Sendable {
                 durationSeconds: Double(writer.framesWritten) / 16_000,
                 firstBufferDelaySeconds: firstHost.map { $0 - timeline.snapshot().origin },
                 firstChunkAgeMilliseconds: firstAge, buffers: buffers, inputRate: inputRate,
-                bytes: bytes ?? 0, events: events, tailPaddingSeconds: tailPad, levels: meter.blocks, errors: errors)
+                bytes: bytes ?? 0, events: events, tailPaddingSeconds: tailPad, levels: meter.blocks, errors: errors, offsets: offsets)
         }
     }
 }

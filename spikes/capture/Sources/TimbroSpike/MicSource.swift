@@ -59,12 +59,13 @@ final class MicSource: AudioSource, @unchecked Sendable {
 
     private func configureAndStart() throws {
         let input = engine.inputNode
-        if let id = resolveDevice() { try input.auAudioUnit.setDeviceID(id) }
+        let explicit = resolveDevice()
+        if let explicit { try input.auAudioUnit.setDeviceID(explicit) }
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
             throw CLIError.message("o microfone não entregou um formato válido (sem dispositivo de entrada?)")
         }
-        let id = input.auAudioUnit.deviceID
+        let id = explicit ?? HAL.defaultInputID
         deviceName = HAL.deviceName(id) ?? "?"
         let latency = HAL.inputLatency(id).map { "\($0.key)=\(String(format: "%.1f", $0.value))" }.sorted().joined(separator: " ")
         deviceInfo = ["microfone: \(deviceName) (uid \(HAL.deviceUID(id) ?? "?")), \(Int(format.sampleRate)) Hz, \(format.channelCount) canal(is), \(latency)"]

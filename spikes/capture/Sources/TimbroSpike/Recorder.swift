@@ -60,7 +60,7 @@ final class Recorder: @unchecked Sendable {
                 events.add("gap", track: track, "\(String(format: "%.2f", length)) s de silêncio inserido em \(EventLog.format(seconds))")
             case .leadIn where length >= 0.5:
                 events.add("lead-in", track: track, "a faixa só começou \(String(format: "%.2f", length)) s depois da origem")
-            case .resync where abs(event.frames) >= 1_600:
+            case .resync:
                 events.add("resync", track: track, "\(event.frames > 0 ? "+" : "")\(event.frames * 1000 / 16_000) ms em \(EventLog.format(seconds))", quiet: true)
             default: break
             }
@@ -214,6 +214,11 @@ final class Recorder: @unchecked Sendable {
 
     // MARK: Saídas
 
+    private func driftText(_ s: OffsetStats?) -> String {
+        guard let s else { return "n/d" }
+        return String(format: "%+.2f · %.1f", s.slopeMsPerMinute, s.jitterP95Ms)
+    }
+
     private func writeOutputs(mic: TrackPipeline.Summary, remote: TrackPipeline.Summary, timeline: Timeline, events: [TimelineLog.EventEntry],
                               startedAt: Date, wall: Double, micSource: AudioSource, remoteSource: AudioSource,
                               memory: (start: Double, peak: Double, end: Double), cpu: Double) throws {
@@ -226,6 +231,17 @@ final class Recorder: @unchecked Sendable {
             csv += String(format: "%.1f,%.6f,%.1f,%.6f,%.1f\n", Double(i) * 0.1, m, LevelMeter.dbfs(m), r, LevelMeter.dbfs(r))
         }
         try csv.write(to: options.out.appendingPathComponent("niveis.csv"), atomically: true, encoding: .utf8)
+
+        // deriva.csv: desvio bruto do horário de host por buffer, antes das correções.
+        var drift = "t_s,faixa,desvio_bruto_ms\n"
+        for summary in [mic, remote] {
+            for point in summary.offsets { drift += String(format: "%.3f,%@,%.2f\n", point.t, summary.name, point.ms) }
+        }
+        try drift.write(to: options.out.appendingPathComponent("deriva.csv"), atomically: true, encoding: .utf8)
+        var clockOffsets: [String: OffsetStats] = [:]
+        for summary in [mic, remote] {
+            if let stats = OffsetStats.compute(points: summary.offsets) { clockOffsets[summary.name] = stats }
+        }
 
         // linha-do-tempo.json
         var gaps: [TimelineLog.GapEntry] = []
@@ -271,7 +287,8 @@ final class Recorder: @unchecked Sendable {
                 + [
                     String(format: "primeiro buffer: microfone chegou %.0f ms depois do horário de captura, remota %.0f ms", mic.firstChunkAgeMilliseconds ?? 0, remote.firstChunkAgeMilliseconds ?? 0),
                     String(format: "preenchimento da cauda: microfone %.0f ms, remota %.0f ms", mic.tailPaddingSeconds * 1000, remote.tailPaddingSeconds * 1000),
-                ])
+                ],
+            clockOffsets: clockOffsets)
         try log.write(to: options.out)
 
         // Resumo no terminal.
@@ -289,7 +306,8 @@ final class Recorder: @unchecked Sendable {
           diferença de duração: \(String(format: "%.1f", (mic.durationSeconds - remote.durationSeconds) * 1000)) ms
           lacunas: \(gaps.count) · ressincronizações: microfone \(resyncs["microfone"]?.count ?? 0), remota \(resyncs["remota"]?.count ?? 0)
           memória: início \(String(format: "%.0f", memory.start)) MB, pico \(String(format: "%.0f", memory.peak)) MB, fim \(String(format: "%.0f", memory.end)) MB · CPU \(String(format: "%.1f", cpu)) s · \(String(format: "%.1f", (log.resources?.bytesPerMinute ?? 0) / 1_048_576)) MB por minuto (as duas faixas)
-          arquivos: microfone.caf, remota.caf, linha-do-tempo.json, niveis.csv
+          relógio do dispositivo contra o de host (deriva ms/min · jitter p95 ms): microfone \(driftText(clockOffsets["microfone"])) · remota \(driftText(clockOffsets["remota"]))
+          arquivos: microfone.caf, remota.caf, linha-do-tempo.json, niveis.csv, deriva.csv
         """)
         if !(mic.errors + remote.errors).isEmpty { printErr("Erros durante a gravação: \((mic.errors + remote.errors).joined(separator: "; "))") }
         printErr("Próximo passo: timbro-spike analyze \(options.out.path)")

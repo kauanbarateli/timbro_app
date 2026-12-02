@@ -128,15 +128,17 @@ public struct TimelineLog: Codable, Sendable {
     public var tracks: [String: TrackEntry]
     public var resources: Resources?
     public var notes: [String]
+    public var clockOffsets: [String: OffsetStats]?
 
     public init(method: String, source: String, sourceDetail: [String], microphone: String, startedAt: String,
                 originHostSeconds: Double, wallClockSeconds: Double, durationSeconds: Double, format: Format,
                 pauses: [PauseEntry], events: [EventEntry], gaps: [GapEntry], resyncs: [String: ResyncStats],
-                tracks: [String: TrackEntry], resources: Resources?, notes: [String]) {
+                tracks: [String: TrackEntry], resources: Resources?, notes: [String], clockOffsets: [String: OffsetStats]? = nil) {
         self.method = method; self.source = source; self.sourceDetail = sourceDetail; self.microphone = microphone
         self.startedAt = startedAt; self.originHostSeconds = originHostSeconds; self.wallClockSeconds = wallClockSeconds
         self.durationSeconds = durationSeconds; self.format = format; self.pauses = pauses; self.events = events
         self.gaps = gaps; self.resyncs = resyncs; self.tracks = tracks; self.resources = resources; self.notes = notes
+        self.clockOffsets = clockOffsets
     }
 
     public static func load(from folder: URL) -> TimelineLog? {

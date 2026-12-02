@@ -64,4 +64,7 @@ timbro-spike · Prova A (captura em duas faixas)
 
   timbro-spike beep --out <arquivo.wav>
       Gera o bipe de prova (3 pulsos de 1 kHz) para tocar no celular da outra pessoa.
+
+  timbro-spike selftest [--mic <uid|default>] [--out <pasta>]
+      Em ~15 s confere permissões e captura: toca um tom com o afplay e grava microfone + tap por PID.
 """
