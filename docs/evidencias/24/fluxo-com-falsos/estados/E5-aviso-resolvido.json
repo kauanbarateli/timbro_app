@@ -1,0 +1,30 @@
+{
+  "controls": {
+    "canRetryOrganization": false,
+    "canReview": false,
+    "isKeyWindow": false,
+    "isOpen": false,
+    "screen": "controls",
+    "title": ""
+  },
+  "organization": {
+    "claude": {
+      "calls": 13,
+      "mode": "ok"
+    },
+    "failure": "",
+    "note": "",
+    "problem": "",
+    "status": "off"
+  },
+  "savedNote": "",
+  "session": {
+    "savedVersion": 0,
+    "sessionFolders": [],
+    "state": "ready"
+  },
+  "settings": {
+    "claudeCode": "Claude Code encontrado e com login",
+    "organizeWithClaude": true
+  }
+}

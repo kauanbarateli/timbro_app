@@ -1,11 +1,25 @@
 swift test --package-path Packages/TimbroKit
-◇ Suite "Organização da reunião" started.
+◇ Suite "Configurações: Claude Code" started.
+◇ Suite "Preferências lidas pelo conector" started.
+◇ Suite "Conector no Claude Desktop" started.
 ◇ Suite "Claude Code de verdade (opcional)" started.
 ◇ Suite "Claude Code, com um claude falso" started.
-✔ Suite "Claude Code de verdade (opcional)" passed after 0.103 seconds.
-✔ Suite "Organização da reunião" passed after 0.183 seconds.
-✔ Suite "Claude Code, com um claude falso" passed after 4.314 seconds.
-✔ Test run with 761 tests in 93 suites passed after 4.315 seconds.
+◇ Suite "Conector no Claude Code" started.
+◇ Suite "Pacote .mcpb do conector" started.
+◇ Suite "Remover o conector" started.
+◇ Suite "Sessão: organização pelo Claude" started.
+◇ Suite "Organização da reunião" started.
+✔ Suite "Claude Code de verdade (opcional)" passed after 0.309 seconds.
+✔ Suite "Preferências lidas pelo conector" passed after 0.443 seconds.
+✔ Suite "Conector no Claude Desktop" passed after 0.443 seconds.
+✔ Suite "Pacote .mcpb do conector" passed after 0.443 seconds.
+✔ Suite "Configurações: Claude Code" passed after 0.444 seconds.
+✔ Suite "Organização da reunião" passed after 0.500 seconds.
+✔ Suite "Remover o conector" passed after 0.505 seconds.
+✔ Suite "Conector no Claude Code" passed after 0.885 seconds.
+✔ Suite "Sessão: organização pelo Claude" passed after 1.320 seconds.
+✔ Suite "Claude Code, com um claude falso" passed after 4.495 seconds.
+✔ Test run with 822 tests in 103 suites passed after 4.496 seconds.
 pnpm --dir Extension test
  Test Files  10 passed (10)
       Tests  310 passed (310)

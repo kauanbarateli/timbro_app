@@ -34,7 +34,7 @@ claude -p --output-format json
 - Tempo limite de 600 s por chamada; depois, `SIGTERM` e, 3 s depois, `SIGKILL`. Fechar o Timbro encerra o processo.
 - `--bare` não serve: nunca lê o login guardado (OAuth e Keychain).
 - **Login:** `claude auth status --json`, que só lê o login guardado e não chama o modelo.
-- **Aberto pelo Finder:** o `PATH` é mínimo. O app procura nos lugares dos instaladores (`~/.local/bin`, `~/.claude/local`, `/opt/homebrew/bin`, `/usr/local/bin`, `~/.npm-global/bin`, `~/.bun/bin`, `~/.volta/bin`, `~/Library/pnpm`) e, sem achar, pergunta ao shell de login (`command -v claude`, primeiro `-lc`, depois `-ilc`, 8 s cada).
+- **Aberto pelo Finder:** o `PATH` é mínimo. O app procura nos lugares dos instaladores (`~/.local/bin`, `~/.claude/local`, `/opt/homebrew/bin`, `/usr/local/bin`, `~/.npm-global/bin`, `~/.bun/bin`, `~/.volta/bin`, `~/Library/pnpm`) e, sem achar, pergunta ao shell de login (`command -v claude`, primeiro `-lc`, depois `-ilc`, 8 s cada). É a mesma `ClaudeLocator` que o conector (ticket 22) usa para o `claude mcp add`: as duas buscas viraram uma.
 - **Modelo:** `opus`. `defaults write com.kauanbarateli.timbro organize.model <apelido ou ID>` troca.
 
 ## Reunião longa e conferência
@@ -45,21 +45,40 @@ O Claude devolve só o número de cada fala e o texto limpo; horário, quem fala
 
 ## O fluxo no app, com o Claude falso
 
-`docs/evidencias/24/verificar-fluxo.sh` monta uma cópia do Timbro com outro nome de executável, outro identificador e outro prefixo de depuração (os comandos não chegam ao Timbro de quem usa a máquina), com preferências, pasta de trabalho e socket próprios, sem som. A saída está em [`fluxo-com-falsos/resultado.txt`](fluxo-com-falsos/resultado.txt), os estados em `fluxo-com-falsos/estados/`, e os `.md` de antes, depois e depois da revisão em `fluxo-com-falsos/A1-transcricao.md`, `A2-organizada.md` e `B1-revisada-e-organizada.md`.
+`docs/evidencias/24/verificar-fluxo.sh` monta uma cópia do Timbro com outro nome de executável, outro identificador e outro prefixo de depuração (os comandos não chegam ao Timbro de quem usa a máquina), com preferências, pasta de trabalho e socket próprios, sem som. Ela aparece no Dock como **Timbro TESTE**. Os botões são acionados como o VoiceOver aciona (`a11y press`), o que não toma o teclado. A cópia roda com `TIMBRO_CLICK_THROUGH=1` (só no build Debug): os cliques de quem usa o Mac atravessam o ícone e o painel dela, e um clique fora não fecha o painel. A saída está em [`fluxo-com-falsos/resultado.txt`](fluxo-com-falsos/resultado.txt), os estados em `fluxo-com-falsos/estados/`, e os `.md` de antes, depois e depois da revisão em `fluxo-com-falsos/A1-transcricao.md`, `A2-organizada.md` e `B1-revisada-e-organizada.md`.
 
-As 45 verificações passaram:
+As 63 verificações passaram:
 
 | Cenário | O que se viu |
 |---|---|
 | A · salva e organiza | enquanto o Claude trabalha fica a transcrição; depois o mesmo arquivo vira a versão 2, com `organizado: true`, as quatro seções e cada fala com o horário e o nome que o app deu |
 | B · revisão | salvar a revisão pede nova organização, e o arquivo traz o nome confirmado |
-| C · limite do plano | fica a transcrição, o painel diz o motivo, e `session organize-retry` (o **Tentar de novo**) resolve |
-| D · outras falhas | resposta cortada, tempo esgotado, sem login e sem Claude Code, cada uma com o seu texto |
-| E · painel fechado no meio | o Claude termina e só então a pasta da sessão é apagada; se falhar, o painel pronto avisa, com tentar de novo ou **Entendi** |
+| C · limite do plano | fica a transcrição e o painel diz o motivo; o botão **Tentar de novo** falha de novo (e volta) e depois organiza |
+| D · outras falhas | resposta cortada, tempo esgotado, sem login e sem Claude Code, cada uma com o seu texto e o botão |
+| E · painel fechado no meio | o Claude termina e só então a pasta da sessão é apagada; se falhar, o painel pronto abre sozinho com **Reunião não organizada**; **Tentar de novo** fecha o painel e organiza, e **Entendi** tira o aviso |
 | F · arquivo editado por fora | fica byte a byte; a organizada sai em "(organizado).md" |
 | G · `kill -9` no meio | o `.md` fica inteiro, e a organização é refeita ao reabrir |
 | H · interruptor e Configurações | desligado, nenhuma chamada; a aba diz se achou o Claude Code e se há login |
-| I · logs | só a categoria de cada desfecho ([`log-organizacao.txt`](fluxo-com-falsos/log-organizacao.txt)); nenhuma fala, nome, resumo ou título |
+| J · teclado | no painel salvo aberto pela pessoa, Shift-Tab vai de **Revisar falantes** a **Tentar de novo** e Return tenta; no aviso, o foco começa em **Tentar de novo**, Tab vai ao **Entendi** e Return fecha. Esta parte só roda com o Mac 60 s sem tecla nem clique |
+| K · desenho | o painel nos quatro estados novos, em PNG |
+| I · logs | só a categoria de cada desfecho e cada nova tentativa pedida ([`log-organizacao.txt`](fluxo-com-falsos/log-organizacao.txt)); nenhuma fala, nome, resumo ou título |
+
+## O botão Tentar de novo
+
+- **Arquivo salvo:** quando a organização falha, **Tentar de novo** fica junto do motivo, como um link, e o botão principal continua sendo **Revisar falantes** ou **Ver destino**. Ao tentar, o link some e o painel mostra **Organizando com o Claude…**.
+- **Painel pronto**, com a sessão já fechada: **Reunião não organizada**, com **Tentar de novo** e **Entendi**. Tentar fecha o painel; se falhar de novo, o aviso volta sozinho.
+- Os dois chamam `Session.retryOrganization()`. Um painel que abre sozinho continua sem tomar o teclado.
+- A nota do arquivo salvo agora mostra todas as linhas (antes cortava na segunda): o motivo da falha e o aviso das vozes juntos dão quatro.
+
+Desenhado pelo próprio app (`--render-states`), em [`fluxo-com-falsos/painel/`](fluxo-com-falsos/painel/):
+
+| Captura | Tela |
+|---|---|
+| `23-salvo-organizando` | arquivo salvo, o Claude trabalhando |
+| `23b-salvo-organizacao-falhou` | arquivo salvo com a falha e **Tentar de novo** |
+| `23c-salvo-falha-revisao-e-vozes` | o caso mais alto: falha, revisão e vozes não separadas |
+| `24-aviso-organizacao` | o aviso do painel pronto, com um título comprido |
+| `foco-no-tentar-de-novo` | a janela de verdade, com o anel de foco do teclado em **Tentar de novo** (parte J) |
 
 ## Antes e depois, com o Claude de verdade
 
@@ -127,14 +146,12 @@ Capturas do próprio app (`Timbro --fake-session --render-settings`), com a jane
 
 ## O que não foi verificado
 
-- **O botão Tentar de novo no painel.** Ele fica em `Controls`, que o acabamento do ticket 19 está mudando e ainda não entrou na `main`. Hoje o painel salvo mostra o motivo, e o painel pronto avisa **Reunião não organizada** com **Entendi**; `Session.retryOrganization()` está pronto e testado, e o gancho `session organize-retry` o exercita.
+- **Tentar de novo** com o clique do mouse: o roteiro aciona o botão como o VoiceOver e pelo teclado.
 - O Timbro instalado em `/Applications` e aberto pelo Finder (o `make install` é do Kauan).
 - Uma reunião longa com o Claude de verdade: a divisão em partes foi provada só com o Claude falso.
-- Limite do plano e tempo esgotado de verdade: a classificação vem dos envelopes imitados. Se o texto de limite do Claude Code for outro, a falha aparece como “o Claude Code não respondeu”, e nada se perde.
+- Limite do plano e tempo esgotado de verdade: a classificação vem dos envelopes imitados. Se o texto de limite do Claude Code for outro, a falha aparece como “o Claude Code não concluiu”, e nada se perde.
 - O aviso falado pelo VoiceOver.
 
 ## O que falta
 
-1. O botão **Tentar de novo** no painel, depois de integrar o acabamento do ticket 19.
-2. O Kauan aprovar o formato do `.md` organizado (item 15 da seção 2 do [roteiro](../../ROTEIRO-DA-MANHA.md)).
-3. Se o conector MCP (ticket 22) entrar, juntar a busca pelo `claude` das duas partes (`ClaudeLocator` aqui, `ClaudeConnector.Locations.claudeCommands` lá).
+O Kauan aprovar o formato do `.md` organizado (item 15 da seção 2 do [roteiro](../../ROTEIRO-DA-MANHA.md)).

@@ -53,6 +53,10 @@ final class FloatingIconController {
       return self.model.pose.accessibilityLabel(elapsed: self.elapsed?())
     }
     panel.contentView = container
+    #if DEBUG
+      // Só quando pedido, como no painel (`ControlsPanel.isClickThrough`).
+      if ControlsPanel.isClickThrough { panel.ignoresMouseEvents = true }
+    #endif
 
     // O controlador vive até o app encerrar, então o observador nunca precisa ser removido.
     NotificationCenter.default.addObserver(

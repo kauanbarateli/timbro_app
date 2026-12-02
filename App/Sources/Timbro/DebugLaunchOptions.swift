@@ -270,7 +270,7 @@
               message: "Não foi possível capturar o áudio do Firefox. Criar o tap de áudio falhou.",
               canRetry: false), none
           ),
-        ] + recoveryScreens(none: none)
+        ] + recoveryScreens(none: none) + organizationScreens(none: none)
       for (name, screen, meetingAudio) in screens {
         render(
           screen: screen, to: folder.appending(path: "\(name).png"), scale: scale,
@@ -323,6 +323,39 @@
           .notice(
             title: "Gravações antigas apagadas", message: RetentionNotice.message(removed: 2)),
           none
+        ),
+      ]
+    }
+
+    /// As telas da organização pelo Claude (ticket 24): o arquivo salvo organizando e com a falha,
+    /// o caso mais alto (falha, revisão e vozes não separadas) e o aviso do painel pronto.
+    private static func organizationScreens(none: MeetingAudioChoice) -> [(
+      String, PanelScreen, MeetingAudioChoice
+    )] {
+      let file = "Reunião de 01-12-2026 14h03.md"
+      let folder = "Documentos / Reuniões"
+      let failed = OrganizationStatus.failed(.planLimit).note ?? ""
+      let voices = "As vozes não foram separadas: o modelo ainda não foi baixado."
+      return [
+        (
+          "23-salvo-organizando",
+          .saved(fileName: file, folder: folder, note: OrganizationStatus.organizing.note), none
+        ),
+        (
+          "23b-salvo-organizacao-falhou",
+          .saved(fileName: file, folder: folder, note: failed, canRetryOrganization: true), none
+        ),
+        (
+          "23c-salvo-falha-revisao-e-vozes",
+          .saved(
+            fileName: file, folder: folder, note: "\(failed)\n\(voices)", canReview: true,
+            canRetryOrganization: true), none
+        ),
+        (
+          "24-aviso-organizacao",
+          .organizationFailed(
+            message: "Não organizei “Planejamento trimestral do time de produto”: "
+              + "\(OrganizationFailure.planLimit.reason). A transcrição está salva."), none
         ),
       ]
     }

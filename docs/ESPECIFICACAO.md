@@ -423,7 +423,7 @@ versao: 1
 - **Onde.** O `.md` organizado substitui o da transcrição, com o mesmo nome e pelas regras de nova versão (hash em `exportacoes.json`; arquivo editado por fora não é sobrescrito). O front matter é escrito pelo app, não pelo Claude, e ganha `organizado: true`. A transcrição original continua no `documento.json` da pasta da sessão enquanto ela existir (seção 12); depois disso, fica só a versão organizada.
 - **Reunião longa.** A resposta tem limite de tamanho. As falas vão em partes, e o resumo, as decisões e as tarefas saem de uma passada sobre a reunião inteira.
 - **Conferência.** Resposta vazia, cortada, sem as seções ou com falas faltando é recusada.
-- **Falha.** Sem Claude Code, sem login, limite do plano, tempo esgotado ou resposta recusada: fica o `.md` da transcrição, e o painel avisa com **Tentar de novo**. Nada se perde.
+- **Falha.** Sem Claude Code, sem login, limite do plano, tempo esgotado ou resposta recusada: fica o `.md` da transcrição, e o painel avisa com **Tentar de novo**. No painel de arquivo salvo, o botão fica junto do motivo. Com a sessão já fechada, o painel pronto abre com **Reunião não organizada**, **Tentar de novo** e **Entendi**. Nada se perde.
 - **Logs.** Nem o texto enviado nem a resposta vão para o log.
 
 ## 12. Armazenamento, privacidade e permissões
