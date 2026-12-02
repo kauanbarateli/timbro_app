@@ -37,6 +37,7 @@
 | [20](tickets/20-chrome-e-chromium.md) | Chrome e Chromium | 16 | 3 | HITL | 1 | Mesmo roteiro do Firefox nos dois navegadores. |
 | [21](tickets/21-modo-api.md) | Modo API | 18, Q5 | 3 | AFK + chave de teste | 1,5 | Arquivo gerado por um provedor configurado. |
 | [22](tickets/22-modo-harness.md) | Modo Harness | 18, Q6 | 3 | AFK + ambiente | 1,5 | Arquivo formatado pelo ambiente de agentes. |
+| [23](tickets/23-motor-parakeet.md) | Motor Parakeet selecionável | 04, 09, 18 | 2 | AFK | 1 | A mesma gravação transcrita pelo Parakeet, escolhido em Configurações. |
 
 ## Dependências e caminho crítico
 
@@ -133,3 +134,4 @@ Cada ticket tem o que entrega, bloqueios, trilha, áreas que toca, critérios de
 - [20 · Chrome e Chromium](tickets/20-chrome-e-chromium.md)
 - [21 · Modo API](tickets/21-modo-api.md)
 - [22 · Modo Harness](tickets/22-modo-harness.md)
+- [23 · Motor Parakeet selecionável](tickets/23-motor-parakeet.md)
