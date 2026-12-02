@@ -1,0 +1,32 @@
+# Timbro · Glossário
+
+Termos do domínio usados na especificação, nos tickets, na interface e no código. A coluna **No código** dá o nome a usar em identificadores Swift e TypeScript. A interface e os documentos usam o termo em português.
+
+| Termo | No código | Significado |
+|---|---|---|
+| **Sessão** | `Session` | Uma gravação, do Iniciar ao arquivo salvo e revisado. Só existe uma ativa por vez. Tem uma pasta própria no Mac. |
+| **Faixa** | `Track` | Um dos dois arquivos de áudio da sessão. A **faixa do microfone** tem a sua voz. A **faixa remota** tem o som do app da chamada. |
+| **Origem** | `SourceApp` | O app cujo áudio vira a faixa remota, como Firefox ou WhatsApp. |
+| **Escopo da captura** | `CaptureScope` | O que de fato entra na faixa remota: só o processo da aba do Meet, o app inteiro ou o sistema inteiro. Aparece no seletor antes de gravar. |
+| **Linha do tempo** | `Timeline` | O tempo da gravação, sem contar as pausas. Todos os horários do Markdown e dos sinais são convertidos para ela. |
+| **Pausa** | `Pause` | Intervalo em que nada é gravado e os sinais da extensão são descartados. |
+| **Lacuna** | `Gap` | Trecho em que uma faixa deveria ter áudio e não teve, como dispositivo desconectado ou app da chamada fechado. Vira silêncio na faixa e nota no Markdown. |
+| **Trecho** | `Segment` | Saída bruta do motor de transcrição: texto com início e fim. |
+| **Fala** | `Utterance` | Trecho contínuo atribuído a um falante. Vira uma linha do Markdown. |
+| **Grupo de voz** | `VoiceGroup` | Conjunto de falas da faixa remota que a diarização atribui à mesma voz. |
+| **Rótulo provisório** | `provisionalLabel` | "Participante N", dado a um grupo de voz sem nome confirmado. A numeração segue a ordem da primeira fala. |
+| **Você** | `Speaker.you` | Falante da faixa do microfone. Usa o nome configurado quando existir. |
+| **Vínculo** | `Link` | Ligação entre uma aba do Meet e a sessão ativa, criada pelo clique em **Vincular esta aba**. Existe no máximo um por sessão. |
+| **Sinal** | `Signal` | Evento observado pela extensão na aba vinculada: orador em destaque (`speaking`), legenda com nome (`caption`) ou lista de participantes (`participants`). |
+| **Sugestão** | `Suggestion` | Nome proposto para um grupo de voz, com a contagem de falas que o sustentam e a origem dos sinais. |
+| **Revisão** | `Review` | Etapa em que a pessoa confirma ou renomeia grupos e corrige falas isoladas. |
+| **Documento da sessão** | `SessionDocument` | Modelo com falantes, falas, lacunas e versão. O Markdown é sempre gerado a partir dele. |
+| **Versão** | `version` | Cada Markdown salvo de uma sessão. A revisão gera uma nova versão. |
+| **Ponte** | `Bridge` / `timbro-bridge` | Executável auxiliar que o navegador abre por Native Messaging e que repassa mensagens ao app por um socket local. |
+| **Modo de processamento** | `ProcessingMode` | **Local** (padrão), **API** ou **Harness**. O piloto implementa só o Local. |
+
+## Termos a evitar
+
+- "Speaker" ou "locutor" na interface. Use **falante**.
+- "Chunk" para áudio. Use **trecho** para texto e **buffer** só dentro da captura.
+- "Bot". O Timbro nunca entra na chamada.

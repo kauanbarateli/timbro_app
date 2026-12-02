@@ -1,0 +1,467 @@
+# Timbro · Especificação técnica do piloto
+
+**Versão 0.2 · 01/12/2026 · Q1 a Q4 decididas.** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
+
+Marcações: **[prova]** depende das [provas técnicas](PROVAS.md). **[Q1]** a **[Q4]** apontam decisões tomadas em 01/12/2026, registradas na seção 18 e no registro de decisões.
+
+## 1. Problema
+
+Em reuniões no Meet e no WhatsApp, Kauan quer um registro escrito de quem falou o quê, salvo em Markdown no próprio Mac. O áudio fica no computador e nenhum bot entra na chamada. As ferramentas da pesquisa cobrem partes disso, como controle flutuante, duas faixas e `.md` automático. Nenhuma junta o ícone flutuante, os nomes vindos do Meet e a revisão rápida.
+
+## 2. Solução
+
+Um app para macOS com um ícone flutuante. Um clique abre os controles, e **Iniciar gravação** grava o microfone e o áudio do app da chamada em faixas separadas. Ao encerrar, o app transcreve no Mac, separa as vozes remotas em grupos e salva o `.md` na pasta escolhida.
+
+No Meet pelo Firefox, uma extensão vinculada à aba observa quem está falando e envia nomes ao app, que sugere o nome de cada grupo de voz. A revisão permite ouvir um trecho, confirmar ou trocar nomes e corrigir uma fala. Sem extensão, como no WhatsApp ou num Meet sem vínculo, o fluxo funciona com rótulos **Participante N** e revisão manual.
+
+### Recorte do piloto
+
+| Entra no piloto | Fica para depois |
+|---|---|
+| Meet no Firefox com extensão. WhatsApp desktop sem extensão. | Chrome e Chromium (ticket 20). |
+| Modo **Local**. | **API** e **Harness** (tickets 21 e 22). |
+| Ícone **Redondo** com todos os estados de sessão. | Pílula, Quadrado, Orbe e Timbro com amplitude real (ticket 17). |
+| Configurações › Arquivos e o bloco da extensão em Integrações. | Instruções completas e modos externos (ticket 18). |
+| Build pessoal com assinatura estável e XPI não listado. | Developer ID, notarização e lojas. |
+| — | Transcrição oficial do Meet, OCR da tela, biblioteca de vozes entre sessões, transcrição ao vivo. |
+
+## 3. Histórias de uso
+
+1. Como pessoa em reunião, quero um ícone flutuante sobre todas as janelas, inclusive em tela cheia e em outros Spaces, para iniciar a gravação sem procurar o app.
+2. Como pessoa em reunião, quero mover o ícone e encontrá-lo na mesma posição quando o app reabrir.
+3. Como pessoa em reunião, quero um item na barra de menus com as mesmas ações, para quando o ícone estiver encoberto.
+4. Como pessoa em reunião, quero escolher o microfone e o app de origem antes de gravar, para gravar a chamada certa.
+5. Como pessoa em reunião, quero ver o escopo real da captura antes de gravar, como "todo o áudio do Firefox" ou "só a aba do Meet", para não gravar outra aba sem saber. **[prova] [Q1]**
+6. Como pessoa em reunião, quero saber qual permissão falta, abrir os Ajustes por um atalho e voltar com **Tentar novamente**.
+7. Como pessoa em reunião, quero ver contador, fontes ativas e amplitude enquanto gravo.
+8. Como pessoa em reunião, quero pausar e continuar, com o tempo do arquivo descontando a pausa.
+9. Como pessoa em reunião, quero ser avisado quando uma fonte parar de chegar, sem perder o que já foi gravado.
+10. Como pessoa em reunião, quero ver o avanço real ao encerrar: transcrevendo, separando vozes, sugerindo nomes e gerando Markdown.
+11. Como pessoa em reunião, quero que o `.md` seja salvo automaticamente na pasta escolhida, com título, data, duração e falas com tempo e falante.
+12. Como pessoa em reunião, quero que a minha voz apareça como **Você** ou com o nome que configurei.
+13. Como pessoa em reunião, quero que cada voz remota tenha um rótulo estável na mesma gravação.
+14. Como pessoa numa chamada individual, quero informar o nome da outra pessoa uma vez e ele valer para a chamada toda.
+15. Como pessoa em reunião, quero abrir a pasta do arquivo com **Ver destino**.
+16. Como pessoa em reunião, quero escolher outra pasta quando a escolhida estiver indisponível, sem reprocessar a gravação.
+17. Como pessoa em reunião, quero, depois de uma queda do app ou do Mac, escolher entre processar o que foi gravado e descartar.
+18. Como pessoa no Meet, quero clicar em **Vincular esta aba** e ver no app e na extensão que os dois estão ligados à mesma gravação.
+19. Como pessoa no Meet, quero que a extensão diga por que não consegue vincular: app fechado, ponte não instalada ou nenhuma gravação ativa.
+20. Como pessoa no Meet, quero que recarregar a aba mantenha o vínculo enquanto a gravação estiver ativa.
+21. Como pessoa no Meet, quero que pausar ou encerrar a gravação suspenda a coleta de sinais.
+22. Como pessoa no Meet, quero que apenas a aba vinculada envie sinais.
+23. Como pessoa em reunião, quero sugestões de nome apenas quando houver evidência em mais de uma fala, com **Participante N** nos casos incertos. **[Q2]**
+24. Como pessoa revisando, quero ver cada grupo com nome atual, sugestão e origem, número de falas e um trecho para ouvir.
+25. Como pessoa revisando, quero confirmar ou renomear um grupo e ver a mudança em todas as falas dele.
+26. Como pessoa revisando, quero mover uma fala isolada para outro falante quando o agrupamento errar.
+27. Como pessoa revisando, quero escolher o nome na lista de participantes do Meet ao renomear.
+28. Como pessoa revisando, quero sair sem revisar e manter o arquivo com rótulos provisórios.
+29. Como pessoa revisando, quero que a revisão preserve as edições que fiz no arquivo por fora, salvando uma nova versão.
+30. Como pessoa preocupada com privacidade, quero que no modo Local nada saia do Mac depois que o modelo estiver baixado, inclusive com a rede desligada.
+31. Como pessoa preocupada com privacidade, quero que o áudio temporário seja apagado ao concluir, salvo quando eu pedir para manter. **[Q4]**
+32. Como pessoa que usa teclado e VoiceOver, quero operar painel e revisão sem mouse e ouvir o estado atual. Com **Reduzir Movimento**, quero poses estáticas e texto.
+33. Como pessoa usuária, quero instalar app e extensão uma vez e ver os dois funcionando depois de reiniciar o Firefox e o Mac.
+
+## 4. Arquitetura
+
+Quatro partes no mesmo repositório:
+
+- **App macOS.** SwiftUI para painéis, configurações e revisão. AppKit para o `NSPanel` flutuante, a barra de menus e as janelas.
+- **TimbroKit.** Pacote Swift com o núcleo testável sem interface: sessão, captura, processamento, atribuição, exportação e protocolo da ponte.
+- **timbro-bridge.** Executável auxiliar embutido no app, aberto pelo Firefox via Native Messaging.
+- **Extensão.** WebExtension em TypeScript, Firefox primeiro. Um código comum e um manifesto por navegador.
+
+```text
+Firefox
+  aba do Meet ─ script de conteúdo (Adaptador do Meet)
+        │ mensagens da extensão
+  background (Vínculo da extensão) ─ Native Messaging (stdio) ─ timbro-bridge ─ socket Unix ─┐
+                                                                                           │
+App ─ Interface ⇄ Sessão ⇄ Captura · Vínculo · Processamento (Transcrição, Diarização, Atribuição) · Exportação
+```
+
+### 4.1 Módulos e interfaces
+
+Cada módulo esconde sua complexidade atrás de uma interface pequena. As interfaces abaixo são o contrato entre tickets.
+
+| Módulo | Responsabilidade | Interface | Falhas que expõe | O que o teste observa |
+|---|---|---|---|---|
+| **Sessão** | Único dono do estado. Garante uma sessão ativa, liga captura, vínculo, processamento e exportação e persiste o manifesto a cada transição. | `start(source:microphone:)`, `pause()`, `resume()`, `stop()`, `discard()`, `recover(id)`, `state` e `amplitude` observáveis. | Permissão negada, fonte caiu, disco cheio, processo encerrado. | Sequência de estados, manifesto, arquivos da sessão e Markdown final. |
+| **Captura** | Grava as duas faixas com horário de host comum. Emite amplitude, quedas e trocas de dispositivo. | Protocolo `AudioSource`: `start(writer:clock:)`, `pause()`, `resume()`, `stop()` e eventos. Implementações: microfone, tap de processo e ScreenCaptureKit, conforme a prova. Falsa: lê um arquivo. | Dispositivo sumiu, permissão, origem fechou. | Faixas alinhadas na linha do tempo, lacunas registradas. |
+| **Linha do tempo** | Converte horário de host e relógio de parede em tempo de gravação, descontando pausas. | Tipo de valor puro. | Nenhuma. | Conversões em testes de tabela. |
+| **Transcrição** | Faixa para trechos com tempo. | Protocolo `Transcriber`: `transcribe(track:language:vocabulary:) async throws -> [Segment]`. | Modelo ausente, idioma sem suporte. | Trechos retornados. |
+| **Diarização** | Faixa remota para turnos por grupo de voz. | Protocolo `Diarizer`: `diarize(track:) async throws -> [VoiceTurn]`. | Modelo ausente. | Turnos retornados. |
+| **Atribuição** | Junta trechos das duas faixas, turnos e sinais e produz o Documento da sessão com rótulos e sugestões. | Função pura `attribute(segments:turns:signals:timeline:rules:) -> SessionDocument`. | Nenhuma. | Documento produzido. |
+| **Revisão** | Operações sobre o Documento da sessão. | `confirm(group)`, `rename(group:to:)`, `reassign(utterance:to:)`. Cada uma retorna um novo documento. | Nenhuma. | Documento antes e depois. |
+| **Exportação** | Documento para Markdown e gravação no disco. | `render(_:) -> String` (pura) e `export(_:to:) -> ExportResult`. | Pasta indisponível, sem permissão, arquivo editado por fora. | Texto e arquivo no disco. |
+| **Vínculo (app)** | Aceita ou recusa o vínculo, valida e guarda sinais e avisa a extensão sobre pausa e fim. | `handle(message) -> [reply]` e estado do vínculo. | Mensagem inválida, sessão errada. | Respostas e sinais aceitos. |
+| **Servidor da ponte** | Socket Unix local restrito ao usuário. | Interno ao app. | Socket ocupado. | Conexão de outro usuário recusada. |
+| **timbro-bridge** | Repassa quadros entre stdin/stdout e o socket. | Executável sem estado. | App fechado. | `bridge.error` com `app_closed`. |
+| **Adaptador do Meet** | Lê o DOM da aba e emite sinais. Todos os seletores do Meet ficam aqui. | `observe(document, onSignal) -> stop`. | Seletor quebrado, que vira **Sem sinal de nomes**. | Sinais emitidos a partir de fixtures de DOM. |
+| **Vínculo da extensão** | Máquina de estados do vínculo, porta nativa, sequência e reconexão. | Mensagens entre popup, background e script de conteúdo. | Ponte indisponível, app fechado. | Estados e mensagens enviadas. |
+| **Interface** | Painel flutuante, barra de menus, painéis por estado, Configurações e Revisão. | Observa a Sessão. | Nenhuma. | Capturas de tela aprovadas. |
+
+### 4.2 Documento da sessão
+
+O formato abaixo concentra as decisões de rótulo, sugestão e correção. O Markdown e a revisão leem só dele.
+
+```swift
+struct SessionDocument {
+  var sessionID: UUID
+  var title: String
+  var startedAt: Date
+  var duration: TimeInterval           // linha do tempo, sem pausas
+  var sourceLabel: String              // "Google Meet · Firefox", "WhatsApp"
+  var speakers: [Speaker]
+  var utterances: [Utterance]          // ordenadas por início
+  var gaps: [Gap]
+  var version: Int
+}
+
+struct Speaker {
+  var id: SpeakerID
+  var kind: Kind                       // .you, .voiceGroup(index)
+  var provisionalLabel: String         // "Você" ou "Participante N"
+  var suggestion: Suggestion?
+  var confirmedName: String?
+  // Nome exibido: confirmedName, depois a sugestão aprovada pela regra do [Q2], depois provisionalLabel.
+}
+
+struct Suggestion { var name: String; var votes: Int; var totalVotes: Int; var origins: Set<SignalKind> }
+
+struct Utterance {
+  var id: UUID
+  var start: TimeInterval
+  var end: TimeInterval
+  var text: String
+  var speakerID: SpeakerID
+  var flags: Set<Flag>                 // .inaudible, .overlap, .reassigned
+}
+```
+
+## 5. Ciclo da sessão
+
+```swift
+enum SessionState {
+  case ready
+  case needsPermission(missing: Set<Permission>)          // .microphone, .systemAudio
+  case recording(startedAt: Date, health: SourceHealth)
+  case paused(elapsed: TimeInterval)
+  case processing(step: ProcessingStep, progress: Double) // transcribing, separatingVoices, suggestingNames, writingMarkdown
+  case saved(file: URL, version: Int, needsReview: Bool)
+  case reviewing
+  case exportPending(reason: ExportFailure)               // pasta ausente, sem permissão
+  case failed(reason: SessionFailure, recoverable: Bool)
+  case interrupted(sessionID: UUID)                       // encontrada ao abrir o app
+}
+```
+
+| De | Ação ou evento | Para | Efeito observável |
+|---|---|---|---|
+| `ready` | Iniciar, com permissões | `recording` | Contador começa, manifesto criado, faixas abertas. |
+| `ready` | Iniciar, sem permissão | `needsPermission` | Painel **Permitir áudio da reunião** com a permissão que falta. |
+| `needsPermission` | Tentar novamente, permissões ok | `recording` | Igual ao início normal. |
+| `recording` | Pausar | `paused` | Faixas param, pausa registrada, vínculo recebe `collect: false`. |
+| `recording` | Mac entra em repouso | `paused` | Igual a Pausar, com motivo no manifesto. Continuar é manual. |
+| `paused` | Continuar | `recording` | Gravação segue na mesma posição da linha do tempo. |
+| `recording` | Uma fonte para de entregar áudio por 3 s | `recording` | Aviso com o nome da fonte e lacuna registrada. |
+| `recording` | Disco com menos de 200 MB livres | `processing` | Gravação encerrada preservando o trecho, com nota de lacuna. |
+| `recording`, `paused` | Encerrar | `processing` | Faixas fechadas e vínculo encerrado. |
+| `processing` | Concluído | `saved` | Arquivo salvo com nomes e rótulos provisórios. |
+| `processing` | Pasta indisponível | `exportPending` | **Escolher outro local**, sem reprocessar. |
+| `processing` | Erro do motor | `failed(recoverable: true)` | **Tentar novamente**. As faixas ficam guardadas. |
+| `exportPending` | Pasta escolhida | `saved` | Exporta o documento já processado. |
+| `saved` | Revisar falantes | `reviewing` | Janela de revisão. |
+| `reviewing` | Salvar revisão | `saved(version + 1)` | Nova versão do arquivo. |
+| `saved`, `reviewing` | Fechar ou sair sem revisar | `ready` | Limpeza do áudio conforme a retenção **[Q4]**. |
+| Abertura do app | Sessão no disco em `recording`, `paused` ou `processing` | `interrupted` | **Processar o que foi gravado** ou **Descartar**. |
+
+Regras: **Iniciar** fica desabilitado fora de `ready`. O manifesto é gravado a cada transição. Uma ação inválida no estado atual é ignorada e registrada no log, sem encerrar o app.
+
+## 6. Captura e linha do tempo
+
+- **Método [prova].** A Prova A decide entre tap de processo do Core Audio e ScreenCaptureKit. A preferência inicial é o tap: ele pede apenas a permissão de gravação do áudio do sistema e permite mirar processos específicos, incluindo, se a prova confirmar, apenas o processo que toca o áudio do Meet. O ScreenCaptureKit captura o áudio por app, então outras abas do Firefox entram. [Core Audio taps](https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps) · [Escopo de áudio no ScreenCaptureKit](https://developer.apple.com/videos/play/wwdc2022/10155/)
+- **Sem isolamento por aba [Q1].** Se a prova mostrar que só dá para capturar o Firefox inteiro, o piloto grava o Firefox inteiro, e o seletor avisa que outras abas com som entram na gravação.
+- **Microfone.** `AVAudioEngine` no dispositivo escolhido, sem processamento de voz.
+- **Formato.** CAF, PCM 16 bits, mono, 16 kHz, um arquivo por faixa. O CAF continua legível se o processo cair no meio. Uma hora ocupa cerca de 115 MB por faixa.
+- **Faixas contínuas na linha do tempo.** Cada buffer é posicionado pelo horário de host. A pausa não grava nada. A lacuna vira silêncio. Assim, o segundo N de cada arquivo é o segundo N da linha do tempo, e o alinhamento entre faixas dispensa mapa extra. Quando o desvio entre o relógio do dispositivo e o horário de host passar de 20 ms, o gravador insere ou descarta amostras.
+- **Queda e troca de dispositivo.** Silêncio não é queda: taps e microfone entregam buffers mesmo sem som. Queda é ficar 3 s sem buffers. Se o microfone escolhido sumir, a captura passa ao microfone padrão e avisa. Se o app de origem fechar, a faixa remota registra lacuna até ele voltar ou a sessão encerrar.
+- **Amplitude.** RMS por faixa a no máximo 30 Hz, publicado separado do estado para não redesenhar a interface inteira.
+- **Espaço em disco.** O início exige 500 MB livres. A checagem se repete a cada minuto.
+
+## 7. Processamento local
+
+- **Motor de transcrição [prova].** A Prova A2 compara Apple SpeechTranscriber (macOS 26+, sem dependência, desde que `supportedLocales` inclua pt-BR), WhisperKit e Parakeet v3 via FluidAudio. Vence o de menor dependência que atingir o mínimo da prova. [SpeechAnalyzer](https://developer.apple.com/documentation/speech/speechanalyzer) · [Whisper.cpp](https://github.com/ggml-org/whisper.cpp) · [FluidAudio](https://github.com/FluidInference/FluidAudio)
+- **Diarização [prova].** FluidAudio, offline, só na faixa remota.
+- **Montagem.** A faixa do microfone vira falas de **Você**. A faixa remota é transcrita e diarizada. Cada trecho remoto vai para o turno com maior sobreposição. Se o motor der tempo por palavra, o trecho é dividido na fronteira entre turnos. Falas seguidas do mesmo falante com menos de 2 s de intervalo são unidas.
+- **Eco no microfone [prova].** Sem fones, a voz remota vaza para o microfone e apareceria duas vezes. Se a Prova A confirmar o vazamento, a montagem descarta a fala do microfone que se sobrepõe no tempo a uma fala remota com texto parecido (similaridade normalizada de pelo menos 0,6). A recomendação de uso continua sendo gravar com fones.
+- **Instruções no modo Local.** Idioma, nome próprio, nomes e termos preferidos (passados ao motor como vocabulário quando ele aceitar) e formato. A configuração efetiva fica congelada no manifesto ao iniciar.
+- **Transcrição bruta.** Os trechos originais de cada faixa ficam guardados na sessão para reprocessar ou comparar.
+- **Modelos.** Baixados uma vez, por ação explícita, para a pasta do app. Depois disso o modo Local funciona sem rede.
+
+## 8. Ponte e extensão
+
+### 8.1 Transporte
+
+- Firefox e `timbro-bridge` usam Native Messaging: cada mensagem é JSON UTF-8 precedido por 4 bytes de tamanho na ordem nativa. [Native Messaging no Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests)
+- `timbro-bridge` e o app usam o mesmo enquadramento num socket Unix em `~/Library/Application Support/Timbro/ponte.sock`, com permissão `0600`. O app recusa conexões cujo uid, obtido por `getpeereid`, seja diferente do seu.
+- Mensagens maiores que 64 KB são recusadas nos dois sentidos.
+
+### 8.2 Contrato v1
+
+Toda mensagem tem `v` e `type`. O esquema JSON e as fixtures compartilhadas, válidas e inválidas, nascem na Prova B e são a fonte única para os testes em Swift e em TypeScript.
+
+Da extensão para o app:
+
+```json
+{ "v": 1, "type": "hello", "browser": "firefox", "extensionVersion": "0.1.0" }
+{ "v": 1, "type": "link.request", "linkId": "<uuid>", "tabId": 42, "meetingCode": "abc-defg-hij", "meetingTitle": "Revisão de produto", "observedAt": 1764612345678 }
+{ "v": 1, "type": "signal", "linkId": "<uuid>", "sessionId": "<uuid>", "seq": 17, "observedAt": 1764612349000, "kind": "speaking", "name": "Bernardo", "state": "start" }
+{ "v": 1, "type": "signal", "linkId": "<uuid>", "sessionId": "<uuid>", "seq": 18, "observedAt": 1764612351200, "kind": "caption", "name": "Bernardo", "text": "Envio a primeira versão amanhã." }
+{ "v": 1, "type": "signal", "linkId": "<uuid>", "sessionId": "<uuid>", "seq": 19, "observedAt": 1764612352000, "kind": "participants", "names": ["Ana", "Bernardo"] }
+{ "v": 1, "type": "link.close", "linkId": "<uuid>", "reason": "tab_closed" }
+{ "v": 1, "type": "ping" }
+```
+
+Do app para a extensão:
+
+```json
+{ "v": 1, "type": "status", "app": "recording", "sessionId": "<uuid>", "linkId": null }
+{ "v": 1, "type": "link.ack", "linkId": "<uuid>", "sessionId": "<uuid>", "collect": true, "captionText": true }
+{ "v": 1, "type": "link.reject", "linkId": "<uuid>", "reason": "no_session" }
+{ "v": 1, "type": "collect", "linkId": "<uuid>", "enabled": false }
+{ "v": 1, "type": "link.revoked", "linkId": "<uuid>", "reason": "session_ended" }
+{ "v": 1, "type": "pong" }
+```
+
+Gerada pela ponte: `{ "v": 1, "type": "bridge.error", "code": "app_closed" }`.
+
+Valores fechados: `app` é `idle`, `recording`, `paused` ou `processing`. `reason` de `link.reject` é `no_session` ou `version`. `reason` de `link.close` é `tab_closed`, `navigated` ou `user`. `reason` de `link.revoked` é `session_ended` ou `relinked_elsewhere`. `kind` é `speaking`, `caption` ou `participants`. `text` só existe em `caption` e só é enviado quando `captionText` for verdadeiro **[Q3]**. O padrão é verdadeiro, com opção de desligar em Configurações › Integrações.
+
+### 8.3 Regras de validação no app
+
+1. `v` diferente de 1 gera `link.reject` com `version`, e a mensagem é ignorada.
+2. `link.request` sem sessão ativa gera `link.reject` com `no_session`. Com sessão ativa, um novo pedido substitui o vínculo anterior, que recebe `link.revoked` com `relinked_elsewhere`.
+3. `signal` com `linkId` ou `sessionId` diferente do vínculo atual é descartado.
+4. `seq` menor ou igual ao último aceito para o vínculo é descartado.
+5. Sinal recebido com a sessão pausada, ou com `observedAt` dentro de uma pausa, é descartado.
+6. Nomes passam por trim e remoção de caracteres de controle e precisam ter de 1 a 100 caracteres. `text` é cortado em 500 caracteres. `names` aceita até 100 nomes.
+7. Mais de 20 sinais por segundo num vínculo: o excedente é descartado.
+
+Cada sinal aceito recebe `receivedAt` e `timelineAt` e é acrescentado aos sinais da sessão.
+
+### 8.4 Relógio
+
+Extensão e app rodam no mesmo Mac e compartilham o relógio de parede. `observedAt` é `Date.now()` na página. O app guarda o relógio de parede do início da sessão e as pausas e converte cada sinal para a linha do tempo. A diferença `receivedAt − observedAt` fica no log para diagnóstico e deve ficar abaixo de 100 ms. O atraso das legendas é tratado na atribuição.
+
+### 8.5 Extensão
+
+- Manifest V3. No Firefox, `background.scripts` e ID Gecko fixo `timbro@kauanbarateli`. No Chrome, depois do piloto, `background.service_worker` e `key` para ID estável. [Background no MV3](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background)
+- Permissões: `nativeMessaging`, `storage` e acesso de host apenas a `https://meet.google.com/*`. Desde o Firefox 127, esse acesso é concedido na instalação para extensões MV3. A pessoa pode revogá-lo em `about:addons`, então a extensão confere a permissão antes de vincular. [host_permissions](https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions)
+- O script de conteúdo é declarado para o Meet e fica inerte até o vínculo. Só a aba vinculada observa o DOM e envia sinais.
+- Recarga da aba: o background guarda `linkId` por aba e retoma o envio sem novo clique enquanto a sessão estiver ativa. Navegar para outra reunião ou fechar a aba envia `link.close`.
+- Um selo no ícone da barra indica aba vinculada.
+
+Estados do popup, todos novos no design:
+
+| Estado | Quando | Texto e ação |
+|---|---|---|
+| Fora do Meet | Aba ativa não é `meet.google.com/<código>` | "Abra uma reunião do Meet." |
+| Ponte indisponível | `connectNative` falha | "Instale a ponte em Timbro › Configurações › Integrações." |
+| App fechado | Ponte responde `app_closed` | "Abra o Timbro." |
+| Sem gravação | `status.app` é `idle` | "Inicie a gravação no Timbro para vincular." |
+| Pronto para vincular | Gravação ativa e aba sem vínculo | Botão **Vincular esta aba**. |
+| Aba vinculada | `link.ack` recebido | "Vinculada à gravação", contador e **Desvincular**. |
+| Vinculada em outra aba | Vínculo ativo noutra aba | "Vinculada em outra aba" e **Vincular esta aba**. |
+| Pausado | `collect: false` | "Gravação pausada. Sinais suspensos." |
+| Sem sinal de nomes | Vinculada e sem `speaking` ou `caption` há 60 s | "Sem sinal de nomes. Ative as legendas do Meet para melhorar as sugestões." |
+| Desconectado | Porta nativa caiu | **Reconectar**. |
+
+### 8.6 Adaptador do Meet [prova]
+
+- `speaking`: mudança do indicador de fala no bloco de um participante, com início e fim e o nome do bloco.
+- `caption`: bloco de legenda com nome e texto, emitido quando o bloco para de mudar por 700 ms.
+- `participants`: nomes visíveis nos blocos ou no painel de pessoas, emitidos na mudança com intervalo mínimo de 5 s.
+- Os seletores e as fixtures de DOM anonimizadas vêm da Prova B. Quando um seletor falha, o adaptador continua com os outros sinais e o popup mostra **Sem sinal de nomes**.
+
+### 8.7 Instalação da ponte
+
+O app registra o host por usuário com o manifesto abaixo. Em desenvolvimento, `path` aponta para o build atual. Em instalação estável, aponta para `/Applications`. **Remover** apaga o arquivo.
+
+```json
+{
+  "name": "com.kauanbarateli.timbro",
+  "description": "Ponte do Timbro",
+  "path": "/Applications/Timbro.app/Contents/Helpers/timbro-bridge",
+  "type": "stdio",
+  "allowed_extensions": ["timbro@kauanbarateli"]
+}
+```
+
+Local: `~/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json`.
+
+## 9. Atribuição de nomes
+
+Entradas: falas remotas com grupo de voz, sinais da sessão e a regra de aplicação **[Q2]**.
+
+1. **Intervalos de evidência por nome.** Cada par `speaking` início e fim vira um intervalo, deslocado pelo atraso medido na Prova B (300 ms como ponto de partida). Cada `caption` vira o intervalo que termina no seu horário menos o atraso de legenda (1,5 s como ponto de partida) e dura o tempo estimado de leitura do texto.
+2. **Voto por fala.** Para cada fala remota de pelo menos 1 s, o nome que cobre pelo menos 60% da sobreposição total com evidências recebe um voto. Quando há texto de legenda, similaridade de pelo menos 0,5 entre legenda e fala vale dois votos para o nome da legenda.
+3. **Sugestão por grupo.** O grupo recebe sugestão do nome N quando N tem votos em pelo menos 3 falas distintas e pelo menos 80% dos votos do grupo.
+4. **Um nome por grupo.** Se o mesmo nome vencer em dois grupos, só o grupo com mais votos recebe a sugestão. O outro fica provisório, com o nome como alternativa fraca na revisão. Homônimos reais aparecem como alternativa e são resolvidos na revisão.
+5. **Você.** Falas do microfone são sempre **Você** ou o nome configurado. Sinais com o seu nome de exibição são ignorados na faixa remota.
+6. **Chamada individual.** Com um único grupo remoto e um nome informado no painel ou na revisão, o nome vale para todas as falas remotas.
+7. **Aplicação [Q2].** Sugestões que passam no limiar entram no primeiro `.md`. As demais aparecem só na revisão, que é opcional.
+
+Atrasos, limiares e pesos ficam numa estrutura de regras configurável e são calibrados com os dados reais da Prova B. Métricas, definidas em [PROVAS.md](PROVAS.md#prova-b--identificação): precisão de sugestão (sugestões corretas sobre sugestões feitas) e cobertura de sugestão (tempo de fala remota com sugestão sobre o tempo total de fala remota), sempre informadas juntas e com o número de falas avaliadas.
+
+## 10. Revisão
+
+- O painel **Transcrição salva** mostra **Revisar falantes** quando existe rótulo provisório ou sugestão não confirmada.
+- A janela lista os grupos com nome exibido, sugestão e origem ("orador em destaque", "legenda"), número de falas e um botão para ouvir de 5 a 8 s da fala mais longa do grupo.
+- Renomear tem autocompletar com os participantes do Meet e os nomes já usados na sessão. **Confirmar** aceita a sugestão.
+- Cada fala pode ser movida para outro falante por um menu. A correção manual vence a sugestão.
+- **Salvar revisão** grava nova versão. **Sair sem revisar** mantém o arquivo atual.
+- Teclado: setas entre grupos, Espaço toca o trecho, Return confirma, ⌘S salva, Esc sai.
+- A identificação vale só para a sessão. Não existe biblioteca de vozes.
+
+## 11. Markdown e exportação
+
+```md
+---
+timbro: 1
+sessao: 7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f
+data: 2026-12-01T14:03:22-03:00
+duracao: "00:42:10"
+origem: Google Meet · Firefox
+falantes: [Kauan, Bernardo, Participante 2]
+revisado: false
+versao: 1
+---
+
+# Revisão de produto
+
+## Transcrição
+
+**00:02:13 · Kauan** Vamos revisar o protótipo.
+
+**00:02:18 · Bernardo** Envio a primeira versão amanhã.
+
+**00:02:24 · Participante 2** Eu reviso assim que receber.
+
+**00:05:40 · Participante 2** [inaudível]
+
+> Lacuna de 00:12:03 a 00:12:41: áudio da reunião indisponível.
+```
+
+- UTF-8, quebra de linha LF, uma linha em branco entre falas. Tempo em HH:MM:SS da linha do tempo.
+- Marcadores `[inaudível]` e `[falas sobrepostas]` quando o processamento detectar. Lacunas viram citação.
+- **Título:** o `meetingTitle` do vínculo. Sem ele, "Reunião de 01-12-2026 14h03". Barras e dois-pontos são trocados por hífen.
+- **Nome do arquivo:** `<Título>.md`. Em conflito com arquivo de outra sessão, "(2)", "(3)" e assim por diante. Nunca sobrescreve arquivo cujo front matter tenha outro `sessao`.
+- **Gravação atômica:** arquivo temporário na mesma pasta seguido de renomeação.
+- **Pasta padrão:** Documentos/Reuniões. A pasta é escolhida em Configurações › Arquivos.
+- **Pasta indisponível** (volume removido, pasta apagada, sem permissão): `exportPending`. A sessão fica guardada, **Escolher outro local** exporta sem reprocessar e a exportação é tentada de novo ao abrir o app.
+- **Nova versão:** se o arquivo no disco ainda tem o hash da última exportação, a revisão o substitui. Se foi editado por fora, a revisão é salva como `<Título> (revisado).md`, e o original fica intacto. Se o arquivo sumiu, a revisão é salva com o nome original.
+- Seções de resumo ou texto formatado por IA ficam para os modos API e Harness, em seção própria.
+
+## 12. Armazenamento, privacidade e permissões
+
+- **Pasta da sessão:** `~/Library/Application Support/Timbro/Sessoes/<id>/` com `manifesto.json`, `microfone.caf`, `remota.caf`, `sinais.jsonl`, `transcricao-bruta.json`, `documento.json` e `exportacoes.json`.
+- **Retenção [Q4].** A pasta da sessão é apagada quando a revisão é salva ou dispensada, salvo com **Manter áudio** ligado (desligado por padrão). Sessões interrompidas, com exportação pendente ou com revisão em aberto ficam até 7 dias e são limpas ao abrir o app, com aviso.
+- **Permissões.** Microfone (`NSMicrophoneUsageDescription`). Áudio do sistema: com tap, a permissão de gravação de áudio do sistema (`NSAudioCaptureUsageDescription`); com ScreenCaptureKit, a de gravação de tela e áudio do sistema. Reconhecimento de fala, se o motor escolhido exigir. Permissão negada leva a `needsPermission` com atalho para o painel certo dos Ajustes.
+- **Assinatura estável.** O macOS associa as permissões à assinatura do app. Com assinatura ad-hoc, cada build pede as permissões de novo. O app usa uma identidade Apple Development, que exige entrar com o Apple ID no Xcode.
+- **Sem App Sandbox e sem notarização no piloto.** Simplifica o socket, os taps e a gravação em qualquer pasta.
+- **Logs.** `os.Logger` com nomes, textos e caminhos marcados como privados. Legenda e transcrição nunca vão para o log.
+- **Modo Local.** Nenhuma chamada de rede além do download explícito de modelo.
+- **API e Harness (depois do piloto).** Chave no Keychain. O painel diz se sai áudio ou só texto. **Testar conexão** não envia áudio de reunião.
+- **Gravação visível.** O ícone flutuante e o item da barra de menus mostram o estado de gravação. O indicador de microfone do macOS também aparece. Avise os participantes de que a reunião está sendo gravada.
+
+## 13. Relação com os quadros
+
+| Fluxo | Quadro de referência | Estado no código | O que muda ou falta |
+|---|---|---|---|
+| Ícone recolhido | 02 · [Ícone recolhido](https://www.figma.com/design/52ZvISM4GuvRRkJgDq8dmb/?node-id=6-93) | `ready`, painel fechado | Nada. |
+| Controles rápidos | 02 · [Controles rápidos](https://www.figma.com/design/52ZvISM4GuvRRkJgDq8dmb/?node-id=6-95) | `ready`, painel aberto | Os chips **Microfone** e **Áudio da reunião** abrem menus de dispositivo e de origem, com o escopo da captura no menu de origem. |
+| Permissão | 02 · [Permissão de áudio](https://www.figma.com/design/52ZvISM4GuvRRkJgDq8dmb/?node-id=6-109) | `needsPermission` | Texto diz qual permissão falta. Atalho **Abrir Ajustes** além de **Tentar novamente**. |
+| Gravando | 03 · [Gravação em andamento](https://www.figma.com/design/52ZvISM4GuvRRkJgDq8dmb/?node-id=6-97) | `recording` | Linha de vínculo ("Meet vinculado · Firefox" ou "Sem extensão") e aviso de fonte sem sinal. |
+| Pausado | 03 · [Gravação pausada](https://www.figma.com/design/52ZvISM4GuvRRkJgDq8dmb/?node-id=6-99) | `paused` | Motivo quando a pausa veio do repouso. |
+| Processando | 03 · [Preparando Markdown](https://www.figma.com/design/52ZvISM4GuvRRkJgDq8dmb/?node-id=6-101), 08 e 09 | `processing(step)` | Etapas reais: transcrevendo, separando vozes, sugerindo nomes, gerando Markdown. |
+| Salvo | 03 · [Arquivo salvo](https://www.figma.com/design/52ZvISM4GuvRRkJgDq8dmb/?node-id=6-103) | `saved` | Botão **Revisar falantes**. |
+| Falha | 10 · Orbe em falha | `failed` | Novo painel no layout da permissão, com ícone de atenção. |
+| Exportação pendente | — | `exportPending` | Novo painel no layout da permissão: "Pasta indisponível" e **Escolher outro local**. |
+| Sessão interrompida | — | `interrupted` | Novo painel no layout da permissão: **Processar o que foi gravado** e **Descartar**. |
+| Revisão de falantes | — | `reviewing` | Nova janela na linguagem das Configurações. |
+| Popup da extensão | — | estados da seção 8.5 | Novo, com o símbolo adaptado para a barra do navegador. |
+| Configurações | 04 a 07 | — | Integrações ganha o bloco **Extensão do navegador** com estado, **Instalar ponte**, **Testar** e **Remover**. No piloto, API e Harness aparecem como "em breve". |
+| Ícones animados | 05, 08, 09 e 10 | — | Amplitude real da captura (ticket 17). |
+
+As telas novas são implementadas direto em SwiftUI e no popup com a identidade existente. A aprovação é por captura de tela, sem desenhar antes no Figma (decisão D10). Para implementar quadros existentes, carregar `figma:figma-design-to-code` antes de qualquer `get_design_context` e consultar `figma:figma-swiftui`.
+
+### 13.1 Como validar acessibilidade e movimento
+
+- **Foco e teclado.** O painel abre com foco no botão principal. Tab percorre os controles na ordem visual. Esc fecha o painel. Abrir o painel não tira o foco da janela do Meet, porque o `NSPanel` não ativa o app.
+- **VoiceOver.** O ícone anuncia o estado ("Timbro, gravando, 12 minutos"). Cada transição de estado gera anúncio. A revisão lê grupo, nome e número de falas.
+- **Reduzir Movimento.** Ligar a opção nos Ajustes troca as animações por uma pose fixa por estado, mantendo o texto. Validar alternando com o app aberto.
+- **Amplitude real.** Tocar uma sequência conhecida de tons e silêncio: o Orbe e as barras do símbolo Timbro variam nos tons e voltam ao repouso no silêncio. A amplitude redesenha apenas a camada do ícone. Medir CPU no Instruments com o painel recolhido durante a gravação.
+
+## 14. Registro de decisões
+
+| # | Decisão | Alternativa considerada | Motivo |
+|---|---|---|---|
+| D1 | macOS 26 ou superior, apenas Apple Silicon. | macOS 15+ do plano. | App pessoal num Mac com macOS 27.2. O 26 libera o SpeechAnalyzer e APIs atuais sem custo. |
+| D2 | Sem sandbox, notarização ou lojas no piloto. | Developer ID e notarização. | Uso pessoal. Reavaliar se houver distribuição. |
+| D3 | Assinatura com identidade Apple Development estável. | Assinatura ad-hoc. | As permissões do macOS persistem entre builds. |
+| D4 | Projeto gerado por XcodeGen e núcleo num pacote Swift. | `.xcodeproj` versionado. | Agentes editam YAML sem conflito no `project.pbxproj`, e o núcleo roda `swift test` sem o app. |
+| D5 | Método de captura decidido na Prova A, com preferência inicial pelo tap de processo. | ScreenCaptureKit primeiro, como no plano. | O tap pede uma permissão mais restrita e pode isolar o processo da aba. **[prova]** |
+| D6 | Faixas contínuas na linha do tempo, em CAF 16 kHz mono. | Arquivos por trecho e um mapa de tempo. | Alinhamento trivial, e o CAF sobrevive à queda do processo. |
+| D7 | Native Messaging e socket Unix restrito ao usuário. | WebSocket em localhost. | Só a extensão autorizada abre a ponte, e o app não escuta porta de rede. |
+| D8 | Script de conteúdo declarado para o Meet, inerte até o vínculo. | `activeTab` com injeção no clique, como no plano. | Sobrevive à recarga da aba sem novo clique. O vínculo continua exigindo o clique. |
+| D9 | Novo pedido de vínculo substitui o anterior. | Recusar enquanto houver vínculo. | Um clique resolve a troca de reunião. |
+| D10 | Telas novas feitas direto em código e aprovadas por captura de tela. | Desenhar antes no Figma. | Velocidade, com a identidade já definida. |
+| D11 | Front matter YAML no Markdown. | Apenas título e falas. | Útil no Segundo Cérebro e identifica a sessão dona do arquivo. |
+| D12 | Somente o modo Local no piloto. | Três modos já no piloto. | API e Harness não estão no caminho crítico. |
+| D13 | Sem isolamento por aba, gravar o Firefox inteiro com aviso no seletor **[Q1]**. | Exigir um perfil dedicado do Firefox, ou bloquear o Firefox. | Mantém o fluxo simples. Basta não tocar som em outras abas durante a call. |
+| D14 | Sugestões acima do limiar entram direto no primeiro `.md` **[Q2]**. | Primeiro arquivo só com rótulos provisórios até a revisão. | Menos atrito. A revisão fica para os casos incertos. |
+| D15 | A extensão envia o texto da legenda, ligado por padrão e desligável **[Q3]**. | Desligado por padrão, ou só nome e horário. | É o sinal mais forte de autoria, e o texto não sai do Mac. |
+| D16 | Áudio apagado ao salvar ou dispensar a revisão, pendentes por 7 dias, **Manter áudio** desligado **[Q4]**. | Manter sempre, ou apagar logo após o primeiro arquivo. | Preserva a revisão com trechos de áudio sem acumular gravações. |
+
+## 15. Decisões de teste
+
+Um bom teste observa comportamento externo: estados, arquivos, mensagens e Markdown. Ele não depende de detalhes internos. O ciclo é TDD (vermelho, verde, refatorar) nos módulos do núcleo e na extensão.
+
+| Costura | Como o teste entra | O que observa |
+|---|---|---|
+| **Sessão → Markdown** (principal) | Dirige a Sessão pela interface pública com fonte, relógio, transcritor e diarizador falsos e uma pasta temporária. | Sequência de estados, manifesto, faixas, sinais aceitos e Markdown comparado com arquivo-ouro. Cobre pausa, lacuna, queda do processo, pasta indisponível, arquivo editado por fora e sinais em pausa. |
+| **Contrato da ponte** | Fixtures JSON compartilhadas, válidas e inválidas, lidas pelos testes Swift e TypeScript. Testes de enquadramento com leitura parcial e limite de tamanho. | Mensagem aceita ou recusada e resposta produzida. |
+| **Adaptador do Meet** | Fixtures de DOM anonimizadas da Prova B e mutações roteirizadas, com vitest e um DOM simulado. | Sinais emitidos. |
+| **Atribuição com dados reais** | Replay dos turnos de diarização e sinais gravados na Prova B. | Precisão e cobertura de sugestão. O teste trava regressão. |
+
+Fixtures de áudio são sintéticas, geradas com as vozes do comando `say` do macOS. Áudio e transcrição de reuniões reais não entram no repositório. Testes de interface no piloto são capturas de tela aprovadas por Kauan e um teste de fumaça que abre o app.
+
+## 16. Critérios de aceite do piloto
+
+1. Num Meet pelo Firefox com 3 pessoas, a gravação gera um `.md` com as falas de **Você** e dos participantes em ordem e com tempo, salvo na pasta escolhida sem interação extra.
+2. Microfone e áudio remoto ficam em faixas distintas e alinhadas com erro de até 100 ms no início e no fim de uma sessão de 15 minutos.
+3. As vozes remotas formam grupos separados. Uma renomeação na revisão chega a todas as falas do grupo e ao arquivo como nova versão.
+4. Com a extensão vinculada, os nomes sugeridos atingem a meta de precisão definida pela Prova B, informada com a cobertura e o número de falas. Sem evidência suficiente, o arquivo mantém **Participante N**.
+5. Sinais recebidos em pausa, de outra aba ou de vínculo encerrado não entram na sessão.
+6. Com a extensão fechada ou desconectada, a gravação, a separação de vozes e a revisão manual continuam funcionando.
+7. Uma chamada individual no WhatsApp gera o arquivo, e o nome informado uma vez vale para a chamada toda. Uma chamada em grupo gera grupos revisáveis.
+8. Pausar três vezes produz um arquivo cujo tempo desconta as pausas.
+9. Encerrar o app à força durante a gravação permite, ao reabrir, processar o que foi gravado.
+10. Com a pasta de destino removida, o app permite escolher outra e salva sem reprocessar.
+11. Com os modelos instalados e a rede desligada, o modo Local gera o arquivo.
+12. App e extensão continuam funcionando depois de reiniciar o Firefox e o Mac.
+
+## 17. Fora do escopo do piloto
+
+Chrome e Chromium, modos API e Harness, importação da transcrição oficial do Meet pela REST API, captura de imagem e OCR, notarização e lojas, biblioteca de vozes entre sessões, transcrição ao vivo, detecção automática de chamadas, várias sessões simultâneas e Macs Intel.
+
+## 18. Perguntas em aberto
+
+| # | Pergunta | Situação |
+|---|---|---|
+| Q1 | Se não houver isolamento por aba, o piloto grava todo o áudio do Firefox com aviso no seletor? | **Decidida em 01/12/2026:** sim (D13). |
+| Q2 | Sugestões que passam no limiar entram direto no primeiro `.md`? | **Decidida em 01/12/2026:** sim. Grupos incertos ficam como **Participante N**, e a revisão é opcional (D14). |
+| Q3 | A extensão pode enviar ao app o texto da legenda junto do nome? O dado não sai do Mac. | **Decidida em 01/12/2026:** sim, ligado por padrão e desligável (D15). |
+| Q4 | O áudio é apagado quando a revisão é salva ou dispensada, com sessões pendentes guardadas por 7 dias e **Manter áudio** desligado por padrão? | **Decidida em 01/12/2026:** sim (D16). |
+| Q5 | Formato do modo API, como compatível com OpenAI ou outro provedor. | Aberta. Decidir antes do ticket 21. |
+| Q6 | Contrato do Harness: nome, endereço, autenticação, dados aceitos, prazo e resposta. | Aberta. Decidir antes do ticket 22. |

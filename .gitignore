@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Xcode e SwiftPM
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+.build/
+.swiftpm/
+*.local.xcconfig
+
+# Extensão
+node_modules/
+Extension/dist/
+web-ext-artifacts/
+
+# Segredos e dados locais
+.env
+.env.*
+*.caf
+*.wav
+sinais.jsonl
