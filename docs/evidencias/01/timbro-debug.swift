@@ -4,6 +4,8 @@
 //   swift timbro-debug.swift dump-state <arquivo.json>
 //   swift timbro-debug.swift session start|stop|retry|dismiss     # age como o painel (ticket 05)
 //   swift timbro-debug.swift session pause|resume                 # só exercita o `collect` da ponte, até a pausa existir (ticket 07)
+//   swift timbro-debug.swift session diarization-model-missing|diarization-model-present|install-model   # modelo de vozes falso (ticket 09)
+//   swift timbro-debug.swift session diarization-one-voice|diarization-two-voices|set-name:<nome>       # chamada individual (ticket 09)
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())

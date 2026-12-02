@@ -33,7 +33,10 @@ final class MicrophoneChoice {
 struct ControlsScreen: View {
   let actions: ControlsActions
   @Bindable var microphone: MicrophoneChoice
+  /// As linhas que aparecem com um app de reunião escolhido (ticket 09).
+  var extras: ControlsExtras = .none
   @Environment(MeetingAudioChoice.self) private var meetingAudio
+  @Environment(VoiceSeparation.self) private var voices
   @Environment(\.isOffscreenRender) private var isOffscreenRender
 
   var body: some View {
@@ -53,6 +56,13 @@ struct ControlsScreen: View {
         meetingAudioMenu
       }
       .padding(.top, 8)
+
+      if extras.showsName {
+        otherPersonField.padding(.top, ControlsExtras.rowSpacing)
+      }
+      if let model = extras.model {
+        modelRow(model).padding(.top, ControlsExtras.rowSpacing)
+      }
 
       PanelDivider().padding(.top, 13)
 
@@ -74,7 +84,63 @@ struct ControlsScreen: View {
     }
     .padding(.horizontal, Metrics.Panel.padding)
     .padding(.top, Metrics.Panel.padding - 1)
-    .frame(width: Metrics.Panel.width, height: Metrics.Panel.height, alignment: .topLeading)
+    .frame(width: Metrics.Panel.width, height: extras.panelHeight, alignment: .topLeading)
+  }
+
+  // MARK: Separação de vozes (ticket 09)
+
+  /// **Nome da outra pessoa**, para a chamada individual: com uma só voz remota, o nome vale para
+  /// todas as falas dela. Com várias vozes, não faz nada. Vale só para a próxima gravação.
+  @ViewBuilder
+  private var otherPersonField: some View {
+    if isOffscreenRender {
+      // O `ImageRenderer` não desenha o campo do AppKit: a imagem usa um texto do mesmo tamanho.
+      OtherPersonFieldSurface {
+        let name = voices.otherPersonName
+        Text(name.isEmpty ? Self.namePlaceholder : name)
+          .foregroundStyle(name.isEmpty ? Palette.secondaryText : .white)
+      }
+    } else {
+      OtherPersonFieldSurface {
+        TextField(
+          "", text: Bindable(voices).otherPersonName,
+          prompt: Text(Self.namePlaceholder).foregroundStyle(Palette.secondaryText)
+        )
+        .textFieldStyle(.plain)
+        .foregroundStyle(.white)
+        .accessibilityLabel("Nome da outra pessoa")
+        .accessibilityHint("Só para chamada individual. Vale para a próxima gravação.")
+      }
+    }
+  }
+
+  private static let namePlaceholder = "Nome da outra pessoa (chamada individual)"
+
+  /// A linha do modelo: enquanto ele falta, a gravação sai com um só participante, e baixar o
+  /// modelo é uma ação da pessoa. Nada é baixado sem este botão.
+  private func modelRow(_ model: ControlsExtras.ModelRow) -> some View {
+    HStack(spacing: 8) {
+      switch model {
+      case .missing:
+        Text("Modelo de vozes não baixado")
+        Spacer(minLength: 4)
+        Button("Baixar (\(DiarizationModels.approximateDownloadMegabytes) MB)") { voices.install() }
+          .buttonStyle(LinkButtonStyle())
+          .accessibilityHint("Baixa o modelo uma vez. Depois funciona sem rede.")
+      case .installing(let progress):
+        Text("Baixando o modelo… \(Int((progress * 100).rounded()))%")
+        Spacer(minLength: 4)
+      case .failed:
+        Text("Falha ao baixar o modelo")
+        Spacer(minLength: 4)
+        Button("Tentar de novo") { voices.install() }
+          .buttonStyle(LinkButtonStyle())
+      }
+    }
+    .font(.system(size: 11))
+    .foregroundStyle(Palette.secondaryText)
+    .lineLimit(1)
+    .frame(height: ControlsExtras.modelHeight)
   }
 
   /// O chip abre a lista de microfones, com o escolhido marcado.
@@ -149,5 +215,29 @@ struct ControlsScreen: View {
     .menuIndicator(.hidden)
     .fixedSize()
     .accessibilityLabel("Microfone")
+  }
+}
+
+/// O fundo cinza do campo do nome, com o ícone e o tamanho dos chips.
+private struct OtherPersonFieldSurface<Content: View>: View {
+  @ViewBuilder let content: Content
+  @Environment(\.panelStyle) private var style
+
+  var body: some View {
+    HStack(spacing: 6) {
+      Image(systemName: "person")
+        .font(.system(size: 10, weight: .regular))
+        .foregroundStyle(.white)
+        .accessibilityHidden(true)
+      content
+        .font(.system(size: 10.5))
+        .lineLimit(1)
+        .truncationMode(.tail)
+      Spacer(minLength: 0)
+    }
+    .padding(.horizontal, 10.5)
+    .frame(maxWidth: .infinity)
+    .frame(height: ControlsExtras.nameHeight)
+    .background(Palette.control, in: .rect(cornerRadius: style.controlRadius))
   }
 }

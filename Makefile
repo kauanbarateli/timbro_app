@@ -16,7 +16,7 @@ SIGNING   := App/Signing.local.xcconfig
 SWIFT_SRC := $(KIT) App/Sources
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-swift test-ext test-host lint lint-swift lint-ext project build run ext-run signing install-host uninstall-host clean
+.PHONY: help test test-swift test-ext test-host lint lint-swift lint-ext project build run ext-run signing seed-kit seed-app install-host uninstall-host clean
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -25,7 +25,7 @@ help: ## Lista os comandos
 
 test: test-swift test-ext test-host ## Testes do pacote Swift, da extensão e dos scripts do host
 
-test-swift: ## Testes do pacote TimbroKit
+test-swift: seed-kit ## Testes do pacote TimbroKit
 	swift test --package-path $(KIT)
 
 test-ext: $(EXT)/node_modules ## Testes da extensão (vitest)
@@ -48,7 +48,7 @@ project: ## Gera App/Timbro.xcodeproj a partir de App/project.yml
 	@command -v xcodegen >/dev/null || { echo "Falta o XcodeGen: brew install xcodegen" >&2; exit 1; }
 	cd App && xcodegen generate --spec project.yml
 
-build: project ## Compila o app em build/DerivedData
+build: project seed-app ## Compila o app em build/DerivedData
 	@if [ ! -f $(SIGNING) ]; then \
 	  echo "AVISO: $(SIGNING) não existe. O app vai ser assinado ad-hoc e o macOS vai pedir as"; \
 	  echo "       permissões de microfone e áudio a cada build. Rode: make signing"; \
@@ -69,6 +69,15 @@ run: build ## Compila e abre o Timbro (reinicia se já estiver aberto)
 
 signing: ## Gera App/Signing.local.xcconfig com o seu Personal Team (fora do git)
 	App/Scripts/gen-signing.sh
+
+# O FluidAudio (diarização, ticket 09) declara um binário que o SwiftPM baixa com travas em algumas
+# redes. Estes dois alvos o semeiam (SHA-256 conferido) antes de o SwiftPM precisar dele; não fazem
+# nada se ele já está lá. Detalhes em App/Scripts/seed-fluidaudio-artifact.sh.
+seed-kit:
+	@App/Scripts/seed-fluidaudio-artifact.sh $(KIT)/.build
+
+seed-app:
+	@App/Scripts/seed-fluidaudio-artifact.sh $(DERIVED)/SourcePackages
 
 # --- Ponte do navegador ------------------------------------------------------------------------
 

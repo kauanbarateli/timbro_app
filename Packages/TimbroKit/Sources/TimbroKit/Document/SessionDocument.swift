@@ -91,6 +91,9 @@ public struct Speaker: Equatable, Sendable, Codable {
 public struct Utterance: Equatable, Sendable, Codable {
   public enum Flag: String, Sendable, Codable {
     case inaudible, overlap, reassigned
+    /// A voz do trecho é um palpite: o diarizador não deu grupo a ele, ou o trecho cobre duas
+    /// vozes e não dá para dividi-lo. Não aparece no Markdown; a revisão (ticket 10) lê.
+    case uncertainVoice
   }
 
   public var id: UUID

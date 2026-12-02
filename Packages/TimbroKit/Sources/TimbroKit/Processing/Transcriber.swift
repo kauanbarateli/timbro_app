@@ -2,14 +2,52 @@ import Foundation
 
 /// Saída bruta do motor de transcrição: texto com início e fim, em segundos da faixa.
 public struct Segment: Equatable, Sendable, Codable {
+  /// Uma palavra com o seu tempo, quando o motor o informa. É o que deixa a montagem dividir um
+  /// trecho na fronteira entre dois falantes.
+  public struct Word: Equatable, Sendable, Codable {
+    public var start: TimeInterval
+    public var end: TimeInterval
+    /// Como o motor a escreveu, com a pontuação e o espaço que a acompanham.
+    public var text: String
+
+    public init(start: TimeInterval, end: TimeInterval, text: String) {
+      self.start = start
+      self.end = end
+      self.text = text
+    }
+  }
+
   public var start: TimeInterval
   public var end: TimeInterval
   public var text: String
+  /// Vazio quando o motor não dá tempo por palavra.
+  public var words: [Word]
 
-  public init(start: TimeInterval, end: TimeInterval, text: String) {
+  public init(start: TimeInterval, end: TimeInterval, text: String, words: [Word] = []) {
     self.start = start
     self.end = end
     self.text = text
+    self.words = words
+  }
+
+  private enum CodingKeys: String, CodingKey { case start, end, text, words }
+
+  // `words` é opcional no JSON: a transcrição bruta de antes do ticket 09 não o tem, e um motor
+  // sem tempo por palavra não o grava.
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    start = try container.decode(TimeInterval.self, forKey: .start)
+    end = try container.decode(TimeInterval.self, forKey: .end)
+    text = try container.decode(String.self, forKey: .text)
+    words = try container.decodeIfPresent([Word].self, forKey: .words) ?? []
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(start, forKey: .start)
+    try container.encode(end, forKey: .end)
+    try container.encode(text, forKey: .text)
+    if !words.isEmpty { try container.encode(words, forKey: .words) }
   }
 }
 

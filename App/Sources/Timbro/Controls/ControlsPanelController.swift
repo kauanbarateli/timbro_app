@@ -28,9 +28,39 @@ final class ControlsPanelController {
       rootView: ControlsPanelView(
         presentation: presentation, actions: actions, microphone: microphone
       )
-      .environment(meetingAudio))
+      .environment(meetingAudio)
+      .environment(VoiceSeparation.shared))
     hosting.sizingOptions = []
     panel.contentView = hosting
+    trackControlsLayout()
+  }
+
+  // MARK: Linhas extras dos controles (ticket 09)
+
+  /// O que a tela de controles mostra a mais agora: o campo do nome e a linha do modelo, quando
+  /// há um app de reunião escolhido.
+  private func currentExtras() -> ControlsExtras {
+    VoiceSeparation.shared.controlsExtras(hasMeetingAudio: meetingAudio.selected != nil)
+  }
+
+  /// As telas de controles viram `.controlsExtended` quando há linhas extras.
+  private func normalized(_ screen: PanelScreen) -> PanelScreen {
+    guard screen.kind == .controls else { return screen }
+    let extras = currentExtras()
+    return extras.isEmpty ? .controls : .controlsExtended(extras)
+  }
+
+  /// A escolha do app de reunião e o estado do modelo mudam o tamanho do painel aberto.
+  private func trackControlsLayout() {
+    withObservationTracking {
+      _ = currentExtras()
+    } onChange: { [weak self] in
+      Task { @MainActor in
+        guard let self else { return }
+        if self.presentation.screen.kind == .controls { self.show(screen: .controls) }
+        self.trackControlsLayout()
+      }
+    }
   }
 
   /// O Vínculo que a linha "Meet vinculado" do painel de gravação acompanha.
@@ -40,9 +70,15 @@ final class ControlsPanelController {
 
   /// Troca a tela mostrada. Se o painel está aberto e a nova tela tem outro tamanho, a janela
   /// acompanha, presa ao ícone.
-  func show(screen newScreen: PanelScreen) {
+  func show(screen requested: PanelScreen) {
+    let newScreen = normalized(requested)
     let oldSize = presentation.screen.size
     presentation.screen = newScreen
+    if case .controlsExtended(let extras) = newScreen {
+      panel.allowsKey = extras.showsName
+    } else {
+      panel.allowsKey = false
+    }
     guard isOpen, let anchor, newScreen.size != oldSize else { return }
     place(anchoredTo: anchor)
   }
@@ -76,6 +112,9 @@ final class ControlsPanelController {
     // Um microfone ligado depois do início do app aparece na lista.
     microphone.refresh()
     meetingAudio.refresh()
+    VoiceSeparation.shared.refresh()
+    // A tela de controles pode ter ganhado ou perdido linhas desde a última vez.
+    if presentation.screen.kind == .controls { show(screen: .controls) }
     place(anchoredTo: anchor)
     // `orderFrontRegardless` mostra a janela sem ativar o app, sem tirar o foco do app da frente.
     panel.orderFrontRegardless()

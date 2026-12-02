@@ -105,8 +105,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   /// Leva cada mudança de estado da sessão à interface: tela do painel, ícone e barra de menus.
   private func sessionDidChange(_ state: SessionState) {
-    let screen = PanelScreen(state: state)
+    let screen = PanelScreen(state: state, voiceNote: recording.session.voiceSeparationNote)
     controlsController.show(screen: screen)
+    // O nome da outra pessoa vale para uma gravação só.
+    if state.kind == "ready" { VoiceSeparation.shared.otherPersonName = "" }
     iconController.setRecording(state.kind == "recording")
     // O painel Gravando diz de quais fontes a gravação vem.
     meetingAudio.activeApp = state.kind == "recording" ? recording.session.sourceApp : nil
@@ -151,6 +153,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       }
     }
 
+    private func processingStep() -> String {
+      if case .processing(let step, _) = recording.session.state { return step.rawValue }
+      return ""
+    }
+
     private func missingPermissions() -> [String] {
       if case .needsPermission(let missing) = recording.session.state {
         return missing.map(\.rawValue).sorted()
@@ -168,6 +175,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "mainMenuTitles": NSApp.mainMenu?.items.compactMap { $0.submenu?.title } ?? [],
         "session": [
           "state": recording.session.state.kind,
+          "step": processingStep(),
           "usingFakes": DebugFakes.isEnabled,
           "missingPermissions": missingPermissions(),
           "meetingAudio": [
@@ -183,6 +191,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           "presence": String(describing: bridge.link.presence),
           "signals": bridge.link.signals.count,
           "panelLine": LinkRow.text(for: bridge.link.presence).line,
+        ],
+        "voices": [
+          "model": String(describing: VoiceSeparation.shared.modelState),
+          "otherPersonName": VoiceSeparation.shared.otherPersonName,
+          "note": recording.session.voiceSeparationNote ?? "",
+          "controlsHeight": controlsController.screen.size.height,
         ],
         "fakeWorkFolder": DebugFakes.isEnabled ? DebugFakes.workFolder.path : "",
       ]

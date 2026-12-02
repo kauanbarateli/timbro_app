@@ -12,12 +12,15 @@ enum PanelScreen: Equatable {
 
   /// Prancha 02 · Controles rápidos.
   case controls
+  /// Prancha 02 com um app de reunião escolhido: o campo do nome da outra pessoa e a linha do
+  /// modelo de separação de vozes, a mais (ticket 09). Sem linhas extras, a tela é `.controls`.
+  case controlsExtended(ControlsExtras)
   /// Prancha 03 · Gravação em andamento.
   case recording(Elapsed)
   /// Prancha 03 · Preparando Markdown. `progress` é o do passo atual, de 0 a 1.
   case preparing(step: ProcessingStep, progress: Double)
-  /// Prancha 03 · Arquivo salvo.
-  case saved(fileName: String, folder: String)
+  /// Prancha 03 · Arquivo salvo. `note` diz por que as vozes não foram separadas, quando não foram.
+  case saved(fileName: String, folder: String, note: String? = nil)
   /// Prancha 02 · Permissão de áudio. `missing` diz qual falta: microfone, áudio do sistema ou as
   /// duas.
   case permission(missing: Set<Permission>)
@@ -32,7 +35,7 @@ enum PanelScreen: Equatable {
 
   var kind: Kind {
     switch self {
-    case .controls: .controls
+    case .controls, .controlsExtended: .controls
     case .recording: .recording
     case .preparing: .preparing
     case .saved: .saved
@@ -45,9 +48,12 @@ enum PanelScreen: Equatable {
   var size: CGSize {
     switch self {
     case .controls: CGSize(width: Metrics.Panel.width, height: Metrics.Panel.height)
+    case .controlsExtended(let extras):
+      CGSize(width: Metrics.Panel.width, height: extras.panelHeight)
     case .recording: CGSize(width: Metrics.Status.width, height: 197)
     case .preparing: CGSize(width: Metrics.Status.width, height: 153)
-    case .saved: CGSize(width: Metrics.Status.width, height: 182)
+    case .saved(_, _, let note):
+      CGSize(width: Metrics.Status.width, height: Self.savedHeight(note: note))
     case .permission: CGSize(width: Metrics.Panel.width, height: 198)
     case .failure: CGSize(width: Metrics.Panel.width, height: 190)
     }
@@ -60,17 +66,23 @@ enum PanelScreen: Equatable {
     }
   }
 
-  /// Progresso total da barra de **Preparando transcrição**: a transcrição ocupa quase tudo, e
-  /// gravar o arquivo fecha o último trecho.
+  /// A prancha do arquivo salvo tem 182 pt; a nota de vozes não separadas ocupa duas linhas.
+  static func savedHeight(note: String?) -> CGFloat { note == nil ? 182 : 182 + 34 }
+
+  /// Progresso total da barra de **Preparando transcrição**: a transcrição ocupa quase tudo, separar
+  /// as vozes (que não informa progresso) ocupa o trecho seguinte, e gravar o arquivo fecha o
+  /// último.
   static func overallProgress(step: ProcessingStep, progress: Double) -> Double {
     let clamped = min(max(progress, 0), 1)
     switch step {
-    case .transcribing: return clamped * 0.9
+    case .transcribing: return clamped * 0.8
+    case .separatingVoices: return 0.8 + clamped * 0.1
     case .writingMarkdown: return 0.9 + clamped * 0.1
     }
   }
 
-  init(state: SessionState) {
+  /// `voiceNote` é o `voiceSeparationNote` da sessão: aparece só no painel de arquivo salvo.
+  init(state: SessionState, voiceNote: String? = nil) {
     switch state {
     case .ready:
       self = .controls
@@ -81,7 +93,8 @@ enum PanelScreen: Equatable {
     case .processing(let step, let progress):
       self = .preparing(step: step, progress: progress)
     case .saved(let file, _, _):
-      self = .saved(fileName: file.lastPathComponent, folder: FolderLabel.make(forFile: file))
+      self = .saved(
+        fileName: file.lastPathComponent, folder: FolderLabel.make(forFile: file), note: voiceNote)
     case .failed(let reason, let recoverable):
       let title =
         switch reason {

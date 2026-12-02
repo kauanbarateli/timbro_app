@@ -14,6 +14,11 @@ public struct SessionConfiguration: Sendable {
   /// Quando e com que frequência a sessão confere se a faixa remota tem som.
   public var levelCheck: LevelCheck
   public var transcriber: any Transcriber
+  /// Separa as vozes da faixa remota (ticket 09). `nil` deixa toda a faixa como **Participante 1**.
+  public var diarizer: (any Diarizer)?
+  /// O nome da outra pessoa numa chamada individual, lido quando o processamento começa, porque a
+  /// pessoa pode digitá-lo durante a chamada. Só vale com um único grupo de voz remoto.
+  public var otherPersonName: @Sendable () -> String?
   /// `~/Library/Application Support/Timbro/Sessoes`: uma pasta por sessão.
   public var storageRoot: URL
   /// Pasta dos `.md`. Uma função, porque Configurações pode mudá-la com o app aberto.
@@ -37,6 +42,8 @@ public struct SessionConfiguration: Sendable {
     captureMethod: CaptureMethod = .tapApp,
     levelCheck: LevelCheck = LevelCheck(),
     transcriber: any Transcriber,
+    diarizer: (any Diarizer)? = nil,
+    otherPersonName: @escaping @Sendable () -> String? = { nil },
     storageRoot: URL,
     destination: @escaping @Sendable () -> URL,
     language: Locale = Locale(identifier: "pt-BR"),
@@ -53,6 +60,8 @@ public struct SessionConfiguration: Sendable {
     self.captureMethod = captureMethod
     self.levelCheck = levelCheck
     self.transcriber = transcriber
+    self.diarizer = diarizer
+    self.otherPersonName = otherPersonName
     self.storageRoot = storageRoot
     self.destination = destination
     self.language = language

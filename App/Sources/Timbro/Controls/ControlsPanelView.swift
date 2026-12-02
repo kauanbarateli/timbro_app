@@ -38,13 +38,15 @@ struct PanelScreenView: View {
     Group {
       switch screen {
       case .controls:
-        ControlsScreen(actions: actions, microphone: microphone)
+        ControlsScreen(actions: actions, microphone: microphone, extras: .none)
+      case .controlsExtended(let extras):
+        ControlsScreen(actions: actions, microphone: microphone, extras: extras)
       case .recording(let elapsed):
         RecordingScreen(elapsed: elapsed, actions: actions)
       case .preparing(let step, let progress):
         PreparingScreen(step: step, progress: progress)
-      case .saved(let fileName, let folder):
-        SavedScreen(fileName: fileName, folder: folder, actions: actions)
+      case .saved(let fileName, let folder, let note):
+        SavedScreen(fileName: fileName, folder: folder, note: note, actions: actions)
       case .permission(let missing):
         NoticeScreen(
           content: .permission(missing: missing), height: screen.size.height,

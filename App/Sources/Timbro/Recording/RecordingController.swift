@@ -18,13 +18,15 @@ final class RecordingController {
   }
 
   /// A configuração de verdade: microfone do Mac, tap de processo do app para o áudio da reunião
-  /// (com o ScreenCaptureKit como alternativa), `SpeechTranscriber` da Apple e as pastas do
-  /// usuário. Nada disto roda até a pessoa clicar em **Iniciar gravação**.
+  /// (com o ScreenCaptureKit como alternativa), `SpeechTranscriber` da Apple, a separação de vozes
+  /// do FluidAudio (que nunca baixa o modelo sozinha) e as pastas do usuário. Nada disto roda até a pessoa clicar em **Iniciar gravação**.
   static func liveConfiguration() -> SessionConfiguration {
     SessionConfiguration(
       makeMicrophone: { MicrophoneSource(deviceUID: $0) },
       captureMethod: captureMethod,
       transcriber: AppleSpeechTranscriber(),
+      diarizer: FluidAudioDiarizer(models: VoiceSeparation.shared.models),
+      otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
       storageRoot: sessionsFolder,
       destination: { exportFolder })
   }

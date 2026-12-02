@@ -11,6 +11,7 @@ struct PreparingScreen: View {
   private var detail: String {
     switch step {
     case .transcribing: "Transcrevendo a sua voz no Mac."
+    case .separatingVoices: "Separando as vozes dos participantes."
     case .writingMarkdown: "Salvando a reunião como Markdown."
     }
   }

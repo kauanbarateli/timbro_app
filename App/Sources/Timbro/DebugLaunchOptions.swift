@@ -128,6 +128,7 @@
           screen: screen, to: folder.appending(path: "\(name).png"), scale: scale,
           actions: actions, meetingAudio: meetingAudio)
       }
+      renderVoiceStates(into: folder, scale: scale, actions: actions, meetingAudio: chosen)
       // A linha de vínculo do painel de gravação, nos dois estados (ticket 11).
       let recordingScreen = PanelScreen.recording(.fixed(12 * 60 + 48))
       render(
@@ -141,6 +142,46 @@
       write(
         FloatingIconView(model: model).background(Color(hex: 0xD9D9D9)),
         to: folder.appending(path: "13-icone-gravando.png"), scale: scale)
+    }
+
+    /// As telas da separação de vozes (ticket 09): o campo do nome da outra pessoa, a linha do
+    /// modelo nos quatro estados, a etapa de separar vozes e a nota do arquivo salvo.
+    private static func renderVoiceStates(
+      into folder: URL, scale: Double, actions: ControlsActions, meetingAudio: MeetingAudioChoice
+    ) {
+      let empty = VoiceSeparation.standIn(isInstalled: { true }, installer: { _ in })
+      let named = VoiceSeparation.standIn(isInstalled: { true }, installer: { _ in })
+      named.otherPersonName = "Bernardo"
+      let states: [(String, PanelScreen, VoiceSeparation)] = [
+        (
+          "14-controles-nome-e-modelo",
+          .controlsExtended(ControlsExtras(showsName: true, model: .missing)), empty
+        ),
+        (
+          "15-controles-baixando-modelo",
+          .controlsExtended(ControlsExtras(showsName: true, model: .installing(0.42))), empty
+        ),
+        (
+          "16-controles-falha-no-download",
+          .controlsExtended(ControlsExtras(showsName: true, model: .failed("sem conexão"))), empty
+        ),
+        (
+          "17-controles-com-nome",
+          .controlsExtended(ControlsExtras(showsName: true, model: nil)), named
+        ),
+        ("18-preparando-separando-vozes", .preparing(step: .separatingVoices, progress: 0), empty),
+        (
+          "19-salvo-vozes-nao-separadas",
+          .saved(
+            fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões",
+            note: "As vozes não foram separadas: o modelo ainda não foi baixado."), empty
+        ),
+      ]
+      for (name, screen, voices) in states {
+        render(
+          screen: screen, to: folder.appending(path: "\(name).png"), scale: scale,
+          actions: actions, meetingAudio: meetingAudio, voices: voices)
+      }
     }
 
     /// Um Vínculo de verdade, vinculado pelas mesmas mensagens que a extensão manda.
@@ -160,7 +201,8 @@
     private static func render(
       screen: PanelScreen, to url: URL, scale: Double, actions: ControlsActions,
       meetingAudio: MeetingAudioChoice = MeetingAudioChoice(selected: nil),
-      link: TimbroKit.Link? = nil
+      link: TimbroKit.Link? = nil,
+      voices: VoiceSeparation = VoiceSeparation.standIn(isInstalled: { true }, installer: { _ in })
     ) {
       let presentation = ControlsPresentation()
       presentation.isPresented = true
@@ -170,6 +212,7 @@
         presentation: presentation, actions: actions, microphone: MicrophoneChoice()
       )
       .environment(meetingAudio)
+      .environment(voices)
       .environment(\.isOffscreenRender, true)
       .background(Color(hex: 0xD9D9D9))  // cinza do quadro, para comparar a sombra
       write(view, to: url, scale: scale)

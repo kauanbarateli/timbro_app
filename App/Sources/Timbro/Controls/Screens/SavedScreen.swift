@@ -4,6 +4,8 @@ import SwiftUI
 struct SavedScreen: View {
   let fileName: String
   let folder: String
+  /// Por que as vozes não foram separadas, quando não foram (ticket 09).
+  var note: String?
   let actions: ControlsActions
 
   var body: some View {
@@ -34,6 +36,17 @@ struct SavedScreen: View {
         .truncationMode(.head)
         .padding(.top, 8)
 
+      if let note {
+        Text(note)
+          .font(.system(size: 11.5))
+          .foregroundStyle(Palette.secondaryText)
+          .lineSpacing(2)
+          .lineLimit(2)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.top, 10)
+          .accessibilityLabel(note)
+      }
+
       Spacer(minLength: 0)
 
       HStack(spacing: PanelStyle.roomy.buttonSpacing) {
@@ -54,7 +67,10 @@ struct SavedScreen: View {
     }
     .padding(.horizontal, Metrics.Status.padding)
     .padding(.top, 18)
-    .frame(width: Metrics.Status.width, height: 182, alignment: .topLeading)
+    .frame(
+      width: Metrics.Status.width, height: PanelScreen.savedHeight(note: note),
+      alignment: .topLeading
+    )
     .environment(\.panelStyle, .roomy)
   }
 }
