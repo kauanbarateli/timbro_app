@@ -15,12 +15,28 @@ struct SessionManifest: Codable, Equatable {
   /// Papel da faixa para o nome do arquivo na pasta da sessão.
   var tracks: [String: String]
   var microphoneUID: String?
+  /// A origem da faixa remota, quando há uma.
+  var sourceApp: SourceApp?
+  /// Como o áudio da origem foi capturado.
+  var captureMethod: CaptureMethod?
+  /// Todo silêncio inserido numa faixa a partir de 100 ms (especificação, seção 6). Só depois de
+  /// encerrar se sabe.
+  var gaps: [Gap]?
   /// Nome do `.md` exportado, sem a pasta.
   var exportedFile: String?
   var version: Int?
   /// Qual etapa falhou: capture, storage, transcription ou export.
   var failure: String?
   var updatedAt: Date
+
+  struct Gap: Codable, Equatable {
+    /// "microphone" ou "remote", como em `tracks`.
+    var track: String
+    var kind: TrackGap.Kind
+    /// Segundos da linha do tempo.
+    var start: TimeInterval
+    var duration: TimeInterval
+  }
 
   static func read(from url: URL) throws -> SessionManifest {
     let decoder = JSONDecoder()

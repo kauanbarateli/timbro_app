@@ -6,20 +6,35 @@ import TimbroKit
 final class RecordingController {
   let session: Session
   let microphone: MicrophoneChoice
+  let meetingAudio: MeetingAudioChoice
 
-  init(microphone: MicrophoneChoice, configuration: SessionConfiguration? = nil) {
+  init(
+    microphone: MicrophoneChoice, meetingAudio: MeetingAudioChoice,
+    configuration: SessionConfiguration? = nil
+  ) {
     self.microphone = microphone
+    self.meetingAudio = meetingAudio
     session = Session(configuration: configuration ?? Self.liveConfiguration())
   }
 
-  /// A configuração de verdade: microfone do Mac, `SpeechTranscriber` da Apple e as pastas do
+  /// A configuração de verdade: microfone do Mac, tap de processo do app para o áudio da reunião
+  /// (com o ScreenCaptureKit como alternativa), `SpeechTranscriber` da Apple e as pastas do
   /// usuário. Nada disto roda até a pessoa clicar em **Iniciar gravação**.
   static func liveConfiguration() -> SessionConfiguration {
     SessionConfiguration(
       makeMicrophone: { MicrophoneSource(deviceUID: $0) },
+      captureMethod: captureMethod,
       transcriber: AppleSpeechTranscriber(),
       storageRoot: sessionsFolder,
       destination: { exportFolder })
+  }
+
+  /// O método de captura do áudio da reunião: o tap de processo, a menos que a pessoa troque pelo
+  /// ScreenCaptureKit (decisão D5 provisória) até Ajustes existir (ticket 18):
+  /// `defaults write com.kauanbarateli.timbro capture.method screenCaptureKit`.
+  static var captureMethod: CaptureMethod {
+    UserDefaults.standard.string(forKey: "capture.method").flatMap(CaptureMethod.init(rawValue:))
+      ?? .tapApp
   }
 
   /// `~/Library/Application Support/Timbro/Sessoes`, uma pasta por sessão.
@@ -42,7 +57,8 @@ final class RecordingController {
     default: break
     }
     let uid = microphone.effectiveUID
-    Task { await session.start(microphone: uid) }
+    let app = meetingAudio.selected
+    Task { await session.start(microphone: uid, sourceApp: app) }
   }
 
   func stop() {
@@ -65,11 +81,15 @@ final class RecordingController {
     session.dismiss()
   }
 
-  /// O painel de Privacidade do microfone nos Ajustes do Mac.
-  func openMicrophonePrivacy() {
-    guard
-      let url = URL(
-        string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
+  /// O painel de Privacidade da permissão que falta, nos Ajustes do Mac.
+  func openPrivacy(_ permission: Permission) {
+    let pane =
+      switch permission {
+      case .microphone: "Privacy_Microphone"
+      case .systemAudio: "Privacy_AudioCapture"
+      case .screenRecording: "Privacy_ScreenCapture"
+      }
+    guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")
     else { return }
     NSWorkspace.shared.open(url)
   }

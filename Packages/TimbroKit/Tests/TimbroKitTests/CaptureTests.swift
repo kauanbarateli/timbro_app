@@ -87,64 +87,48 @@ struct TrackWriterTests {
   }
 }
 
-@Suite("Conversão para o formato da faixa")
-struct TrackConverterTests {
-  private func buffer(sampleRate: Double, channels: AVAudioChannelCount, samples: [Float])
-    -> AVAudioPCMBuffer
-  {
-    let format = AVAudioFormat(
-      commonFormat: .pcmFormatFloat32, sampleRate: sampleRate, channels: channels,
-      interleaved: false)!
-    let buffer = AVAudioPCMBuffer(
-      pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count))!
-    buffer.frameLength = AVAudioFrameCount(samples.count)
-    for channel in 0..<Int(channels) {
-      buffer.floatChannelData![channel].update(from: samples, count: samples.count)
-    }
-    return buffer
-  }
-
+@Suite("Reamostragem para a taxa da faixa")
+struct ChunkResamplerTests {
   @Test(
-    "48 kHz estéreo, 44,1 kHz mono e 16 kHz chegam a 16 kHz mono com a mesma energia",
-    arguments: [
-      (rate: 48_000.0, channels: AVAudioChannelCount(2)),
-      (rate: 44_100.0, channels: AVAudioChannelCount(1)),
-      (rate: 16_000.0, channels: AVAudioChannelCount(1)),
-    ])
-  func convertsToTrackFormat(rate: Double, channels: AVAudioChannelCount) throws {
+    "48 kHz, 44,1 kHz e 16 kHz chegam a 16 kHz com a mesma energia",
+    arguments: [48_000.0, 44_100.0, 16_000.0])
+  func convertsToTrackRate(rate: Double) throws {
     let input = sine(frequency: 440, sampleRate: rate, seconds: 1)
-    let source = buffer(sampleRate: rate, channels: channels, samples: input)
-    let converter = try #require(TrackConverter(from: source.format))
+    let output = try ChunkResampler().convert(input, inputRate: rate)
 
-    let output = try #require(try converter.convert(source))
-
-    #expect(output.format.sampleRate == 16_000)
-    #expect(output.format.channelCount == 1)
-    let expected = Int(16_000 * Double(source.frameLength) / rate)
-    #expect(abs(Int(output.frameLength) - expected) <= 64)
-    let converted = Array(
-      UnsafeBufferPointer(start: output.floatChannelData![0], count: Int(output.frameLength)))
+    let expected = Int(16_000 * Double(input.count) / rate)
+    #expect(abs(output.count - expected) <= 64)
     let skip = 200  // o filtro de reamostragem precisa de alguns quadros para estabilizar.
-    let rms = AudioLevel.rms(of: Array(converted.dropFirst(skip)))
+    let rms = AudioLevel.rms(of: Array(output.dropFirst(skip)))
     #expect(abs(rms - AudioLevel.rms(of: input)) < 0.03)
   }
 
-  @Test("entregar o áudio em vários buffers rende o mesmo total que um buffer só")
+  @Test("entregar o áudio em vários pedaços rende o mesmo total que um pedaço só")
   func streamingKeepsTotal() throws {
     let rate = 48_000.0
     let input = sine(frequency: 300, sampleRate: rate, seconds: 2)
-    let format = buffer(sampleRate: rate, channels: 1, samples: [0]).format
-    let converter = try #require(TrackConverter(from: format))
+    let resampler = ChunkResampler()
 
     var total = 0
     for start in stride(from: 0, to: input.count, by: 4_096) {
-      let chunk = buffer(
-        sampleRate: rate, channels: 1,
-        samples: Array(input[start..<min(start + 4_096, input.count)]))
-      total += Int(try #require(try converter.convert(chunk)).frameLength)
+      total += try resampler.convert(
+        Array(input[start..<min(start + 4_096, input.count)]), inputRate: rate
+      ).count
     }
 
     #expect(abs(total - 32_000) <= 128)
+  }
+
+  @Test("trocar a taxa de entrada no meio refaz o conversor sem perder áudio")
+  func rateChange() throws {
+    let resampler = ChunkResampler()
+    let first = try resampler.convert(
+      sine(frequency: 300, sampleRate: 48_000, seconds: 0.5), inputRate: 48_000)
+    let second = try resampler.convert(
+      sine(frequency: 300, sampleRate: 44_100, seconds: 0.5), inputRate: 44_100)
+
+    #expect(abs(first.count - 8_000) <= 64)
+    #expect(abs(second.count - 8_000) <= 64)
   }
 }
 

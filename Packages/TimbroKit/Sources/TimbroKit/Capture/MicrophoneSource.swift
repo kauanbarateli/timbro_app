@@ -14,9 +14,10 @@ public enum MicrophoneError: Error, Equatable, Sendable, LocalizedError {
   }
 }
 
-/// O microfone: `AVAudioEngine` no dispositivo escolhido, sem processamento de voz, convertido
-/// para a faixa (CAF, PCM 16 bits, mono, 16 kHz). Abrir o microfone dispara o pedido de permissão
-/// do macOS se ela ainda não foi respondida. Por isso a `Session` confere a permissão antes.
+/// O microfone: `AVAudioEngine` no dispositivo escolhido, sem processamento de voz. Entrega o
+/// áudio em mono, no formato e na taxa do dispositivo, com o horário de host de cada buffer; a
+/// faixa o reamostra para 16 kHz. Abrir o microfone dispara o pedido de permissão do macOS se ela
+/// ainda não foi respondida. Por isso a `Session` confere a permissão antes.
 public final class MicrophoneSource: AudioSource {
   private let deviceUID: String?
   private let engine = Mutex<AVAudioEngine?>(nil)
@@ -26,9 +27,7 @@ public final class MicrophoneSource: AudioSource {
     self.deviceUID = deviceUID
   }
 
-  public func start(
-    writer: TrackWriter, clock: any SessionClock, onLevel: @escaping @Sendable (Float) -> Void
-  ) async throws {
+  public func start(sink: any AudioSink, clock: any SessionClock) async throws {
     let engine = AVAudioEngine()
     let input = engine.inputNode
     if let deviceUID, let device = MicrophoneDevices.deviceID(forUID: deviceUID) {
@@ -41,13 +40,19 @@ public final class MicrophoneSource: AudioSource {
     guard format.sampleRate > 0, format.channelCount > 0 else {
       throw MicrophoneError.noInputDevice
     }
-    guard let converter = TrackConverter(from: format) else {
+    guard format.commonFormat == .pcmFormatFloat32 else {
       throw MicrophoneError.unsupportedFormat
     }
 
-    let tap = Tap(converter: converter, writer: writer, onLevel: onLevel)
     // 2048 quadros a 48 kHz são cerca de 43 ms: a amplitude sai a uns 23 Hz, abaixo dos 30 Hz.
-    input.installTap(onBus: 0, bufferSize: 2048, format: format) { buffer, _ in tap.handle(buffer) }
+    input.installTap(onBus: 0, bufferSize: 2048, format: format) { buffer, time in
+      guard let samples = Self.mono(buffer) else { return }
+      let host =
+        time.isHostTimeValid
+        ? HostTime.seconds(fromMachTime: time.hostTime) : clock.hostTime()
+      sink.deliver(
+        AudioChunk(hostTime: host, sampleRate: buffer.format.sampleRate, samples: samples))
+    }
     engine.prepare()
     do {
       try engine.start()
@@ -66,29 +71,24 @@ public final class MicrophoneSource: AudioSource {
     engine?.inputNode.removeTap(onBus: 0)
     engine?.stop()
   }
-}
 
-/// Recebe os buffers na thread de áudio. Só ela chama `handle`, então o conversor não precisa de
-/// trava.
-private final class Tap: @unchecked Sendable {
-  private let converter: TrackConverter
-  private let writer: TrackWriter
-  private let onLevel: @Sendable (Float) -> Void
-
-  init(converter: TrackConverter, writer: TrackWriter, onLevel: @escaping @Sendable (Float) -> Void)
-  {
-    self.converter = converter
-    self.writer = writer
-    self.onLevel = onLevel
-  }
-
-  func handle(_ buffer: AVAudioPCMBuffer) {
-    guard let converted = try? converter.convert(buffer), converted.frameLength > 0 else { return }
-    // Falha de disco aparece quando o ticket 07 tratar o disco cheio e as quedas da fonte.
-    try? writer.append(converted)
-    if let samples = converted.floatChannelData?[0] {
-      onLevel(
-        AudioLevel.rms(of: UnsafeBufferPointer(start: samples, count: Int(converted.frameLength))))
+  /// Média dos canais. Estéreo com a mesma voz nos dois lados mantém o nível.
+  static func mono(_ buffer: AVAudioPCMBuffer) -> [Float]? {
+    let frames = Int(buffer.frameLength)
+    guard frames > 0, let channels = buffer.floatChannelData else { return nil }
+    let count = Int(buffer.format.channelCount)
+    var mono = [Float](repeating: 0, count: frames)
+    if count == 1 {
+      mono.withUnsafeMutableBufferPointer {
+        $0.baseAddress!.update(from: channels[0], count: frames)
+      }
+    } else {
+      let scale = 1 / Float(count)
+      for channel in 0..<count {
+        for frame in 0..<frames { mono[frame] += channels[channel][frame] }
+      }
+      for frame in 0..<frames { mono[frame] *= scale }
     }
+    return mono
   }
 }

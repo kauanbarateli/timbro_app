@@ -6,15 +6,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var controlsController: ControlsPanelController!
   private var statusItemController: StatusItemController!
   private var recording: RecordingController!
+  private var meetingAudio: MeetingAudioChoice!
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let microphone = MicrophoneChoice()
-    recording = RecordingController(microphone: microphone, configuration: makeConfiguration())
+    meetingAudio = makeMeetingAudioChoice()
+    recording = RecordingController(
+      microphone: microphone, meetingAudio: meetingAudio, configuration: makeConfiguration())
     let actions = makeActions()
 
     controlsController = ControlsPanelController(
       actions: ControlsActions(
-        chooseMeetingAudio: { Log.ui.info("Áudio da reunião: menu de origem ainda não existe") },
         startRecording: actions.startRecording,
         stopRecording: actions.stopRecording,
         retry: { [recording] in recording?.retry() },
@@ -24,9 +26,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           self?.controlsController.close()
         },
         openSettings: actions.openSettings,
-        openMicrophonePrivacy: { [recording] in recording?.openMicrophonePrivacy() }
+        openPrivacy: { [recording] in recording?.openPrivacy($0) }
       ),
-      microphone: microphone)
+      microphone: microphone, meetingAudio: meetingAudio)
 
     iconController = FloatingIconController()
     iconController.onClick = actions.toggleControls
@@ -37,6 +39,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     MainMenu.install(actions: actions)
 
     recording.session.onStateChange = { [weak self] state in self?.sessionDidChange(state) }
+    recording.session.onWarningChange = { [meetingAudio] warning in
+      meetingAudio?.warning = warning
+    }
 
     #if DEBUG
       DebugLaunchOptions.apply(
@@ -64,7 +69,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     AppActions(
       toggleControls: { [weak self] in self?.toggleControls() },
       chooseMicrophone: { Log.ui.info("Microfone: use o chip no painel") },
-      chooseMeetingAudio: { Log.ui.info("Áudio da reunião: menu de origem ainda não existe") },
+      chooseMeetingAudio: { [weak self] in
+        // A origem se escolhe no chip do painel, que o item da barra de menus abre.
+        if self?.controlsController.isOpen == false { self?.toggleControls() }
+      },
       startRecording: { [weak self] in self?.recording.start() },
       stopRecording: { [weak self] in self?.recording.stop() },
       openSettings: { Log.ui.info("Ajustes: ainda sem janela (ticket 18)") },
@@ -91,9 +99,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let screen = PanelScreen(state: state)
     controlsController.show(screen: screen)
     iconController.setRecording(state.kind == "recording")
+    // O painel Gravando diz de quais fontes a gravação vem.
+    meetingAudio.activeApp = state.kind == "recording" ? recording.session.sourceApp : nil
     statusItemController.update(state: state)
     // Fim, falha e falta de permissão aparecem sozinhos: a pessoa pode estar em outro app.
     if screen.opensItself, !controlsController.isOpen { toggleControls() }
+  }
+
+  private func makeMeetingAudioChoice() -> MeetingAudioChoice {
+    #if DEBUG
+      // Sem gravar nas preferências do Timbro de verdade: o modo falso já escolhe o Firefox.
+      if DebugFakes.isEnabled { return MeetingAudioChoice(selected: DebugFakes.sourceApp) }
+    #endif
+    return MeetingAudioChoice()
   }
 
   private func makeConfiguration() -> SessionConfiguration? {
@@ -107,11 +125,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func debugSessionAction(_ action: String) {
       switch action {
       case "start": recording.start()
+      case "start-mic-only":
+        meetingAudio.selected = nil
+        recording.start()
+      case "choose-firefox": meetingAudio.selected = DebugFakes.sourceApp
       case "stop": recording.stop()
       case "retry": recording.retry()
       case "dismiss": dismissResult()
-      default: Log.ui.error("Ação de depuração desconhecida")
+      default:
+        if !DebugFakes.apply(scenarioAction: action) {
+          Log.ui.error("Ação de depuração desconhecida")
+        }
       }
+    }
+
+    private func missingPermissions() -> [String] {
+      if case .needsPermission(let missing) = recording.session.state {
+        return missing.map(\.rawValue).sorted()
+      }
+      return []
     }
 
     private func debugState() -> [String: Any] {
@@ -125,6 +157,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "session": [
           "state": recording.session.state.kind,
           "usingFakes": DebugFakes.isEnabled,
+          "missingPermissions": missingPermissions(),
+          "meetingAudio": [
+            "selected": meetingAudio.selected?.name ?? "",
+            "active": meetingAudio.activeApp?.name ?? "",
+            "warning": meetingAudio.warning?.message ?? "",
+            "subtitle": RecordingSourcesSummary(
+              sourceApp: meetingAudio.activeApp, warning: meetingAudio.warning
+            ).subtitle,
+          ],
         ],
         "fakeWorkFolder": DebugFakes.isEnabled ? DebugFakes.workFolder.path : "",
       ]

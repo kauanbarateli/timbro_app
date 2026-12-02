@@ -18,8 +18,9 @@ enum PanelScreen: Equatable {
   case preparing(step: ProcessingStep, progress: Double)
   /// Prancha 03 · Arquivo salvo.
   case saved(fileName: String, folder: String)
-  /// Prancha 02 · Permissão de áudio, para o microfone.
-  case permission
+  /// Prancha 02 · Permissão de áudio. `missing` diz qual falta: microfone, áudio do sistema ou as
+  /// duas.
+  case permission(missing: Set<Permission>)
   /// No layout da permissão, com ícone de atenção (prancha 10, especificação 13).
   case failure(title: String, message: String, canRetry: Bool)
 
@@ -73,8 +74,8 @@ enum PanelScreen: Equatable {
     switch state {
     case .ready:
       self = .controls
-    case .needsPermission:
-      self = .permission
+    case .needsPermission(let missing):
+      self = .permission(missing: missing)
     case .recording(let startedAt):
       self = .recording(.since(startedAt))
     case .processing(let step, let progress):

@@ -26,9 +26,7 @@ struct RecordingScreen: View {
       }
       .padding(.top, 15)
 
-      Text("Microfone ativo")
-        .font(.system(size: 11))
-        .foregroundStyle(Palette.secondaryText)
+      SourceIndicators()
         .padding(.top, 14)
 
       Spacer(minLength: 0)

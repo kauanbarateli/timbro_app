@@ -1,56 +1,135 @@
 #if DEBUG
   import Foundation
+  import Synchronization
   import TimbroKit
 
-  /// Peças falsas para exercitar o fluxo inteiro do app sem microfone, sem permissão do macOS e
-  /// sem tocar em Documentos. Só no build Debug, com `--fake-session`. Tudo vai para uma pasta
-  /// temporária, que `dump-state` informa.
+  /// Peças falsas para exercitar o fluxo inteiro do app sem microfone, sem áudio do sistema, sem
+  /// permissão do macOS e sem tocar em Documentos. Só no build Debug, com `--fake-session`. Tudo vai
+  /// para uma pasta temporária, que `dump-state` informa. O cenário (permissão do áudio do sistema,
+  /// faixa remota muda ou caída) muda em tempo real pelos ganchos `session <ação>`.
   enum DebugFakes {
     static var isEnabled: Bool { CommandLine.arguments.contains("--fake-session") }
 
     static let workFolder = FileManager.default.temporaryDirectory.appending(
       path: "TimbroDebug-\(ProcessInfo.processInfo.processIdentifier)", directoryHint: .isDirectory)
 
+    /// A origem escolhida de saída no modo falso: o Firefox, como na verificação da manhã.
+    static let sourceApp = SourceApp(bundleID: "org.mozilla.firefox", name: "Firefox")
+
+    static let scenario = DebugScenario()
+
     static func configuration() -> SessionConfiguration {
       let folder = workFolder
+      let scenario = scenario
       // Como `~/Documents`, a pasta-mãe de `Reuniões` já existe; o exportador só cria a última.
       try? FileManager.default.createDirectory(
         at: folder.appending(path: "Documentos", directoryHint: .isDirectory),
         withIntermediateDirectories: true)
       return SessionConfiguration(
-        permissions: AlwaysGrantedPermissions(),
-        makeMicrophone: { _ in ToneSource() },
+        permissions: DebugPermissions(scenario: scenario),
+        makeMicrophone: { _ in ToneSource(voice: .microphone, scenario: scenario) },
+        makeMeetingAudio: { _, _ in ToneSource(voice: .meeting, scenario: scenario) },
+        // Mais curta que a de verdade (4 s), para o aviso aparecer logo na verificação.
+        levelCheck: LevelCheck(delay: .seconds(2), interval: .seconds(1)),
         transcriber: CannedTranscriber(),
         storageRoot: folder.appending(path: "Sessoes", directoryHint: .isDirectory),
         destination: { folder.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory) })
     }
+
+    /// Muda o cenário. Devolve `false` se a ação não é de cenário.
+    static func apply(scenarioAction action: String) -> Bool {
+      switch action {
+      case "deny-system-audio": scenario.setSystemAudio(.denied)
+      case "grant-system-audio": scenario.setSystemAudio(.granted)
+      case "remote-silent": scenario.setRemote(.silent)
+      case "remote-drop": scenario.setRemote(.dropped)
+      case "remote-sound": scenario.setRemote(.speaking)
+      default: return false
+      }
+      return true
+    }
   }
 
-  nonisolated struct AlwaysGrantedPermissions: PermissionProvider {
-    func status(for permission: Permission) -> PermissionStatus { .granted }
-    func request(_ permission: Permission) async -> Bool { true }
+  /// O que a fonte remota falsa faz agora.
+  nonisolated enum RemoteBehavior: Sendable {
+    /// Entrega um tom, como alguém falando.
+    case speaking
+    /// Entrega silêncio contínuo: o tap sem permissão grava mudo.
+    case silent
+    /// Não entrega nada: uma queda da fonte, que vira lacuna.
+    case dropped
   }
 
-  /// Um tom de 440 Hz escrito em tempo real, com o nível oscilando.
+  /// O estado do cenário falso, alterado pelos ganchos e lido pelas fontes e pelas permissões.
+  nonisolated final class DebugScenario: Sendable {
+    private struct State {
+      var systemAudio = PermissionStatus.granted
+      var remote = RemoteBehavior.speaking
+    }
+    private let state = Mutex(State())
+
+    var systemAudio: PermissionStatus { state.withLock { $0.systemAudio } }
+    var remote: RemoteBehavior { state.withLock { $0.remote } }
+    func setSystemAudio(_ status: PermissionStatus) { state.withLock { $0.systemAudio = status } }
+    func setRemote(_ behavior: RemoteBehavior) { state.withLock { $0.remote = behavior } }
+  }
+
+  nonisolated struct DebugPermissions: PermissionProvider {
+    let scenario: DebugScenario
+
+    func status(for permission: Permission) -> PermissionStatus {
+      permission == .systemAudio ? scenario.systemAudio : .granted
+    }
+
+    func request(_ permission: Permission) async -> Bool {
+      status(for: permission) == .granted
+    }
+  }
+
+  /// Um tom escrito em tempo real, no horário de host de verdade: 440 Hz para o microfone e
+  /// 330 Hz para a reunião, que obedece ao cenário.
   nonisolated final class ToneSource: AudioSource {
+    enum Voice: Sendable { case microphone, meeting }
+
+    private let voice: Voice
+    private let scenario: DebugScenario
     private let task = LockedTask()
 
-    func start(
-      writer: TrackWriter, clock: any SessionClock, onLevel: @escaping @Sendable (Float) -> Void
-    ) async throws {
+    init(voice: Voice, scenario: DebugScenario) {
+      self.voice = voice
+      self.scenario = scenario
+    }
+
+    func start(sink: any AudioSink, clock: any SessionClock) async throws {
+      let voice = voice
+      let scenario = scenario
       task.set(
         Task.detached {
+          let rate = 16_000.0
+          let frequency = voice == .microphone ? 440.0 : 330.0
           var phase = 0.0
-          var tick = 0
+          var last = clock.hostTime()
           while !Task.isCancelled {
-            let samples = (0..<1_600).map { _ -> Float in
-              phase += 2 * .pi * 440 / 16_000
-              return 0.3 * Float(sin(phase))
-            }
-            try? writer.append(samples: samples)
-            tick += 1
-            onLevel(0.15 + 0.1 * Float(sin(Double(tick) / 3)) + 0.1)
             try? await Task.sleep(for: .milliseconds(100))
+            let now = clock.hostTime()
+            let frames = Int((now - last) * rate)
+            guard frames > 0 else { continue }
+            let hostStart = last
+            last += Double(frames) / rate
+
+            var amplitude: Float = voice == .microphone ? 0.3 : 0.2
+            if voice == .meeting {
+              switch scenario.remote {
+              case .dropped: continue
+              case .silent: amplitude = 0
+              case .speaking: break
+              }
+            }
+            let samples = (0..<frames).map { _ -> Float in
+              phase += 2 * .pi * frequency / rate
+              return amplitude * Float(sin(phase))
+            }
+            sink.deliver(AudioChunk(hostTime: hostStart, sampleRate: rate, samples: samples))
           }
         })
     }
@@ -75,7 +154,8 @@
     }
   }
 
-  /// Devolve falas combinadas, com o progresso andando devagar para a barra poder ser vista.
+  /// Devolve falas combinadas por faixa, com o progresso andando devagar para a barra poder ser
+  /// vista. As falas são sintéticas.
   nonisolated struct CannedTranscriber: Transcriber {
     func transcribe(
       track: URL, language: Locale, vocabulary: [String],
@@ -84,6 +164,12 @@
       for step in 0...8 {
         progress(Double(step) / 8)
         try await Task.sleep(for: .milliseconds(300))
+      }
+      if track.lastPathComponent == "remota.caf" {
+        return [
+          Segment(start: 2.4, end: 5.0, text: "Bom dia! Pode falar, estamos ouvindo."),
+          Segment(start: 7.8, end: 10.5, text: "Entendido. Vou revisar o orçamento até sexta."),
+        ]
       }
       return [
         Segment(start: 1.2, end: 4.0, text: "Bom dia, vamos começar a reunião."),

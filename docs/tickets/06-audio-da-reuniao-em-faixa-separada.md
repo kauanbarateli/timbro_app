@@ -1,6 +1,6 @@
 # 06 · Áudio da reunião em faixa separada
 
-**Status:** a fazer
+**Status:** feito, menos a chamada real de WhatsApp (último critério e a evidência), que o Kauan confere de manhã. Roteiro em [docs/evidencias/06](../evidencias/06/README.md).
 
 Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -8,9 +8,9 @@ Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [b
 
 **Bloqueado por.** 02, 05. **Trilha 1 · AFK + call curta · 1 dia.** **Toca:** Captura, Sessão, painel.
 
-- [ ] Método de captura da Prova A atrás de `AudioSource`.
-- [ ] Faixas contínuas na linha do tempo, com teste de alinhamento usando fontes falsas.
-- [ ] Indicadores das duas fontes no painel de gravação, como no quadro 03.
+- [x] Método de captura da Prova A atrás de `AudioSource`: tap de processo do app como padrão e ScreenCaptureKit como alternativa.
+- [x] Faixas contínuas na linha do tempo, com teste de alinhamento usando fontes falsas (`SessionMeetingAudioTests`, `TrackPlacerTests`, `TrackRecorderTests`).
+- [x] Indicadores das duas fontes no painel de gravação, como no quadro 03 (subtítulo "Microfone e áudio da reunião ativos", aviso "Sem áudio do Firefox").
 - [ ] Uma chamada real no WhatsApp gera o `.md` com as duas pessoas, conferido por você.
 
 **Evidência.** `.md` da chamada de WhatsApp com conteúdo de teste.
