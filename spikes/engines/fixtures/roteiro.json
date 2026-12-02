@@ -1,0 +1,28 @@
+{
+  "fonte": "docs/PROVAS.md, seção Roteiro falado",
+  "falantes": {
+    "Você": {"voz": "Luciana (Português (Brasil))"},
+    "Teste B": {"voz": "Eddy (Português (Brasil))"},
+    "Teste C": {"voz": "Grandma (Português (Brasil))"}
+  },
+  "turnos": [
+    {"n": 1, "pessoa": "Você", "texto": "Vamos começar a revisão do protótipo do Timbro. A ideia é gravar a reunião e salvar tudo em Markdown no Mac."},
+    {"n": 2, "pessoa": "Teste B", "texto": "Na semana passada fechamos o ícone flutuante e as quatro abas de configuração: Aparência, Arquivos, Integrações e Instruções."},
+    {"n": 3, "pessoa": "Teste C", "texto": "Eu ainda tenho dúvida sobre a extensão do Firefox. Ela consegue ler o nome de quem está falando no Meet?"},
+    {"n": 4, "pessoa": "Você", "texto": "Essa é a prova de identificação. Se o sinal não for confiável, o arquivo sai com Participante 1 e Participante 2."},
+    {"n": 5, "pessoa": "Teste B", "texto": "Sim."},
+    {"n": 6, "pessoa": "Teste C", "texto": "E no WhatsApp a revisão é manual, certo? A gente escolhe o nome de cada voz depois da chamada."},
+    {"n": 7, "pessoa": "Você", "texto": "Certo. A revisão mostra um trecho de cada grupo e aplica o nome em todas as falas daquele grupo."},
+    {"n": 8, "pessoa": "Teste B", "texto": "Eu envio a primeira versão do protótipo amanhã, com o Orbe e o símbolo reagindo à amplitude real."},
+    {"n": 9, "pessoa": "Teste C", "texto": "Combinado. Eu reviso assim que receber e mando os ajustes pelo Figma."},
+    {"n": 11, "pessoa": "Você", "texto": "Último ponto: o modo local precisa funcionar sem internet depois que o modelo estiver baixado."},
+    {"n": 12, "pessoa": "Teste C", "texto": "Concordo."},
+    {"n": 13, "pessoa": "Teste B", "texto": "Fechado. Encerramos por aqui."}
+  ],
+  "termos": [
+    "Timbro", "Markdown", "Mac", "Aparência", "Arquivos", "Integrações", "Instruções",
+    "Firefox", "Meet", "WhatsApp", "Orbe", "Figma", "Participante 1", "Participante 2",
+    "protótipo", "ícone flutuante", "modo local"
+  ],
+  "observacao": "O turno 10 (fala simultânea) fica fora das faixas principais e vira a faixa de sobreposição."
+}
