@@ -29,6 +29,9 @@ struct RecordingScreen: View {
       SourceIndicators()
         .padding(.top, 14)
 
+      LinkRow()
+        .padding(.top, 3)
+
       Spacer(minLength: 0)
 
       HStack(spacing: PanelStyle.roomy.buttonSpacing) {

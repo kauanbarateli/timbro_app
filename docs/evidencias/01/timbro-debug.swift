@@ -3,11 +3,12 @@
 //   swift timbro-debug.swift drag-icon <dx> <dy>      # em pontos; dy positivo sobe
 //   swift timbro-debug.swift dump-state <arquivo.json>
 //   swift timbro-debug.swift session start|stop|retry|dismiss     # age como o painel (ticket 05)
+//   swift timbro-debug.swift session pause|resume                 # só exercita o `collect` da ponte, até a pausa existir (ticket 07)
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())
 guard let command = args.first else {
-  FileHandle.standardError.write(Data("uso: timbro-debug.swift click-icon | drag-icon dx dy | dump-state arquivo | session start|stop|retry|dismiss\n".utf8))
+  FileHandle.standardError.write(Data("uso: timbro-debug.swift click-icon | drag-icon dx dy | dump-state arquivo | session start|stop|retry|dismiss|pause|resume\n".utf8))
   exit(2)
 }
 

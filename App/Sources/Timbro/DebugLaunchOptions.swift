@@ -1,6 +1,7 @@
 #if DEBUG
   import AppKit
   import SwiftUI
+  import TimbroKit
 
   /// Opções de linha de comando só para desenvolvimento e evidências. Não existem no Release.
   ///
@@ -17,6 +18,7 @@
   ///   `...debug.session` (userInfo `action`: start, stop, retry, dismiss, start-mic-only,
   ///   choose-firefox, deny-system-audio, grant-system-audio, remote-silent, remote-drop ou
   ///   remote-sound) age como o painel e muda o cenário falso;
+  ///   `pause` e `resume` exercitam o `collect` da ponte, até a pausa existir (ticket 07);
   ///   `...debug.dump-state` (userInfo `path`) grava o estado das janelas num JSON.
   struct DebugHooks {
     var openControls: Action
@@ -126,6 +128,14 @@
           screen: screen, to: folder.appending(path: "\(name).png"), scale: scale,
           actions: actions, meetingAudio: meetingAudio)
       }
+      // A linha de vínculo do painel de gravação, nos dois estados (ticket 11).
+      let recordingScreen = PanelScreen.recording(.fixed(12 * 60 + 48))
+      render(
+        screen: recordingScreen, to: folder.appending(path: "02b-gravando-vinculado.png"),
+        scale: scale, actions: actions, link: linkedLink())
+      render(
+        screen: recordingScreen, to: folder.appending(path: "02c-gravando-sem-extensao.png"),
+        scale: scale, actions: actions, link: TimbroKit.Link())
       let model = FloatingIconModel()
       model.isRecording = true
       write(
@@ -133,13 +143,29 @@
         to: folder.appending(path: "13-icone-gravando.png"), scale: scale)
     }
 
+    /// Um Vínculo de verdade, vinculado pelas mesmas mensagens que a extensão manda.
+    private static func linkedLink() -> TimbroKit.Link {
+      let link = TimbroKit.Link()
+      link.sessionDidChange(to: .recording(startedAt: Date()), sessionID: UUID())
+      link.receive(
+        Data(#"{"v":1,"type":"hello","browser":"firefox","extensionVersion":"0.1.0"}"#.utf8),
+        from: 1)
+      link.receive(
+        Data(
+          #"{"v":1,"type":"link.request","linkId":"6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d","tabId":1,"meetingCode":"abc-defg-hij","observedAt":1}"#
+            .utf8), from: 1)
+      return link
+    }
+
     private static func render(
       screen: PanelScreen, to url: URL, scale: Double, actions: ControlsActions,
-      meetingAudio: MeetingAudioChoice = MeetingAudioChoice(selected: nil)
+      meetingAudio: MeetingAudioChoice = MeetingAudioChoice(selected: nil),
+      link: TimbroKit.Link? = nil
     ) {
       let presentation = ControlsPresentation()
       presentation.isPresented = true
       presentation.screen = screen
+      presentation.link = link
       let view = ControlsPanelView(
         presentation: presentation, actions: actions, microphone: MicrophoneChoice()
       )

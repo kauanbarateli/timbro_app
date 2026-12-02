@@ -16,20 +16,23 @@ SIGNING   := App/Signing.local.xcconfig
 SWIFT_SRC := $(KIT) App/Sources
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-swift test-ext lint lint-swift lint-ext project build run ext-run signing clean
+.PHONY: help test test-swift test-ext test-host lint lint-swift lint-ext project build run ext-run signing install-host uninstall-host clean
 
 help: ## Lista os comandos
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 
 # --- Testes e lint ---------------------------------------------------------------------------
 
-test: test-swift test-ext ## Testes do pacote Swift e da extensão
+test: test-swift test-ext test-host ## Testes do pacote Swift, da extensão e dos scripts do host
 
 test-swift: ## Testes do pacote TimbroKit
 	swift test --package-path $(KIT)
 
 test-ext: $(EXT)/node_modules ## Testes da extensão (vitest)
 	pnpm --dir $(EXT) test
+
+test-host: ## Testes do install-host e do uninstall-host, num HOME descartável
+	App/Scripts/test-host-scripts.sh
 
 lint: lint-swift lint-ext ## swift-format, tsc e web-ext lint
 
@@ -66,6 +69,16 @@ run: build ## Compila e abre o Timbro (reinicia se já estiver aberto)
 
 signing: ## Gera App/Signing.local.xcconfig com o seu Personal Team (fora do git)
 	App/Scripts/gen-signing.sh
+
+# --- Ponte do navegador ------------------------------------------------------------------------
+
+BRIDGE := $(APP)/Contents/Helpers/timbro-bridge
+
+install-host: build ## Copia o timbro-bridge para Application Support e registra o host do Firefox
+	App/Scripts/install-host.sh $(BRIDGE)
+
+uninstall-host: ## Remove o host registrado por install-host
+	App/Scripts/uninstall-host.sh
 
 # --- Extensão --------------------------------------------------------------------------------
 
