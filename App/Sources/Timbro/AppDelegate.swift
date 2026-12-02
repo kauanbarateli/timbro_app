@@ -20,6 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       actions: ControlsActions(
         startRecording: actions.startRecording,
         stopRecording: actions.stopRecording,
+        pauseRecording: actions.pauseRecording,
+        resumeRecording: actions.resumeRecording,
         retry: { [recording] in recording?.retry() },
         dismiss: { [weak self] in self?.dismissResult() },
         revealDestination: { [weak self] in
@@ -84,6 +86,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       },
       startRecording: { [weak self] in self?.recording.start() },
       stopRecording: { [weak self] in self?.recording.stop() },
+      pauseRecording: { [weak self] in self?.recording.pause() },
+      resumeRecording: { [weak self] in self?.recording.resume() },
       openSettings: { Log.ui.info("Ajustes: ainda sem janela (ticket 18)") },
       quit: { NSApp.terminate(nil) }
     )
@@ -105,11 +109,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   /// Leva cada mudança de estado da sessão à interface: tela do painel, ícone e barra de menus.
   private func sessionDidChange(_ state: SessionState) {
-    let screen = PanelScreen(state: state)
+    let screen = PanelScreen(state: state, pauseReason: recording.session.pauseReason)
     controlsController.show(screen: screen)
     iconController.setRecording(state.kind == "recording")
-    // O painel Gravando diz de quais fontes a gravação vem.
-    meetingAudio.activeApp = state.kind == "recording" ? recording.session.sourceApp : nil
+    // Os painéis Gravando e Pausado dizem de quais fontes a gravação vem.
+    let isOngoing = state.kind == "recording" || state.kind == "paused"
+    meetingAudio.activeApp = isOngoing ? recording.session.sourceApp : nil
     statusItemController.update(state: state)
     // Fim, falha e falta de permissão aparecem sozinhos: a pessoa pode estar em outro app.
     if screen.opensItself, !controlsController.isOpen { toggleControls() }
@@ -141,9 +146,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       case "stop": recording.stop()
       case "retry": recording.retry()
       case "dismiss": dismissResult()
-      // A pausa é do ticket 07. Até lá estes dois exercitam o `collect` da ponte.
-      case "pause": bridge.link.pause()
-      case "resume": bridge.link.resume()
+      // Pausam e retomam a sessão de verdade (ticket 07), que avisa o vínculo: o `collect` da
+      // ponte sai por aqui, como no e2e do ticket 11.
+      case "pause": recording.pause()
+      case "resume": recording.resume()
       default:
         if !DebugFakes.apply(scenarioAction: action) {
           Log.ui.error("Ação de depuração desconhecida")
@@ -168,6 +174,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "mainMenuTitles": NSApp.mainMenu?.items.compactMap { $0.submenu?.title } ?? [],
         "session": [
           "state": recording.session.state.kind,
+          "pauseReason": recording.session.pauseReason?.rawValue ?? "",
+          "stopReason": recording.session.stopReason?.rawValue ?? "",
+          "levels": [
+            "microphone": Double(recording.session.levels.microphone),
+            "remote": Double(recording.session.levels.remote),
+          ],
           "usingFakes": DebugFakes.isEnabled,
           "missingPermissions": missingPermissions(),
           "meetingAudio": [

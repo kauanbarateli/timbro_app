@@ -11,6 +11,11 @@ public struct SourceEvent: Equatable, Sendable {
     self.kind = kind
     self.detail = detail
   }
+
+  /// O microfone em uso mudou de dispositivo sem a pessoa pedir: o escolhido sumiu e a captura
+  /// passou ao padrão do sistema. O `detail` é o nome do dispositivo novo (a `Session` o mostra
+  /// no aviso).
+  public static let microphoneSwitched = "microphone-switched"
 }
 
 /// Para onde uma fonte manda o que captura. Quem implementa posiciona o áudio na faixa.
@@ -27,6 +32,19 @@ public protocol AudioSource: Sendable {
   /// dispositivo não abriu.
   func start(sink: any AudioSink, clock: any SessionClock) async throws
 
+  /// Pausa a captura. A fonte pode parar de entregar (o microfone solta o dispositivo) ou seguir
+  /// entregando: o gravador descarta o que cai na pausa, pelo horário de host. Por isso o padrão
+  /// é não fazer nada.
+  func pause() async
+
+  /// Volta a entregar depois de `pause`. A pausa pode ter durado horas.
+  func resume() async
+
   /// Para a captura. Depois disso a fonte não entrega mais nada ao `sink`.
   func stop() async
+}
+
+extension AudioSource {
+  public func pause() async {}
+  public func resume() async {}
 }

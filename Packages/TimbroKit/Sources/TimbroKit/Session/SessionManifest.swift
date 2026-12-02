@@ -22,12 +22,25 @@ struct SessionManifest: Codable, Equatable {
   /// Todo silêncio inserido numa faixa a partir de 100 ms (especificação, seção 6). Só depois de
   /// encerrar se sabe.
   var gaps: [Gap]?
+  /// As pausas, na ordem. A última fica sem `duration` enquanto dura.
+  var pauses: [Pause]?
+  /// Por que a gravação acabou antes de a pessoa encerrar: `diskFull`.
+  var endReason: String?
   /// Nome do `.md` exportado, sem a pasta.
   var exportedFile: String?
   var version: Int?
   /// Qual etapa falhou: capture, storage, transcription ou export.
   var failure: String?
   var updatedAt: Date
+
+  struct Pause: Codable, Equatable {
+    /// Onde a pausa começou, em segundos da linha do tempo (sem as pausas anteriores).
+    var start: TimeInterval
+    /// Quanto durou, em segundos de relógio. `nil` enquanto dura.
+    var duration: TimeInterval?
+    /// `user` ou `systemSleep`.
+    var reason: String
+  }
 
   struct Gap: Codable, Equatable {
     /// "microphone" ou "remote", como em `tracks`.

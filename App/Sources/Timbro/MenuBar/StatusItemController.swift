@@ -22,7 +22,13 @@ final class StatusItemController: NSObject {
     let isRecording = state.kind == "recording"
     if let button = statusItem.button {
       button.image = Self.makeGlyph(recording: isRecording)
-      button.setAccessibilityLabel(isRecording ? "Timbro, gravando" : "Timbro")
+      let label =
+        switch state.kind {
+        case "recording": "Timbro, gravando"
+        case "paused": "Timbro, gravação pausada"
+        default: "Timbro"
+        }
+      button.setAccessibilityLabel(label)
     }
     statusItem.menu = makeMenu()
   }
@@ -38,6 +44,10 @@ final class StatusItemController: NSObject {
     menu.addItem(item("Abrir controles", #selector(toggleControls)))
     switch state {
     case .recording:
+      menu.addItem(item("Pausar gravação", #selector(pauseRecording)))
+      menu.addItem(item("Encerrar gravação", #selector(stopRecording)))
+    case .paused:
+      menu.addItem(item("Continuar gravação", #selector(resumeRecording)))
       menu.addItem(item("Encerrar gravação", #selector(stopRecording)))
     case .processing:
       let preparing = item("Preparando transcrição…", #selector(toggleControls))
@@ -62,6 +72,8 @@ final class StatusItemController: NSObject {
   @objc private func toggleControls() { actions.toggleControls() }
   @objc private func startRecording() { actions.startRecording() }
   @objc private func stopRecording() { actions.stopRecording() }
+  @objc private func pauseRecording() { actions.pauseRecording() }
+  @objc private func resumeRecording() { actions.resumeRecording() }
   @objc private func openSettings() { actions.openSettings() }
   @objc private func quit() { actions.quit() }
 

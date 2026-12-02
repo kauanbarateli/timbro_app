@@ -6,7 +6,8 @@
   /// Peças falsas para exercitar o fluxo inteiro do app sem microfone, sem áudio do sistema, sem
   /// permissão do macOS e sem tocar em Documentos. Só no build Debug, com `--fake-session`. Tudo vai
   /// para uma pasta temporária, que `dump-state` informa. O cenário (permissão do áudio do sistema,
-  /// faixa remota muda ou caída) muda em tempo real pelos ganchos `session <ação>`.
+  /// faixa remota muda ou caída, microfone caído, repouso do Mac e disco cheio) muda em tempo real
+  /// pelos ganchos `session <ação>`.
   enum DebugFakes {
     static var isEnabled: Bool { CommandLine.arguments.contains("--fake-session") }
 
@@ -31,6 +32,9 @@
         makeMeetingAudio: { _, _ in ToneSource(voice: .meeting, scenario: scenario) },
         // Mais curta que a de verdade (4 s), para o aviso aparecer logo na verificação.
         levelCheck: LevelCheck(delay: .seconds(2), interval: .seconds(1)),
+        // O disco confere a cada segundo, e não a cada minuto, para a verificação não esperar.
+        diskCheck: DiskCheck(interval: .seconds(1), freeBytes: { scenario.freeBytes }),
+        powerEvents: DebugPowerEvents(scenario: scenario),
         transcriber: CannedTranscriber(),
         storageRoot: folder.appending(path: "Sessoes", directoryHint: .isDirectory),
         destination: { folder.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory) })
@@ -44,6 +48,11 @@
       case "remote-silent": scenario.setRemote(.silent)
       case "remote-drop": scenario.setRemote(.dropped)
       case "remote-sound": scenario.setRemote(.speaking)
+      case "mic-drop": scenario.setMicrophone(.dropped)
+      case "mic-sound": scenario.setMicrophone(.speaking)
+      case "sleep": scenario.sleepNow()
+      case "disk-full": scenario.setFreeBytes(150_000_000)
+      case "disk-ok": scenario.setFreeBytes(50_000_000_000)
       default: return false
       }
       return true
@@ -65,13 +74,37 @@
     private struct State {
       var systemAudio = PermissionStatus.granted
       var remote = RemoteBehavior.speaking
+      var microphone = RemoteBehavior.speaking
+      var freeBytes: Int64 = 50_000_000_000
+      var sleepObservers: [AsyncStream<Void>.Continuation] = []
     }
     private let state = Mutex(State())
 
     var systemAudio: PermissionStatus { state.withLock { $0.systemAudio } }
     var remote: RemoteBehavior { state.withLock { $0.remote } }
+    var microphone: RemoteBehavior { state.withLock { $0.microphone } }
+    var freeBytes: Int64 { state.withLock { $0.freeBytes } }
     func setSystemAudio(_ status: PermissionStatus) { state.withLock { $0.systemAudio = status } }
     func setRemote(_ behavior: RemoteBehavior) { state.withLock { $0.remote = behavior } }
+    func setMicrophone(_ behavior: RemoteBehavior) { state.withLock { $0.microphone = behavior } }
+    func setFreeBytes(_ bytes: Int64) { state.withLock { $0.freeBytes = bytes } }
+
+    /// O Mac "vai dormir": avisa a sessão como a notificação de verdade.
+    func sleepNow() {
+      for observer in state.withLock({ $0.sleepObservers }) { observer.yield() }
+    }
+
+    func observeSleep() -> AsyncStream<Void> {
+      let (stream, continuation) = AsyncStream<Void>.makeStream()
+      state.withLock { $0.sleepObservers.append(continuation) }
+      return stream
+    }
+  }
+
+  /// O repouso do Mac do modo falso: dispara pelo gancho `sleep`.
+  nonisolated struct DebugPowerEvents: PowerEvents {
+    let scenario: DebugScenario
+    func willSleep() -> AsyncStream<Void> { scenario.observeSleep() }
   }
 
   nonisolated struct DebugPermissions: PermissionProvider {
@@ -118,12 +151,11 @@
             last += Double(frames) / rate
 
             var amplitude: Float = voice == .microphone ? 0.3 : 0.2
-            if voice == .meeting {
-              switch scenario.remote {
-              case .dropped: continue
-              case .silent: amplitude = 0
-              case .speaking: break
-              }
+            let behavior = voice == .microphone ? scenario.microphone : scenario.remote
+            switch behavior {
+            case .dropped: continue
+            case .silent: amplitude = 0
+            case .speaking: break
             }
             let samples = (0..<frames).map { _ -> Float in
               phase += 2 * .pi * frequency / rate

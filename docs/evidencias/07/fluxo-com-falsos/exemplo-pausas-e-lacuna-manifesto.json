@@ -1,0 +1,45 @@
+{
+  "captureMethod" : "tapApp",
+  "duration" : 23.646261957997922,
+  "endedAt" : "2026-12-02T05:25:09Z",
+  "exportedFile" : "Reunião de 02-12-2026 02h24.md",
+  "gaps" : [
+    {
+      "duration" : 5.99225,
+      "kind" : "interruption",
+      "start" : 11.523875,
+      "track" : "microphone"
+    }
+  ],
+  "id" : "CEC276D1-BAF7-4EBF-960E-667E11AE4648",
+  "pauses" : [
+    {
+      "duration" : 5.521680249999918,
+      "reason" : "user",
+      "start" : 5.0045678750029765
+    },
+    {
+      "duration" : 7.030219209002098,
+      "reason" : "systemSleep",
+      "start" : 9.022152582998388
+    },
+    {
+      "duration" : 2.530646749997686,
+      "reason" : "user",
+      "start" : 21.111179915998946
+    }
+  ],
+  "schema" : 1,
+  "sourceApp" : {
+    "bundleID" : "org.mozilla.firefox",
+    "name" : "Firefox"
+  },
+  "startedAt" : "2026-12-02T05:24:30Z",
+  "state" : "saved",
+  "tracks" : {
+    "microphone" : "microfone.caf",
+    "remote" : "remota.caf"
+  },
+  "updatedAt" : "2026-12-02T05:25:15Z",
+  "version" : 1
+}

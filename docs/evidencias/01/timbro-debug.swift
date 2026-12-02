@@ -3,7 +3,8 @@
 //   swift timbro-debug.swift drag-icon <dx> <dy>      # em pontos; dy positivo sobe
 //   swift timbro-debug.swift dump-state <arquivo.json>
 //   swift timbro-debug.swift session start|stop|retry|dismiss     # age como o painel (ticket 05)
-//   swift timbro-debug.swift session pause|resume                 # só exercita o `collect` da ponte, até a pausa existir (ticket 07)
+//   swift timbro-debug.swift session pause|resume                 # pausa e retoma a sessão, e avisa o vínculo (ticket 07)
+//   swift timbro-debug.swift session mic-drop|mic-sound|sleep|disk-full|disk-ok   # cenário falso (ticket 07)
 import Foundation
 
 let args = Array(CommandLine.arguments.dropFirst())

@@ -10,6 +10,8 @@ struct AppActions {
   var chooseMeetingAudio: Action
   var startRecording: Action
   var stopRecording: Action
+  var pauseRecording: Action
+  var resumeRecording: Action
   var openSettings: Action
   var quit: Action
 }

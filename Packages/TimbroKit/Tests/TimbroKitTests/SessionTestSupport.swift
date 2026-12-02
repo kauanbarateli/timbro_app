@@ -112,30 +112,49 @@ final class ScriptedSource: AudioSource {
   private struct Counters {
     var starts = 0
     var stops = 0
+    var pauses = 0
+    var resumes = 0
     var running = false
+    var paused = false
+    var sink: (any AudioSink)?
   }
   private let counters = Mutex(Counters())
   let pieces: [Piece]
   let startError: String?
+  /// Uma fonte de verdade para de entregar quando pausada. Com `false`, esta segue entregando, e o
+  /// gravador é quem descarta.
+  let honorsPause: Bool
 
   /// Sem trechos, a fonte entrega silêncio contínuo, como um microfone sem ninguém falando.
-  init(pieces: [Piece] = [.silence(from: 0, to: .infinity)], startError: String? = nil) {
+  init(
+    pieces: [Piece] = [.silence(from: 0, to: .infinity)], startError: String? = nil,
+    honorsPause: Bool = true
+  ) {
     self.pieces = pieces
     self.startError = startError
+    self.honorsPause = honorsPause
   }
 
   var starts: Int { counters.withLock { $0.starts } }
   var stops: Int { counters.withLock { $0.stops } }
+  var pauses: Int { counters.withLock { $0.pauses } }
+  var resumes: Int { counters.withLock { $0.resumes } }
+
+  /// A fonte avisa algo ao destino, como o microfone que trocou de dispositivo.
+  func emit(_ event: SourceEvent) {
+    counters.withLock { $0.sink }?.report(event)
+  }
 
   func start(sink: any AudioSink, clock: any SessionClock) async throws {
     if let startError { throw ScriptedSourceError(message: startError) }
     counters.withLock {
       $0.starts += 1
       $0.running = true
+      $0.sink = sink
     }
     let origin = clock.hostTime()
     (clock as? ManualClock)?.onAdvance { [self] from, to in
-      guard counters.withLock({ $0.running }) else { return }
+      guard counters.withLock({ $0.running && !$0.paused }) else { return }
       deliver(from: from - origin, to: to - origin, origin: origin, to: sink)
     }
   }
@@ -144,6 +163,20 @@ final class ScriptedSource: AudioSource {
     counters.withLock {
       $0.stops += 1
       $0.running = false
+    }
+  }
+
+  func pause() async {
+    counters.withLock {
+      $0.pauses += 1
+      if honorsPause { $0.paused = true }
+    }
+  }
+
+  func resume() async {
+    counters.withLock {
+      $0.resumes += 1
+      $0.paused = false
     }
   }
 
@@ -223,6 +256,34 @@ final class ScriptedTranscriber: Transcriber {
   }
 }
 
+/// O aviso de repouso do Mac, que o teste dispara.
+final class FakePowerEvents: PowerEvents {
+  private let continuations = Mutex<[AsyncStream<Void>.Continuation]>([])
+
+  func willSleep() -> AsyncStream<Void> {
+    let (stream, continuation) = AsyncStream<Void>.makeStream()
+    continuations.withLock { $0.append(continuation) }
+    return stream
+  }
+
+  /// O Mac vai dormir.
+  func sleep() {
+    for continuation in continuations.withLock({ $0 }) { continuation.yield() }
+  }
+}
+
+/// O espaço livre que o teste controla.
+final class FakeDisk: Sendable {
+  private let free = Mutex<Int64?>(50_000_000_000)
+
+  func set(megabytes: Int64?) { free.withLock { $0 = megabytes.map { $0 * 1_000_000 } } }
+
+  /// Confere a cada 5 ms, para os testes não esperarem o minuto de verdade.
+  var check: DiskCheck {
+    DiskCheck(interval: .milliseconds(5), freeBytes: { self.free.withLock { $0 } })
+  }
+}
+
 // MARK: Bancada
 
 let briefing: [Segment] = [
@@ -249,6 +310,10 @@ final class Bench {
   var userName: String?
   var keepAudio = false
   var levelCheck = LevelCheck()
+  /// A vigília de quedas confere de hora em hora, ou seja, nunca: os testes de queda a ligam.
+  var stallCheck = StallCheck(pollInterval: .seconds(3_600))
+  let power = FakePowerEvents()
+  let disk = FakeDisk()
   var captureMethod = CaptureMethod.tapApp
   var idGenerator: @Sendable () -> UUID = { fixedID }
 
@@ -279,7 +344,8 @@ final class Bench {
         makeMicrophone: { _ in source },
         makeMeetingAudio: { _, _ in remote },
         captureMethod: captureMethod,
-        levelCheck: levelCheck,
+        levelCheck: levelCheck, stallCheck: stallCheck, diskCheck: disk.check,
+        powerEvents: power,
         transcriber: transcriber,
         storageRoot: sessionsFolder,
         destination: { [destination] in destination },

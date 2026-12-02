@@ -64,10 +64,23 @@ public enum SourceWarning: Equatable, Sendable {
   /// não esteja tocando, ou que a permissão de áudio do sistema não tenha valido.
   case meetingAudioSilent(appName: String)
 
+  /// O microfone ficou 3 s sem entregar buffers. Silêncio não é queda: o microfone entrega
+  /// buffers mesmo sem ninguém falando.
+  case microphoneStalled
+
+  /// A fonte da reunião ficou 3 s sem entregar buffers, por exemplo porque o app fechou.
+  case meetingAudioStalled(appName: String)
+
+  /// O microfone escolhido sumiu e a captura passou a outro dispositivo.
+  case microphoneSwitched(deviceName: String)
+
   /// Texto curto para o painel.
   public var message: String {
     switch self {
     case .meetingAudioSilent(let appName): "Sem áudio do \(appName)"
+    case .microphoneStalled: "Microfone sem sinal"
+    case .meetingAudioStalled(let appName): "\(appName) sem sinal"
+    case .microphoneSwitched: "Microfone trocado"
     }
   }
 
@@ -76,6 +89,24 @@ public enum SourceWarning: Equatable, Sendable {
     switch self {
     case .meetingAudioSilent(let appName):
       "O Timbro não ouviu som do \(appName) ainda. Confira se a chamada está tocando e se o Timbro tem a permissão de áudio do sistema."
+    case .microphoneStalled:
+      "O Timbro ficou 3 segundos sem receber áudio do microfone. O trecho fica anotado como lacuna e a gravação continua."
+    case .meetingAudioStalled(let appName):
+      "O Timbro ficou 3 segundos sem receber áudio do \(appName). O trecho fica anotado como lacuna e a gravação continua."
+    case .microphoneSwitched(let deviceName):
+      "O microfone escolhido não está mais disponível. O Timbro passou a gravar com \(deviceName)."
     }
   }
+
+  /// Verdadeiro se a faixa da reunião está sem som ou sem sinal: o painel não afirma que o áudio
+  /// da reunião está ativo.
+  var affectsMeetingAudio: Bool {
+    switch self {
+    case .meetingAudioSilent, .meetingAudioStalled: true
+    case .microphoneStalled, .microphoneSwitched: false
+    }
+  }
+
+  /// Verdadeiro se o microfone não está entregando.
+  var affectsMicrophone: Bool { self == .microphoneStalled }
 }
