@@ -60,6 +60,9 @@ public enum MarkdownRenderer {
           "**\(ElapsedFormat.hoursMinutesSeconds(utterance.start)) · \(name)** \(body(of: utterance))"
       case .gap(let gap):
         let from = ElapsedFormat.hoursMinutesSeconds(gap.start)
+        if gap.reason.endsTheRecording {
+          return "> Gravação encerrada em \(from): \(gap.reason.description)."
+        }
         let to = ElapsedFormat.hoursMinutesSeconds(gap.end)
         return "> Lacuna de \(from) a \(to): \(gap.reason.description)."
       }

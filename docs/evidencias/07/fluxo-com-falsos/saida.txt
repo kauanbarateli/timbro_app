@@ -1,0 +1,24 @@
+Timbro (PID 21814) com --fake-session, macOS 27.2.1
+Origem escolhida no modo falso: Firefox
+
+== A · três pausas e a queda do microfone ==
+00 gravando:              sessão=recording | tela=recording | motivo= | assunto="Microfone e áudio da reunião ativos" | aviso="" | nível mic=0.21
+01 pausado:               sessão=paused | tela=paused | motivo=user | assunto="Microfone e áudio da reunião ativos" | aviso="" | nível mic=0.00
+02 continuou:             sessão=recording | tela=recording | motivo= | assunto="Microfone e áudio da reunião ativos" | aviso="" | nível mic=0.21
+03 repouso do Mac:        sessão=paused | tela=paused | motivo=systemSleep | assunto="Microfone e áudio da reunião ativos" | aviso="" | nível mic=0.00
+04 depois do repouso:     sessão=paused | tela=paused | motivo=systemSleep | assunto="Microfone e áudio da reunião ativos" | aviso="" | nível mic=0.00
+05 microfone caiu:        sessão=recording | tela=recording | motivo= | assunto="Áudio da reunião ativo" | aviso="Microfone sem sinal" | nível mic=0.00
+06 microfone voltou:      sessão=recording | tela=recording | motivo= | assunto="Microfone e áudio da reunião ativos" | aviso="" | nível mic=0.21
+07 salvo:                 sessão=saved | tela=saved | motivo= | assunto="Microfone ativo" | aviso="" | nível mic=0.00
+
+== B · a fonte da reunião cai ==
+08 reunião caiu:          sessão=recording | tela=recording | motivo= | assunto="Microfone ativo" | aviso="Firefox sem sinal" | nível mic=0.21
+09 reunião voltou:        sessão=recording | tela=recording | motivo= | assunto="Microfone e áudio da reunião ativos" | aviso="" | nível mic=0.21
+
+== C · disco abaixo de 200 MB ==
+10 disco cheio:           sessão=saved | tela=saved | motivo= | assunto="Microfone ativo" | aviso="" | nível mic=0.00
+
+== D · encerrar com a gravação pausada ==
+11 pausado:               sessão=paused | tela=paused | motivo=user | assunto="Microfone e áudio da reunião ativos" | aviso="" | nível mic=0.00
+12 salvo:                 sessão=saved | tela=saved | motivo= | assunto="Microfone ativo" | aviso="" | nível mic=0.00
+13 fechado:               sessão=ready | tela=controls | motivo= | assunto="Microfone ativo" | aviso="" | nível mic=0.00

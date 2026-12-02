@@ -44,12 +44,24 @@ public struct TrackReport: Equatable, Sendable {
 /// reamostra para 16 kHz, posiciona pelo horário de host (`TrackPlacer`), escreve o silêncio das
 /// quedas e mede o nível. O trabalho roda numa fila própria, para a thread de áudio da fonte não
 /// esperar o disco.
+///
+/// A pausa não grava nada: o que cai dentro dela é descartado pelo horário de host, entregue ou não
+/// pela fonte, e a faixa segue do ponto em que parou. Para o posicionador, o relógio simplesmente
+/// não andou, então a pausa não vira lacuna.
 public final class TrackRecorder: @unchecked Sendable {
   /// Abaixo disto (cerca de -70 dBFS) a faixa é considerada muda.
   public static let soundThreshold: Float = 0.0003
 
   private struct Flags {
     var heardSound = false
+    /// Horário de host do fim do último pedaço entregue pela fonte.
+    var lastDeliveryEnd: TimeInterval?
+  }
+
+  /// Um intervalo de pausa em horário de host. `end` é `nil` enquanto dura.
+  private struct PausedSpan {
+    var start: TimeInterval
+    var end: TimeInterval?
   }
 
   private let queue = DispatchQueue(label: "timbro.track-recorder", qos: .userInitiated)
@@ -64,6 +76,7 @@ public final class TrackRecorder: @unchecked Sendable {
   private var end: TimeInterval?
   private var gaps: [TrackGap] = []
   private var resyncs = 0
+  private var pauses: [PausedSpan] = []
 
   /// `origin` é o horário de host do início da gravação, o mesmo das duas faixas. `onLevel`
   /// recebe o RMS (0 a 1) de cada pedaço escrito, na fila do gravador.
@@ -78,9 +91,31 @@ public final class TrackRecorder: @unchecked Sendable {
   /// Verdadeiro depois que a faixa teve algum som. Serve à checagem de nível do início.
   public var heardSound: Bool { flags.withLock { $0.heardSound } }
 
+  /// O fim do último pedaço que a fonte entregou, em horário de host, ou `nil` se ainda não
+  /// entregou nenhum. É o que a vigília de quedas compara com o relógio.
+  public var lastDeliveryEnd: TimeInterval? { flags.withLock { $0.lastDeliveryEnd } }
+
   /// Chamada pela fonte, de qualquer thread.
   public func deliver(_ chunk: AudioChunk) {
+    let end = chunk.hostTime + Double(chunk.samples.count) / chunk.sampleRate
+    flags.withLock { $0.lastDeliveryEnd = max($0.lastDeliveryEnd ?? end, end) }
     queue.async { self.process(chunk) }
+  }
+
+  /// A pausa começa em `host`. Ignorada se já está pausada. Volta quando a fila já a registrou.
+  public func pause(atHost host: TimeInterval) {
+    queue.sync {
+      guard pauses.last.map({ $0.end != nil }) ?? true else { return }
+      pauses.append(PausedSpan(start: host, end: nil))
+    }
+  }
+
+  /// A pausa termina em `host`. Ignorada se não está pausada.
+  public func resume(atHost host: TimeInterval) {
+    queue.sync {
+      guard let last = pauses.last, last.end == nil else { return }
+      pauses[pauses.count - 1].end = max(host, last.start)
+    }
   }
 
   /// Marca o fim da gravação. O que chegar depois dele é cortado.
@@ -93,7 +128,7 @@ public final class TrackRecorder: @unchecked Sendable {
   public func finish() -> TrackReport {
     queue.sync {
       if let end {
-        apply(placer.finish(duration: end - origin), samples: [])
+        apply(placer.finish(duration: shifted(end) - origin), samples: [])
       }
       let frames = writer.finish()
       return TrackReport(
@@ -106,6 +141,11 @@ public final class TrackRecorder: @unchecked Sendable {
   // MARK: Fila
 
   private func process(_ chunk: AudioChunk) {
+    let hostEnd = chunk.hostTime + Double(chunk.samples.count) / chunk.sampleRate
+    // Pedaço inteiro dentro da pausa: nem chega a ser reamostrado.
+    let active = activeIntervals(from: chunk.hostTime, to: hostEnd)
+    guard !active.isEmpty else { return }
+
     let mono: [Float]
     do {
       mono = try resampler.convert(chunk.samples, inputRate: chunk.sampleRate)
@@ -114,9 +154,54 @@ public final class TrackRecorder: @unchecked Sendable {
       return
     }
     guard !mono.isEmpty else { return }
-    apply(
-      placer.place(hostStart: chunk.hostTime, frameCount: mono.count, origin: origin, end: end),
-      samples: mono)
+    let rate = TrackFormat.sampleRate
+    for interval in active {
+      // O que está fora da pausa, no horário de host, vira um trecho do pedaço reamostrado.
+      let lo = interval.start <= chunk.hostTime ? 0 : frameIndex(interval.start - chunk.hostTime)
+      let hi =
+        interval.end >= hostEnd
+        ? mono.count : min(mono.count, frameIndex(interval.end - chunk.hostTime))
+      guard hi > lo else { continue }
+      let slice = lo == 0 && hi == mono.count ? mono : Array(mono[lo..<hi])
+      // O horário vai para a linha do tempo da gravação, sem as pausas anteriores.
+      let hostStart = chunk.hostTime + Double(lo) / rate
+      apply(
+        placer.place(
+          hostStart: shifted(hostStart), frameCount: slice.count, origin: origin,
+          end: end.map(shifted)),
+        samples: slice)
+    }
+  }
+
+  private func frameIndex(_ seconds: TimeInterval) -> Int {
+    Int((seconds * TrackFormat.sampleRate).rounded())
+  }
+
+  /// Os trechos de `[start, end)`, em horário de host, que ficam fora das pausas.
+  private func activeIntervals(from start: TimeInterval, to end: TimeInterval) -> [(
+    start: TimeInterval, end: TimeInterval
+  )] {
+    var intervals: [(start: TimeInterval, end: TimeInterval)] = []
+    var cursor = start
+    for span in pauses {
+      let spanEnd = span.end ?? .infinity
+      guard span.start < end, spanEnd > cursor else { continue }
+      if span.start > cursor { intervals.append((cursor, span.start)) }
+      cursor = max(cursor, spanEnd)
+    }
+    if cursor < end { intervals.append((cursor, end)) }
+    return intervals
+  }
+
+  /// Um horário de host na linha do tempo da gravação: sem o tempo parado até ele, mas ainda na
+  /// base do host (somar `origin` a ele dá a mesma posição que `Timeline.recordingTime`).
+  private func shifted(_ host: TimeInterval) -> TimeInterval {
+    var paused: TimeInterval = 0
+    for span in pauses {
+      let spanEnd = min(span.end ?? host, host)
+      if spanEnd > span.start { paused += spanEnd - span.start }
+    }
+    return host - paused
   }
 
   private func apply(_ result: TrackPlacer.Result, samples: [Float]) {

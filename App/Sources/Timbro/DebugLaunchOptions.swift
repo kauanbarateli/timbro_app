@@ -18,7 +18,9 @@
   ///   `...debug.session` (userInfo `action`: start, stop, retry, dismiss, start-mic-only,
   ///   choose-firefox, deny-system-audio, grant-system-audio, remote-silent, remote-drop ou
   ///   remote-sound) age como o painel e muda o cenário falso;
-  ///   `pause` e `resume` exercitam o `collect` da ponte, até a pausa existir (ticket 07);
+  ///   `pause` e `resume` pausam e retomam a sessão (e o `collect` da ponte);
+  ///   `mic-drop`, `mic-sound`, `sleep`, `disk-full` e `disk-ok` mudam o cenário falso da pausa,
+  ///   da queda do microfone, do repouso do Mac e do disco (ticket 07);
   ///   `...debug.dump-state` (userInfo `path`) grava o estado das janelas num JSON.
   struct DebugHooks {
     var openControls: Action
@@ -97,12 +99,26 @@
         selected: firefox, activeApp: firefox,
         warning: .meetingAudioSilent(appName: firefox.name))
       let recordingNow = PanelScreen.recording(.fixed(12 * 60 + 48))
+      let micStalled = MeetingAudioChoice(
+        selected: firefox, activeApp: firefox, warning: .microphoneStalled)
+      let meetingStalled = MeetingAudioChoice(
+        selected: firefox, activeApp: firefox,
+        warning: .meetingAudioStalled(appName: firefox.name))
+      let micSwitched = MeetingAudioChoice(
+        selected: firefox, activeApp: firefox,
+        warning: .microphoneSwitched(deviceName: "MacBook Pro Microphone"))
       let screens: [(String, PanelScreen, MeetingAudioChoice)] = [
         ("01-controles", .controls, none),
         ("02-controles-com-origem", .controls, chosen),
         ("03-gravando-so-microfone", recordingNow, none),
         ("04-gravando-duas-fontes", recordingNow, bothActive),
         ("05-gravando-reuniao-muda", recordingNow, silent),
+        ("05b-gravando-microfone-sem-sinal", recordingNow, micStalled),
+        ("05c-gravando-reuniao-sem-sinal", recordingNow, meetingStalled),
+        ("05d-gravando-microfone-trocado", recordingNow, micSwitched),
+        ("05e-pausado-so-microfone", .paused(elapsed: 12 * 60 + 48, reason: .user), none),
+        ("05f-pausado-duas-fontes", .paused(elapsed: 12 * 60 + 48, reason: .user), bothActive),
+        ("05g-pausado-repouso", .paused(elapsed: 12 * 60 + 48, reason: .systemSleep), bothActive),
         ("06-preparando", .preparing(step: .transcribing, progress: 0.72), none),
         (
           "07-salvo",

@@ -8,13 +8,19 @@ import Observation
 @Observable
 public final class Session {
   public private(set) var state: SessionState = .ready
-  /// Nível do microfone, de 0 a 1. Publicado à parte do estado para a interface não redesenhar
-  /// tudo a cada buffer.
-  public private(set) var amplitude: Float = 0
-  /// Aviso sobre uma fonte durante a gravação, como a faixa remota muda.
+  /// Nível de cada faixa, de 0 a 1 (RMS), a no máximo 30 Hz. Publicado à parte do estado para a
+  /// interface não redesenhar tudo a cada buffer.
+  public private(set) var levels = TrackLevels()
+  /// Nível do microfone, de 0 a 1.
+  public var amplitude: Float { levels.microphone }
+  /// Aviso sobre uma fonte durante a gravação, como a faixa remota muda ou cai.
   public private(set) var warning: SourceWarning? {
     didSet { if warning != oldValue { onWarningChange?(warning) } }
   }
+  /// Por que a gravação está pausada, enquanto está.
+  public private(set) var pauseReason: PauseReason?
+  /// Por que a gravação acabou antes de a pessoa encerrar. `nil` numa gravação encerrada por ela.
+  public private(set) var stopReason: StopReason?
 
   /// A origem do áudio da reunião da gravação em andamento, ou `nil` quando grava só o microfone.
   public var sourceApp: SourceApp? { active?.sourceApp }
@@ -39,6 +45,19 @@ public final class Session {
   @ObservationIgnored private var isStarting = false
   @ObservationIgnored private var levelTask: Task<Void, Never>?
   @ObservationIgnored private var warningTask: Task<Void, Never>?
+  /// As vigílias da gravação: quedas, disco e repouso do Mac.
+  @ObservationIgnored private var monitorTasks: [Task<Void, Never>] = []
+  /// Pausas e retomadas das fontes, uma depois da outra, na ordem em que a pessoa pediu.
+  @ObservationIgnored private var sourceControl: Task<Void, Never>?
+  @ObservationIgnored private var warningFlags = WarningFlags()
+
+  /// O que cada vigília já viu, para o aviso ser o mais importante entre eles.
+  private struct WarningFlags {
+    var microphoneStalled = false
+    var meetingAudioStalled = false
+    var meetingAudioSilent = false
+    var microphoneSwitchedTo: String?
+  }
 
   /// Tudo o que a sessão em andamento carrega entre uma etapa e outra.
   private struct ActiveSession {
@@ -50,6 +69,8 @@ public final class Session {
     /// Uma faixa por fonte: o microfone, e a remota quando há uma origem escolhida.
     let tracks: [RecordingTrack]
     var timeline: Timeline
+    /// O motivo de cada pausa de `timeline.pauses`, na mesma ordem.
+    var pauseReasons: [PauseReason] = []
     var endedAt: Date?
     var duration: TimeInterval?
     var reports: [TrackRole: TrackReport] = [:]
@@ -88,6 +109,16 @@ public final class Session {
       return
     }
 
+    let disk = configuration.diskCheck
+    if let free = disk.freeBytes(), free < disk.startMinimum {
+      transition(
+        to: .failed(
+          reason: .storage(
+            "O Mac tem menos de \(disk.startMinimum / 1_000_000) MB livres. Libere espaço para gravar."
+          ), recoverable: false))
+      return
+    }
+
     let id = configuration.makeID()
     let folder = configuration.storageRoot.appending(
       path: id.uuidString.lowercased(), directoryHint: .isDirectory)
@@ -97,7 +128,9 @@ public final class Session {
     // segundo N da gravação.
     let startHost = clock.hostTime()
 
-    let (levels, continuation) = AsyncStream<Float>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    resetRecordingFeedback()
+    let (levelSamples, continuation) = AsyncStream<LevelSample>.makeStream(
+      bufferingPolicy: .bufferingNewest(8))
     var tracks: [RecordingTrack] = []
     do {
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -106,14 +139,17 @@ public final class Session {
           role: .microphone, source: configuration.makeMicrophone(microphone),
           recorder: try TrackRecorder(
             url: folder.appending(path: TrackRole.microphone.fileName), origin: startHost,
-            onLevel: { continuation.yield($0) })))
+            onLevel: LevelPublisher(role: .microphone, clock: clock, continuation: continuation)
+              .publish)))
       if let sourceApp {
         tracks.append(
           RecordingTrack(
             role: .remote,
             source: configuration.makeMeetingAudio(sourceApp, configuration.captureMethod),
             recorder: try TrackRecorder(
-              url: folder.appending(path: TrackRole.remote.fileName), origin: startHost)))
+              url: folder.appending(path: TrackRole.remote.fileName), origin: startHost,
+              onLevel: LevelPublisher(role: .remote, clock: clock, continuation: continuation)
+                .publish)))
       }
     } catch {
       continuation.finish()
@@ -128,18 +164,26 @@ public final class Session {
     }
 
     levelTask = Task { [weak self] in
-      for await level in levels { self?.amplitude = level }
+      for await sample in levelSamples { self?.apply(sample) }
     }
 
     var started: [RecordingTrack] = []
     for track in tracks {
       do {
-        try await track.source.start(sink: TrackSink(recorder: track.recorder), clock: clock)
+        let role = track.role
+        try await track.source.start(
+          sink: TrackSink(
+            recorder: track.recorder,
+            onEvent: { [weak self] event in
+              Task { @MainActor in self?.handle(event, from: role) }
+            }),
+          clock: clock)
         started.append(track)
       } catch {
         continuation.finish()
         levelTask?.cancel()
         levelTask = nil
+        levels = TrackLevels()
         for track in started { await track.source.stop() }
         for track in tracks { track.recorder.close(atHost: startHost) }
         for track in tracks { _ = track.recorder.finish() }
@@ -162,6 +206,7 @@ public final class Session {
     if let remote = tracks.first(where: { $0.role == .remote }), let sourceApp {
       watchForSound(on: remote.recorder, appName: sourceApp.name)
     }
+    startMonitors()
   }
 
   private var canStart: Bool {
@@ -194,10 +239,12 @@ public final class Session {
       try? await Task.sleep(for: check.delay)
       while !Task.isCancelled {
         if recorder.heardSound {
-          self?.warning = nil
+          self?.warningFlags.meetingAudioSilent = false
+          self?.refreshWarning()
           return
         }
-        self?.warning = .meetingAudioSilent(appName: appName)
+        self?.warningFlags.meetingAudioSilent = true
+        self?.refreshWarning()
         try? await Task.sleep(for: check.interval)
       }
     }
@@ -205,34 +252,119 @@ public final class Session {
 
   // MARK: Encerrar
 
-  /// **Encerrar gravação**: fecha a faixa, transcreve e salva o Markdown.
+  /// **Encerrar gravação**: fecha a faixa, transcreve e salva o Markdown. Vale também com a
+  /// gravação pausada.
   public func stop() async {
-    guard case .recording = state, var session = active else {
+    await stop(reason: nil)
+  }
+
+  /// `reason` é o motivo quando a gravação acaba sem a pessoa pedir (o disco encheu).
+  private func stop(reason: StopReason?) async {
+    switch state {
+    case .recording, .paused: break
+    default:
       Log.session.notice("Encerrar ignorado no estado \(self.state.kind, privacy: .public)")
       return
     }
+    guard var session = active else { return }
     let clock = configuration.clock
     let endHost = clock.hostTime()
+    // Uma pausa em aberto acaba aqui: o que se gravou fica como estava na pausa.
     session.duration = session.timeline.recordingTime(atHost: endHost)
+    session.timeline.resume(atHost: endHost)
     session.endedAt = clock.now()
     active = session
+    stopReason = reason
+    pauseReason = nil
     // O painel já mostra o progresso enquanto as fontes fecham.
     transition(to: .processing(step: .transcribing, progress: 0))
 
+    stopMonitors()
     warningTask?.cancel()
     warningTask = nil
-    warning = nil
+    resetWarnings()
     // O fim vale para as duas faixas: o que chegar depois é cortado, e quem parou antes é
     // completado com silêncio.
     for track in session.tracks { track.recorder.close(atHost: endHost) }
+    await sourceControl?.value
+    sourceControl = nil
     for track in session.tracks { await track.source.stop() }
     levelTask?.cancel()
     levelTask = nil
-    amplitude = 0
+    levels = TrackLevels()
     for track in session.tracks { session.reports[track.role] = track.recorder.finish() }
     active = session
 
     await process()
+  }
+
+  // MARK: Pausar e continuar
+
+  /// **Pausar**: as faixas param onde estão, e a pausa não conta na duração. O vínculo com a
+  /// extensão recebe `collect: false`.
+  public func pause() async {
+    await pause(reason: .user)
+  }
+
+  private func pause(reason: PauseReason) async {
+    guard case .recording = state, var session = active else {
+      Log.session.notice("Pausar ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    let host = configuration.clock.hostTime()
+    session.timeline.pause(atHost: host)
+    session.pauseReasons.append(reason)
+    active = session
+    for track in session.tracks { track.recorder.pause(atHost: host) }
+    pauseReason = reason
+    // Parado, a faixa não tem nível nem queda.
+    levels = TrackLevels()
+    warningFlags.microphoneStalled = false
+    warningFlags.meetingAudioStalled = false
+    refreshWarning()
+    link?.pause()
+    transition(to: .paused(elapsed: session.timeline.recordingTime(atHost: host)))
+    controlSources(of: session.tracks, { await $0.source.pause() })
+    await sourceControl?.value
+  }
+
+  /// **Continuar gravação**: a faixa segue na mesma posição da linha do tempo. Com o disco abaixo
+  /// do limite, encerra em vez de continuar.
+  public func resume() async {
+    guard case .paused = state, var session = active else {
+      Log.session.notice("Continuar ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    let disk = configuration.diskCheck
+    if let free = disk.freeBytes(), free < disk.stopBelow {
+      await stop(reason: .diskFull)
+      return
+    }
+    let clock = configuration.clock
+    let host = clock.hostTime()
+    session.timeline.resume(atHost: host)
+    active = session
+    for track in session.tracks { track.recorder.resume(atHost: host) }
+    pauseReason = nil
+    link?.resume()
+    // O início efetivo anda para a frente: agora menos ele é o tempo gravado.
+    transition(
+      to: .recording(
+        startedAt: clock.now().addingTimeInterval(-session.timeline.recordingTime(atHost: host))))
+    controlSources(of: session.tracks, { await $0.source.resume() })
+    await sourceControl?.value
+  }
+
+  /// Pausa ou retoma as fontes em ordem: um pedido não passa na frente do anterior, mesmo que
+  /// `pause` e `continuar` venham em seguida.
+  private func controlSources(
+    of tracks: [RecordingTrack], _ action: @escaping @Sendable (RecordingTrack) async -> Void
+  ) {
+    let previous = sourceControl
+    sourceControl = Task {
+      await previous?.value
+      for track in tracks { await action(track) }
+    }
   }
 
   /// **Tentar novamente**: pede a permissão de novo depois de `needsPermission`, ou refaz o que
@@ -287,7 +419,7 @@ public final class Session {
       transition(to: .processing(step: .writingMarkdown, progress: 0))
 
       let duration = session.duration ?? 0
-      let document = DocumentBuilder.build(
+      var document = DocumentBuilder.build(
         sessionID: session.id,
         title: SessionTitle.make(
           meetingTitle: nil, startedAt: session.startedAt, timeZone: configuration.timeZone),
@@ -296,6 +428,10 @@ public final class Session {
         microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote],
         microphoneGaps: session.reports[.microphone]?.gaps ?? [],
         remoteGaps: session.reports[.remote]?.gaps ?? [], userName: configuration.userName)
+      // O fim por falta de espaço entra no texto como nota, no ponto em que a gravação acabou.
+      if stopReason == .diskFull {
+        document.gaps.append(Gap(start: duration, end: duration, reason: .diskFull))
+      }
       session.document = document
       active = session
       persist(
@@ -350,6 +486,136 @@ public final class Session {
     transition(to: .processing(step: .transcribing, progress: min(fraction, 1)), persist: false)
   }
 
+  // MARK: Vigílias da gravação
+
+  private func startMonitors() {
+    stopMonitors()
+    let clock = configuration.clock
+    let stall = configuration.stallCheck
+    let disk = configuration.diskCheck
+    // O fluxo nasce já, e não dentro da tarefa: um repouso logo depois de iniciar não se perde.
+    let sleeps = configuration.powerEvents.willSleep()
+
+    monitorTasks = [
+      // Quedas: 3 s sem buffers.
+      Task { [weak self] in
+        while !Task.isCancelled {
+          try? await Task.sleep(for: stall.pollInterval)
+          guard !Task.isCancelled, let self else { return }
+          self.checkStalls(now: clock.hostTime(), timeout: stall.timeout)
+        }
+      },
+      // Disco: abaixo do limite, a gravação encerra preservando o trecho.
+      Task { [weak self] in
+        while !Task.isCancelled {
+          try? await Task.sleep(for: disk.interval)
+          guard !Task.isCancelled, let self else { return }
+          if self.diskIsLow() {
+            self.stopBecauseOfDisk()
+            return
+          }
+        }
+      },
+      // Repouso do Mac: pausa, e continuar fica com a pessoa.
+      Task { [weak self] in
+        for await _ in sleeps {
+          guard let self else { return }
+          await self.pause(reason: .systemSleep)
+        }
+      },
+    ]
+  }
+
+  private func stopMonitors() {
+    for task in monitorTasks { task.cancel() }
+    monitorTasks = []
+  }
+
+  /// Uma fonte que entregou o último buffer há `timeout` ou mais caiu. Conta a partir da última
+  /// retomada, para a pausa não parecer queda. Pausada, não confere.
+  private func checkStalls(now: TimeInterval, timeout: TimeInterval) {
+    guard case .recording = state, let session = active else { return }
+    let floor = max(session.timeline.startHost, session.timeline.pauses.last?.end ?? 0)
+    for track in session.tracks {
+      let lastBuffer = max(track.recorder.lastDeliveryEnd ?? floor, floor)
+      let stalled = now - lastBuffer >= timeout
+      switch track.role {
+      case .microphone:
+        guard warningFlags.microphoneStalled != stalled else { continue }
+        warningFlags.microphoneStalled = stalled
+        if stalled { levels.microphone = 0 }
+      case .remote:
+        guard warningFlags.meetingAudioStalled != stalled else { continue }
+        warningFlags.meetingAudioStalled = stalled
+        if stalled { levels.remote = 0 }
+      }
+    }
+    refreshWarning()
+  }
+
+  private func diskIsLow() -> Bool {
+    guard case .recording = state else { return false }
+    let disk = configuration.diskCheck
+    guard let free = disk.freeBytes() else { return false }
+    return free < disk.stopBelow
+  }
+
+  /// O encerramento roda numa tarefa solta: `stop` cancela as vigílias, e a que o chamou não pode
+  /// levar o cancelamento para dentro da transcrição.
+  private func stopBecauseOfDisk() {
+    Task { [weak self] in await self?.stop(reason: .diskFull) }
+  }
+
+  private func apply(_ sample: LevelSample) {
+    // Depois da pausa ainda podem chegar níveis em trânsito: valem só gravando.
+    guard case .recording = state else { return }
+    switch sample.role {
+    case .microphone: if !warningFlags.microphoneStalled { levels.microphone = sample.value }
+    case .remote: if !warningFlags.meetingAudioStalled { levels.remote = sample.value }
+    }
+  }
+
+  /// O que a fonte avisou. Só a troca de microfone vira aviso; o resto fica no log.
+  private func handle(_ event: SourceEvent, from role: TrackRole) {
+    switch state {
+    case .recording, .paused: break
+    default: return
+    }
+    guard role == .microphone, event.kind == SourceEvent.microphoneSwitched else { return }
+    warningFlags.microphoneSwitchedTo = event.detail
+    refreshWarning()
+  }
+
+  /// O aviso mais importante entre os que estão de pé: a fonte que caiu, depois a reunião muda, e
+  /// por último a troca de microfone, que só informa.
+  private func refreshWarning() {
+    let appName = active?.sourceApp?.name ?? "Reunião"
+    if warningFlags.microphoneStalled {
+      warning = .microphoneStalled
+    } else if warningFlags.meetingAudioStalled {
+      warning = .meetingAudioStalled(appName: appName)
+    } else if warningFlags.meetingAudioSilent {
+      warning = .meetingAudioSilent(appName: appName)
+    } else if let device = warningFlags.microphoneSwitchedTo {
+      warning = .microphoneSwitched(deviceName: device)
+    } else {
+      warning = nil
+    }
+  }
+
+  private func resetWarnings() {
+    warningFlags = WarningFlags()
+    warning = nil
+  }
+
+  /// Zera o que a gravação anterior deixou para a interface.
+  private func resetRecordingFeedback() {
+    resetWarnings()
+    levels = TrackLevels()
+    pauseReason = nil
+    stopReason = nil
+  }
+
   // MARK: Transições
 
   private func transition(to newState: SessionState, persist writeManifest: Bool = true) {
@@ -369,6 +635,7 @@ public final class Session {
       microphoneUID: session.microphoneUID, sourceApp: session.sourceApp,
       captureMethod: session.sourceApp == nil ? nil : configuration.captureMethod,
       gaps: session.reports.isEmpty ? nil : Self.manifestGaps(session.reports),
+      pauses: Self.manifestPauses(session), endReason: stopReason?.rawValue,
       exportedFile: session.exportedFile, version: session.document?.version,
       updatedAt: configuration.clock.now())
     switch state {
@@ -392,6 +659,15 @@ public final class Session {
     } catch {
       Log.session.error(
         "\(name, privacy: .public): \(error.localizedDescription, privacy: .private)")
+    }
+  }
+
+  private static func manifestPauses(_ session: ActiveSession) -> [SessionManifest.Pause]? {
+    guard !session.timeline.pauses.isEmpty else { return nil }
+    return zip(session.timeline.pauses, session.pauseReasons).map { pause, reason in
+      SessionManifest.Pause(
+        start: session.timeline.recordingTime(atHost: pause.start),
+        duration: pause.end.map { $0 - pause.start }, reason: reason.rawValue)
     }
   }
 

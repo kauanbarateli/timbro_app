@@ -23,15 +23,17 @@ struct RecordingTrack: Sendable {
 }
 
 /// O destino que a sessão dá a cada fonte: leva o áudio ao gravador da faixa, e os avisos da fonte
-/// ao log.
+/// ao log e, para os que a sessão entende (o microfone que trocou), a quem os trata.
 struct TrackSink: AudioSink {
   let recorder: TrackRecorder
+  var onEvent: @Sendable (SourceEvent) -> Void = { _ in }
 
   func deliver(_ chunk: AudioChunk) { recorder.deliver(chunk) }
 
   func report(_ event: SourceEvent) {
     Log.session.notice(
       "Fonte: \(event.kind, privacy: .public), \(event.detail, privacy: .private)")
+    onEvent(event)
   }
 }
 

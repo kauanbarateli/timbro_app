@@ -12,9 +12,13 @@ public struct RecordingSourcesSummary: Equatable, Sendable {
   }
 
   /// "Microfone e áudio da reunião ativos" com as duas fontes entregando, "Microfone ativo" quando
-  /// só o microfone grava ou quando a reunião está muda (aí o aviso diz o resto).
+  /// só o microfone grava ou quando a reunião está muda ou caiu, e "Áudio da reunião ativo" quando
+  /// é o microfone que não entrega (o aviso diz o resto).
   public var subtitle: String {
-    sourceApp != nil && warning == nil ? "Microfone e áudio da reunião ativos" : "Microfone ativo"
+    guard sourceApp != nil else { return "Microfone ativo" }
+    if warning?.affectsMeetingAudio == true { return "Microfone ativo" }
+    if warning?.affectsMicrophone == true { return "Áudio da reunião ativo" }
+    return "Microfone e áudio da reunião ativos"
   }
 
   /// "Sem áudio do Firefox", enquanto a faixa remota não teve som.

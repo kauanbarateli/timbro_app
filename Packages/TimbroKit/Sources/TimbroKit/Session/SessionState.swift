@@ -32,12 +32,31 @@ public enum SessionFailure: Equatable, Sendable {
   }
 }
 
-/// Os estados do ciclo da sessão (especificação, seção 5) que o ticket 05 cobre. Pausa, revisão,
-/// exportação pendente e sessão interrompida entram nos tickets 07, 08 e 10.
+/// Por que a gravação está pausada. Vai ao manifesto e ao painel (o repouso do Mac mostra o motivo).
+public enum PauseReason: String, Equatable, Sendable, Codable {
+  /// A pessoa tocou em **Pausar**.
+  case user
+  /// O Mac entrou em repouso. Continuar é manual.
+  case systemSleep
+}
+
+/// Por que a gravação acabou antes de a pessoa encerrar.
+public enum StopReason: String, Equatable, Sendable, Codable {
+  /// O disco ficou com menos de 200 MB livres.
+  case diskFull
+}
+
+/// Os estados do ciclo da sessão (especificação, seção 5) que os tickets 05 a 07 cobrem. Revisão,
+/// exportação pendente e sessão interrompida entram nos tickets 08 e 10.
 public enum SessionState: Equatable, Sendable {
   case ready
   case needsPermission(missing: Set<Permission>)
+  /// `startedAt` é o início **efetivo**: a cada pausa ele anda para a frente, para que
+  /// "agora menos `startedAt`" seja o tempo gravado, sem as pausas. O início real da sessão fica
+  /// no manifesto.
   case recording(startedAt: Date)
+  /// Gravação pausada. `elapsed` é o tempo gravado até a pausa, em segundos.
+  case paused(elapsed: TimeInterval)
   case processing(step: ProcessingStep, progress: Double)
   case saved(file: URL, version: Int, needsReview: Bool)
   case failed(reason: SessionFailure, recoverable: Bool)
@@ -48,6 +67,7 @@ public enum SessionState: Equatable, Sendable {
     case .ready: "ready"
     case .needsPermission: "needsPermission"
     case .recording: "recording"
+    case .paused: "paused"
     case .processing: "processing"
     case .saved: "saved"
     case .failed: "failed"

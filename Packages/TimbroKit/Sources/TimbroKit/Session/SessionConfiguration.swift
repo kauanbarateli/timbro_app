@@ -13,6 +13,12 @@ public struct SessionConfiguration: Sendable {
   public var captureMethod: CaptureMethod
   /// Quando e com que frequência a sessão confere se a faixa remota tem som.
   public var levelCheck: LevelCheck
+  /// A vigília de quedas: 3 s sem buffers.
+  public var stallCheck: StallCheck
+  /// O espaço em disco: 500 MB para começar, e abaixo de 200 MB a gravação encerra.
+  public var diskCheck: DiskCheck
+  /// O repouso do Mac.
+  public var powerEvents: any PowerEvents
   public var transcriber: any Transcriber
   /// `~/Library/Application Support/Timbro/Sessoes`: uma pasta por sessão.
   public var storageRoot: URL
@@ -36,6 +42,9 @@ public struct SessionConfiguration: Sendable {
       any AudioSource = { MeetingAudioSources.make(app: $0, method: $1) },
     captureMethod: CaptureMethod = .tapApp,
     levelCheck: LevelCheck = LevelCheck(),
+    stallCheck: StallCheck = StallCheck(),
+    diskCheck: DiskCheck? = nil,
+    powerEvents: any PowerEvents = SystemPowerEvents(),
     transcriber: any Transcriber,
     storageRoot: URL,
     destination: @escaping @Sendable () -> URL,
@@ -52,6 +61,9 @@ public struct SessionConfiguration: Sendable {
     self.makeMeetingAudio = makeMeetingAudio
     self.captureMethod = captureMethod
     self.levelCheck = levelCheck
+    self.stallCheck = stallCheck
+    self.diskCheck = diskCheck ?? .volume(of: storageRoot)
+    self.powerEvents = powerEvents
     self.transcriber = transcriber
     self.storageRoot = storageRoot
     self.destination = destination
@@ -75,5 +87,65 @@ public struct LevelCheck: Sendable {
   public init(delay: Duration = .seconds(4), interval: Duration = .seconds(1)) {
     self.delay = delay
     self.interval = interval
+  }
+}
+
+/// A vigília de quedas: uma fonte que fica `timeout` sem entregar buffers caiu (especificação,
+/// seção 6). Silêncio não é queda, porque o microfone e o tap entregam buffers mesmo calados.
+public struct StallCheck: Sendable {
+  /// Quanto tempo sem buffers é uma queda, em segundos de horário de host.
+  public var timeout: TimeInterval
+  /// De quanto em quanto tempo a sessão confere.
+  public var pollInterval: Duration
+
+  public init(timeout: TimeInterval = 3, pollInterval: Duration = .milliseconds(500)) {
+    self.timeout = timeout
+    self.pollInterval = pollInterval
+  }
+}
+
+/// O espaço em disco (especificação, seção 6): o início exige `startMinimum`, a checagem se repete
+/// a cada `interval`, e abaixo de `stopBelow` a gravação encerra preservando o trecho.
+public struct DiskCheck: Sendable {
+  /// Livre exigido para começar, em bytes (500 MB).
+  public var startMinimum: Int64
+  /// Abaixo disto a gravação encerra, em bytes (200 MB).
+  public var stopBelow: Int64
+  public var interval: Duration
+  /// Bytes livres no volume da pasta das sessões, ou `nil` se não se sabe (aí não bloqueia nada).
+  public var freeBytes: @Sendable () -> Int64?
+
+  public init(
+    startMinimum: Int64 = 500_000_000, stopBelow: Int64 = 200_000_000,
+    interval: Duration = .seconds(60), freeBytes: @escaping @Sendable () -> Int64?
+  ) {
+    self.startMinimum = startMinimum
+    self.stopBelow = stopBelow
+    self.interval = interval
+    self.freeBytes = freeBytes
+  }
+
+  /// O espaço livre do volume onde fica `folder`, mesmo que a pasta ainda não exista.
+  public static func volume(of folder: URL) -> DiskCheck {
+    DiskCheck(freeBytes: { DiskSpace.freeBytes(at: folder) })
+  }
+}
+
+enum DiskSpace {
+  /// Bytes livres no volume de `url`, subindo até a primeira pasta que existe. Conta o espaço que o
+  /// macOS libera sozinho (purgável), o mesmo que o Finder mostra.
+  static func freeBytes(at url: URL) -> Int64? {
+    var candidate = url
+    while !FileManager.default.fileExists(atPath: candidate.path) {
+      let parent = candidate.deletingLastPathComponent()
+      if parent == candidate { return nil }
+      candidate = parent
+    }
+    let keys: Set<URLResourceKey> = [
+      .volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey,
+    ]
+    guard let values = try? candidate.resourceValues(forKeys: keys) else { return nil }
+    return values.volumeAvailableCapacityForImportantUsage
+      ?? values.volumeAvailableCapacity.map(Int64.init)
   }
 }

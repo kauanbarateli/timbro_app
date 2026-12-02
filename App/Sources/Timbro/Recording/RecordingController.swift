@@ -65,6 +65,14 @@ final class RecordingController {
     Task { await session.stop() }
   }
 
+  func pause() {
+    Task { await session.pause() }
+  }
+
+  func resume() {
+    Task { await session.resume() }
+  }
+
   func retry() {
     Task { await session.retry() }
   }

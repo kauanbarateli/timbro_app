@@ -18,6 +18,8 @@ final class ControlsPresentation {
 struct ControlsActions {
   var startRecording: Action = {}
   var stopRecording: Action = {}
+  var pauseRecording: Action = {}
+  var resumeRecording: Action = {}
   var retry: Action = {}
   /// Fecha a tela de resultado e volta aos controles.
   var dismiss: Action = {}
@@ -41,6 +43,8 @@ struct PanelScreenView: View {
         ControlsScreen(actions: actions, microphone: microphone)
       case .recording(let elapsed):
         RecordingScreen(elapsed: elapsed, actions: actions)
+      case .paused(let elapsed, let reason):
+        PausedScreen(elapsed: elapsed, reason: reason, actions: actions)
       case .preparing(let step, let progress):
         PreparingScreen(step: step, progress: progress)
       case .saved(let fileName, let folder):

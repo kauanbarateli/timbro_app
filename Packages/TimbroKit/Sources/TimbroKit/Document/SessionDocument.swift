@@ -118,13 +118,20 @@ public struct Gap: Equatable, Sendable, Codable {
   public enum Reason: String, Sendable, Codable {
     case meetingAudioUnavailable
     case microphoneUnavailable
+    /// A gravação acabou porque o disco ficou sem espaço. É um ponto (`start == end`), não um
+    /// trecho, e o Markdown o escreve como nota de encerramento.
+    case diskFull
 
     var description: String {
       switch self {
       case .meetingAudioUnavailable: "áudio da reunião indisponível"
       case .microphoneUnavailable: "microfone indisponível"
+      case .diskFull: "pouco espaço livre no disco"
       }
     }
+
+    /// Se o motivo encerra a gravação em vez de abrir um trecho sem áudio.
+    var endsTheRecording: Bool { self == .diskFull }
   }
 
   public var start: TimeInterval

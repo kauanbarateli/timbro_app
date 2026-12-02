@@ -40,15 +40,13 @@ struct RecordingScreen: View {
         }
         .buttonStyle(PrimaryButtonStyle())
 
-        // A pausa chega no ticket 07. Até lá o botão aparece, como no quadro, mas desligado.
-        Button(action: {}) {
+        Button(action: actions.pauseRecording) {
           PauseGlyph()
             .stroke(.white, style: StrokeStyle(lineWidth: 1.2, lineJoin: .round))
             .frame(width: 9, height: 11.5)
         }
         .buttonStyle(SquareButtonStyle())
-        .disabled(true)
-        .accessibilityLabel("Pausar, em breve")
+        .accessibilityLabel("Pausar gravação")
       }
       .padding(.bottom, 21)
     }
@@ -62,6 +60,8 @@ struct RecordingScreen: View {
 /// O contador `HH:MM:SS`. Corre sozinho a partir do início, ou fica num valor fixo.
 struct ElapsedCounter: View {
   let elapsed: PanelScreen.Elapsed
+  /// O que o VoiceOver diz antes do tempo. "Gravando" no painel Gravando.
+  var spokenState = "Gravando"
 
   var body: some View {
     Group {
@@ -82,7 +82,7 @@ struct ElapsedCounter: View {
       .font(.system(size: 32, weight: .regular, design: .monospaced))
       .foregroundStyle(.white)
       .contentTransition(.identity)
-      .accessibilityLabel("Gravando, \(Self.spoken(seconds))")
+      .accessibilityLabel("\(spokenState), \(Self.spoken(seconds))")
   }
 
   /// "12 minutos e 48 segundos", para o VoiceOver.

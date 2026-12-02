@@ -285,6 +285,7 @@ public final class Link {
     let next: AppPhase =
       switch state {
       case .recording: .recording
+      case .paused: .paused
       case .processing: .processing
       case .ready, .needsPermission, .saved, .failed: .idle
       }
@@ -305,7 +306,8 @@ public final class Link {
     deliver(outgoing)
   }
 
-  /// Pausa da gravação. A `Session` ainda não pausa (ticket 07); quando pausar, chama aqui.
+  /// Pausa da gravação. A `Session` chama aqui ao pausar (ticket 07), antes de anunciar o estado
+  /// `paused`: é daqui que a extensão recebe `collect: false`.
   public func pause() { pause(at: nowMilliseconds()) }
 
   func pause(at: Int64) {

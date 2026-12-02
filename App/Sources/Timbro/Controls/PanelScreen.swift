@@ -14,6 +14,9 @@ enum PanelScreen: Equatable {
   case controls
   /// Prancha 03 · Gravação em andamento.
   case recording(Elapsed)
+  /// Prancha 03 · Gravação pausada. O contador fica parado em `elapsed`; `reason` diz se veio do
+  /// repouso do Mac.
+  case paused(elapsed: TimeInterval, reason: PauseReason)
   /// Prancha 03 · Preparando Markdown. `progress` é o do passo atual, de 0 a 1.
   case preparing(step: ProcessingStep, progress: Double)
   /// Prancha 03 · Arquivo salvo.
@@ -27,13 +30,14 @@ enum PanelScreen: Equatable {
   /// Qual tela é, sem os valores que mudam dentro dela. O painel só faz fundido entre telas
   /// diferentes, e não a cada ponto do progresso.
   enum Kind: Hashable {
-    case controls, recording, preparing, saved, permission, failure
+    case controls, recording, paused, preparing, saved, permission, failure
   }
 
   var kind: Kind {
     switch self {
     case .controls: .controls
     case .recording: .recording
+    case .paused: .paused
     case .preparing: .preparing
     case .saved: .saved
     case .permission: .permission
@@ -45,7 +49,7 @@ enum PanelScreen: Equatable {
   var size: CGSize {
     switch self {
     case .controls: CGSize(width: Metrics.Panel.width, height: Metrics.Panel.height)
-    case .recording: CGSize(width: Metrics.Status.width, height: 197)
+    case .recording, .paused: CGSize(width: Metrics.Status.width, height: 197)
     case .preparing: CGSize(width: Metrics.Status.width, height: 153)
     case .saved: CGSize(width: Metrics.Status.width, height: 182)
     case .permission: CGSize(width: Metrics.Panel.width, height: 198)
@@ -55,7 +59,7 @@ enum PanelScreen: Equatable {
 
   var cornerRadius: CGFloat {
     switch self {
-    case .recording, .preparing, .saved: Metrics.Status.cornerRadius
+    case .recording, .paused, .preparing, .saved: Metrics.Status.cornerRadius
     default: Metrics.Panel.cornerRadius
     }
   }
@@ -70,7 +74,8 @@ enum PanelScreen: Equatable {
     }
   }
 
-  init(state: SessionState) {
+  /// `pauseReason` é o motivo da pausa, que o estado `paused` não carrega.
+  init(state: SessionState, pauseReason: PauseReason? = nil) {
     switch state {
     case .ready:
       self = .controls
@@ -78,6 +83,8 @@ enum PanelScreen: Equatable {
       self = .permission(missing: missing)
     case .recording(let startedAt):
       self = .recording(.since(startedAt))
+    case .paused(let elapsed):
+      self = .paused(elapsed: elapsed, reason: pauseReason ?? .user)
     case .processing(let step, let progress):
       self = .preparing(step: step, progress: progress)
     case .saved(let file, _, _):
@@ -94,10 +101,12 @@ enum PanelScreen: Equatable {
   }
 
   /// Telas de resultado que aparecem sozinhas, mesmo com o painel fechado: a pessoa precisa saber
-  /// que a gravação terminou, falhou ou não tem permissão.
+  /// que a gravação terminou, falhou ou não tem permissão. A pausa do repouso também: sem ela, a
+  /// reunião seguiria sem gravar, e a pessoa não saberia.
   var opensItself: Bool {
     switch self {
     case .saved, .permission, .failure: true
+    case .paused(_, let reason): reason == .systemSleep
     default: false
     }
   }
