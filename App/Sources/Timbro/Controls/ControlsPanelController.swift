@@ -9,35 +9,46 @@ final class ControlsPanelController {
   private var clickMonitor: Any?
   /// Evita que o fim de uma animação de saída esconda um painel reaberto no meio dela.
   private var closeGeneration = 0
+  /// Retângulo do ícone em que o painel está ancorado, enquanto aberto.
+  private var anchor: NSRect?
+  private let microphone: MicrophoneChoice
 
   private(set) var isOpen = false
 
-  init(actions: ControlsActions) {
+  var screen: PanelScreen { presentation.screen }
+
+  init(actions: ControlsActions, microphone: MicrophoneChoice) {
+    self.microphone = microphone
     let side = Metrics.Panel.shadowInset * 2
-    panel = ControlsPanel(
-      size: CGSize(
-        width: Metrics.Panel.width + side,
-        height: Metrics.Panel.height + side
-      ))
+    let size = PanelScreen.controls.size
+    panel = ControlsPanel(size: CGSize(width: size.width + side, height: size.height + side))
     let hosting = FirstMouseHostingView(
-      rootView: ControlsPanelView(presentation: presentation, actions: actions))
+      rootView: ControlsPanelView(
+        presentation: presentation, actions: actions, microphone: microphone))
     hosting.sizingOptions = []
     panel.contentView = hosting
+  }
+
+  /// Troca a tela mostrada. Se o painel está aberto e a nova tela tem outro tamanho, a janela
+  /// acompanha, presa ao ícone.
+  func show(screen newScreen: PanelScreen) {
+    let oldSize = presentation.screen.size
+    presentation.screen = newScreen
+    guard isOpen, let anchor, newScreen.size != oldSize else { return }
+    place(anchoredTo: anchor)
   }
 
   func toggle(anchoredTo anchor: NSRect) {
     isOpen ? close() : open(anchoredTo: anchor)
   }
 
-  func open(anchoredTo anchor: NSRect) {
-    guard !isOpen else { return }
-    isOpen = true
-    closeGeneration += 1
-
+  /// Posiciona a janela junto do ícone, com o tamanho da tela atual.
+  private func place(anchoredTo anchor: NSRect) {
+    self.anchor = anchor
     let screen = Self.screen(containing: anchor)
     let placement = ControlsPlacement.resolve(
       anchor: anchor,
-      panelSize: CGSize(width: Metrics.Panel.width, height: Metrics.Panel.height),
+      panelSize: presentation.screen.size,
       visibleFrame: screen.visibleFrame,
       gap: Metrics.Panel.gapToIcon,
       edgeInset: Metrics.Panel.screenEdgeInset
@@ -45,8 +56,17 @@ final class ControlsPanelController {
     presentation.anchor = Self.unitPoint(for: placement)
     panel.setFrame(
       placement.frame.insetBy(dx: -Metrics.Panel.shadowInset, dy: -Metrics.Panel.shadowInset),
-      display: false
+      display: true
     )
+  }
+
+  func open(anchoredTo anchor: NSRect) {
+    guard !isOpen else { return }
+    isOpen = true
+    closeGeneration += 1
+    // Um microfone ligado depois do início do app aparece na lista.
+    microphone.refresh()
+    place(anchoredTo: anchor)
     // `orderFrontRegardless` mostra a janela sem ativar o app, sem tirar o foco do app da frente.
     panel.orderFrontRegardless()
     installClickMonitor()
@@ -115,7 +135,10 @@ extension NSRect {
 #if DEBUG
   extension ControlsPanelController {
     var debugInfo: [String: Any] {
-      panel.debugInfo.merging(["isOpen": isOpen]) { $1 }
+      panel.debugInfo.merging([
+        "isOpen": isOpen, "screen": "\(presentation.screen.kind)",
+        "contentSize": NSStringFromSize(presentation.screen.size),
+      ]) { $1 }
     }
   }
 #endif

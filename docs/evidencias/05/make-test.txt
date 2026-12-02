@@ -1,0 +1,293 @@
+swift test --package-path Packages/TimbroKit
+Building for debugging...
+[1 / 1]
+Build complete! (0,24 seg)
+Test Suite 'All tests' started at 2026-12-02 00:24:35.312.
+Test Suite 'All tests' passed at 2026-12-02 00:24:35.312.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Nome da pasta no painel" started.
+◇ Suite "Dispositivos de microfone" started.
+◇ Suite "Exportação do Markdown" started.
+◇ Suite "Nível do áudio" started.
+◇ Suite "Título da sessão" started.
+◇ Suite "Conversão para o formato da faixa" started.
+◇ Suite "Valores do front matter" started.
+◇ Suite "Formato do tempo" started.
+◇ Suite "Posição do painel de controles" started.
+◇ Suite "Persistência da posição do ícone" started.
+◇ Suite "Sessão: do microfone ao Markdown" started.
+◇ Suite "Markdown da sessão" started.
+◇ Suite "Faixa em CAF" started.
+◇ Suite "Progresso da transcrição" started.
+◇ Suite "Idioma da transcrição" started.
+◇ Suite "Linha do tempo" started.
+◇ Test "o nome do arquivo não entra, só a pasta que o contém" started.
+◇ Test "listar os dispositivos não pede permissão e cada um tem UID e nome" started.
+◇ Test "fora da pasta pessoal, as duas últimas pastas do caminho" started.
+◇ Test "o número do conflito entra antes da extensão, mesmo com título cheio de acentos" started.
+◇ Suite "Posição do ícone flutuante" started.
+◇ Test "arquivo sem front matter do Timbro, como uma nota sua, também é preservado" started.
+◇ Test "destino que é um arquivo, e não uma pasta, é pasta indisponível" started.
+◇ Test "cria a pasta de destino quando só ela falta" started.
+◇ Test "arquivo de outra sessão com o mesmo nome vira (2), depois (3), e nunca é sobrescrito" started.
+◇ Test "silêncio e lista vazia dão zero" started.
+◇ Test "grava <título>.md com o Markdown renderizado e não deixa arquivo temporário" started.
+◇ Test "pasta cujo pai não existe, como um volume removido, é pasta indisponível" started.
+◇ Test "lê o identificador da sessão do front matter e ignora o resto" started.
+◇ Test "exportar de novo a mesma sessão substitui o próprio arquivo" started.
+◇ Test "o mesmo instante muda de hora com o fuso" started.
+◇ Test "caracteres de controle somem e ponto no começo não esconde o arquivo" started.
+◇ Test "título vazio ou só de espaços volta ao padrão" started.
+◇ Test "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test "o nível nunca passa de 1, mesmo com amostras estouradas" started.
+◇ Test "entregar o áudio em vários buffers rende o mesmo total que um buffer só" started.
+◇ Test "título muito longo é cortado sem partir um caractere" started.
+◇ Test "barras e dois-pontos viram hífen" started.
+◇ Test "funciona em monitor secundário com origem diferente de zero" started.
+◇ Test "sem título do vínculo, o nome é Reunião de DD-MM-AAAA HHhMM no fuso local" started.
+◇ Test "quebras de linha viram espaço antes de decidir as aspas" started.
+◇ Test "HH:MM:SS, com segundos truncados" started.
+◇ Test "espaços e quebras de linha são aparados e juntados" started.
+◇ Test "48 kHz estéreo, 44,1 kHz mono e 16 kHz chegam a 16 kHz mono com a mesma energia" started.
+◇ Test "a posição sobrevive a um novo armazenamento sobre as mesmas preferências" started.
+◇ Test "canto inferior esquerdo: acima e alinhado à esquerda" started.
+◇ Test "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test "o RMS de um seno de pico 1 é cerca de 0,707" started.
+◇ Test "ícone junto da borda esquerda: alinha a borda esquerda do painel à do ícone" started.
+◇ Test "Tentar novamente depois de permitir nos Ajustes começa a gravar" started.
+◇ Test "o que o YAML confundiria ganha aspas" started.
+◇ Test "a pasta da sessão guarda faixa, manifesto, transcrição bruta e documento" started.
+◇ Test "ignora valores corrompidos" started.
+◇ Test "o que se lê de volta é o que foi gravado, dentro do erro de 16 bits" started.
+◇ Test "começa sem posição" started.
+◇ Test "lembra a última posição salva" started.
+◇ Test "abre abaixo do ícone, com a borda direita alinhada à dele" started.
+◇ Test "sem espaço embaixo, abre acima do ícone" started.
+◇ Test "uma fala do microfone vira Você, com acentos, vírgulas e pontuação intactos" started.
+◇ Test "grava CAF, PCM de 16 bits, mono, 16 kHz, e conta as amostras" started.
+◇ Test "o microfone não abre: failed sem recuperação e a faixa vazia é descartada" started.
+◇ Test "fechar duas vezes devolve a mesma contagem" started.
+◇ Test "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test "UTF-8, quebra de linha LF, uma linha em branco entre falas e uma só quebra no fim" started.
+◇ Test "sem nenhuma fala, a seção explica em vez de ficar vazia" started.
+◇ Test "quebras de linha dentro da fala viram espaço, para a fala caber numa linha" started.
+◇ Test "o contador de progresso é real, só cresce e passa pelas duas etapas" started.
+◇ Test "falha do motor: failed recuperável, faixa guardada, e Tentar novamente salva" started.
+◇ Test "depois de fechada, a faixa recusa mais amostras" started.
+◇ Test "o painel nunca passa da margem da área visível" started.
+◇ Test "falas e lacunas saem juntas, ordenadas pelo início" started.
+◇ Test "fechar uma falha recuperável guarda a sessão para depois" started.
+◇ Test "o nome configurado substitui Você; trechos vazios não viram fala" started.
+◇ Test "o título é a linha de cabeçalho, sem quebra de linha" started.
+◇ Test "o relógio de parede converte pelo mesmo caminho do horário de host" started.
+◇ Test "microfone ainda não decidido e recusado leva a needsPermission" started.
+◇ Test "depois de fechar, uma nova sessão pode começar" started.
+◇ Test "o exemplo da especificação: participantes, inaudível e lacuna" started.
+◇ Test "sem nenhum idioma suportado, não há correspondência" started.
+◇ Test "grava, transcreve e salva: o Markdown é o arquivo-ouro" started.
+◇ Test "pausar duas vezes seguidas ou continuar sem pausa não muda nada" started.
+◇ Test "microfone negado leva a needsPermission, sem criar sessão nem abrir o microfone" started.
+◇ Test "compara por BCP 47: pt-BR casa com pt_BR, sem diferença de maiúsculas" started.
+◇ Test "pausa em andamento congela o tempo" started.
+◇ Test "a revisão e a versão aparecem no front matter" started.
+◇ Test "o instante sai no fuso pedido, com o deslocamento" started.
+◇ Test "outra região do mesmo idioma não vale: pt-PT não serve para pt-BR" started.
+◇ Test "pasta de destino impossível: failed recuperável, sem reprocessar a faixa" started.
+◇ Test "duas pausas descontam as duas" started.
+◇ Test "falas sobrepostas ganham o marcador no fim da linha" started.
+◇ Test "microfone ainda não decidido: pede a permissão e grava se a pessoa aceita" started.
+◇ Test "sem pausas, o tempo de gravação é o tempo desde o início" started.
+◇ Test "a pausa não conta: antes dela, durante ela e depois dela" started.
+◇ Test "o manifesto é gravado a cada transição, e fica de acordo com o estado anunciado" started.
+◇ Test "com Manter áudio ligado, a pasta da sessão fica" started.
+◇ Test "a amplitude da fonte chega à sessão e volta a zero quando a gravação acaba" started.
+◇ Test case passing 2 arguments path → "/Users/kauan/Documents/Reuniões", expected → "Documentos / Reuniões" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 1 argument raw → "" to "título vazio ou só de espaços volta ao padrão" started.
+◇ Test case passing 2 arguments path → "/Users/kauan/Documents", expected → "Documentos" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 1 argument raw → "   " to "título vazio ou só de espaços volta ao padrão" started.
+◇ Test "Tentar novamente com a permissão ainda negada continua pedindo a permissão" started.
+◇ Test case passing 2 arguments path → "/Users/kauan/Desktop/Reuniões", expected → "Mesa / Reuniões" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 1 argument raw → "
+	 " to "título vazio ou só de espaços volta ao padrão" started.
+◇ Test "dois arquivos com o mesmo nome: o segundo vira (2)" started.
+◇ Test case passing 2 arguments path → "/Users/kauan/Downloads", expected → "Downloads" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 2 arguments path → "/Users/kauan/Documents/Trabalho/Reuniões", expected → "Trabalho / Reuniões" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test case passing 2 arguments seconds → 0.0, expected → "00:00:00" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 2 arguments path → "/Users/kauan", expected → "Pasta pessoal" to "pastas da pasta pessoal aparecem como no Finder em português, com barras" started.
+◇ Test "fechar depois de salvo volta a ready e apaga a pasta da sessão, mas não o .md" started.
+◇ Test case passing 2 arguments seconds → 59.9, expected → "00:00:59" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 2 arguments rate → 48000.0, channels → 2 to "48 kHz estéreo, 44,1 kHz mono e 16 kHz chegam a 16 kHz mono com a mesma energia" started.
+◇ Test case passing 1 argument value → "Você" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 2 arguments seconds → 60.0, expected → "00:01:00" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 2 arguments rate → 44100.0, channels → 1 to "48 kHz estéreo, 44,1 kHz mono e 16 kHz chegam a 16 kHz mono com a mesma energia" started.
+◇ Test case passing 1 argument value → "Kauan" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 2 arguments seconds → 133.0, expected → "00:02:13" to "HH:MM:SS, com segundos truncados" started.
+◇ Test "Iniciar durante a gravação e Encerrar sem gravar são ignorados" started.
+◇ Test case passing 1 argument value → "Participante 2" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 2 arguments rate → 16000.0, channels → 1 to "48 kHz estéreo, 44,1 kHz mono e 16 kHz chegam a 16 kHz mono com a mesma energia" started.
+◇ Test case passing 2 arguments seconds → 2530.0, expected → "00:42:10" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 2 arguments value → "Ana: Costa", expected → ""Ana: Costa"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments seconds → 36000.0, expected → "10:00:00" to "HH:MM:SS, com segundos truncados" started.
+◇ Test "silêncio vira um arquivo sem falas, e não uma falha" started.
+◇ Test case passing 2 arguments value → "a, b", expected → ""a, b"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments seconds → -4.0, expected → "00:00:00" to "HH:MM:SS, com segundos truncados" started.
+◇ Test case passing 1 argument value → "Google Meet · Firefox" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 2 arguments value → "#tag", expected → ""#tag"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 1 argument value → "Microfone" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 1 argument value → "WhatsApp" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 2 arguments value → "[x]", expected → ""[x]"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 1 argument value → "João-Paulo (Silva)" to "texto simples fica sem aspas, como no exemplo da especificação" started.
+◇ Test case passing 2 arguments value → " espaço", expected → "" espaço"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments value → "", expected → """" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 3 arguments processed → 0.0, total → 60.0, expected → 0.0 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test case passing 2 arguments value → "123", expected → ""123"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments value → "true", expected → ""true"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 3 arguments processed → 15.0, total → 60.0, expected → 0.25 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test case passing 2 arguments value → "Null", expected → ""Null"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 2 arguments value → "diz "oi"", expected → ""diz \"oi\""" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 3 arguments processed → 60.0, total → 60.0, expected → 1.0 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test case passing 2 arguments value → "barra \", expected → ""barra \\"" to "o que o YAML confundiria ganha aspas" started.
+◇ Test case passing 3 arguments processed → 61.0, total → 60.0, expected → 1.0 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test "sem posição salva, o ícone nasce no canto superior direito do monitor principal" started.
+◇ Test case passing 3 arguments processed → -2.0, total → 60.0, expected → 0.0 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test "posição salva dentro de um monitor é mantida" started.
+◇ Test "monitor desconectado: posição salva fora de qualquer tela cai no padrão" started.
+◇ Test case passing 3 arguments processed → 5.0, total → 0.0, expected → 0.0 to "fração do áudio já transcrito, entre 0 e 1" started.
+◇ Test "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test "sem nenhuma tela informada, devolve a posição salva ou a origem" started.
+◇ Test "posição salva no segundo monitor é mantida" started.
+◇ Test case passing 2 arguments seconds → nan, expected → "00:00:00" to "HH:MM:SS, com segundos truncados" started.
+✔ Test "o nome do arquivo não entra, só a pasta que o contém" passed after 0.014 seconds.
+✔ Test "fora da pasta pessoal, as duas últimas pastas do caminho" passed after 0.014 seconds.
+◇ Test case passing 2 arguments host → 100.0, expected → 0.0 to "sem pausas, o tempo de gravação é o tempo desde o início" started.
+◇ Test case passing 2 arguments host → 112.5, expected → 12.5 to "sem pausas, o tempo de gravação é o tempo desde o início" started.
+◇ Test case passing 2 arguments host → 4300.0, expected → 4200.0 to "sem pausas, o tempo de gravação é o tempo desde o início" started.
+◇ Test case passing 2 arguments host → 90.0, expected → 0.0 to "sem pausas, o tempo de gravação é o tempo desde o início" started.
+◇ Test case passing 2 arguments host → 105.0, expected → 5.0 to "a pausa não conta: antes dela, durante ela e depois dela" started.
+◇ Test case passing 2 arguments host → 115.0, expected → 10.0 to "a pausa não conta: antes dela, durante ela e depois dela" started.
+◇ Test case passing 2 arguments host → 120.0, expected → 10.0 to "a pausa não conta: antes dela, durante ela e depois dela" started.
+◇ Test case passing 2 arguments host → 125.0, expected → 15.0 to "a pausa não conta: antes dela, durante ela e depois dela" started.
+✔ Test "silêncio e lista vazia dão zero" passed after 0.014 seconds.
+✔ Test "destino que é um arquivo, e não uma pasta, é pasta indisponível" passed after 0.014 seconds.
+✔ Test "pasta cujo pai não existe, como um volume removido, é pasta indisponível" passed after 0.014 seconds.
+✔ Test "caracteres de controle somem e ponto no começo não esconde o arquivo" passed after 0.014 seconds.
+✔ Test "pastas da pasta pessoal aparecem como no Finder em português, com barras" with 6 test cases passed after 0.014 seconds.
+✔ Test "o nível nunca passa de 1, mesmo com amostras estouradas" passed after 0.014 seconds.
+✔ Test "o mesmo instante muda de hora com o fuso" passed after 0.014 seconds.
+✔ Test "título muito longo é cortado sem partir um caractere" passed after 0.014 seconds.
+✔ Test "arquivo sem front matter do Timbro, como uma nota sua, também é preservado" passed after 0.014 seconds.
+✔ Test "título vazio ou só de espaços volta ao padrão" with 3 test cases passed after 0.014 seconds.
+✔ Test "barras e dois-pontos viram hífen" passed after 0.014 seconds.
+✔ Test "lê o identificador da sessão do front matter e ignora o resto" passed after 0.014 seconds.
+✔ Test "funciona em monitor secundário com origem diferente de zero" passed after 0.014 seconds.
+✔ Test "cria a pasta de destino quando só ela falta" passed after 0.014 seconds.
+✔ Test "sem título do vínculo, o nome é Reunião de DD-MM-AAAA HHhMM no fuso local" passed after 0.014 seconds.
+✔ Test "quebras de linha viram espaço antes de decidir as aspas" passed after 0.014 seconds.
+✔ Test "canto inferior esquerdo: acima e alinhado à esquerda" passed after 0.014 seconds.
+✔ Test "espaços e quebras de linha são aparados e juntados" passed after 0.014 seconds.
+✔ Test "HH:MM:SS, com segundos truncados" with 8 test cases passed after 0.014 seconds.
+✔ Test "ícone junto da borda esquerda: alinha a borda esquerda do painel à do ícone" passed after 0.014 seconds.
+✔ Test "o número do conflito entra antes da extensão, mesmo com título cheio de acentos" passed after 0.014 seconds.
+✔ Test "o RMS de um seno de pico 1 é cerca de 0,707" passed after 0.014 seconds.
+✔ Test "texto simples fica sem aspas, como no exemplo da especificação" with 7 test cases passed after 0.014 seconds.
+✔ Test "grava <título>.md com o Markdown renderizado e não deixa arquivo temporário" passed after 0.014 seconds.
+✔ Test "o que o YAML confundiria ganha aspas" with 11 test cases passed after 0.014 seconds.
+✔ Test "exportar de novo a mesma sessão substitui o próprio arquivo" passed after 0.014 seconds.
+✔ Test "arquivo de outra sessão com o mesmo nome vira (2), depois (3), e nunca é sobrescrito" passed after 0.014 seconds.
+✔ Test "abre abaixo do ícone, com a borda direita alinhada à dele" passed after 0.014 seconds.
+✔ Test "a posição sobrevive a um novo armazenamento sobre as mesmas preferências" passed after 0.014 seconds.
+✔ Test "sem espaço embaixo, abre acima do ícone" passed after 0.014 seconds.
+✔ Test "ignora valores corrompidos" passed after 0.014 seconds.
+✔ Test "começa sem posição" passed after 0.014 seconds.
+✔ Test "uma fala do microfone vira Você, com acentos, vírgulas e pontuação intactos" passed after 0.014 seconds.
+✔ Test "sem nenhuma fala, a seção explica em vez de ficar vazia" passed after 0.014 seconds.
+✔ Test "quebras de linha dentro da fala viram espaço, para a fala caber numa linha" passed after 0.014 seconds.
+✔ Test "fração do áudio já transcrito, entre 0 e 1" with 6 test cases passed after 0.014 seconds.
+✔ Test "UTF-8, quebra de linha LF, uma linha em branco entre falas e uma só quebra no fim" passed after 0.014 seconds.
+✔ Test "o painel nunca passa da margem da área visível" passed after 0.014 seconds.
+✔ Test "falas e lacunas saem juntas, ordenadas pelo início" passed after 0.014 seconds.
+✔ Test "o relógio de parede converte pelo mesmo caminho do horário de host" passed after 0.014 seconds.
+✔ Test "lembra a última posição salva" passed after 0.014 seconds.
+✔ Test "o título é a linha de cabeçalho, sem quebra de linha" passed after 0.014 seconds.
+◇ Test case passing 2 arguments saved → (1420.0, 400.0), expected → (1384.0, 400.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test case passing 2 arguments saved → (300.0, 860.0), expected → (300.0, 819.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test case passing 2 arguments saved → (300.0, -20.0), expected → (300.0, 0.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test case passing 2 arguments saved → (-30.0, 400.0), expected → (0.0, 400.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+✔ Test "pausar duas vezes seguidas ou continuar sem pausa não muda nada" passed after 0.014 seconds.
+✔ Test "sem nenhum idioma suportado, não há correspondência" passed after 0.014 seconds.
+✔ Test "pausa em andamento congela o tempo" passed after 0.014 seconds.
+✔ Test "o exemplo da especificação: participantes, inaudível e lacuna" passed after 0.014 seconds.
+✔ Test "compara por BCP 47: pt-BR casa com pt_BR, sem diferença de maiúsculas" passed after 0.014 seconds.
+✔ Test "duas pausas descontam as duas" passed after 0.014 seconds.
+✔ Test "outra região do mesmo idioma não vale: pt-PT não serve para pt-BR" passed after 0.014 seconds.
+✔ Test "a revisão e a versão aparecem no front matter" passed after 0.014 seconds.
+✔ Test "sem pausas, o tempo de gravação é o tempo desde o início" with 4 test cases passed after 0.014 seconds.
+✔ Test "a pausa não conta: antes dela, durante ela e depois dela" with 4 test cases passed after 0.014 seconds.
+✔ Test "o instante sai no fuso pedido, com o deslocamento" passed after 0.014 seconds.
+✔ Test "falas sobrepostas ganham o marcador no fim da linha" passed after 0.014 seconds.
+✔ Test "posição salva dentro de um monitor é mantida" passed after 0.001 seconds.
+✔ Test "monitor desconectado: posição salva fora de qualquer tela cai no padrão" passed after 0.001 seconds.
+✔ Test "sem posição salva, o ícone nasce no canto superior direito do monitor principal" passed after 0.001 seconds.
+✔ Test "sem nenhuma tela informada, devolve a posição salva ou a origem" passed after 0.001 seconds.
+✔ Test "ícone parcialmente fora do monitor volta para dentro da área visível" with 4 test cases passed after 0.001 seconds.
+✔ Test "posição salva no segundo monitor é mantida" passed after 0.001 seconds.
+✔ Suite "Nome da pasta no painel" passed after 0.015 seconds.
+✔ Suite "Nível do áudio" passed after 0.015 seconds.
+✔ Suite "Título da sessão" passed after 0.015 seconds.
+✔ Suite "Exportação do Markdown" passed after 0.015 seconds.
+✔ Suite "Valores do front matter" passed after 0.015 seconds.
+✔ Suite "Formato do tempo" passed after 0.015 seconds.
+✔ Suite "Posição do painel de controles" passed after 0.015 seconds.
+✔ Suite "Persistência da posição do ícone" passed after 0.015 seconds.
+✔ Suite "Progresso da transcrição" passed after 0.015 seconds.
+✔ Suite "Markdown da sessão" passed after 0.015 seconds.
+✔ Suite "Idioma da transcrição" passed after 0.015 seconds.
+✔ Suite "Linha do tempo" passed after 0.015 seconds.
+✔ Suite "Posição do ícone flutuante" passed after 0.015 seconds.
+✔ Test "entregar o áudio em vários buffers rende o mesmo total que um buffer só" passed after 0.015 seconds.
+✔ Test "depois de fechada, a faixa recusa mais amostras" passed after 0.018 seconds.
+✔ Test "fechar duas vezes devolve a mesma contagem" passed after 0.018 seconds.
+✔ Test "grava CAF, PCM de 16 bits, mono, 16 kHz, e conta as amostras" passed after 0.019 seconds.
+✔ Test "Tentar novamente depois de permitir nos Ajustes começa a gravar" passed after 0.020 seconds.
+✔ Test "o microfone não abre: failed sem recuperação e a faixa vazia é descartada" passed after 0.022 seconds.
+✔ Test "o que se lê de volta é o que foi gravado, dentro do erro de 16 bits" passed after 0.023 seconds.
+✔ Suite "Faixa em CAF" passed after 0.023 seconds.
+✔ Test "microfone ainda não decidido e recusado leva a needsPermission" passed after 0.026 seconds.
+✔ Test "48 kHz estéreo, 44,1 kHz mono e 16 kHz chegam a 16 kHz mono com a mesma energia" with 3 test cases passed after 0.030 seconds.
+✔ Suite "Conversão para o formato da faixa" passed after 0.030 seconds.
+✔ Test "microfone negado leva a needsPermission, sem criar sessão nem abrir o microfone" passed after 0.030 seconds.
+✔ Test "microfone ainda não decidido: pede a permissão e grava se a pessoa aceita" passed after 0.032 seconds.
+✔ Test "Tentar novamente com a permissão ainda negada continua pedindo a permissão" passed after 0.031 seconds.
+✔ Test "Iniciar durante a gravação e Encerrar sem gravar são ignorados" passed after 0.038 seconds.
+✔ Test "a pasta da sessão guarda faixa, manifesto, transcrição bruta e documento" passed after 0.054 seconds.
+✔ Test "o contador de progresso é real, só cresce e passa pelas duas etapas" passed after 0.059 seconds.
+✔ Test "grava, transcreve e salva: o Markdown é o arquivo-ouro" passed after 0.062 seconds.
+✔ Test "listar os dispositivos não pede permissão e cada um tem UID e nome" passed after 0.063 seconds.
+✔ Suite "Dispositivos de microfone" passed after 0.063 seconds.
+✔ Test "o nome configurado substitui Você; trechos vazios não viram fala" passed after 0.064 seconds.
+✔ Test "pasta de destino impossível: failed recuperável, sem reprocessar a faixa" passed after 0.068 seconds.
+✔ Test "com Manter áudio ligado, a pasta da sessão fica" passed after 0.070 seconds.
+✔ Test "fechar uma falha recuperável guarda a sessão para depois" passed after 0.072 seconds.
+✔ Test "depois de fechar, uma nova sessão pode começar" passed after 0.076 seconds.
+✔ Test "o manifesto é gravado a cada transição, e fica de acordo com o estado anunciado" passed after 0.079 seconds.
+✔ Test "silêncio vira um arquivo sem falas, e não uma falha" passed after 0.076 seconds.
+✔ Test "fechar depois de salvo volta a ready e apaga a pasta da sessão, mas não o .md" passed after 0.082 seconds.
+✔ Test "a amplitude da fonte chega à sessão e volta a zero quando a gravação acaba" passed after 0.087 seconds.
+✔ Test "falha do motor: failed recuperável, faixa guardada, e Tentar novamente salva" passed after 0.092 seconds.
+✔ Test "dois arquivos com o mesmo nome: o segundo vira (2)" passed after 0.088 seconds.
+✔ Suite "Sessão: do microfone ao Markdown" passed after 0.095 seconds.
+✔ Test run with 90 tests in 17 suites passed after 0.095 seconds.
+pnpm --dir Extension test
+$ vitest run
+
+ RUN  v5.1.2 <repo>/Extension
+
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  00:24:35
+   Duration  145ms (import 41%, transform 26%, tests 17%, worker 15%)
+

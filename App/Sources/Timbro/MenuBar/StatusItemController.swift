@@ -1,18 +1,28 @@
 import AppKit
+import TimbroKit
 
-/// Item na barra de menus, para quando o ícone flutuante estiver encoberto.
+/// Item na barra de menus, para quando o ícone flutuante estiver encoberto. Mostra o estado da
+/// gravação, e o menu oferece a ação que cabe nele.
 final class StatusItemController: NSObject {
   fileprivate let statusItem: NSStatusItem
   private let actions: AppActions
+  private var state: SessionState = .ready
 
   init(actions: AppActions) {
     self.actions = actions
     statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     super.init()
 
+    update(state: .ready)
+  }
+
+  /// Acompanha o estado da sessão: o ícone ganha um ponto enquanto grava, e o menu troca a ação.
+  func update(state: SessionState) {
+    self.state = state
+    let isRecording = state.kind == "recording"
     if let button = statusItem.button {
-      button.image = Self.makeGlyph()
-      button.setAccessibilityLabel("Timbro")
+      button.image = Self.makeGlyph(recording: isRecording)
+      button.setAccessibilityLabel(isRecording ? "Timbro, gravando" : "Timbro")
     }
     statusItem.menu = makeMenu()
   }
@@ -26,7 +36,16 @@ final class StatusItemController: NSObject {
   private func makeMenu() -> NSMenu {
     let menu = NSMenu(title: "Timbro")
     menu.addItem(item("Abrir controles", #selector(toggleControls)))
-    menu.addItem(item("Iniciar gravação", #selector(startRecording)))
+    switch state {
+    case .recording:
+      menu.addItem(item("Encerrar gravação", #selector(stopRecording)))
+    case .processing:
+      let preparing = item("Preparando transcrição…", #selector(toggleControls))
+      preparing.isEnabled = false
+      menu.addItem(preparing)
+    default:
+      menu.addItem(item("Iniciar gravação", #selector(startRecording)))
+    }
     menu.addItem(.separator())
     menu.addItem(item("Ajustes…", #selector(openSettings), key: ","))
     menu.addItem(.separator())
@@ -42,16 +61,19 @@ final class StatusItemController: NSObject {
 
   @objc private func toggleControls() { actions.toggleControls() }
   @objc private func startRecording() { actions.startRecording() }
+  @objc private func stopRecording() { actions.stopRecording() }
   @objc private func openSettings() { actions.openSettings() }
   @objc private func quit() { actions.quit() }
 
   /// Onda sonora do ícone Redondo como imagem de modelo: o macOS pinta de acordo com a barra.
-  private static func makeGlyph() -> NSImage {
+  private static func makeGlyph(recording: Bool = false) -> NSImage {
     let heights: [CGFloat] = [5, 12, 18, 8, 13.5, 5]
     let scale: CGFloat = 0.7
     let width: CGFloat = 2 * scale
     let pitch: CGFloat = 3.6 * scale
-    let size = NSSize(width: pitch * CGFloat(heights.count - 1) + width + 2, height: 18)
+    let waveWidth = pitch * CGFloat(heights.count - 1) + width + 2
+    // Durante a gravação, um ponto à direita da onda, no mesmo estilo de imagem de modelo.
+    let size = NSSize(width: waveWidth + (recording ? 6 : 0), height: 18)
 
     let image = NSImage(size: size, flipped: false) { rect in
       NSColor.black.setFill()
@@ -64,6 +86,10 @@ final class StatusItemController: NSObject {
           height: h
         )
         NSBezierPath(roundedRect: bar, xRadius: width / 2, yRadius: width / 2).fill()
+      }
+      if recording {
+        NSBezierPath(ovalIn: NSRect(x: waveWidth + 0.5, y: rect.midY + 1.5, width: 4, height: 4))
+          .fill()
       }
       return true
     }

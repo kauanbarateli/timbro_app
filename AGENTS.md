@@ -6,7 +6,7 @@ App pessoal para macOS com extensão de navegador. Antes de qualquer ticket, lei
 
 ```text
 App/                 Alvo macOS (SwiftUI + AppKit): project.yml do XcodeGen, Signing.xcconfig, Sources/Timbro
-Packages/TimbroKit/  Núcleo testável: Interface (posição do ícone e do painel); depois Session, Capture, Timeline, Processing, Attribution, Review, Export, Bridge
+Packages/TimbroKit/  Núcleo testável: Interface, Session, Capture (microfone), Timeline, Document, Processing (Transcriber), Export (Markdown); depois Attribution, Review, Bridge
 Extension/           WebExtension em TypeScript (Firefox primeiro): manifests/, src/, test/, scripts/build.mjs
 Protocol/            Contrato da ponte: esquema JSON v1 e fixtures compartilhadas (nasce no ticket 03)
 spikes/              Provas descartáveis: capture, engines, meet-signals (nascem nos tickets 02, 03 e 04)
@@ -37,7 +37,9 @@ O macOS associa as permissões de microfone e de áudio à assinatura do app. `A
 Agentes não têm gravação de tela nem acessibilidade, e não aceitam diálogos de permissão pelo Kauan. No build Debug o Timbro oferece ganchos para verificar sem elas (veja `docs/evidencias/01/`):
 
 - `Timbro --render-controls arquivo.png [escala]` desenha o painel fora da tela e encerra. Serve para comparar com a prancha medindo pixels.
-- `docs/evidencias/01/timbro-debug.swift click-icon | drag-icon dx dy | dump-state arquivo.json` simula clique e arraste no ícone pelo mesmo caminho do mouse e despeja o estado das janelas.
+- `docs/evidencias/01/timbro-debug.swift click-icon | drag-icon dx dy | dump-state arquivo.json | session start|stop|retry|dismiss` simula clique e arraste no ícone pelo mesmo caminho do mouse, age como os botões do painel e despeja o estado das janelas.
+- `Timbro --render-states pasta [escala]` desenha cada tela do painel (controles, gravando, preparando, salvo, permissão, falha) e o ícone em gravação.
+- `Timbro --fake-session` troca microfone, permissões, transcrição e pastas por falsos (`DebugFakes.swift`), para percorrer o fluxo inteiro sem o macOS pedir nada. `docs/evidencias/05/verificar-fluxo.sh` faz isso e confere os estados. Antes, feche qualquer Timbro aberto: as notificações de depuração chegam a todos.
 - `docs/evidencias/01/verificar-foco.sh` confirma o ícone sobre apps em tela cheia e o foco do app da frente.
 - Ao encerrar processos de teste, mate só os que você iniciou (pelo PID ou pelo perfil temporário). Outras sessões podem ter um Firefox aberto.
 

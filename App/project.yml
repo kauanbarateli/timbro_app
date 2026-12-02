@@ -55,6 +55,8 @@ targets:
         LSApplicationCategoryType: public.app-category.productivity
         NSHumanReadableCopyright: "Uso pessoal de Kauan Barateli."
         NSMicrophoneUsageDescription: "O Timbro grava a sua voz pelo microfone para transcrever a reunião no seu Mac."
+        NSSpeechRecognitionUsageDescription: "O Timbro transcreve a sua voz no próprio Mac, sem enviar o áudio para fora."
+        NSDocumentsFolderUsageDescription: "O Timbro salva as transcrições das reuniões na pasta Documentos/Reuniões."
         NSAudioCaptureUsageDescription: "O Timbro grava o áudio do app da chamada, como o Firefox ou o WhatsApp, para incluir as outras pessoas na transcrição."
     settings:
       base:
