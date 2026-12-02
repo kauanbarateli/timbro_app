@@ -1,6 +1,6 @@
 # Evidências do ticket 01 · Esqueleto do app e do repositório
 
-O agente que fez o ticket não tem gravação de tela nem acessibilidade e não aceita diálogos de permissão do macOS pelo Kauan. Por isso `screencapture` não funciona aqui e **a captura do ícone sobre o Firefox em tela cheia está pendente de você** (passos abaixo). O restante foi verificado sem permissões especiais, pelos arquivos desta pasta.
+O agente que fez o ticket não tem gravação de tela nem acessibilidade e não aceita diálogos de permissão do macOS pelo Kauan. Por isso `screencapture` não funciona aqui e **as capturas do ícone sobre o Firefox em tela cheia estão pendentes de você** (seção "Para o Kauan conferir de manhã"). O restante foi verificado sem permissões especiais, pelos arquivos desta pasta.
 
 ## O que está aqui
 
@@ -23,13 +23,22 @@ docs/evidencias/01/verificar-foco.sh
 
 Gera o app, abre um app de teste em tela cheia nativa e depois o Firefox em modo quiosque com um perfil temporário (não toca no seu perfil), simula o clique no ícone e imprime o app da frente e as janelas do Timbro antes e depois. Ocupa a tela por cerca de 40 s. O clique é simulado dentro do próprio Timbro (build Debug), pelo mesmo caminho do mouse.
 
-## Captura pendente: ícone sobre o Firefox em tela cheia
+## Para o Kauan conferir de manhã
 
-1. `make run`.
-2. Abra o Firefox, entre em tela cheia (⌃⌘F) e abra uma página qualquer.
-3. O ícone Redondo deve ficar visível no canto superior direito, sobre o Firefox.
-4. Capture com ⇧⌘5 e salve em `docs/evidencias/01/icone-sobre-firefox-tela-cheia.png`.
-5. Clique no ícone: o painel **Gravar reunião** abre ao lado e o Firefox continua com o foco (a barra de endereço e as abas não ficam inativas). Capture de novo e salve em `docs/evidencias/01/painel-aberto-sobre-firefox.png`.
+`CGPreflightScreenCaptureAccess()` devolveu `false` para a sessão do agente, então a gravação de tela não está concedida a ele e as capturas ficam com você. Na pasta do worktree:
+
+```bash
+make run
+```
+
+```bash
+codesign -dvv build/DerivedData/Build/Products/Debug/Timbro.app 2>&1 | grep -E 'Authority|Identifier'
+```
+
+1. Abra o Firefox, entre em tela cheia (⌃⌘F) e abra uma página qualquer. O ícone Redondo deve ficar visível no canto superior direito, sobre o Firefox.
+2. Capture com ⇧⌘5 e salve em `docs/evidencias/01/icone-sobre-firefox-tela-cheia.png`.
+3. Clique no ícone com o mouse de verdade. O painel **Gravar reunião** abre ao lado e o Firefox continua com o foco (a barra de abas e de endereço não ficam inativas). Capture de novo e salve em `docs/evidencias/01/painel-aberto-sobre-firefox.png`.
+4. Clique fora do painel para ver se ele fecha. Confira o ícone no Dock e o item na barra de menus.
 
 No build Debug, `Timbro --open-controls` abre o painel na largada, sem clique.
 
