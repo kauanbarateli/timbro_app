@@ -3,7 +3,6 @@ import Testing
 
 @testable import TimbroKit
 
-private let fixedID = UUID(uuidString: "7F9C2E1A-3B4D-4C5E-9F60-1A2B3C4D5E6F")!
 private let fixedIDText = "7f9c2e1a-3b4d-4c5e-9f60-1a2b3c4d5e6f"
 private let linkID = "6f1d2c3a-8b4e-4f5a-9c7d-0e1f2a3b4c5d"
 

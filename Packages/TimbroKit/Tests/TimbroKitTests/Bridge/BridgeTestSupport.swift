@@ -181,7 +181,7 @@ final class EventCollector: Sendable {
 
 /// Espera uma condição na thread principal, com prazo.
 @MainActor
-func waitUntil(timeout: TimeInterval = 3, _ condition: () -> Bool) async -> Bool {
+func eventually(timeout: TimeInterval = 3, _ condition: () -> Bool) async -> Bool {
   let deadline = Date().addingTimeInterval(timeout)
   while Date() < deadline {
     if condition() { return true }

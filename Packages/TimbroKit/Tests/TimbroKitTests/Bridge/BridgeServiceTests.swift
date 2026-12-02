@@ -51,7 +51,7 @@ struct BridgeServiceTests {
     #expect(
       await browser.nextMessageAsync()
         == .linkAck(linkID: linkID, sessionID: sessionIDText, collect: true, captionText: true))
-    #expect(await waitUntil { link.presence == .linked(.firefox) })
+    #expect(await eventually { link.presence == .linked(.firefox) })
 
     link.pause()
     #expect(await browser.nextMessageAsync() == .collect(linkID: linkID, enabled: false))
@@ -101,12 +101,12 @@ struct BridgeServiceTests {
       #"{"v":1,"type":"link.request","linkId":"\#(linkID)","tabId":1,"meetingCode":"abc-defg-hij","observedAt":1}"#
     )
     #expect(await first.reader.nextMessageAsync() != nil)
-    #expect(await waitUntil { link.presence == .linked(.firefox) })
+    #expect(await eventually { link.presence == .linked(.firefox) })
 
     // O Firefox mata o host: o painel perde o vínculo.
     first.closeBrowserSide()
     #expect(firstRelay.waitForExit() == 0)
-    #expect(await waitUntil { link.presence == .none })
+    #expect(await eventually { link.presence == .none })
     first.cleanUp()
 
     // A extensão abre outro host e repete o pedido com o mesmo linkId.
@@ -122,7 +122,7 @@ struct BridgeServiceTests {
     #expect(
       await second.reader.nextMessageAsync()
         == .linkAck(linkID: linkID, sessionID: sessionIDText, collect: true, captionText: true))
-    #expect(await waitUntil { link.presence == .linked(.firefox) })
+    #expect(await eventually { link.presence == .linked(.firefox) })
     second.closeBrowserSide()
     _ = secondRelay.waitForExit()
   }
