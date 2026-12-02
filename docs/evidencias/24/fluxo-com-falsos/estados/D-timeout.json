@@ -1,0 +1,29 @@
+{
+  "controls": {
+    "canReview": true,
+    "isOpen": true,
+    "screen": "saved"
+  },
+  "organization": {
+    "claude": {
+      "calls": 6,
+      "mode": "timeout"
+    },
+    "failure": "timedOut",
+    "note": "Não organizei: o Claude demorou demais. A transcrição está salva.",
+    "problem": "",
+    "status": "failed"
+  },
+  "savedNote": "Não organizei: o Claude demorou demais. A transcrição está salva.",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "58d70fbf-9331-4caa-9f63-b8299436507b"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "claudeCode": "Claude Code encontrado e com login",
+    "organizeWithClaude": true
+  }
+}

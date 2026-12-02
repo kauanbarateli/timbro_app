@@ -1,0 +1,29 @@
+{
+  "controls": {
+    "canReview": true,
+    "isOpen": true,
+    "screen": "saved"
+  },
+  "organization": {
+    "claude": {
+      "calls": 1,
+      "mode": "slow"
+    },
+    "failure": "",
+    "note": "Organizando com o Claude…",
+    "problem": "",
+    "status": "organizing"
+  },
+  "savedNote": "Organizando com o Claude…",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "79c5f3fc-7a30-4a8b-9a39-736031320efb"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "claudeCode": "Procurando o Claude Code…",
+    "organizeWithClaude": true
+  }
+}

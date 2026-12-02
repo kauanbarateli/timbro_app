@@ -1,0 +1,4 @@
+Timbro aberto pelo LaunchServices, com o Claude Code de verdade, macOS 27.2.1
+No ambiente do app: PATH=/usr/bin:/bin:/usr/sbin:/sbin
+Configurações › Arquivos: Claude Code encontrado e com login
+Só conferência: nada foi gravado nem enviado.

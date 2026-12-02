@@ -21,7 +21,8 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Sugestão** | `Suggestion` | Nome proposto para um grupo de voz, com a contagem de falas que o sustentam e a origem dos sinais. |
 | **Revisão** | `Review` | Etapa em que a pessoa confirma ou renomeia grupos e corrige falas isoladas. |
 | **Documento da sessão** | `SessionDocument` | Modelo com falantes, falas, lacunas e versão. O Markdown é sempre gerado a partir dele. |
-| **Versão** | `version` | Cada Markdown salvo de uma sessão. A revisão gera uma nova versão. |
+| **Versão** | `version` | Cada Markdown salvo de uma sessão. A revisão e a organização geram novas versões. |
+| **Organização** | `Organization` / `MeetingOrganizer` | A reunião salva reescrita pelo Claude Code do Mac: resumo, decisões, tarefas, assuntos e falas limpas (seção 11.1). A **versão organizada** substitui a da transcrição no arquivo. |
 | **Ponte** | `Bridge` / `timbro-bridge` | Executável auxiliar que o navegador abre por Native Messaging e que repassa mensagens ao app por um socket local. |
 | **Modo de processamento** | `ProcessingMode` | **Local** (padrão), **API** ou **Harness**. O piloto implementa só o Local. |
 | **Formato do ícone** | `IconStyle` | A forma do ícone flutuante, escolhida em Configurações › Aparência: **Redondo** (padrão), **Pílula**, **Quadrado**, **Orbe** ou **Timbro**. Os três primeiros são as formas clássicas; os outros dois são os ícones animados. |

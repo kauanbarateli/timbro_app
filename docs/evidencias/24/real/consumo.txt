@@ -1,0 +1,1 @@
+claude-opus-5-5: entrada 2 (+1844 no cache, 0 lidos), saída 723 tokens, 6 s

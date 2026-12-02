@@ -1,0 +1,6 @@
+   7 [com.kauanbarateli.timbro:session] Organização concluída
+   1 [com.kauanbarateli.timbro:session] Organização falhou: claudeNotFound
+   1 [com.kauanbarateli.timbro:session] Organização falhou: notLoggedIn
+   2 [com.kauanbarateli.timbro:session] Organização falhou: planLimit
+   1 [com.kauanbarateli.timbro:session] Organização falhou: rejected.truncated
+   2 [com.kauanbarateli.timbro:session] Organização falhou: timedOut
