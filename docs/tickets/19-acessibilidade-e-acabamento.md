@@ -9,8 +9,8 @@ Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [b
 **Bloqueado por.** 17, 18. **Trilha 2 · HITL · 1 dia.** **Toca:** interface.
 
 - [ ] Roteiro da especificação, seção 13.1, executado e registrado.
-- [ ] Lista de ajustes de acabamento aplicada e aprovada por você.
+- [x] Lista de ajustes de acabamento aplicada e aprovada por você. As propostas P1 a P9 foram aprovadas em 02/12/2026 e estão aplicadas.
 
 **Evidência.** Checklist preenchido e capturas antes e depois.
 
-**Andamento.** A parte que não depende de você está feita e registrada em [docs/evidencias/19](../evidencias/19/README.md): teclado e foco em todos os painéis, a árvore de acessibilidade e os anúncios de estado lidos de dentro do app, monitores simulados, Spaces e tela cheia, e a lista de acabamento (aplicado e proposto). Faltam as duas caixas acima: o roteiro com o VoiceOver e o Mac de verdade (seção **O que é seu** do README) e a sua aprovação das propostas P1 a P9.
+**Andamento.** A parte que não depende de você está feita e registrada em [docs/evidencias/19](../evidencias/19/README.md): teclado e foco em todos os painéis, a árvore de acessibilidade e os anúncios de estado lidos de dentro do app, monitores simulados, Spaces e tela cheia, e a lista de acabamento, com as propostas P1 a P9 aplicadas e as capturas de antes e depois. Falta a primeira caixa: o roteiro com o VoiceOver e o Mac de verdade (seção **O que é seu** do README), que agora inclui conferir o acabamento na tela. Depois do P1 a P9, o `verificar-fluxo.sh` ainda precisa rodar até o fim com o Mac parado (veja **Limites desta verificação**).

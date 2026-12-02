@@ -51,10 +51,11 @@ struct PanelScreenView: View {
   var body: some View {
     Group {
       switch screen {
-      case .controls:
-        ControlsScreen(actions: actions, microphone: microphone, extras: .none)
-      case .controlsExtended(let extras):
-        ControlsScreen(actions: actions, microphone: microphone, extras: extras)
+      // Uma ramificação só: ganhar ou perder as linhas extras não refaz a tela, e o foco do teclado
+      // fica no chip em que a pessoa escolheu o app. Refeita, a tela o levaria a **Iniciar
+      // gravação**, e um segundo Espaço começaria a gravar.
+      case .controls, .controlsExtended:
+        ControlsScreen(actions: actions, microphone: microphone, extras: screen.controlsExtras)
       case .recording(let elapsed):
         RecordingScreen(elapsed: elapsed, actions: actions)
       case .paused(let elapsed, let reason):

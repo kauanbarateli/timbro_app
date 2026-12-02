@@ -62,6 +62,11 @@ enum PanelScreen: Equatable {
     }
   }
 
+  /// As linhas a mais da tela de controles; nenhuma nas outras telas.
+  var controlsExtras: ControlsExtras {
+    if case .controlsExtended(let extras) = self { extras } else { .none }
+  }
+
   /// Tamanho do painel, sem a margem da sombra, medido nas pranchas (1 pt = 1 px).
   var size: CGSize {
     switch self {

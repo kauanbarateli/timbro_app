@@ -1,0 +1,19 @@
+Spinner de Preparando (P6): TimelineView de antes, repeatForever aplicado e CABasicAnimation de referência.
+macOS 27.2.1, Apple M5. Programa: sonda-spinner.swift.
+CPU: tempo de processo em 16 s (ps), três rodadas. Thread principal: 7 s de sample, duas rodadas.
+
+rodada 1 · TimelineView (antes)         CPU  1.9% · corpo avaliado 646 vezes em 20.5 s
+rodada 1 · repeatForever (aplicado)     CPU  2.4% · corpo avaliado 0 vezes em 20.5 s
+rodada 1 · Core Animation (referência)  CPU  0.0% · corpo avaliado 0 vezes em 20.5 s
+rodada 2 · TimelineView (antes)         CPU  2.0% · corpo avaliado 645 vezes em 20.5 s
+rodada 2 · repeatForever (aplicado)     CPU  2.4% · corpo avaliado 0 vezes em 20.5 s
+rodada 2 · Core Animation (referência)  CPU  0.0% · corpo avaliado 0 vezes em 20.5 s
+rodada 3 · TimelineView (antes)         CPU  2.2% · corpo avaliado 645 vezes em 20.5 s
+rodada 3 · repeatForever (aplicado)     CPU  2.4% · corpo avaliado 0 vezes em 20.5 s
+rodada 3 · Core Animation (referência)  CPU  0.0% · corpo avaliado 0 vezes em 20.5 s
+amostra 1 · TimelineView (antes)         thread principal ocupada  2.5% de 7 s
+amostra 1 · repeatForever (aplicado)     thread principal ocupada  3.5% de 7 s
+amostra 1 · Core Animation (referência)  thread principal ocupada  0.0% de 7 s
+amostra 2 · TimelineView (antes)         thread principal ocupada  2.8% de 7 s
+amostra 2 · repeatForever (aplicado)     thread principal ocupada  3.9% de 7 s
+amostra 2 · Core Animation (referência)  thread principal ocupada  0.0% de 7 s
