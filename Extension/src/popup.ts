@@ -17,6 +17,7 @@ const api: PopupApi = {
   link: (tabId) => send<"popup.link">({ type: "popup.link", tabId }),
   unlink: async (tabId) => void (await send<"popup.unlink">({ type: "popup.unlink", tabId })),
   reconnect: async () => void (await send<"popup.reconnect">({ type: "popup.reconnect" })),
+  setAutoLink: async (enabled) => void (await send<"popup.setAutoLink">({ type: "popup.setAutoLink", enabled })),
   requestMeetPermission: () => browser.permissions.request({ origins: MEET_ORIGINS }),
   onChanged: (listener) =>
     browser.runtime.onMessage.addListener((message: Broadcast) => {

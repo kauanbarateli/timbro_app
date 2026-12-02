@@ -1,6 +1,6 @@
 # Timbro · Especificação técnica do piloto
 
-**Versão 0.7 · 02/12/2026 · Q1 a Q4 decididas. Integrados: captura em duas faixas, pausa e quedas, recuperação e versões, separação de vozes, revisão, ponte, sinais de nome, sugestão de nomes, instalação, ícones e Configurações (tickets 06 a 11, 13 a 15, 17 e 18), teclado, VoiceOver e monitores (ticket 19, sem a verificação no Mac de verdade) e o Parakeet como segundo motor de transcrição (ticket 23, com a Apple como padrão).** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
+**Versão 0.8 · 02/12/2026 · Q1 a Q4 decididas. Vínculo automático do Meet quando a gravação começa com o Firefox como origem (D8). Integrados: captura em duas faixas, pausa e quedas, recuperação e versões, separação de vozes, revisão, ponte, sinais de nome, sugestão de nomes, instalação, ícones e Configurações (tickets 06 a 11, 13 a 15, 17 e 18), teclado, VoiceOver e monitores (ticket 19, sem a verificação no Mac de verdade) e o Parakeet como segundo motor de transcrição (ticket 23, com a Apple como padrão).** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
 
 Marcações: **[prova]** depende das [provas técnicas](PROVAS.md). **[Q1]** a **[Q4]** apontam decisões tomadas em 01/12/2026, registradas na seção 18 e no registro de decisões.
 
@@ -44,7 +44,7 @@ No Meet pelo Firefox, uma extensão vinculada à aba observa quem está falando 
 15. Como pessoa em reunião, quero abrir a pasta do arquivo com **Ver destino**.
 16. Como pessoa em reunião, quero escolher outra pasta quando a escolhida estiver indisponível, sem reprocessar a gravação.
 17. Como pessoa em reunião, quero, depois de uma queda do app ou do Mac, escolher entre processar o que foi gravado e descartar.
-18. Como pessoa no Meet, quero clicar em **Vincular esta aba** e ver no app e na extensão que os dois estão ligados à mesma gravação.
+18. Como pessoa no Meet, quero que iniciar a gravação com o Firefox como origem vincule sozinho a aba da reunião, e ver no app e na extensão que os dois estão ligados à mesma gravação. Quando não houver como decidir a aba, ou com o automático desligado, clico em **Vincular esta aba**.
 19. Como pessoa no Meet, quero que a extensão diga por que não consegue vincular: app fechado, ponte não instalada ou nenhuma gravação ativa.
 20. Como pessoa no Meet, quero que recarregar a aba mantenha o vínculo enquanto a gravação estiver ativa.
 21. Como pessoa no Meet, quero que pausar ou encerrar a gravação suspenda a coleta de sinais.
@@ -251,7 +251,7 @@ Da extensão para o app:
 Do app para a extensão:
 
 ```json
-{ "v": 1, "type": "status", "app": "recording", "sessionId": "<uuid>", "linkId": null }
+{ "v": 1, "type": "status", "app": "recording", "sessionId": "<uuid>", "linkId": null, "sourceBrowser": "firefox" }
 { "v": 1, "type": "link.ack", "linkId": "<uuid>", "sessionId": "<uuid>", "collect": true, "captionText": true }
 { "v": 1, "type": "link.reject", "linkId": "<uuid>", "reason": "no_session" }
 { "v": 1, "type": "collect", "linkId": "<uuid>", "enabled": false }
@@ -261,11 +261,11 @@ Do app para a extensão:
 
 Gerada pela ponte: `{ "v": 1, "type": "bridge.error", "code": "app_closed" }`. Os códigos são `app_closed`, `frame_too_large` (mensagem acima de 64 KB) e `bad_frame` (quadro inválido).
 
-O app envia `status` em resposta a `hello` e também a cada mudança de estado da sessão, para o popup não depender de ser reaberto.
+O app envia `status` em resposta a `hello` e também a cada mudança de estado da sessão, para o popup não depender de ser reaberto. `sourceBrowser` diz de qual navegador a gravação tira o áudio da reunião e só aparece com a sessão gravando ou pausada e a **origem** num navegador do contrato: Firefox (também Developer Edition e Nightly), Chrome ou Chromium. Com só o microfone, com outro app ou sem sessão o campo não vai. É com ele que a extensão decide o vínculo automático (8.5).
 
 Os casos de borda do contrato (contagem de caracteres por ponto de código, nome inválido, lista longa, `link.request` repetido ou com sessão pausada, mensagem desconhecida) estão decididos na tabela P1 a P12 do [README do Protocol](../Protocol/README.md), que vale como parte desta especificação.
 
-Valores fechados: `app` é `idle`, `recording`, `paused` ou `processing`. `reason` de `link.reject` é `no_session` ou `version`. `reason` de `link.close` é `tab_closed`, `navigated` ou `user`. `reason` de `link.revoked` é `session_ended` ou `relinked_elsewhere`. `kind` é `speaking`, `caption` ou `participants`. `text` só existe em `caption` e só é enviado quando `captionText` for verdadeiro **[Q3]**. O padrão é verdadeiro, com opção de desligar em Configurações › Integrações.
+Valores fechados: `app` é `idle`, `recording`, `paused` ou `processing`. `reason` de `link.reject` é `no_session` ou `version`. `reason` de `link.close` é `tab_closed`, `navigated` ou `user`. `reason` de `link.revoked` é `session_ended` ou `relinked_elsewhere`. `sourceBrowser` é `firefox`, `chrome` ou `chromium`. `kind` é `speaking`, `caption` ou `participants`. `text` só existe em `caption` e só é enviado quando `captionText` for verdadeiro **[Q3]**. O padrão é verdadeiro, com opção de desligar em Configurações › Integrações.
 
 ### 8.3 Regras de validação no app
 
@@ -286,9 +286,12 @@ Extensão e app rodam no mesmo Mac e compartilham o relógio de parede. `observe
 ### 8.5 Extensão
 
 - Manifest V3. No Firefox, `background.scripts` e ID Gecko fixo `timbro@kauanbarateli`. No Chrome, depois do piloto, `background.service_worker` e `key` para ID estável. [Background no MV3](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background)
-- Permissões: `nativeMessaging`, `storage` e acesso de host apenas a `https://meet.google.com/*`. Desde o Firefox 127, esse acesso é concedido na instalação para extensões MV3. A pessoa pode revogá-lo em `about:addons`, então a extensão confere a permissão antes de vincular. [host_permissions](https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions)
+- Permissões: `nativeMessaging`, `storage` e acesso de host apenas a `https://meet.google.com/*`. A leitura das abas do Meet para o vínculo automático (endereço, título e se está tocando som) usa esse mesmo acesso, sem permissão nova. Desde o Firefox 127, esse acesso é concedido na instalação para extensões MV3. A pessoa pode revogá-lo em `about:addons`, então a extensão confere a permissão antes de vincular. [host_permissions](https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions)
 - O script de conteúdo é declarado para o Meet e fica inerte até o vínculo. Só a aba vinculada observa o DOM e envia sinais.
-- Recarga da aba: o background guarda `linkId` por aba e retoma o envio sem novo clique enquanto a sessão estiver ativa. Navegar para outra reunião ou fechar a aba envia `link.close`.
+- **Vínculo automático (D8).** Com o `status` em `recording` e `sourceBrowser` igual ao navegador da extensão, o background envia o `link.request` sem clique. Candidata é a aba num endereço de reunião (`meet.google.com/xxx-xxxx-xxx`) e carregada. Com uma só, é ela; com várias, só a única que estiver tocando som. Sem como decidir, não vincula, e o popup segue pedindo o clique. A extensão reavalia a cada `status` (também o que responde ao `hello`), quando uma página de reunião carrega ou muda de endereço, quando uma aba de reunião começa ou para de tocar e quando a preferência é ligada. Fechar a aba vinculada não passa o vínculo para outra na hora.
+- O automático não age com a gravação pausada (espera a retomada), com outro vínculo já ativo no app, sem a permissão do site (quem a pede é o clique) nem, até o fim da sessão, depois de **Desvincular** ou de o app passar o vínculo para outra extensão. Vincular de novo à mão o reativa. A gravação seguinte começa limpa.
+- **Vincular automaticamente** é uma chave no pé do popup, ligada por padrão e guardada em `storage.local`. Desligá-la não desfaz o vínculo em curso.
+- Recarga da aba: o background guarda `linkId` por aba e retoma o envio sem novo clique enquanto a sessão estiver ativa. Navegar para outra reunião ou fechar a aba envia `link.close`; a reunião nova é então candidata ao vínculo automático.
 - Um selo no ícone da barra indica aba vinculada.
 
 Estados do popup, todos novos no design:
@@ -300,12 +303,14 @@ Estados do popup, todos novos no design:
 | Ponte indisponível | `connectNative` falha | "Instale a ponte em Timbro › Configurações › Integrações." |
 | App fechado | Ponte responde `app_closed` | "Abra o Timbro." |
 | Sem gravação | `status.app` é `idle` | "Inicie a gravação no Timbro para vincular." |
-| Pronto para vincular | Gravação ativa e aba sem vínculo | Botão **Vincular esta aba**. |
+| Pronto para vincular | Gravação ativa e aba sem vínculo: automático desligado, origem que não é o Firefox, várias abas sem som, desvinculada à mão ou pausada | Botão **Vincular esta aba**. |
 | Aba vinculada | `link.ack` recebido | "Vinculada à gravação", contador e **Desvincular**. |
 | Vinculada em outra aba | Vínculo ativo noutra aba | "Vinculada em outra aba" e **Vincular esta aba**. |
 | Pausado | `collect: false` | "Gravação pausada. Sinais suspensos." |
 | Sem sinal de nomes | Vinculada e sem `speaking` ou `caption` há 60 s | "Sem sinal de nomes. Ative as legendas do Meet para melhorar as sugestões." |
 | Desconectado | Porta nativa caiu | **Reconectar**. |
+
+Em qualquer estado, o pé do popup traz a chave **Vincular automaticamente**, com o texto "Ao gravar o áudio do Firefox no Timbro, vincula a aba da reunião."
 
 ### 8.6 Adaptador do Meet [prova]
 
@@ -468,7 +473,7 @@ As telas novas são implementadas direto em SwiftUI e no popup com a identidade 
 | D5 | Tap de processo por app (`tap-app`) como padrão e ScreenCaptureKit como alternativa. Provisório até os cenários com call. | ScreenCaptureKit primeiro, como no plano. | O tap pede uma permissão mais restrita. A Prova A mostrou que nenhum método isola a aba no Firefox. **[prova]** |
 | D6 | Faixas contínuas na linha do tempo, em CAF 16 kHz mono. | Arquivos por trecho e um mapa de tempo. | Alinhamento trivial, e o CAF sobrevive à queda do processo. |
 | D7 | Native Messaging e socket Unix restrito ao usuário. | WebSocket em localhost. | Só a extensão autorizada abre a ponte, e o app não escuta porta de rede. |
-| D8 | Script de conteúdo declarado para o Meet, inerte até o vínculo. | `activeTab` com injeção no clique, como no plano. | Sobrevive à recarga da aba sem novo clique. O vínculo continua exigindo o clique. |
+| D8 | Script de conteúdo declarado para o Meet, inerte até o vínculo. Iniciar a gravação com o Firefox como origem vale como consentimento: a extensão vincula sozinha a aba da reunião, quando há como decidir qual. **Vincular automaticamente** vem ligado e se desliga no popup; **Desvincular** vale até o fim da sessão (revista em 02/12, a pedido do Kauan). | `activeTab` com injeção no clique, como no plano. Exigir sempre o clique em **Vincular esta aba**, como valeu até 02/12. | O script declarado sobrevive à recarga sem novo clique. Escolher o Firefox como origem e iniciar a gravação já é o gesto que manda gravar a reunião, e o clique a mais é um passo fácil de pular, que deixa o `.md` sem nomes. Nada é lido da página sem gravação, e a preferência volta ao clique. |
 | D9 | Novo pedido de vínculo substitui o anterior. | Recusar enquanto houver vínculo. | Um clique resolve a troca de reunião. |
 | D10 | Telas novas feitas direto em código e aprovadas por captura de tela. | Desenhar antes no Figma. | Velocidade, com a identidade já definida. |
 | D11 | Front matter YAML no Markdown. | Apenas título e falas. | Útil no Segundo Cérebro e identifica a sessão dona do arquivo. |

@@ -9,9 +9,12 @@
 //  - O vínculo é guardado por aba. Recarregar a aba, reiniciar o background ou reconectar a porta retoma o envio sem
 //    novo clique, enquanto a sessão do app for a mesma.
 //  - Fechar a aba ou navegar para outra reunião envia `link.close`.
+//  - Com o app gravando o áudio do Firefox, a extensão vincula sozinha a aba da reunião (D8), salvo com a preferência
+//    desligada. Quem desvincula à mão, ou vê o vínculo ir para outra extensão, não é revinculado na mesma sessão.
 
 import { meetingCodeFromURL } from "../meet-url";
 import {
+  BROWSER,
   clipCaptionText,
   hello,
   HOST_NAME,
@@ -22,10 +25,12 @@ import {
   ping,
   signal,
   type AppState,
+  type BrowserName,
   type FromApp,
   type LinkCloseReason,
   type SignalDraft,
 } from "../protocol/messages";
+import { pickMeetingTab, type MeetTab } from "./auto";
 import type { BridgeState, LinkFailure, LinkRecord, LinkResult, PopupSnapshot } from "./types";
 
 export interface NativePort {
@@ -45,6 +50,8 @@ export interface Persisted {
   links: Record<string, LinkRecord>;
   /** Teto da numeração de `seq`. Depois de reiniciar, a contagem recomeça daqui e nunca repete. */
   seqCeiling: number;
+  /** A sessão em que o vínculo automático não age mais: a pessoa desvinculou, ou outra extensão assumiu. */
+  autoLinkSkipped?: string | null;
 }
 
 export interface ControllerDeps {
@@ -57,6 +64,10 @@ export interface ControllerDeps {
   storage: { load(): Promise<Persisted | undefined>; save(value: Persisted): Promise<void> };
   hasMeetPermission(): Promise<boolean>;
   getTab(tabId: number): Promise<{ url?: string } | null>;
+  /** As abas do Meet abertas, em todas as janelas. */
+  meetTabs(): Promise<MeetTab[]>;
+  /** A preferência "Vincular automaticamente". Fica guardada entre reinícios do navegador, ao contrário do vínculo. */
+  autoLinkPreference: { load(): Promise<boolean | undefined>; save(value: boolean): Promise<void> };
   notifyContent(tabId: number, message: ToContent): void;
   setBadge(tabId: number, on: boolean): void;
   log(message: string, ...details: unknown[]): void;
@@ -76,7 +87,8 @@ export const TIMING = {
 interface Pending {
   tabId: number;
   meetingCode: string;
-  resume: boolean;
+  /** Quem pediu: o clique no popup, o vínculo automático ou a retomada de um vínculo guardado. */
+  origin: "click" | "auto" | "resume";
   timer: unknown;
   resolve(result: LinkResult): void;
 }
@@ -88,6 +100,12 @@ export class LinkController {
   private bridgeDetail: string | null = null;
   private app: AppState | null = null;
   private appLinkId: string | null = null;
+  private appSessionId: string | null = null;
+  private sourceBrowser: BrowserName | null = null;
+  private autoLinkEnabled = true;
+  private autoLinkSkipped: string | null = null;
+  private autoLinkRunning = false;
+  private autoLinkAgain = false;
   private port: NativePort | null = null;
   private answered = false;
   private lastFailure: LinkFailure | null = null;
@@ -115,6 +133,7 @@ export class LinkController {
   // ── ciclo de vida ────────────────────────────────────────────────────────
 
   async start(): Promise<void> {
+    this.autoLinkEnabled = (await this.deps.autoLinkPreference.load()) ?? true;
     await this.restore();
     this.connect();
   }
@@ -134,6 +153,7 @@ export class LinkController {
       link: link ? { ...link } : null,
       linkedElsewhere: link === null && (this.appLinkId !== null || otherTab),
       namesObserver: this.namesObserver.has(tabId),
+      autoLink: this.autoLinkEnabled,
       lastFailure: this.lastFailure,
       now: this.deps.now(),
     };
@@ -201,7 +221,9 @@ export class LinkController {
       }
       case "link.revoked": {
         const record = [...this.links.values()].find((r) => r.linkId === message.linkId);
-        if (record) this.dropLocal(record.tabId);
+        if (!record) return;
+        if (message.reason === "relinked_elsewhere") this.autoLinkSkipped = record.sessionId;
+        this.dropLocal(record.tabId);
         return;
       }
       case "pong":
@@ -218,6 +240,8 @@ export class LinkController {
     this.backoffIndex = 0;
     this.app = message.app;
     this.appLinkId = message.linkId;
+    this.appSessionId = message.sessionId;
+    this.sourceBrowser = message.sourceBrowser ?? null;
     if (message.app === "recording" || message.app === "paused") {
       if (this.lastFailure === "no_session") this.lastFailure = null;
     }
@@ -225,6 +249,7 @@ export class LinkController {
     this.reconcile(message);
     this.flushPendingCloses();
     this.emit();
+    void this.autoLink();
   }
 
   private onBridgeError(message: Extract<FromApp, { type: "bridge.error" }>): void {
@@ -340,17 +365,77 @@ export class LinkController {
     if (this.bridge !== "connected" || !this.port) return this.fail("bridge_not_ready");
     if (this.app !== "recording" && this.app !== "paused") return this.fail("no_session");
 
+    return this.requestLink("click", tab.id, code, tab.title);
+  }
+
+  private requestLink(origin: "click" | "auto", tabId: number, meetingCode: string, meetingTitle: string | undefined): Promise<LinkResult> {
     const linkId = this.deps.uuid();
     return new Promise<LinkResult>((resolve) => {
       const timer = this.deps.setTimer(() => this.settle(linkId, this.fail("timeout")), TIMING.linkAckTimeoutMs);
-      this.pending.set(linkId, { tabId: tab.id, meetingCode: code, resume: false, timer, resolve });
-      this.post(linkRequest({ linkId, tabId: tab.id, meetingCode: code, meetingTitle: tab.title, observedAt: this.deps.now() }));
+      this.pending.set(linkId, { tabId, meetingCode, origin, timer, resolve });
+      this.post(linkRequest({ linkId, tabId, meetingCode, meetingTitle, observedAt: this.deps.now() }));
     });
+  }
+
+  // ── vincular sozinho ─────────────────────────────────────────────────────
+
+  async setAutoLink(enabled: boolean): Promise<void> {
+    this.autoLinkEnabled = enabled;
+    this.emit();
+    await this.deps.autoLinkPreference.save(enabled);
+    await this.autoLink();
+  }
+
+  /**
+   * Vincula a aba da reunião quando a gravação em curso tira o áudio deste navegador e há uma aba sem dúvida a escolher.
+   * Pode ser chamada a qualquer sinal de mudança (`status` do app, preferência, `tabChanged`): fora dessas condições,
+   * não faz nada. Resolve depois de enviar o pedido, sem esperar o `link.ack`.
+   */
+  async autoLink(): Promise<void> {
+    if (this.autoLinkRunning) {
+      this.autoLinkAgain = true; // as abas ou o app podem ter mudado desde a consulta em curso
+      return;
+    }
+    this.autoLinkRunning = true;
+    try {
+      do {
+        this.autoLinkAgain = false;
+        await this.tryAutoLink();
+      } while (this.autoLinkAgain);
+    } catch (error) {
+      this.deps.log("falha no vínculo automático", error);
+    } finally {
+      this.autoLinkRunning = false;
+    }
+  }
+
+  private async tryAutoLink(): Promise<void> {
+    if (!this.mayAutoLink()) return;
+    const choice = pickMeetingTab(await this.deps.meetTabs());
+    // Sem a permissão do site, quem a pede é o clique no popup: fora de um gesto o Firefox não pergunta.
+    if (!choice || !(await this.deps.hasMeetPermission()) || !this.mayAutoLink()) return;
+    void this.requestLink("auto", choice.tab.id, choice.meetingCode, choice.tab.title);
+  }
+
+  private mayAutoLink(): boolean {
+    return (
+      this.autoLinkEnabled &&
+      this.bridge === "connected" &&
+      this.port !== null &&
+      this.app === "recording" &&
+      this.sourceBrowser === BROWSER &&
+      this.appSessionId !== null &&
+      this.appSessionId !== this.autoLinkSkipped &&
+      this.appLinkId === null &&
+      this.links.size === 0 &&
+      this.pending.size === 0
+    );
   }
 
   unlink(tabId: number, reason: LinkCloseReason = "user"): void {
     const record = this.links.get(tabId);
     if (!record) return;
+    if (reason === "user") this.autoLinkSkipped = record.sessionId; // a escolha vale até o fim da sessão
     this.queueClose(record.linkId, reason);
     this.dropLocal(tabId);
   }
@@ -380,6 +465,16 @@ export class LinkController {
       }
     }
     this.emit();
+    void this.tabChanged(info.url); // uma reunião aberta com a gravação já em curso
+  }
+
+  /**
+   * Uma aba mudou: carregou, trocou de endereço (o Meet troca de página sem recarregar), começou ou parou de tocar som.
+   * Só uma aba numa reunião pode decidir o vínculo automático: fechar a aba vinculada, ou sair da reunião nela, encerra
+   * o vínculo sem passar na hora para outra.
+   */
+  async tabChanged(url: string | undefined): Promise<void> {
+    if (url && meetingCodeFromURL(url)) await this.autoLink();
   }
 
   // ── sinais (o ticket 13 produz; aqui só o envio) ─────────────────────────
@@ -444,6 +539,7 @@ export class LinkController {
     this.links.set(record.tabId, record);
     this.appLinkId = record.linkId;
     this.lastFailure = null;
+    if (pending.origin === "click") this.autoLinkSkipped = null; // quem vincula de novo à mão retoma o automático
     this.deps.setBadge(record.tabId, true);
     this.deps.notifyContent(record.tabId, { type: "observe.start", collect: record.collect, captionText: record.captionText });
     this.persist();
@@ -456,7 +552,7 @@ export class LinkController {
     const targets = message.linkId === null ? [...this.pending.keys()] : this.pending.has(message.linkId) ? [message.linkId] : [];
     for (const linkId of targets) {
       const pending = this.pending.get(linkId);
-      if (pending?.resume) this.dropLocal(pending.tabId); // a retomada foi recusada: o vínculo acabou
+      if (pending?.origin === "resume") this.dropLocal(pending.tabId); // a retomada foi recusada: o vínculo acabou
       this.settle(linkId, { ok: false, reason: message.reason });
     }
     this.emit();
@@ -472,7 +568,7 @@ export class LinkController {
 
   private failAllPending(reason: LinkFailure): void {
     for (const linkId of [...this.pending.keys()]) {
-      const resume = this.pending.get(linkId)?.resume;
+      const resume = this.pending.get(linkId)?.origin === "resume";
       this.settle(linkId, resume ? { ok: false, reason } : this.fail(reason));
     }
   }
@@ -496,6 +592,7 @@ export class LinkController {
       } else if (status.linkId === null) {
         if (![...this.pending.values()].some((p) => p.tabId === record.tabId)) this.resume(record);
       } else {
+        this.autoLinkSkipped = record.sessionId;
         this.dropLocal(record.tabId); // o app passou para outro vínculo
       }
     }
@@ -504,7 +601,7 @@ export class LinkController {
   /** O app perdeu o vínculo (a ponte reiniciou, por exemplo): repete o pedido com o mesmo `linkId`. */
   private resume(record: LinkRecord): void {
     const timer = this.deps.setTimer(() => this.settle(record.linkId, { ok: false, reason: "timeout" }), TIMING.linkAckTimeoutMs);
-    this.pending.set(record.linkId, { tabId: record.tabId, meetingCode: record.meetingCode, resume: true, timer, resolve: () => undefined });
+    this.pending.set(record.linkId, { tabId: record.tabId, meetingCode: record.meetingCode, origin: "resume", timer, resolve: () => undefined });
     this.post(linkRequest({ linkId: record.linkId, tabId: record.tabId, meetingCode: record.meetingCode, observedAt: this.deps.now() }));
   }
 
@@ -513,6 +610,7 @@ export class LinkController {
     if (!saved) return;
     this.seqCeiling = saved.seqCeiling ?? 0;
     this.seq = this.seqCeiling;
+    this.autoLinkSkipped = saved.autoLinkSkipped ?? null;
     for (const record of Object.values(saved.links ?? {})) {
       const tab = await this.deps.getTab(record.tabId);
       const code = tab?.url ? meetingCodeFromURL(tab.url) : null;
@@ -562,7 +660,7 @@ export class LinkController {
     this.clear("persistTimer");
     const links: Record<string, LinkRecord> = {};
     for (const [tabId, record] of this.links) links[String(tabId)] = { ...record };
-    this.deps.storage.save({ links, seqCeiling: this.seqCeiling }).catch((error) => this.deps.log("falha ao guardar o vínculo", error));
+    this.deps.storage.save({ links, seqCeiling: this.seqCeiling, autoLinkSkipped: this.autoLinkSkipped }).catch((error) => this.deps.log("falha ao guardar o vínculo", error));
   }
 
   private persistSoon(): void {

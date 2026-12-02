@@ -167,7 +167,8 @@
         "type": { "const": "status" },
         "app": { "enum": ["idle", "recording", "paused", "processing"] },
         "sessionId": { "$ref": "#/$defs/nullableUuid" },
-        "linkId": { "$ref": "#/$defs/nullableUuid" }
+        "linkId": { "$ref": "#/$defs/nullableUuid" },
+        "sourceBrowser": { "enum": ["firefox", "chrome", "chromium"] }
       }
     },
     "linkAck": {

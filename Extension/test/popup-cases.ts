@@ -25,6 +25,7 @@ export const connected = (extra: Partial<PopupSnapshot> = {}): PopupSnapshot => 
   link: null,
   linkedElsewhere: false,
   namesObserver: false,
+  autoLink: true,
   lastFailure: null,
   now: NOW,
   ...extra,

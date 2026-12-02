@@ -76,20 +76,23 @@ export interface Harness {
   storage: { value: Persisted | undefined };
   content: { tabId: number; message: Record<string, unknown> }[];
   badges: Map<number, boolean>;
-  tabs: Map<number, { url: string }>;
+  tabs: Map<number, { url: string; title?: string; audible?: boolean; discarded?: boolean }>;
+  /** A preferência "Vincular automaticamente" guardada; `undefined` = a pessoa nunca mexeu. */
+  autoLinkStored: { value: boolean | undefined };
   connectError: { value: string | null };
   permission: { value: boolean };
 }
 
 let counter = 0;
 
-export function harness(overrides: Partial<{ storage: Persisted | undefined }> = {}): Harness {
+export function harness(overrides: Partial<{ storage: Persisted | undefined; autoLink: boolean }> = {}): Harness {
   const clock = new FakeClock();
   const ports: FakePort[] = [];
   const storage = { value: overrides.storage as Persisted | undefined };
   const content: Harness["content"] = [];
   const badges = new Map<number, boolean>();
-  const tabs = new Map<number, { url: string }>();
+  const tabs: Harness["tabs"] = new Map();
+  const autoLinkStored = { value: overrides.autoLink as boolean | undefined };
   const connectError = { value: null as string | null };
   const permission = { value: true };
 
@@ -111,11 +114,16 @@ export function harness(overrides: Partial<{ storage: Persisted | undefined }> =
     },
     hasMeetPermission: async () => permission.value,
     getTab: async (tabId) => tabs.get(tabId) ?? null,
+    meetTabs: async () => [...tabs].map(([id, tab]) => ({ id, ...tab })),
+    autoLinkPreference: {
+      load: async () => autoLinkStored.value,
+      save: async (value) => void (autoLinkStored.value = value),
+    },
     notifyContent: (tabId, message) => void content.push({ tabId, message: message as unknown as Record<string, unknown> }),
     setBadge: (tabId, on) => void badges.set(tabId, on),
     log: () => undefined,
   };
-  return { deps, clock, ports, port: () => ports[ports.length - 1]!, storage, content, badges, tabs, connectError, permission };
+  return { deps, clock, ports, port: () => ports[ports.length - 1]!, storage, content, badges, tabs, autoLinkStored, connectError, permission };
 }
 
 export const IDS = {
@@ -125,12 +133,18 @@ export const IDS = {
   otherLink: "99999999-8888-4777-8666-555555555555",
 };
 
-export const status = (app: "idle" | "recording" | "paused" | "processing", sessionId: string | null = IDS.session, linkId: string | null = null) => ({
+export const status = (
+  app: "idle" | "recording" | "paused" | "processing",
+  sessionId: string | null = IDS.session,
+  linkId: string | null = null,
+  sourceBrowser?: string,
+) => ({
   v: 1,
   type: "status",
   app,
   sessionId,
   linkId,
+  ...(sourceBrowser ? { sourceBrowser } : {}),
 });
 
 export const MEET_URL = "https://meet.google.com/abc-defg-hij";

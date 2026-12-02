@@ -1042,7 +1042,7 @@ public final class Session {
   private func transition(to newState: SessionState, persist writeManifest: Bool = true) {
     state = newState
     if writeManifest { saveManifest() }
-    link?.sessionDidChange(to: newState, sessionID: active?.id)
+    link?.sessionDidChange(to: newState, sessionID: active?.id, sourceApp: active?.sourceApp)
     onStateChange?(newState)
   }
 

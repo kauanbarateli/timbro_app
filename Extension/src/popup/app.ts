@@ -11,6 +11,7 @@ export interface PopupApi {
   link(tabId: number): Promise<LinkResult>;
   unlink(tabId: number): Promise<void>;
   reconnect(): Promise<void>;
+  setAutoLink(enabled: boolean): Promise<void>;
   /** Chamada logo no começo do clique, para valer como gesto do usuário. Já concedida, responde sem perguntar. */
   requestMeetPermission(): Promise<boolean>;
   onChanged(listener: () => void): void;
@@ -25,6 +26,7 @@ const POLL_MS = 2_000;
 
 export async function startPopup(doc: Document, api: PopupApi, poll: (callback: () => void, ms: number) => unknown = setInterval): Promise<PopupHandle> {
   const button = doc.getElementById("primary") as HTMLButtonElement;
+  const autoLink = doc.getElementById("auto-link") as HTMLInputElement;
   const tab = await api.targetTab();
   let note: string | null = null;
   let busy = false;
@@ -33,7 +35,7 @@ export async function startPopup(doc: Document, api: PopupApi, poll: (callback: 
     if (!tab) return render(doc, derivePopupView(emptySnapshot(), undefined), note);
     const snapshot = await api.state(tab.id);
     if (snapshot.link) note = null;
-    render(doc, derivePopupView(snapshot, tab.url), note);
+    render(doc, derivePopupView(snapshot, tab.url), note, snapshot.autoLink);
     button.disabled = busy;
   };
 
@@ -60,6 +62,7 @@ export async function startPopup(doc: Document, api: PopupApi, poll: (callback: 
   };
 
   button.addEventListener("click", () => void run(button.dataset.action as PopupAction | undefined));
+  autoLink.addEventListener("change", () => void api.setAutoLink(autoLink.checked).finally(refresh));
   api.onChanged(() => void refresh());
   poll(() => void refresh(), POLL_MS); // o tempo também muda o estado ("Sem sinal de nomes")
   await refresh();
@@ -67,5 +70,5 @@ export async function startPopup(doc: Document, api: PopupApi, poll: (callback: 
 }
 
 function emptySnapshot(): PopupSnapshot {
-  return { bridge: "idle", bridgeDetail: null, app: null, link: null, linkedElsewhere: false, namesObserver: false, lastFailure: null, now: Date.now() };
+  return { bridge: "idle", bridgeDetail: null, app: null, link: null, linkedElsewhere: false, namesObserver: false, autoLink: true, lastFailure: null, now: Date.now() };
 }

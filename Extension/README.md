@@ -1,13 +1,14 @@
 # Extensão do Timbro (Firefox)
 
-MV3, id `timbro@kauanbarateli`, Firefox 140 ou mais novo. Vincula uma aba do Google Meet à gravação em curso pela ponte nativa `com.kauanbarateli.timbro` (contrato v1 em [`Protocol/`](../Protocol/)). Os sinais de nome (speaking, caption, participants) são do ticket 13: o script de conteúdo fica inerte até a aba estar vinculada e, por enquanto, não lê a página.
+MV3, id `timbro@kauanbarateli`, Firefox 140 ou mais novo. Vincula uma aba do Google Meet à gravação em curso pela ponte nativa `com.kauanbarateli.timbro` (contrato v1 em [`Protocol/`](../Protocol/)): sozinha quando o Timbro começa a gravar o áudio do Firefox (especificação, 8.5 e D8), ou pelo clique em **Vincular esta aba**. O script de conteúdo fica inerte até a aba estar vinculada; só então lê os sinais de nome (speaking, caption, participants, ticket 13).
 
 ## Como o código se divide
 
 | Arquivo | O que faz |
 |---|---|
 | `src/protocol/messages.ts` | Contrato v1 do lado da extensão: monta as mensagens, normaliza nomes e valida o que chega do app. Testado contra o esquema e as fixtures de `Protocol/`. |
-| `src/link/controller.ts` | Máquina de estados do vínculo e da ponte. Não importa nada do navegador: porta nativa, relógio, armazenamento e abas entram por `ControllerDeps`. |
+| `src/link/controller.ts` | Máquina de estados do vínculo e da ponte, inclusive quando vincular sozinha. Não importa nada do navegador: porta nativa, relógio, armazenamento, abas e preferência entram por `ControllerDeps`. |
+| `src/link/auto.ts` | Função pura: das abas do Meet abertas para a aba que o vínculo automático deve pegar, ou nenhuma. |
 | `src/background.ts` | Liga o controlador às APIs do Firefox (`connectNative`, `storage.session`, abas, selo do ícone). |
 | `src/popup/view.ts` | Função pura: do que o background sabe para o estado do popup (os onze da especificação, 8.5). |
 | `src/popup/render.ts`, `src/popup/app.ts`, `src/popup.ts` | DOM do popup, lógica dos cliques e o elo com o `browser`. `popup.html` e `popup.css` ficam na raiz. |
@@ -63,6 +64,14 @@ Abre o próprio Firefox com a extensão como complemento temporário (perfil nov
 
 ```bash
 pnpm run e2e
+```
+
+## E2E do vínculo automático
+
+Contra o Timbro de verdade (`make build` e `make install-host` antes), sem reunião nenhuma: o Firefox é o do `make ext-run`, sem janela e em perfil temporário, e `meet.google.com` é uma página local atrás de um proxy do próprio script, que recusa todo o resto. Salva o relatório e as imagens em [`docs/evidencias/11/vinculo-automatico/`](../docs/evidencias/11/vinculo-automatico/).
+
+```bash
+node Extension/scripts/e2e/run-auto-link.mjs
 ```
 
 ## Imagens do popup, um estado por vez

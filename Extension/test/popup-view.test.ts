@@ -13,6 +13,7 @@ const base: PopupSnapshot = {
   link: null,
   linkedElsewhere: false,
   namesObserver: false,
+  autoLink: true,
   lastFailure: null,
   now: NOW,
 };

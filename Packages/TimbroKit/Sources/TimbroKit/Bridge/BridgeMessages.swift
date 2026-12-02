@@ -131,7 +131,8 @@ public enum ExtensionMessage: Equatable, Sendable {
 // MARK: Do app para a extensão
 
 public enum AppMessage: Equatable, Sendable {
-  case status(app: AppPhase, sessionID: String?, linkID: String?)
+  /// `sourceBrowser` é o navegador de onde a gravação em curso tira o áudio da reunião (P13).
+  case status(app: AppPhase, sessionID: String?, linkID: String?, sourceBrowser: BrowserKind? = nil)
   case linkAck(linkID: String, sessionID: String, collect: Bool, captionText: Bool)
   case linkReject(linkID: String?, reason: LinkRejectReason)
   case collect(linkID: String, enabled: Bool)

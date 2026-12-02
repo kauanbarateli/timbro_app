@@ -52,7 +52,7 @@ const pages = all.map((item, index) => {
   const doc = dom.window.document;
   const view = derivePopupView(item.snapshot, item.url);
   if (view.id !== item.id) throw new Error(`${item.name}: o estado derivado é ${view.id}, esperado ${item.id}`);
-  render(doc, view, item.note ?? null);
+  render(doc, view, item.note ?? null, item.snapshot.autoLink);
   doc.querySelectorAll("script").forEach((node) => node.remove());
   doc.querySelectorAll('link[rel="stylesheet"]').forEach((node) => {
     const style = doc.createElement("style");

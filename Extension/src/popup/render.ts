@@ -8,7 +8,8 @@ const $ = <T extends Element>(doc: Document, id: string): T => {
   return element as unknown as T;
 };
 
-export function render(doc: Document, view: PopupView, note: string | null): void {
+/** `autoLink` é a preferência "Vincular automaticamente"; sem valor para mostrar, a chave fica escondida. */
+export function render(doc: Document, view: PopupView, note: string | null, autoLink?: boolean): void {
   $<HTMLElement>(doc, "panel").dataset.state = view.id;
   $<HTMLElement>(doc, "title").textContent = view.title;
 
@@ -28,4 +29,7 @@ export function render(doc: Document, view: PopupView, note: string | null): voi
   button.textContent = view.primary?.label ?? "";
   if (view.primary) button.dataset.action = view.primary.action;
   else delete button.dataset.action;
+
+  if (autoLink !== undefined) $<HTMLInputElement>(doc, "auto-link").checked = autoLink;
+  $<HTMLElement>(doc, "pref").hidden = autoLink === undefined; // marcada antes de aparecer, para não deslizar ao abrir
 }
