@@ -9,12 +9,19 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "tsc --noEmit && pnpm run build && web-ext lint --source-dir dist",
-    "dev": "pnpm run build && web-ext run --source-dir dist --firefox \"${TIMBRO_FIREFOX:-/Applications/Firefox.app}\" --no-config-discovery"
+    "dev": "pnpm run build && web-ext run --source-dir dist --firefox \"${TIMBRO_FIREFOX:-/Applications/Firefox.app}\" --no-config-discovery",
+    "e2e": "pnpm run build && node scripts/e2e/run.mjs",
+    "evidence:popup": "node scripts/render-popup-states.mjs",
+    "test-host:install": "bash scripts/install-test-host.sh",
+    "test-host:uninstall": "bash scripts/uninstall-test-host.sh"
   },
   "devDependencies": {
     "@types/firefox-webext-browser": "^143.0.1",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.11",
+    "ajv": "^8.20.0",
     "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "web-ext": "^10.8.0"

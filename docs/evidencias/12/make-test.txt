@@ -1,0 +1,83 @@
+swift test --package-path Packages/TimbroKit
+Building for debugging...
+[Planning deferred tasks]
+[28 / 52]
+[29 / 53] TimbroKit
+[39 / 92]
+[44 / 92]
+[47 / 92]
+[48 / 92]
+[52 / 92]
+[55 / 92]
+[60 / 92]
+[62 / 92]
+[63 / 92]
+[64 / 92]
+[76 / 92] TimbroKit
+[82 / 93] TimbroKitTests-product
+[84 / 101]
+[90 / 101] TimbroKitTests-product
+[95 / 101] TimbroKitTests-product
+[97 / 101] TimbroKitTests-product
+Build complete! (6,04 seg)
+Test Suite 'All tests' started at 2026-12-02 00:20:00.927.
+Test Suite 'All tests' passed at 2026-12-02 00:20:00.929.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Posição do painel de controles" started.
+◇ Suite "Posição do ícone flutuante" started.
+◇ Suite "Persistência da posição do ícone" started.
+◇ Test "o painel nunca passa da margem da área visível" started.
+◇ Test "ícone junto da borda esquerda: alinha a borda esquerda do painel à do ícone" started.
+◇ Test "canto inferior esquerdo: acima e alinhado à esquerda" started.
+◇ Test "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test "posição salva dentro de um monitor é mantida" started.
+◇ Test "monitor desconectado: posição salva fora de qualquer tela cai no padrão" started.
+◇ Test "sem espaço embaixo, abre acima do ícone" started.
+◇ Test "abre abaixo do ícone, com a borda direita alinhada à dele" started.
+◇ Test "sem nenhuma tela informada, devolve a posição salva ou a origem" started.
+◇ Test "lembra a última posição salva" started.
+◇ Test "posição salva no segundo monitor é mantida" started.
+◇ Test "sem posição salva, o ícone nasce no canto superior direito do monitor principal" started.
+◇ Test "a posição sobrevive a um novo armazenamento sobre as mesmas preferências" started.
+◇ Test "começa sem posição" started.
+◇ Test "funciona em monitor secundário com origem diferente de zero" started.
+◇ Test "ignora valores corrompidos" started.
+◇ Test case passing 2 arguments saved → (1420.0, 400.0), expected → (1384.0, 400.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test case passing 2 arguments saved → (300.0, 860.0), expected → (300.0, 819.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test case passing 2 arguments saved → (-30.0, 400.0), expected → (0.0, 400.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+◇ Test case passing 2 arguments saved → (300.0, -20.0), expected → (300.0, 0.0) to "ícone parcialmente fora do monitor volta para dentro da área visível" started.
+✔ Test "canto inferior esquerdo: acima e alinhado à esquerda" passed after 0.001 seconds.
+✔ Test "posição salva dentro de um monitor é mantida" passed after 0.001 seconds.
+✔ Test "o painel nunca passa da margem da área visível" passed after 0.001 seconds.
+✔ Test "monitor desconectado: posição salva fora de qualquer tela cai no padrão" passed after 0.001 seconds.
+✔ Test "abre abaixo do ícone, com a borda direita alinhada à dele" passed after 0.001 seconds.
+✔ Test "sem espaço embaixo, abre acima do ícone" passed after 0.001 seconds.
+✔ Test "ícone junto da borda esquerda: alinha a borda esquerda do painel à do ícone" passed after 0.001 seconds.
+✔ Test "sem nenhuma tela informada, devolve a posição salva ou a origem" passed after 0.001 seconds.
+✔ Test "ícone parcialmente fora do monitor volta para dentro da área visível" with 4 test cases passed after 0.001 seconds.
+✔ Test "posição salva no segundo monitor é mantida" passed after 0.001 seconds.
+✔ Test "funciona em monitor secundário com origem diferente de zero" passed after 0.001 seconds.
+✔ Test "sem posição salva, o ícone nasce no canto superior direito do monitor principal" passed after 0.001 seconds.
+✔ Suite "Posição do ícone flutuante" passed after 0.001 seconds.
+✔ Suite "Posição do painel de controles" passed after 0.001 seconds.
+✔ Test "começa sem posição" passed after 0.001 seconds.
+✔ Test "a posição sobrevive a um novo armazenamento sobre as mesmas preferências" passed after 0.003 seconds.
+✔ Test "ignora valores corrompidos" passed after 0.003 seconds.
+✔ Test "lembra a última posição salva" passed after 0.004 seconds.
+✔ Suite "Persistência da posição do ícone" passed after 0.004 seconds.
+✔ Test run with 16 tests in 3 suites passed after 0.004 seconds.
+pnpm --dir Extension test
+$ vitest run
+
+ RUN  v5.1.2 /Users/kauanbarateli/Desktop/Aplicativos/Timbro/.claude/worktrees/t03-prova-meet-ef8d9d/Extension
+
+
+ Test Files  6 passed (6)
+      Tests  213 passed (213)
+   Start at  00:20:01
+   Duration  711ms (import 52%, tests 40%, transform 6%, worker 2%)
+
+exit 0
