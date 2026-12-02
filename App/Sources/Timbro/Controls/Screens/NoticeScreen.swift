@@ -1,4 +1,5 @@
 import SwiftUI
+import TimbroKit
 
 /// Painel de aviso no layout da prancha 02 · Permissão de áudio (Figma 6-109): ícone de atenção,
 /// texto e **Tentar novamente**. Serve à permissão do microfone e às falhas.
@@ -83,6 +84,45 @@ extension NoticeScreen.Content {
     message: "Autorize o Timbro a usar o microfone para gravar a sua voz e transcrever a reunião.",
     primaryTitle: "Tentar novamente", showsClose: true,
     settingsLinkTitle: "Abrir Ajustes do Mac")
+
+  static let meetingAudioPermission = NoticeScreen.Content(
+    title: "Permitir áudio da reunião",
+    message:
+      "Autorize a captura do áudio do sistema para incluir as outras pessoas na transcrição.",
+    primaryTitle: "Tentar novamente", showsClose: true,
+    settingsLinkTitle: "Abrir Ajustes do Mac")
+
+  /// Com o ScreenCaptureKit como método, a permissão é a de gravação de tela.
+  static let screenRecordingPermission = NoticeScreen.Content(
+    title: "Permitir áudio da reunião",
+    message:
+      "Autorize a gravação de tela e áudio do sistema para incluir as outras pessoas na transcrição.",
+    primaryTitle: "Tentar novamente", showsClose: true,
+    settingsLinkTitle: "Abrir Ajustes do Mac")
+
+  static let microphoneAndMeetingAudioPermission = NoticeScreen.Content(
+    title: "Permitir microfone e áudio",
+    message:
+      "Faltam o microfone, para a sua voz, e o áudio do sistema, para as outras pessoas da reunião.",
+    primaryTitle: "Tentar novamente", showsClose: true,
+    settingsLinkTitle: "Abrir Ajustes do Mac")
+
+  /// O texto para as permissões que faltam: diz qual é.
+  static func permission(missing: Set<Permission>) -> Self {
+    let needsMeetingAudio = missing.contains(.systemAudio) || missing.contains(.screenRecording)
+    switch (missing.contains(.microphone), needsMeetingAudio) {
+    case (true, true): return .microphoneAndMeetingAudioPermission
+    case (false, true):
+      return missing.contains(.systemAudio) ? .meetingAudioPermission : .screenRecordingPermission
+    default: return .microphonePermission
+    }
+  }
+
+  /// A permissão cujo painel de Privacidade o link abre: o microfone primeiro, que é o que a
+  /// gravação mais precisa.
+  static func firstMissing(_ missing: Set<Permission>) -> Permission? {
+    [Permission.microphone, .systemAudio, .screenRecording].first { missing.contains($0) }
+  }
 
   static func failure(title: String, message: String, canRetry: Bool) -> Self {
     NoticeScreen.Content(

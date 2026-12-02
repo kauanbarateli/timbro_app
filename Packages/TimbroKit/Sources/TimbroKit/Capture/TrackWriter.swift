@@ -42,6 +42,23 @@ public final class TrackWriter: Sendable {
     try append(buffer)
   }
 
+  /// Escreve `frames` quadros de silêncio. É o que ocupa o lugar de áudio que a fonte não entregou.
+  public func appendSilence(frames: Int) throws {
+    var remaining = frames
+    let block = Int(TrackFormat.sampleRate)  // um segundo por vez
+    while remaining > 0 {
+      let count = min(remaining, block)
+      guard
+        let buffer = AVAudioPCMBuffer(
+          pcmFormat: TrackFormat.processing, frameCapacity: AVAudioFrameCount(count))
+      else { throw TrackWriterError.invalidFormat }
+      buffer.frameLength = AVAudioFrameCount(count)
+      buffer.floatChannelData![0].update(repeating: 0, count: count)
+      try append(buffer)
+      remaining -= count
+    }
+  }
+
   /// O buffer precisa estar no formato da faixa: Float32, mono, 16 kHz.
   public func append(_ buffer: AVAudioPCMBuffer) throws {
     guard buffer.format.sampleRate == TrackFormat.sampleRate, buffer.format.channelCount == 1,

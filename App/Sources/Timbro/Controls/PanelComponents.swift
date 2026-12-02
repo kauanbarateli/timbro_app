@@ -14,9 +14,12 @@ struct SourceChipLabel: View {
         .accessibilityHidden(true)
       Text(title)
         .font(.system(size: 10.5))
+        .lineLimit(1)
+        .truncationMode(.tail)
     }
     .foregroundStyle(.white)
     .padding(.horizontal, 10.5)
+    .frame(maxWidth: 170)
     .frame(height: Metrics.Panel.chipHeight)
   }
 }

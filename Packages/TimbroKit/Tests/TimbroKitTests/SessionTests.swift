@@ -3,95 +3,6 @@ import Testing
 
 @testable import TimbroKit
 
-private let saoPaulo = TimeZone(identifier: "America/Sao_Paulo")!
-private let fixedID = UUID(uuidString: "7F9C2E1A-3B4D-4C5E-9F60-1A2B3C4D5E6F")!
-
-private let briefing: [Segment] = [
-  Segment(start: 2.9, end: 5.4, text: "Bom dia, vamos começar a reunião."),
-  Segment(
-    start: 9, end: 15,
-    text: "Preciso falar sobre o orçamento de dezembro, os prazos e a ação de revisão."),
-  Segment(start: 41.7, end: 44, text: "Pronto, é isso. Obrigado!"),
-]
-
-/// Tudo o que um teste da sessão precisa: pastas temporárias, relógio, fontes e transcritor
-/// falsos.
-@MainActor
-private final class Bench {
-  let root: URL
-  let clock = ManualClock()
-  let permissions: FakePermissions
-  var source = ScriptedSource()
-  var transcriber: ScriptedTranscriber
-  var userName: String?
-  var keepAudio = false
-  var idGenerator: @Sendable () -> UUID = { fixedID }
-
-  var sessionsFolder: URL { root.appending(path: "Sessoes", directoryHint: .isDirectory) }
-  var destination: URL { root.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory) }
-
-  init(
-    permission: PermissionStatus = .granted, answerToRequest: Bool = true,
-    transcriber: ScriptedTranscriber = ScriptedTranscriber(segments: briefing)
-  ) throws {
-    root = FileManager.default.temporaryDirectory.appending(
-      path: "timbro-sessao-\(UUID().uuidString)", directoryHint: .isDirectory)
-    try FileManager.default.createDirectory(
-      at: root.appending(path: "Documentos"), withIntermediateDirectories: true)
-    permissions = FakePermissions(status: permission, answerToRequest: answerToRequest)
-    self.transcriber = transcriber
-  }
-
-  func cleanUp() { try? FileManager.default.removeItem(at: root) }
-
-  func makeSession() -> Session {
-    let source = source
-    return Session(
-      configuration: SessionConfiguration(
-        clock: clock, permissions: permissions,
-        makeMicrophone: { _ in source },
-        transcriber: transcriber,
-        storageRoot: sessionsFolder,
-        destination: { [destination] in destination },
-        timeZone: saoPaulo, userName: userName, keepAudio: keepAudio,
-        makeID: idGenerator))
-  }
-
-  func sessionFolders() -> [String] {
-    (try? FileManager.default.contentsOfDirectory(atPath: sessionsFolder.path))?.sorted() ?? []
-  }
-
-  func exportedNames() -> [String] {
-    (try? FileManager.default.contentsOfDirectory(atPath: destination.path))?.sorted() ?? []
-  }
-
-  func manifest(of id: UUID = fixedID) throws -> SessionManifest {
-    let url = sessionsFolder.appending(path: id.uuidString.lowercased()).appending(
-      path: "manifesto.json")
-    return try SessionManifest.read(from: url)
-  }
-}
-
-/// Registra cada estado que a sessão anuncia.
-@MainActor
-private final class StateLog {
-  var states: [SessionState] = []
-  var manifestStates: [String?] = []
-
-  init(_ session: Session, watching bench: Bench? = nil) {
-    session.onStateChange = { [self] state in
-      states.append(state)
-      manifestStates.append(try? bench?.manifest().state)
-    }
-  }
-
-  var kinds: [String] {
-    states.reduce(into: []) { kinds, state in
-      if kinds.last != state.kind { kinds.append(state.kind) }
-    }
-  }
-}
-
 @MainActor
 @Suite("Sessão: do microfone ao Markdown")
 struct SessionTests {
@@ -478,12 +389,14 @@ struct SessionTests {
   func amplitudeFollowsSource() async throws {
     let bench = try Bench()
     defer { bench.cleanUp() }
-    bench.source = ScriptedSource(levels: [0.2, 0.5])
+    bench.source = ScriptedSource(pieces: [.tone(from: 0, to: 10, amplitude: 0.5)])
     let session = bench.makeSession()
 
     await session.start()
-    for _ in 0..<200 where session.amplitude != 0.5 { await Task.yield() }
-    #expect(session.amplitude == 0.5)
+    bench.clock.advance(1)
+    await waitUntil { session.amplitude > 0 }
+    // O nível é o RMS: uma senoide de amplitude 0,5 dá 0,354.
+    #expect(abs(session.amplitude - 0.354) < 0.01)
 
     await session.stop()
     #expect(session.amplitude == 0)

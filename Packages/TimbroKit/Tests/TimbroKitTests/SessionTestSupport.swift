@@ -3,13 +3,18 @@ import Synchronization
 
 @testable import TimbroKit
 
-/// Relógio que só avança quando o teste manda.
+let sessionTimeZone = TimeZone(identifier: "America/Sao_Paulo")!
+let fixedID = UUID(uuidString: "7F9C2E1A-3B4D-4C5E-9F60-1A2B3C4D5E6F")!
+
+/// Relógio que só avança quando o teste manda. Quem quiser entregar áudio conforme o tempo passa
+/// (as fontes falsas) se registra com `onAdvance`.
 final class ManualClock: SessionClock {
   private struct Now {
     var wall: Date
     var host: TimeInterval
   }
   private let current: Mutex<Now>
+  private let observers = Mutex<[@Sendable (_ from: TimeInterval, _ to: TimeInterval) -> Void]>([])
 
   /// 2026-12-01 14:03:22 em São Paulo.
   init(wall: Date = Date(timeIntervalSince1970: 1_796_144_602), host: TimeInterval = 5_000) {
@@ -17,39 +22,68 @@ final class ManualClock: SessionClock {
   }
 
   func advance(_ seconds: TimeInterval) {
-    current.withLock {
-      $0.wall.addTimeInterval(seconds)
-      $0.host += seconds
+    let (from, to) = current.withLock { now -> (TimeInterval, TimeInterval) in
+      let from = now.host
+      now.wall.addTimeInterval(seconds)
+      now.host += seconds
+      return (from, now.host)
     }
+    for observer in observers.withLock({ $0 }) { observer(from, to) }
+  }
+
+  func onAdvance(_ observer: @escaping @Sendable (_ from: TimeInterval, _ to: TimeInterval) -> Void)
+  {
+    observers.withLock { $0.append(observer) }
   }
 
   func now() -> Date { current.withLock { $0.wall } }
   func hostTime() -> TimeInterval { current.withLock { $0.host } }
 }
 
-/// Permissões que o teste controla.
+/// Permissões que o teste controla, uma a uma.
 final class FakePermissions: PermissionProvider {
   private struct State {
-    var status: PermissionStatus
-    var answerToRequest: Bool
-    var requests = 0
+    var statuses: [Permission: PermissionStatus]
+    var defaultStatus: PermissionStatus
+    var answers: [Permission: Bool] = [:]
+    var defaultAnswer: Bool
+    var requested: [Permission] = []
   }
   private let state: Mutex<State>
 
+  /// `status` vale para todas as permissões, até o teste mudar uma delas.
   init(status: PermissionStatus, answerToRequest: Bool = true) {
-    state = Mutex(State(status: status, answerToRequest: answerToRequest))
+    state = Mutex(
+      State(statuses: [:], defaultStatus: status, defaultAnswer: answerToRequest))
   }
 
-  var requestCount: Int { state.withLock { $0.requests } }
-  func set(_ status: PermissionStatus) { state.withLock { $0.status = status } }
+  var requestCount: Int { state.withLock { $0.requested.count } }
+  var requested: [Permission] { state.withLock { $0.requested } }
 
-  func status(for permission: Permission) -> PermissionStatus { state.withLock { $0.status } }
+  func set(_ status: PermissionStatus) {
+    state.withLock {
+      $0.defaultStatus = status
+      $0.statuses = [:]
+    }
+  }
+
+  func set(_ status: PermissionStatus, for permission: Permission, answerToRequest: Bool? = nil) {
+    state.withLock {
+      $0.statuses[permission] = status
+      if let answerToRequest { $0.answers[permission] = answerToRequest }
+    }
+  }
+
+  func status(for permission: Permission) -> PermissionStatus {
+    state.withLock { $0.statuses[permission] ?? $0.defaultStatus }
+  }
 
   func request(_ permission: Permission) async -> Bool {
     state.withLock {
-      $0.requests += 1
-      if $0.answerToRequest { $0.status = .granted } else { $0.status = .denied }
-      return $0.answerToRequest
+      $0.requested.append(permission)
+      let answer = $0.answers[permission] ?? $0.defaultAnswer
+      $0.statuses[permission] = answer ? .granted : .denied
+      return answer
     }
   }
 }
@@ -59,40 +93,84 @@ struct ScriptedSourceError: Error, LocalizedError {
   var errorDescription: String? { message }
 }
 
-/// Fonte de áudio falsa: escreve silêncio na faixa e avisa os níveis combinados.
+/// Fonte de áudio falsa. Entrega, conforme o relógio manual avança, os trechos combinados com o
+/// horário de host de cada um, como uma fonte de verdade faria. O que fica fora dos trechos é o
+/// que a fonte **não** entregou, ou seja, uma lacuna.
 final class ScriptedSource: AudioSource {
+  /// Um trecho que a fonte entrega, em segundos desde o início da gravação.
+  enum Piece {
+    case silence(from: Double, to: Double)
+    case tone(from: Double, to: Double, frequency: Double = 440, amplitude: Float = 0.5)
+
+    var range: ClosedRange<Double> {
+      switch self {
+      case .silence(let from, let to), .tone(let from, let to, _, _): from...to
+      }
+    }
+  }
+
   private struct Counters {
     var starts = 0
     var stops = 0
-    var deviceUID: String?
+    var running = false
   }
   private let counters = Mutex(Counters())
-  let seconds: Double
-  let levels: [Float]
+  let pieces: [Piece]
   let startError: String?
 
-  init(seconds: Double = 2, levels: [Float] = [], startError: String? = nil) {
-    self.seconds = seconds
-    self.levels = levels
+  /// Sem trechos, a fonte entrega silêncio contínuo, como um microfone sem ninguém falando.
+  init(pieces: [Piece] = [.silence(from: 0, to: .infinity)], startError: String? = nil) {
+    self.pieces = pieces
     self.startError = startError
   }
 
   var starts: Int { counters.withLock { $0.starts } }
   var stops: Int { counters.withLock { $0.stops } }
 
-  func start(
-    writer: TrackWriter, clock: any SessionClock, onLevel: @escaping @Sendable (Float) -> Void
-  ) async throws {
+  func start(sink: any AudioSink, clock: any SessionClock) async throws {
     if let startError { throw ScriptedSourceError(message: startError) }
-    counters.withLock { $0.starts += 1 }
-    try writer.append(samples: [Float](repeating: 0, count: Int(16_000 * seconds)))
-    for level in levels { onLevel(level) }
+    counters.withLock {
+      $0.starts += 1
+      $0.running = true
+    }
+    let origin = clock.hostTime()
+    (clock as? ManualClock)?.onAdvance { [self] from, to in
+      guard counters.withLock({ $0.running }) else { return }
+      deliver(from: from - origin, to: to - origin, origin: origin, to: sink)
+    }
   }
 
-  func stop() async { counters.withLock { $0.stops += 1 } }
+  func stop() async {
+    counters.withLock {
+      $0.stops += 1
+      $0.running = false
+    }
+  }
+
+  private func deliver(
+    from: TimeInterval, to: TimeInterval, origin: TimeInterval, to sink: any AudioSink
+  ) {
+    let rate = 16_000.0
+    for piece in pieces {
+      let low = max(piece.range.lowerBound, from)
+      let high = min(piece.range.upperBound, to)
+      guard high > low else { continue }
+      let frames = Int(((high - low) * rate).rounded())
+      guard frames > 0 else { continue }
+      var samples = [Float](repeating: 0, count: frames)
+      if case .tone(_, _, let frequency, let amplitude) = piece {
+        for index in 0..<frames {
+          let time = low + Double(index) / rate
+          samples[index] = amplitude * Float(sin(2 * .pi * frequency * time))
+        }
+      }
+      sink.deliver(AudioChunk(hostTime: origin + low, sampleRate: rate, samples: samples))
+    }
+  }
 }
 
-/// Transcritor falso: devolve o que o teste combinou, na ordem, e repete o último resultado.
+/// Transcritor falso: devolve o que o teste combinou, na ordem, e repete o último resultado. Com
+/// `perTrack`, cada faixa tem o seu resultado, pelo nome do arquivo.
 final class ScriptedTranscriber: Transcriber {
   enum Outcome {
     case segments([Segment])
@@ -100,18 +178,29 @@ final class ScriptedTranscriber: Transcriber {
   }
   private struct State {
     var outcomes: [Outcome]
+    var perTrack: [String: Outcome]
     var tracks: [URL] = []
     var languages: [String] = []
   }
   private let state: Mutex<State>
   let progressSteps: [Double]
 
-  init(_ outcomes: [Outcome], progressSteps: [Double] = [0.25, 0.5, 1]) {
-    state = Mutex(State(outcomes: outcomes))
+  init(
+    _ outcomes: [Outcome], perTrack: [String: Outcome] = [:],
+    progressSteps: [Double] = [0.25, 0.5, 1]
+  ) {
+    state = Mutex(State(outcomes: outcomes, perTrack: perTrack))
     self.progressSteps = progressSteps
   }
 
   convenience init(segments: [Segment]) { self.init([.segments(segments)]) }
+
+  /// Um resultado por faixa: `microfone.caf` e `remota.caf`.
+  convenience init(microphone: [Segment], remote: [Segment]) {
+    self.init(
+      [.segments([])],
+      perTrack: ["microfone.caf": .segments(microphone), "remota.caf": .segments(remote)])
+  }
 
   var receivedTracks: [URL] { state.withLock { $0.tracks } }
   var receivedLanguages: [String] { state.withLock { $0.languages } }
@@ -123,6 +212,7 @@ final class ScriptedTranscriber: Transcriber {
     let outcome = state.withLock { state -> Outcome in
       state.tracks.append(track)
       state.languages.append(language.identifier(.bcp47))
+      if let outcome = state.perTrack[track.lastPathComponent] { return outcome }
       return state.outcomes.count > 1 ? state.outcomes.removeFirst() : state.outcomes[0]
     }
     for step in progressSteps { progress(step) }
@@ -130,5 +220,117 @@ final class ScriptedTranscriber: Transcriber {
     case .segments(let segments): return segments
     case .failure(let error): throw error
     }
+  }
+}
+
+// MARK: Bancada
+
+let briefing: [Segment] = [
+  Segment(start: 2.9, end: 5.4, text: "Bom dia, vamos começar a reunião."),
+  Segment(
+    start: 9, end: 15,
+    text: "Preciso falar sobre o orçamento de dezembro, os prazos e a ação de revisão."),
+  Segment(start: 41.7, end: 44, text: "Pronto, é isso. Obrigado!"),
+]
+
+let firefox = SourceApp(bundleID: "org.mozilla.firefox", name: "Firefox")
+let whatsApp = SourceApp(bundleID: "net.whatsapp.WhatsApp", name: "WhatsApp")
+
+/// Tudo o que um teste da sessão precisa: pastas temporárias, relógio, fontes e transcritor
+/// falsos.
+@MainActor
+final class Bench {
+  let root: URL
+  let clock = ManualClock()
+  let permissions: FakePermissions
+  var source = ScriptedSource()
+  var remote = ScriptedSource()
+  var transcriber: ScriptedTranscriber
+  var userName: String?
+  var keepAudio = false
+  var levelCheck = LevelCheck()
+  var captureMethod = CaptureMethod.tapApp
+  var idGenerator: @Sendable () -> UUID = { fixedID }
+
+  var sessionsFolder: URL { root.appending(path: "Sessoes", directoryHint: .isDirectory) }
+  var destination: URL { root.appending(path: "Documentos/Reuniões", directoryHint: .isDirectory) }
+  var sessionFolder: URL { sessionsFolder.appending(path: fixedID.uuidString.lowercased()) }
+
+  init(
+    permission: PermissionStatus = .granted, answerToRequest: Bool = true,
+    transcriber: ScriptedTranscriber = ScriptedTranscriber(segments: briefing)
+  ) throws {
+    root = FileManager.default.temporaryDirectory.appending(
+      path: "timbro-sessao-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(
+      at: root.appending(path: "Documentos"), withIntermediateDirectories: true)
+    permissions = FakePermissions(status: permission, answerToRequest: answerToRequest)
+    self.transcriber = transcriber
+  }
+
+  func cleanUp() { try? FileManager.default.removeItem(at: root) }
+
+  func makeSession() -> Session {
+    let source = source
+    let remote = remote
+    return Session(
+      configuration: SessionConfiguration(
+        clock: clock, permissions: permissions,
+        makeMicrophone: { _ in source },
+        makeMeetingAudio: { _, _ in remote },
+        captureMethod: captureMethod,
+        levelCheck: levelCheck,
+        transcriber: transcriber,
+        storageRoot: sessionsFolder,
+        destination: { [destination] in destination },
+        timeZone: sessionTimeZone, userName: userName, keepAudio: keepAudio,
+        makeID: idGenerator))
+  }
+
+  func sessionFolders() -> [String] {
+    (try? FileManager.default.contentsOfDirectory(atPath: sessionsFolder.path))?.sorted() ?? []
+  }
+
+  func exportedNames() -> [String] {
+    (try? FileManager.default.contentsOfDirectory(atPath: destination.path))?.sorted() ?? []
+  }
+
+  func manifest(of id: UUID = fixedID) throws -> SessionManifest {
+    let url = sessionsFolder.appending(path: id.uuidString.lowercased()).appending(
+      path: "manifesto.json")
+    return try SessionManifest.read(from: url)
+  }
+
+  func exportedText(_ name: String = "Reunião de 01-12-2026 14h03.md") throws -> String {
+    try String(contentsOf: destination.appending(path: name), encoding: .utf8)
+  }
+}
+
+/// Registra cada estado que a sessão anuncia.
+@MainActor
+final class StateLog {
+  var states: [SessionState] = []
+  var manifestStates: [String?] = []
+
+  init(_ session: Session, watching bench: Bench? = nil) {
+    session.onStateChange = { [self] state in
+      states.append(state)
+      manifestStates.append(try? bench?.manifest().state)
+    }
+  }
+
+  var kinds: [String] {
+    states.reduce(into: []) { kinds, state in
+      if kinds.last != state.kind { kinds.append(state.kind) }
+    }
+  }
+}
+
+/// Espera, em tempo real e por pouco, uma condição que depende de filas de fundo.
+@MainActor
+func waitUntil(timeout: Duration = .seconds(3), _ condition: () -> Bool) async {
+  let deadline = ContinuousClock.now + timeout
+  while !condition(), ContinuousClock.now < deadline {
+    try? await Task.sleep(for: .milliseconds(5))
   }
 }

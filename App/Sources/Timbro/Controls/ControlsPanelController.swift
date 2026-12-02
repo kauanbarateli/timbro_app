@@ -12,19 +12,23 @@ final class ControlsPanelController {
   /// Retângulo do ícone em que o painel está ancorado, enquanto aberto.
   private var anchor: NSRect?
   private let microphone: MicrophoneChoice
+  private let meetingAudio: MeetingAudioChoice
 
   private(set) var isOpen = false
 
   var screen: PanelScreen { presentation.screen }
 
-  init(actions: ControlsActions, microphone: MicrophoneChoice) {
+  init(actions: ControlsActions, microphone: MicrophoneChoice, meetingAudio: MeetingAudioChoice) {
     self.microphone = microphone
+    self.meetingAudio = meetingAudio
     let side = Metrics.Panel.shadowInset * 2
     let size = PanelScreen.controls.size
     panel = ControlsPanel(size: CGSize(width: size.width + side, height: size.height + side))
     let hosting = FirstMouseHostingView(
       rootView: ControlsPanelView(
-        presentation: presentation, actions: actions, microphone: microphone))
+        presentation: presentation, actions: actions, microphone: microphone
+      )
+      .environment(meetingAudio))
     hosting.sizingOptions = []
     panel.contentView = hosting
   }
@@ -66,6 +70,7 @@ final class ControlsPanelController {
     closeGeneration += 1
     // Um microfone ligado depois do início do app aparece na lista.
     microphone.refresh()
+    meetingAudio.refresh()
     place(anchoredTo: anchor)
     // `orderFrontRegardless` mostra a janela sem ativar o app, sem tirar o foco do app da frente.
     panel.orderFrontRegardless()

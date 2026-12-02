@@ -1,4 +1,5 @@
 import SwiftUI
+import TimbroKit
 
 @Observable
 final class ControlsPresentation {
@@ -10,10 +11,9 @@ final class ControlsPresentation {
   var screen: PanelScreen = .controls
 }
 
-/// Ações do painel. Gravar, encerrar, tentar de novo e ver o destino são reais. Ajustes e o
-/// menu de áudio da reunião chegam nos tickets 18 e 06.
+/// Ações do painel. Gravar, encerrar, tentar de novo e ver o destino são reais. Os Ajustes do
+/// Timbro chegam no ticket 18.
 struct ControlsActions {
-  var chooseMeetingAudio: Action = {}
   var startRecording: Action = {}
   var stopRecording: Action = {}
   var retry: Action = {}
@@ -22,8 +22,8 @@ struct ControlsActions {
   var revealDestination: Action = {}
   /// Os Ajustes do Timbro (ticket 18).
   var openSettings: Action = {}
-  /// Os Ajustes do Mac, no painel de Privacidade do microfone.
-  var openMicrophonePrivacy: Action = {}
+  /// Os Ajustes do Mac, no painel de Privacidade da permissão que falta.
+  var openPrivacy: @MainActor (Permission) -> Void = { _ in }
 }
 
 /// A tela atual do painel, sem a margem da sombra.
@@ -43,17 +43,19 @@ struct PanelScreenView: View {
         PreparingScreen(step: step, progress: progress)
       case .saved(let fileName, let folder):
         SavedScreen(fileName: fileName, folder: folder, actions: actions)
-      case .permission:
+      case .permission(let missing):
         NoticeScreen(
-          content: .microphonePermission, height: screen.size.height,
+          content: .permission(missing: missing), height: screen.size.height,
           primary: actions.retry, close: actions.dismiss,
-          openSystemSettings: actions.openMicrophonePrivacy)
+          openSystemSettings: {
+            if let first = NoticeScreen.Content.firstMissing(missing) { actions.openPrivacy(first) }
+          })
       case .failure(let title, let message, let canRetry):
         NoticeScreen(
           content: .failure(title: title, message: message, canRetry: canRetry),
           height: screen.size.height,
           primary: canRetry ? actions.retry : actions.dismiss, close: actions.dismiss,
-          openSystemSettings: actions.openMicrophonePrivacy)
+          openSystemSettings: {})
       }
     }
     .background(Palette.panel, in: .rect(cornerRadius: screen.cornerRadius))

@@ -1,0 +1,25 @@
+Timbro (PID 82420) com --fake-session, macOS 27.2.1
+Origem escolhida no modo falso: Firefox
+
+== A · permissão, duas fontes, lacuna, Markdown ==
+00 pronto:                sessão=ready | tela=controls {317, 182} | faltam=[] | assunto="Microfone ativo" | aviso=""
+01 painel aberto:         sessão=ready | tela=controls {317, 182} | faltam=[] | assunto="Microfone ativo" | aviso=""
+02 áudio do sistema negado: sessão=needsPermission | tela=permission {317, 198} | faltam=['systemAudio'] | assunto="Microfone ativo" | aviso=""
+03 gravando:               sessão=recording | tela=recording {346, 197} | faltam=[] | assunto="Microfone e áudio da reunião ativos" | aviso=""
+04 depois da queda:        sessão=recording | tela=recording {346, 197} | faltam=[] | assunto="Microfone e áudio da reunião ativos" | aviso=""
+05 salvo:                  sessão=saved | tela=saved {346, 182} | faltam=[] | assunto="Microfone ativo" | aviso=""
+
+Pasta da sessão antes de fechar:
+   <id>/documento.json
+   <id>/manifesto.json
+   <id>/microfone.caf
+   <id>/remota.caf
+   <id>/transcricao-bruta.json
+
+== B · reunião muda, aviso, som chega ==
+06 reunião muda:          sessão=recording | tela=recording {346, 197} | faltam=[] | assunto="Microfone ativo" | aviso="Sem áudio do Firefox"
+07 som chegou:            sessão=recording | tela=recording {346, 197} | faltam=[] | assunto="Microfone e áudio da reunião ativos" | aviso=""
+
+== C · só o microfone ==
+08 só microfone:          sessão=recording | tela=recording {346, 197} | faltam=[] | assunto="Microfone ativo" | aviso=""
+09 fechado:               sessão=ready | tela=controls {317, 182} | faltam=[] | assunto="Microfone ativo" | aviso=""

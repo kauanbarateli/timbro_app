@@ -33,6 +33,7 @@ final class MicrophoneChoice {
 struct ControlsScreen: View {
   let actions: ControlsActions
   @Bindable var microphone: MicrophoneChoice
+  @Environment(MeetingAudioChoice.self) private var meetingAudio
   @Environment(\.isOffscreenRender) private var isOffscreenRender
 
   var body: some View {
@@ -49,7 +50,7 @@ struct ControlsScreen: View {
 
       HStack(spacing: 10) {
         microphoneMenu
-        SourceChip(symbol: "display", title: "Áudio da reunião", action: actions.chooseMeetingAudio)
+        meetingAudioMenu
       }
       .padding(.top, 8)
 
@@ -84,6 +85,50 @@ struct ControlsScreen: View {
     } else {
       microphoneMenuControl
     }
+  }
+
+  /// O chip abre a lista de apps com áudio, com o escolhido marcado, e diz o escopo real da
+  /// captura.
+  @ViewBuilder
+  private var meetingAudioMenu: some View {
+    if isOffscreenRender {
+      ControlSurface(
+        isPressed: false,
+        content: SourceChipLabel(symbol: "display", title: meetingAudio.chipTitle))
+    } else {
+      meetingAudioMenuControl
+    }
+  }
+
+  private var meetingAudioMenuControl: some View {
+    let choice = Bindable(meetingAudio)
+    return Menu {
+      Picker("Áudio da reunião", selection: choice.selected) {
+        Text("Só o microfone").tag(SourceApp?.none)
+        ForEach(meetingAudio.menuApps) { app in
+          Text(app.name).tag(SourceApp?.some(app))
+        }
+      }
+      .pickerStyle(.inline)
+      if meetingAudio.listings.isEmpty {
+        Text("Nenhum app com áudio agora")
+      }
+      if let scope = meetingAudio.scope {
+        Divider()
+        Text(scope.summary)
+      }
+    } label: {
+      ControlSurface(
+        isPressed: false,
+        content: SourceChipLabel(symbol: "display", title: meetingAudio.chipTitle))
+    }
+    .menuStyle(.button)
+    .buttonStyle(.plain)
+    .menuIndicator(.hidden)
+    .fixedSize()
+    .help(meetingAudio.scope?.summary ?? "Escolha o app cujo áudio entra na gravação")
+    .accessibilityLabel("Áudio da reunião")
+    .accessibilityValue(meetingAudio.scope?.summary ?? "Só o microfone")
   }
 
   private var microphoneMenuControl: some View {

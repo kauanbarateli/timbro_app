@@ -14,7 +14,9 @@
   /// - Notificações distribuídas, sem permissão de acessibilidade (veja `docs/evidencias/01/`):
   ///   `com.kauanbarateli.timbro.debug.click-icon` simula um clique no ícone;
   ///   `...debug.drag-icon` (userInfo `dx`, `dy`) arrasta o ícone;
-  ///   `...debug.session` (userInfo `action`: start, stop, retry ou dismiss) age como o painel;
+  ///   `...debug.session` (userInfo `action`: start, stop, retry, dismiss, start-mic-only,
+  ///   choose-firefox, deny-system-audio, grant-system-audio, remote-silent, remote-drop ou
+  ///   remote-sound) age como o painel e muda o cenário falso;
   ///   `...debug.dump-state` (userInfo `path`) grava o estado das janelas num JSON.
   struct DebugHooks {
     var openControls: Action
@@ -85,35 +87,55 @@
       let folder = URL(fileURLWithPath: directory, isDirectory: true)
       try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       let actions = ControlsActions()
-      let screens: [(String, PanelScreen)] = [
-        ("01-controles", .controls),
-        ("02-gravando", .recording(.fixed(12 * 60 + 48))),
-        ("03-preparando", .preparing(step: .transcribing, progress: 0.72)),
+      let firefox = DebugFakes.sourceApp
+      let none = MeetingAudioChoice(selected: nil)
+      let chosen = MeetingAudioChoice(selected: firefox)
+      let bothActive = MeetingAudioChoice(selected: firefox, activeApp: firefox)
+      let silent = MeetingAudioChoice(
+        selected: firefox, activeApp: firefox,
+        warning: .meetingAudioSilent(appName: firefox.name))
+      let recordingNow = PanelScreen.recording(.fixed(12 * 60 + 48))
+      let screens: [(String, PanelScreen, MeetingAudioChoice)] = [
+        ("01-controles", .controls, none),
+        ("02-controles-com-origem", .controls, chosen),
+        ("03-gravando-so-microfone", recordingNow, none),
+        ("04-gravando-duas-fontes", recordingNow, bothActive),
+        ("05-gravando-reuniao-muda", recordingNow, silent),
+        ("06-preparando", .preparing(step: .transcribing, progress: 0.72), none),
         (
-          "04-salvo",
-          .saved(fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões")
+          "07-salvo",
+          .saved(fileName: "Reunião de 01-12-2026 14h03.md", folder: "Documentos / Reuniões"),
+          none
         ),
-        ("05-permissao", .permission),
+        ("08-permissao-microfone", .permission(missing: [.microphone]), none),
+        ("09-permissao-audio-do-sistema", .permission(missing: [.systemAudio]), none),
         (
-          "06-falha",
+          "10-permissao-microfone-e-audio", .permission(missing: [.microphone, .systemAudio]), none
+        ),
+        ("11-permissao-gravacao-de-tela", .permission(missing: [.screenRecording]), none),
+        (
+          "12-falha",
           .failure(
-            title: "Não foi possível transcrever",
-            message: "O modelo de fala para pt-BR não está instalado.", canRetry: true)
+            title: "Não foi possível gravar",
+            message: "Não foi possível capturar o áudio do Firefox. Criar o tap de áudio falhou.",
+            canRetry: false), none
         ),
       ]
-      for (name, screen) in screens {
+      for (name, screen, meetingAudio) in screens {
         render(
-          screen: screen, to: folder.appending(path: "\(name).png"), scale: scale, actions: actions)
+          screen: screen, to: folder.appending(path: "\(name).png"), scale: scale,
+          actions: actions, meetingAudio: meetingAudio)
       }
       let model = FloatingIconModel()
       model.isRecording = true
       write(
         FloatingIconView(model: model).background(Color(hex: 0xD9D9D9)),
-        to: folder.appending(path: "07-icone-gravando.png"), scale: scale)
+        to: folder.appending(path: "13-icone-gravando.png"), scale: scale)
     }
 
     private static func render(
-      screen: PanelScreen, to url: URL, scale: Double, actions: ControlsActions
+      screen: PanelScreen, to url: URL, scale: Double, actions: ControlsActions,
+      meetingAudio: MeetingAudioChoice = MeetingAudioChoice(selected: nil)
     ) {
       let presentation = ControlsPresentation()
       presentation.isPresented = true
@@ -121,6 +143,7 @@
       let view = ControlsPanelView(
         presentation: presentation, actions: actions, microphone: MicrophoneChoice()
       )
+      .environment(meetingAudio)
       .environment(\.isOffscreenRender, true)
       .background(Color(hex: 0xD9D9D9))  // cinza do quadro, para comparar a sombra
       write(view, to: url, scale: scale)

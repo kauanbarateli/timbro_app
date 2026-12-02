@@ -11,16 +11,29 @@ public final class Session {
   /// Nível do microfone, de 0 a 1. Publicado à parte do estado para a interface não redesenhar
   /// tudo a cada buffer.
   public private(set) var amplitude: Float = 0
+  /// Aviso sobre uma fonte durante a gravação, como a faixa remota muda.
+  public private(set) var warning: SourceWarning? {
+    didSet { if warning != oldValue { onWarningChange?(warning) } }
+  }
+
+  /// A origem do áudio da reunião da gravação em andamento, ou `nil` quando grava só o microfone.
+  public var sourceApp: SourceApp? { active?.sourceApp }
 
   /// Chamada depois de cada mudança de estado, já com o manifesto gravado.
   @ObservationIgnored
   public var onStateChange: (@MainActor (SessionState) -> Void)?
 
+  /// Chamada quando o aviso sobre uma fonte aparece ou some.
+  @ObservationIgnored
+  public var onWarningChange: (@MainActor (SourceWarning?) -> Void)?
+
   @ObservationIgnored private let configuration: SessionConfiguration
   @ObservationIgnored private var active: ActiveSession?
   @ObservationIgnored private var lastMicrophoneUID: String?
+  @ObservationIgnored private var lastSourceApp: SourceApp?
   @ObservationIgnored private var isStarting = false
   @ObservationIgnored private var levelTask: Task<Void, Never>?
+  @ObservationIgnored private var warningTask: Task<Void, Never>?
 
   /// Tudo o que a sessão em andamento carrega entre uma etapa e outra.
   private struct ActiveSession {
@@ -28,17 +41,18 @@ public final class Session {
     let folder: URL
     let startedAt: Date
     let microphoneUID: String?
-    let writer: TrackWriter
-    let source: any AudioSource
+    let sourceApp: SourceApp?
+    /// Uma faixa por fonte: o microfone, e a remota quando há uma origem escolhida.
+    let tracks: [RecordingTrack]
     var timeline: Timeline
     var endedAt: Date?
     var duration: TimeInterval?
+    var reports: [TrackRole: TrackReport] = [:]
     /// Documento já processado. Se a exportação falha, **Tentar novamente** parte dele, sem
     /// transcrever outra vez.
     var document: SessionDocument?
     var exportedFile: String?
 
-    var trackURL: URL { folder.appending(path: "microfone.caf") }
     var manifestURL: URL { folder.appending(path: "manifesto.json") }
   }
 
@@ -49,8 +63,9 @@ public final class Session {
   // MARK: Iniciar
 
   /// **Iniciar gravação**, ou **Tentar novamente** depois de `needsPermission`. `microphone` é o
-  /// UID do dispositivo escolhido, e `nil` é o microfone padrão do sistema.
-  public func start(microphone: String? = nil) async {
+  /// UID do dispositivo escolhido, e `nil` é o microfone padrão do sistema. `sourceApp` é a origem
+  /// do áudio da reunião; sem ela, grava só o microfone.
+  public func start(microphone: String? = nil, sourceApp: SourceApp? = nil) async {
     guard !isStarting, canStart else {
       Log.session.notice("Iniciar ignorado no estado \(self.state.kind, privacy: .public)")
       return
@@ -58,20 +73,47 @@ public final class Session {
     isStarting = true
     defer { isStarting = false }
     lastMicrophoneUID = microphone
+    lastSourceApp = sourceApp
 
-    guard await microphoneIsAllowed() else {
-      transition(to: .needsPermission(missing: [.microphone]))
+    var required: [Permission] = [.microphone]
+    if sourceApp != nil { required.append(configuration.captureMethod.permission) }
+    let missing = await missingPermissions(required)
+    guard missing.isEmpty else {
+      transition(to: .needsPermission(missing: missing))
       return
     }
 
     let id = configuration.makeID()
     let folder = configuration.storageRoot.appending(
       path: id.uuidString.lowercased(), directoryHint: .isDirectory)
-    let writer: TrackWriter
+    let clock = configuration.clock
+    let startedAt = clock.now()
+    // A origem da linha do tempo, igual para as duas faixas: o segundo N de cada arquivo é o
+    // segundo N da gravação.
+    let startHost = clock.hostTime()
+
+    let (levels, continuation) = AsyncStream<Float>.makeStream(bufferingPolicy: .bufferingNewest(1))
+    var tracks: [RecordingTrack] = []
     do {
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      writer = try TrackWriter(url: folder.appending(path: "microfone.caf"))
+      tracks.append(
+        RecordingTrack(
+          role: .microphone, source: configuration.makeMicrophone(microphone),
+          recorder: try TrackRecorder(
+            url: folder.appending(path: TrackRole.microphone.fileName), origin: startHost,
+            onLevel: { continuation.yield($0) })))
+      if let sourceApp {
+        tracks.append(
+          RecordingTrack(
+            role: .remote,
+            source: configuration.makeMeetingAudio(sourceApp, configuration.captureMethod),
+            recorder: try TrackRecorder(
+              url: folder.appending(path: TrackRole.remote.fileName), origin: startHost)))
+      }
     } catch {
+      continuation.finish()
+      for track in tracks { track.recorder.close(atHost: startHost) }
+      for track in tracks { _ = track.recorder.finish() }
       try? FileManager.default.removeItem(at: folder)
       Log.session.error("Pasta da sessão: \(error.localizedDescription, privacy: .private)")
       transition(
@@ -80,34 +122,41 @@ public final class Session {
       return
     }
 
-    let clock = configuration.clock
-    let startedAt = clock.now()
-    let source = configuration.makeMicrophone(microphone)
-    let session = ActiveSession(
-      id: id, folder: folder, startedAt: startedAt, microphoneUID: microphone, writer: writer,
-      source: source, timeline: Timeline(startHost: clock.hostTime(), startWallClock: startedAt))
-
-    let (levels, continuation) = AsyncStream<Float>.makeStream(bufferingPolicy: .bufferingNewest(1))
     levelTask = Task { [weak self] in
       for await level in levels { self?.amplitude = level }
     }
 
-    do {
-      try await source.start(
-        writer: writer, clock: clock, onLevel: { continuation.yield($0) })
-    } catch {
-      continuation.finish()
-      levelTask?.cancel()
-      levelTask = nil
-      writer.finish()
-      try? FileManager.default.removeItem(at: folder)
-      Log.session.error("Microfone não abriu: \(error.localizedDescription, privacy: .private)")
-      transition(to: .failed(reason: .capture(Self.describe(error)), recoverable: false))
-      return
+    var started: [RecordingTrack] = []
+    for track in tracks {
+      do {
+        try await track.source.start(sink: TrackSink(recorder: track.recorder), clock: clock)
+        started.append(track)
+      } catch {
+        continuation.finish()
+        levelTask?.cancel()
+        levelTask = nil
+        for track in started { await track.source.stop() }
+        for track in tracks { track.recorder.close(atHost: startHost) }
+        for track in tracks { _ = track.recorder.finish() }
+        try? FileManager.default.removeItem(at: folder)
+        Log.session.error("Fonte não abriu: \(error.localizedDescription, privacy: .private)")
+        transition(
+          to: .failed(
+            reason: .capture(Self.describe(error, role: track.role, app: sourceApp)),
+            recoverable: false))
+        return
+      }
     }
 
+    let session = ActiveSession(
+      id: id, folder: folder, startedAt: startedAt, microphoneUID: microphone,
+      sourceApp: sourceApp, tracks: tracks,
+      timeline: Timeline(startHost: startHost, startWallClock: startedAt))
     active = session
     transition(to: .recording(startedAt: startedAt))
+    if let remote = tracks.first(where: { $0.role == .remote }), let sourceApp {
+      watchForSound(on: remote.recorder, appName: sourceApp.name)
+    }
   }
 
   private var canStart: Bool {
@@ -117,11 +166,35 @@ public final class Session {
     }
   }
 
-  private func microphoneIsAllowed() async -> Bool {
-    switch configuration.permissions.status(for: .microphone) {
-    case .granted: true
-    case .denied: false
-    case .notDetermined: await configuration.permissions.request(.microphone)
+  /// Confere as permissões, uma por uma. Pede as que ainda não foram decididas e junta as que
+  /// faltam, para o painel dizer qual é.
+  private func missingPermissions(_ required: [Permission]) async -> Set<Permission> {
+    var missing: Set<Permission> = []
+    for permission in required {
+      switch configuration.permissions.status(for: permission) {
+      case .granted: break
+      case .denied: missing.insert(permission)
+      case .notDetermined:
+        if !(await configuration.permissions.request(permission)) { missing.insert(permission) }
+      }
+    }
+    return missing
+  }
+
+  /// A checagem de nível (Prova A, observação 2): o tap pode gravar mudo sem dar erro. Depois do
+  /// prazo, se a faixa remota ainda não teve som, avisa. O aviso some quando o som chega.
+  private func watchForSound(on recorder: TrackRecorder, appName: String) {
+    let check = configuration.levelCheck
+    warningTask = Task { [weak self] in
+      try? await Task.sleep(for: check.delay)
+      while !Task.isCancelled {
+        if recorder.heardSound {
+          self?.warning = nil
+          return
+        }
+        self?.warning = .meetingAudioSilent(appName: appName)
+        try? await Task.sleep(for: check.interval)
+      }
     }
   }
 
@@ -134,17 +207,25 @@ public final class Session {
       return
     }
     let clock = configuration.clock
-    session.duration = session.timeline.recordingTime(atHost: clock.hostTime())
+    let endHost = clock.hostTime()
+    session.duration = session.timeline.recordingTime(atHost: endHost)
     session.endedAt = clock.now()
     active = session
-    // O painel já mostra o progresso enquanto o microfone fecha.
+    // O painel já mostra o progresso enquanto as fontes fecham.
     transition(to: .processing(step: .transcribing, progress: 0))
 
-    await session.source.stop()
+    warningTask?.cancel()
+    warningTask = nil
+    warning = nil
+    // O fim vale para as duas faixas: o que chegar depois é cortado, e quem parou antes é
+    // completado com silêncio.
+    for track in session.tracks { track.recorder.close(atHost: endHost) }
+    for track in session.tracks { await track.source.stop() }
     levelTask?.cancel()
     levelTask = nil
     amplitude = 0
-    session.writer.finish()
+    for track in session.tracks { session.reports[track.role] = track.recorder.finish() }
+    active = session
 
     await process()
   }
@@ -154,7 +235,7 @@ public final class Session {
   public func retry() async {
     switch state {
     case .needsPermission:
-      await start(microphone: lastMicrophoneUID)
+      await start(microphone: lastMicrophoneUID, sourceApp: lastSourceApp)
     case .failed(_, recoverable: true):
       await process()
     default:
@@ -187,9 +268,12 @@ public final class Session {
 
     if session.document == nil {
       transition(to: .processing(step: .transcribing, progress: 0))
-      let segments: [Segment]
+      var transcripts: [TrackRole: [Segment]] = [:]
       do {
-        segments = try await transcribe(session)
+        for (index, track) in session.tracks.enumerated() {
+          transcripts[track.role] = try await transcribe(
+            track.recorder.url, trackIndex: index, of: session.tracks.count)
+        }
       } catch {
         Log.session.error("Transcrição: \(error.localizedDescription, privacy: .private)")
         transition(to: .failed(reason: .transcription(Self.describe(error)), recoverable: true))
@@ -198,15 +282,20 @@ public final class Session {
       transition(to: .processing(step: .writingMarkdown, progress: 0))
 
       let duration = session.duration ?? 0
-      let document = DocumentBuilder.microphoneOnly(
+      let document = DocumentBuilder.build(
         sessionID: session.id,
         title: SessionTitle.make(
           meetingTitle: nil, startedAt: session.startedAt, timeZone: configuration.timeZone),
-        startedAt: session.startedAt, duration: duration, segments: segments,
-        userName: configuration.userName)
+        startedAt: session.startedAt, duration: duration,
+        sourceLabel: session.sourceApp?.name ?? "Microfone",
+        microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote],
+        microphoneGaps: session.reports[.microphone]?.gaps ?? [],
+        remoteGaps: session.reports[.remote]?.gaps ?? [], userName: configuration.userName)
       session.document = document
       active = session
-      persist(segments, as: "transcricao-bruta.json", in: session.folder)
+      persist(
+        RawTranscript(microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote]),
+        as: "transcricao-bruta.json", in: session.folder)
       persist(document, as: "documento.json", in: session.folder)
     } else {
       transition(to: .processing(step: .writingMarkdown, progress: 0))
@@ -226,16 +315,19 @@ public final class Session {
     }
   }
 
-  /// Transcreve a faixa e leva o progresso real do motor ao estado, em ordem e sem recuar.
-  private func transcribe(_ session: ActiveSession) async throws -> [Segment] {
+  /// Transcreve uma faixa e leva o progresso real do motor ao estado, em ordem e sem recuar. Com
+  /// duas faixas, cada uma ocupa a sua metade da barra.
+  private func transcribe(_ track: URL, trackIndex: Int, of count: Int) async throws -> [Segment] {
     let (updates, continuation) = AsyncStream<Double>.makeStream()
     let consumer = Task { [weak self] in
-      for await fraction in updates { self?.advanceTranscription(to: fraction) }
+      for await fraction in updates {
+        self?.advanceTranscription(to: (Double(trackIndex) + fraction) / Double(count))
+      }
     }
     defer { continuation.finish() }
     do {
       let segments = try await configuration.transcriber.transcribe(
-        track: session.trackURL, language: configuration.language, vocabulary: [],
+        track: track, language: configuration.language, vocabulary: [],
         progress: { continuation.yield($0) })
       continuation.finish()
       await consumer.value
@@ -266,7 +358,11 @@ public final class Session {
     var manifest = SessionManifest(
       id: session.id, state: state.kind, startedAt: session.startedAt,
       endedAt: session.endedAt, duration: session.duration,
-      tracks: ["microphone": "microfone.caf"], microphoneUID: session.microphoneUID,
+      tracks: Dictionary(
+        uniqueKeysWithValues: session.tracks.map { ($0.role.rawValue, $0.role.fileName) }),
+      microphoneUID: session.microphoneUID, sourceApp: session.sourceApp,
+      captureMethod: session.sourceApp == nil ? nil : configuration.captureMethod,
+      gaps: session.reports.isEmpty ? nil : Self.manifestGaps(session.reports),
       exportedFile: session.exportedFile, version: session.document?.version,
       updatedAt: configuration.clock.now())
     switch state {
@@ -290,6 +386,23 @@ public final class Session {
     } catch {
       Log.session.error(
         "\(name, privacy: .public): \(error.localizedDescription, privacy: .private)")
+    }
+  }
+
+  private static func manifestGaps(_ reports: [TrackRole: TrackReport]) -> [SessionManifest.Gap] {
+    reports.sorted { $0.key.rawValue < $1.key.rawValue }.flatMap { role, report in
+      report.gaps.map {
+        SessionManifest.Gap(
+          track: role.rawValue, kind: $0.kind, start: $0.start, duration: $0.duration)
+      }
+    }
+  }
+
+  /// O texto de uma fonte que não abriu, com o nome do app quando é a remota.
+  private static func describe(_ error: any Error, role: TrackRole, app: SourceApp?) -> String {
+    switch role {
+    case .microphone: describe(error)
+    case .remote: "Não foi possível capturar o áudio do \(app?.name ?? "app"). \(describe(error))"
     }
   }
 
