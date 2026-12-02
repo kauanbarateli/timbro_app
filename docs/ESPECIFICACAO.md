@@ -1,6 +1,6 @@
 # Timbro · Especificação técnica do piloto
 
-**Versão 0.4 · 02/12/2026 · Q1 a Q4 decididas. Integrados: captura em duas faixas, pausa e quedas, separação de vozes, ponte e sinais de nome (tickets 06, 07, 09, 11 e 13).** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
+**Versão 0.5 · 02/12/2026 · Q1 a Q4 decididas. Integrados: captura em duas faixas, pausa e quedas, recuperação e versões, separação de vozes, revisão, ponte, sinais de nome e Configurações (tickets 06 a 11, 13 e 18).** Fontes: [plano de execução](../TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md), [documentação visual](../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) e [pesquisa de referências](../pesquisa-app-transcricao-reunioes-mac.md). Termos em [CONTEXT.md](../CONTEXT.md).
 
 Marcações: **[prova]** depende das [provas técnicas](PROVAS.md). **[Q1]** a **[Q4]** apontam decisões tomadas em 01/12/2026, registradas na seção 18 e no registro de decisões.
 
@@ -173,11 +173,12 @@ enum SessionState {
 | `processing` | Erro do motor | `failed(recoverable: true)` | **Tentar novamente**. As faixas ficam guardadas. |
 | `exportPending` | Pasta escolhida | `saved` | Exporta o documento já processado. |
 | `saved` | Revisar falantes | `reviewing` | Janela de revisão. |
-| `reviewing` | Salvar revisão | `saved(version + 1)` | Nova versão do arquivo. |
+| `reviewing` | Salvar revisão | `saved(version + 1)` | Nova versão do arquivo. Com a pasta indisponível, `exportPending`. |
 | `saved`, `reviewing` | Fechar ou sair sem revisar | `ready` | Limpeza do áudio conforme a retenção **[Q4]**. |
-| Abertura do app | Sessão no disco em `recording`, `paused` ou `processing` | `interrupted` | **Processar o que foi gravado** ou **Descartar**. |
+| Abertura do app | Sessão no disco em `recording`, `paused`, `processing` ou `failed` de transcrição ou exportação | `interrupted` | **Processar o que foi gravado** ou **Descartar**. Descobrir a sessão não regrava o manifesto, para não renovar o prazo de 7 dias. |
+| Abertura do app | Sessão no disco em `exportPending` | `saved` ou `exportPending` | A exportação é tentada de novo em silêncio. Se a pasta voltou, o painel mostra **Salvo**. |
 
-Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`SourceWarning?`, com `onWarningChange`), ao lado de `Session.sourceApp`: sem áudio do app, microfone sem sinal, reunião sem sinal e microfone trocado. A sessão também expõe `levels`, `pauseReason` e `stopReason`, e o manifesto guarda `pauses` e `endReason`. O `startedAt` de `recording` é o início efetivo, para o contador mostrar só o tempo gravado; o manifesto guarda o início real. **Iniciar** fica desabilitado fora de `ready`. O manifesto é gravado a cada transição. Uma ação inválida no estado atual é ignorada e registrada no log, sem encerrar o app.
+Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`SourceWarning?`, com `onWarningChange`), ao lado de `Session.sourceApp`: sem áudio do app, microfone sem sinal, reunião sem sinal e microfone trocado. A sessão também expõe `levels`, `pauseReason` e `stopReason`, e o manifesto guarda `pauses` e `endReason`. O `startedAt` de `recording` é o início efetivo, para o contador mostrar só o tempo gravado; o manifesto guarda o início real. Durante a gravação, o manifesto é regravado a cada 15 s com as lacunas e a duração do momento, para a recuperação saber o que houve antes de uma queda; o áudio vem sempre dos CAF. Falha de exportação (`ExportError`) leva a `exportPending`, nunca a `failed(.export)`. Uma sessão salva com **Manter áudio** fica no disco com o estado `kept`, que não vence. **Iniciar** fica desabilitado fora de `ready`. O manifesto é gravado a cada transição. Uma ação inválida no estado atual é ignorada e registrada no log, sem encerrar o app.
 
 ## 6. Captura e linha do tempo
 
@@ -211,7 +212,7 @@ Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`So
   - **Participante 1, 2, 3** pela ordem da primeira fala de cada voz. Sem turnos, toda a faixa remota é **Participante 1**.
 - **Modelo de vozes.** 21 MB, fora do app. Só é baixado pelo botão **Baixar (21 MB)** do painel de controles, que aparece enquanto o modelo falta. Sem o modelo, ou com falha do motor, a sessão não falha: sai com **Participante 1**, e o painel salvo diz "As vozes não foram separadas: …" com o motivo. O FluidAudio entra por ligação estática (+15 MB no app em Release). O `timbro-bridge` também leva uma cópia, porque liga o `TimbroKit` inteiro; separar os produtos do pacote é melhoria futura. O binário `NemoTextProcessing`, que o FluidAudio declara, é semeado por `App/Scripts/seed-fluidaudio-artifact.sh` com o SHA-256 conferido, porque o download do SwiftPM trava em algumas redes.
 - **Eco no microfone [prova].** Sem fones, a voz remota vaza para o microfone e apareceria duas vezes. Se a Prova A confirmar o vazamento, a montagem descarta a fala do microfone que se sobrepõe no tempo a uma fala remota com texto parecido (similaridade normalizada de pelo menos 0,6). A recomendação de uso continua sendo gravar com fones.
-- **Instruções no modo Local.** Idioma, nome próprio, nomes e termos preferidos (passados ao motor como vocabulário quando ele aceitar) e formato. A configuração efetiva fica congelada no manifesto ao iniciar.
+- **Instruções no modo Local.** Idioma, nome próprio, nomes e termos preferidos (passados ao motor como vocabulário quando ele aceitar) e formato. A configuração efetiva fica congelada no manifesto (`instructions`) ao iniciar e vale também na recuperação. O idioma só oferece o que o motor aceita no Mac. O formato, por enquanto, só liga e desliga o horário em cada fala.
 - **Transcrição bruta.** Os trechos originais de cada faixa ficam guardados na sessão para reprocessar ou comparar.
 - **Modelos.** Baixados uma vez, por ação explícita, para a pasta do app. Depois disso o modo Local funciona sem rede.
 
@@ -312,7 +313,7 @@ Estados do popup, todos novos no design:
 
 O app registra o host por usuário com o manifesto abaixo. Em instalação estável, `path` aponta para o executável dentro de `/Applications/Timbro.app`. **Remover** apaga o arquivo.
 
-O executável da ponte nunca pode ficar em Desktop, Documentos ou Downloads. Na Prova B, com o binário em `~/Desktop`, o Firefox abriu o processo e ele ficou parado ao carregar, provavelmente pela proteção de pastas do macOS. Em desenvolvimento, `make install-host` copia o executável para `~/Library/Application Support/Timbro/bin/` e aponta o manifesto para lá; `make uninstall-host` desfaz. O `install-host` só substitui o manifesto de teste do ticket 12 e recusa sobrescrever outro. Nos testes, `TIMBRO_BRIDGE_SOCKET` troca o caminho do socket no app e na ponte. O manifesto da extensão exige Firefox 140 ou superior (`strict_min_version`).
+O executável da ponte nunca pode ficar em Desktop, Documentos ou Downloads. Na Prova B, com o binário em `~/Desktop`, o Firefox abriu o processo e ele ficou parado ao carregar, provavelmente pela proteção de pastas do macOS. Em desenvolvimento, `make install-host` copia o executável para `~/Library/Application Support/Timbro/bin/` e aponta o manifesto para lá; `make uninstall-host` desfaz. O `install-host` só substitui o manifesto de teste do ticket 12 e recusa sobrescrever outro. Nos testes, `TIMBRO_BRIDGE_SOCKET` troca o caminho do socket no app e na ponte. **Instalar ponte**, em Configurações › Integrações, faz o mesmo que o `make install-host`, por um arquivo temporário, e recusa sobrescrever um manifesto de outra origem ou uma ponte do Timbro que já funciona em outro lugar. **Testar** confere o manifesto, o executável e o socket; **Remover** apaga só o que é do Timbro. O manifesto da extensão exige Firefox 140 ou superior (`strict_min_version`).
 
 ```json
 {
@@ -346,7 +347,8 @@ Atrasos, limiares e pesos ficam numa estrutura de regras configurável e são ca
 - A janela lista os grupos com nome exibido, sugestão e origem ("orador em destaque", "legenda"), número de falas e um botão para ouvir de 5 a 8 s da fala mais longa do grupo.
 - Renomear tem autocompletar com os participantes do Meet e os nomes já usados na sessão. **Confirmar** aceita a sugestão.
 - Cada fala pode ser movida para outro falante por um menu. A correção manual vence a sugestão.
-- **Salvar revisão** grava nova versão. **Sair sem revisar** mantém o arquivo atual.
+- **Salvar revisão** grava nova versão, pela mesma regra de versões da seção 11 (`MarkdownExporter.exportNextVersion`). **Sair sem revisar** mantém o arquivo atual. Com mudanças não salvas, **Esc** pergunta antes de descartar.
+- Falas com marca (`uncertainVoice`, `overlap`) aparecem para conferir, com **Manter aqui** ou o menu para mover. Durante a revisão, o painel fica fechado.
 - Teclado: setas entre grupos, Espaço toca o trecho, Return confirma, ⌘S salva, Esc sai.
 - A identificação vale só para a sessão. Não existe biblioteca de vozes.
 
@@ -382,10 +384,10 @@ versao: 1
 - UTF-8, quebra de linha LF, uma linha em branco entre falas. Tempo em HH:MM:SS da linha do tempo.
 - Marcadores `[inaudível]` e `[falas sobrepostas]` quando o processamento detectar. Lacunas viram citação.
 - **Título:** o `meetingTitle` do vínculo. Sem ele, "Reunião de 01-12-2026 14h03". Barras e dois-pontos são trocados por hífen.
-- **Nome do arquivo:** `<Título>.md`. Em conflito com arquivo de outra sessão, "(2)", "(3)" e assim por diante. Nunca sobrescreve arquivo cujo front matter tenha outro `sessao`.
+- **Nome do arquivo:** `<Título>.md`. Em conflito com arquivo de outra sessão, "(2)", "(3)" e assim por diante. Nunca sobrescreve arquivo cujo front matter tenha outro `sessao`. O exportador guarda em `exportacoes.json`, na pasta da sessão, o hash de cada arquivo que escreveu.
 - **Gravação atômica:** arquivo temporário na mesma pasta seguido de renomeação.
 - **Pasta padrão:** Documentos/Reuniões. A pasta é escolhida em Configurações › Arquivos.
-- **Pasta indisponível** (volume removido, pasta apagada, sem permissão): `exportPending`. A sessão fica guardada, **Escolher outro local** exporta sem reprocessar e a exportação é tentada de novo ao abrir o app.
+- **Pasta indisponível** (volume removido, pasta apagada, sem permissão): `exportPending`. A sessão fica guardada, **Escolher outro local** exporta sem reprocessar e a exportação é tentada de novo ao abrir o app. A pasta escolhida ali vale só para aquela sessão; o destino padrão muda em Configurações.
 - **Nova versão:** se o arquivo no disco ainda tem o hash da última exportação, a revisão o substitui. Se foi editado por fora, a revisão é salva como `<Título> (revisado).md`, e o original fica intacto. Se o arquivo sumiu, a revisão é salva com o nome original.
 - Seções de resumo ou texto formatado por IA ficam para os modos API e Harness, em seção própria.
 
@@ -418,7 +420,7 @@ versao: 1
 | Sessão interrompida | — | `interrupted` | Novo painel no layout da permissão: **Processar o que foi gravado** e **Descartar**. |
 | Revisão de falantes | — | `reviewing` | Nova janela na linguagem das Configurações. |
 | Popup da extensão | — | estados da seção 8.5 | Novo, com o símbolo adaptado para a barra do navegador. |
-| Configurações | 04 a 07 | — | Integrações ganha o bloco **Extensão do navegador** com estado, **Instalar ponte**, **Testar** e **Remover**. No piloto, API e Harness aparecem como "em breve". |
+| Configurações | 04 a 07 | — | Integrações ganha o bloco **Extensão do navegador** com estado, **Instalar ponte**, **Testar** e **Remover**. No piloto, API e Harness aparecem como "em breve". Arquivos traz o destino, a prévia do Markdown e **Manter áudio** (`files.keepAudio`). Feita em código, sem comparar com as pranchas (ticket 18); falta a aprovação. O método de captura segue sem controle na janela. |
 | Ícones animados | 05, 08, 09 e 10 | — | Amplitude real da captura (ticket 17). |
 
 As telas novas são implementadas direto em SwiftUI e no popup com a identidade existente. A aprovação é por captura de tela, sem desenhar antes no Figma (decisão D10). Para implementar quadros existentes, carregar `figma:figma-design-to-code` antes de qualquer `get_design_context` e consultar `figma:figma-swiftui`.
