@@ -1,0 +1,38 @@
+Timbro com --fake-session e --preferences-suite, macOS 27.2.1
+
+== A · primeiro uso ==
+  ok      o registrador é o falso
+  ok      o interruptor nasce ligado, sem aviso
+  ok      registrou uma vez
+  ok      as preferências guardam a escolha
+
+== B · desligar e reabrir ==
+  ok      a janela está na aba Geral
+  ok      desligado: removeu o registro
+  ok      reaberto: continua desligado e não registrou de novo
+  ok      religado: registrou
+
+== C · tirado em Ajustes do Sistema ==
+  ok      o app respeita e mostra desligado
+  ok      reaberto: não registra por conta própria
+
+== D · bloqueado e recusado ==
+  ok      bloqueado: ligado, com o aviso
+  ok      Abrir Ajustes do Mac chega ao registrador
+  ok      liberado: o aviso some
+  ok      recusado: volta a desligado e diz por quê
+  ok      tentar de novo funciona e limpa o aviso
+
+== E · tema ==
+  ok      sem forçar, a janela segue o macOS (agora escuro)
+  ok      forçada para claro, a janela muda sem reabrir
+  ok      forçada para escuro, a janela muda sem reabrir
+  ok      de volta ao sistema
+
+== F · acessibilidade ==
+  ok      as cinco abas são botões com nome, Geral selecionada
+  ok      o interruptor tem o nome Abrir ao iniciar sessão
+
+  ok      as preferências de verdade não foram tocadas (general.openAtLogin: ausente)
+
+Tudo certo.

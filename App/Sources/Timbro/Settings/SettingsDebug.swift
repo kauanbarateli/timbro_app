@@ -6,7 +6,7 @@
   /// Ganchos de desenvolvimento da janela de Configurações (ticket 18). Não existem no Release.
   ///
   /// - Notificação `com.kauanbarateli.timbro.debug.settings` (userInfo `action` e `value`):
-  ///   `open` (value: aparencia, arquivos, integracoes ou instrucoes), `close`,
+  ///   `open` (value: geral, aparencia, arquivos, integracoes ou instrucoes), `close`,
   ///   `set-destination` (value: caminho, sem o NSOpenPanel), `reset-destination`, `keep-audio`
   ///   (on/off), `language`, `own-name`, `terms`, `timestamps` (on/off), `bridge-install`,
   ///   `bridge-test`, `bridge-remove` e `snapshot` (value: arquivo.png, a janela de verdade).
@@ -21,8 +21,13 @@
   ///   aba inteira numa janela alta, para mostrar também **Licenças**). Com `--fake-session`,
   ///   `timbro-debug.swift session parakeet-model-present|parakeet-model-missing|parakeet-download-fail|
   ///   parakeet-download-ok` mexem no modelo falso.
-  /// - `--render-settings <pasta> [escala]`: desenha as quatro abas, com dados de exemplo e uma
-  ///   pasta pessoal descartável para a ponte, e encerra.
+  ///   Tema e início de sessão: `appearance` (value: claro, escuro ou sistema, força a aparência da
+  ///   janela), `open-at-login` (on/off, o interruptor **Abrir ao iniciar sessão**),
+  ///   `login-item` (value: approval, allow, removed ou fail, muda o registrador falso como o macOS
+  ///   mudaria o de verdade) e `login-item-settings` (**Abrir Ajustes do Mac**). Os três últimos só
+  ///   agem com o registrador falso (`--fake-session` ou `--preferences-suite`): nunca no macOS.
+  /// - `--render-settings <pasta> [escala]`: desenha as abas, com dados de exemplo e uma pasta
+  ///   pessoal descartável para a ponte, em `<pasta>/claro` e `<pasta>/escuro`, e encerra.
   extension SettingsWindowController {
     func debugAction(_ action: String, value: String) {
       switch action {
@@ -52,8 +57,66 @@
         if let engine = TranscriptionEngine(rawValue: value) { model.chooseEngine(engine) }
       case "parakeet-install": model.parakeetModel.install()
       case "parakeet-refresh": model.parakeetModel.refresh()
+      case "appearance": debugAppearance = Self.appearance(named: value)
+      case "open-at-login": withFakeLoginItem { _ in loginItem.setOpenAtLogin(value == "on") }
+      case "login-item": withFakeLoginItem { Self.apply(loginItemScenario: value, to: $0) }
+      case "login-item-settings": withFakeLoginItem { _ in loginItem.openSystemSettings() }
       default: Log.ui.error("Ação de Ajustes desconhecida")
       }
+    }
+
+    /// Um teste nunca registra, remove nem abre Ajustes pelo Timbro de verdade: sem o registrador
+    /// falso, a ação é recusada.
+    private func withFakeLoginItem(_ body: (FakeLoginItem) -> Void) {
+      guard let fake = loginItem.debugRegistrar as? FakeLoginItem else {
+        return Log.ui.error("Início de sessão: a ação só vale com o registrador falso")
+      }
+      body(fake)
+      loginItem.refresh()
+    }
+
+    /// O que o macOS faria por fora do app.
+    static func apply(loginItemScenario scenario: String, to fake: FakeLoginItem) {
+      switch scenario {
+      case "approval": fake.status = .requiresApproval
+      case "allow": fake.status = .enabled
+      case "removed": fake.status = .notRegistered
+      case "fail": fake.failsNextRegister = true
+      default: Log.ui.error("Cenário de início de sessão desconhecido")
+      }
+    }
+
+    static func appearance(named value: String) -> NSAppearance? {
+      switch value {
+      case "claro": NSAppearance(named: .aqua)
+      case "escuro": NSAppearance(named: .darkAqua)
+      default: nil
+      }
+    }
+
+    private var loginItemInfo: [String: Any] {
+      let fake = loginItem.debugRegistrar as? FakeLoginItem
+      let notice: String =
+        switch loginItem.notice {
+        case .developmentBuild: "developmentBuild"
+        case .requiresApproval: "requiresApproval"
+        case .failed(let message): "failed:\(message)"
+        case nil: ""
+        }
+      return [
+        "isOn": loginItem.isOn,
+        "canChange": loginItem.canChange,
+        "notice": notice,
+        "registrar": fake == nil ? "sistema" : "falso",
+        "status": loginItem.debugRegistrar.status.rawValue,
+        "calls": fake?.calls ?? [],
+      ]
+    }
+
+    private var windowAppearanceName: String {
+      guard let window else { return "" }
+      return window.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        ? "escuro" : "claro"
     }
 
     /// Fixa o quadro da prévia num nível (ou solta, com `nil`). Só para os PNGs de evidência.
@@ -72,6 +135,11 @@
       return [
         "isOpen": isOpen,
         "tab": navigation.tab.rawValue,
+        "loginItem": loginItemInfo,
+        "theme": [
+          "window": windowAppearanceName,
+          "forced": window?.appearance != nil,
+        ],
         "appearance": [
           "iconStyle": model.iconStyle.rawValue,
           "previewStyle": model.previewStyle.rawValue,
@@ -100,6 +168,8 @@
           "destinationFolder": stored.destinationFolder?.path ?? "",
           "keepAudio": stored.keepAudio,
           "iconStyle": stored.iconStyle.rawValue,
+          "openAtLogin": stored.openAtLogin,
+          "openAtLoginApplied": stored.openAtLoginApplied,
           "language": storedInstructions.language,
           "ownName": storedInstructions.ownName,
           "terms": storedInstructions.terms,
@@ -141,13 +211,13 @@
         let window = NSWindow(
           contentRect: NSRect(x: 0, y: 0, width: SettingsStyle.windowSize.width, height: height),
           styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
-        window.appearance = NSAppearance(named: .darkAqua)
-        window.backgroundColor = NSColor(Palette.panel)
+        window.appearance = self.window?.appearance ?? debugAppearance
+        window.backgroundColor = NSColor(SettingsStyle.background)
         window.isReleasedWhenClosed = false
         let hosting = NSHostingView(
           rootView: SettingsView(
             navigation: navigation, model: model, integrations: integrations, preview: preview,
-            chooseFolder: {}))
+            loginItem: loginItem, chooseFolder: {}))
         hosting.sizingOptions = []
         window.contentView = hosting
         window.setFrame(
@@ -183,6 +253,7 @@
   extension SettingsTab {
     static func named(_ value: String) -> SettingsTab? {
       switch value {
+      case "geral": .general
       case "aparencia": .appearance
       case "arquivos": .files
       case "integracoes": .integrations
@@ -203,11 +274,22 @@
     }
   }
 
-  /// `--render-settings`: cada aba da janela, desenhada fora da tela.
+  /// `--render-settings`: cada aba da janela, desenhada fora da tela, nos dois temas.
   @MainActor
   enum DebugSettingsRender {
     static func run(into directory: String, scale: Double, linkedLink: () -> TimbroKit.Link) async {
-      let folder = URL(fileURLWithPath: directory, isDirectory: true)
+      for theme in ["claro", "escuro"] {
+        let folder = URL(fileURLWithPath: directory, isDirectory: true)
+          .appending(path: theme, directoryHint: .isDirectory)
+        await run(
+          into: folder, appearance: SettingsWindowController.appearance(named: theme),
+          scale: scale, linkedLink: linkedLink)
+      }
+    }
+
+    private static func run(
+      into folder: URL, appearance: NSAppearance?, scale: Double, linkedLink: () -> TimbroKit.Link
+    ) async {
       try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
       let suite =
@@ -222,7 +304,8 @@
       func make(
         link: TimbroKit.Link = TimbroKit.Link(), home: String = "home",
         parakeetModel: ModelInstallation = ModelInstallation(
-          isInstalled: { false }, installer: { _ in })
+          isInstalled: { false }, installer: { _ in }),
+        loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true
       ) -> SettingsWindowController {
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let preferences = Preferences(defaults: UserDefaults(suiteName: suite)!)
@@ -238,10 +321,15 @@
           locations: .init(
             home: homeURL, bundledBridge: bundled, appBundle: app,
             socket: root.appending(path: "ponte.sock")))
-        return SettingsWindowController(
+        let setting = LoginItemSetting(
+          preferences: preferences, registrar: loginItem, isInstalled: isInstalled)
+        setting.applyAtLaunch()
+        let controller = SettingsWindowController(
           preferences: preferences,
           integrations: IntegrationsModel(link: link, installer: installer),
-          parakeetModel: parakeetModel)
+          loginItem: setting, parakeetModel: parakeetModel)
+        controller.debugAppearance = appearance
+        return controller
       }
 
       func capture(
@@ -253,6 +341,20 @@
         controller.snapshot(to: folder.appending(path: "\(name).png"), scale: scale, height: height)
         controller.window?.orderOut(nil)
       }
+
+      // Geral: o interruptor no primeiro uso, desligado, bloqueado, recusado e num build de
+      // desenvolvimento. Registrador falso em todos.
+      await capture("00-geral", .general, make())
+      let off = make()
+      off.loginItem.setOpenAtLogin(false)
+      await capture("00b-geral-desligado", .general, off)
+      await capture(
+        "00c-geral-bloqueado-pelo-macos", .general,
+        make(loginItem: FakeLoginItem(status: .requiresApproval)))
+      let refusing = FakeLoginItem()
+      refusing.failsNextRegister = true
+      await capture("00d-geral-recusado", .general, make(loginItem: refusing))
+      await capture("00e-geral-build-de-desenvolvimento", .general, make(isInstalled: false))
 
       // Uma captura por formato, em repouso e gravando com um quadro fixo da amplitude simulada.
       for style in IconStyle.allCases {

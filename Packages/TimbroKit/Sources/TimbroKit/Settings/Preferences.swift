@@ -10,6 +10,8 @@ public struct Preferences: Sendable {
     static let keepAudio = "files.keepAudio"
     static let instructions = "instructions.local"
     static let iconStyle = "appearance.iconStyle"
+    static let openAtLogin = "general.openAtLogin"
+    static let openAtLoginApplied = "general.openAtLoginApplied"
   }
 
   /// `~/Documents/Reuniões`, a pasta padrão dos arquivos.
@@ -53,6 +55,20 @@ public struct Preferences: Sendable {
   public var keepAudio: Bool {
     get { defaults.bool(forKey: Key.keepAudio) }
     nonmutating set { defaults.set(newValue, forKey: Key.keepAudio) }
+  }
+
+  /// **Abrir ao iniciar sessão**, em Configurações › Geral. Ligado por padrão. Quem leva a escolha
+  /// ao macOS é o `LoginItemSetting`.
+  public var openAtLogin: Bool {
+    get { defaults.object(forKey: Key.openAtLogin) as? Bool ?? true }
+    nonmutating set { defaults.set(newValue, forKey: Key.openAtLogin) }
+  }
+
+  /// O app instalado já levou a escolha acima ao macOS uma vez. Daí em diante ele não se registra
+  /// sozinho de novo.
+  public var openAtLoginApplied: Bool {
+    get { defaults.bool(forKey: Key.openAtLoginApplied) }
+    nonmutating set { defaults.set(newValue, forKey: Key.openAtLoginApplied) }
   }
 
   /// O formato do ícone flutuante, aplicado em Configurações › Aparência. Sem nada guardado, ou

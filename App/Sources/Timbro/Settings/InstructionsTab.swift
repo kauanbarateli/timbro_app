@@ -12,12 +12,12 @@ struct InstructionsTab: View {
         HStack(spacing: 8) {
           Text("Modo Local")
             .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(SettingsStyle.ink)
           SettingsPill(text: "Ativo", tint: SettingsStyle.good)
         }
         Text("A transcrição roda neste Mac. As instruções valem a partir da próxima gravação.")
           .font(.system(size: 11.5))
-          .foregroundStyle(Palette.secondaryText)
+          .foregroundStyle(SettingsStyle.secondaryText)
       }
 
       engineSection
@@ -51,13 +51,13 @@ struct InstructionsTab: View {
       ) {
         TextEditor(text: $model.termsText)
           .font(.system(size: 12.5))
-          .foregroundStyle(.white)
+          .foregroundStyle(SettingsStyle.ink)
           .scrollContentBackground(.hidden)
           .scrollIndicators(.never)
           .padding(.horizontal, 6)
           .padding(.vertical, 6)
           .frame(height: 92)
-          .background(Palette.control, in: .rect(cornerRadius: Metrics.Panel.controlRadius))
+          .settingsField()
           .accessibilityLabel("Nomes e termos preferidos")
       }
       .opacity(model.engine.usesLanguageAndTerms ? 1 : 0.55)
@@ -180,8 +180,9 @@ private struct EngineRow<Trailing: View>: View {
       Button(action: choose) {
         HStack(alignment: .top, spacing: 12) {
           ZStack {
-            Circle().strokeBorder(isSelected ? Color.white : Palette.secondaryText, lineWidth: 1.5)
-            if isSelected { Circle().fill(Color.white).padding(4) }
+            Circle().strokeBorder(
+              isSelected ? SettingsStyle.ink : SettingsStyle.secondaryText, lineWidth: 1.5)
+            if isSelected { Circle().fill(SettingsStyle.ink).padding(4) }
           }
           .frame(width: 16, height: 16)
           .padding(.top, 1)
@@ -191,17 +192,17 @@ private struct EngineRow<Trailing: View>: View {
           VStack(alignment: .leading, spacing: 2) {
             Text(title)
               .font(.system(size: 12.5, weight: .medium))
-              .foregroundStyle(.white)
+              .foregroundStyle(SettingsStyle.ink)
             Text(detail)
               .font(.system(size: 11.5))
-              .foregroundStyle(Palette.secondaryText)
+              .foregroundStyle(SettingsStyle.secondaryText)
               .fixedSize(horizontal: false, vertical: true)
           }
           Spacer(minLength: 0)
         }
         .contentShape(.rect)
       }
-      .buttonStyle(.plain)
+      .buttonStyle(SettingsRowButtonStyle())
       .disabled(!isSelectable)
       .accessibilityLabel(title)
       .accessibilityHint(isSelectable ? detail : (unavailableHint ?? detail))
@@ -227,13 +228,13 @@ private struct ParakeetDownload: View {
       HStack(spacing: 8) {
         ProgressView(value: progress)
           .progressViewStyle(.linear)
-          .tint(.white)
+          .tint(SettingsStyle.ink)
           .frame(width: 96)
           .accessibilityLabel("Baixando o Parakeet")
           .accessibilityValue("\(percent(progress)) por cento")
         Text("\(percent(progress)) %")
           .font(.system(size: 11.5).monospacedDigit())
-          .foregroundStyle(Palette.secondaryText)
+          .foregroundStyle(SettingsStyle.secondaryText)
           .frame(width: 38, alignment: .trailing)
           .accessibilityHidden(true)
       }
@@ -263,11 +264,11 @@ private struct LicenseRow: View {
     VStack(alignment: .leading, spacing: 2) {
       Text(name)
         .font(.system(size: 12.5, weight: .medium))
-        .foregroundStyle(.white)
+        .foregroundStyle(SettingsStyle.ink)
       Text(text)
         .font(.system(size: 11.5))
-        .foregroundStyle(Palette.secondaryText)
-        .tint(Color.white)
+        .foregroundStyle(SettingsStyle.secondaryText)
+        .tint(SettingsStyle.ink)
         .fixedSize(horizontal: false, vertical: true)
     }
     .accessibilityElement(children: .combine)

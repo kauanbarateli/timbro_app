@@ -11,6 +11,8 @@ struct AppearanceTab: View {
   @Bindable var model: SettingsModel
   var preview: AppearancePreview
 
+  @Environment(\.colorScheme) private var colorScheme
+
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
       HStack(alignment: .top, spacing: 22) {
@@ -24,21 +26,24 @@ struct AppearanceTab: View {
   private var themeSection: some View {
     SettingsSection(
       title: "Tema",
-      detail: "O Timbro usa o tema escuro do painel, com qualquer aparência do Mac."
+      detail:
+        "Esta janela segue a aparência do macOS. O painel e o ícone flutuante continuam escuros."
     ) {
       SettingsCard {
         HStack(spacing: 12) {
-          Image(systemName: "moon.fill")
+          Image(systemName: "circle.lefthalf.filled")
             .font(.system(size: 16))
-            .foregroundStyle(Palette.secondaryText)
+            .foregroundStyle(SettingsStyle.secondaryText)
             .accessibilityHidden(true)
           VStack(alignment: .leading, spacing: 2) {
-            Text("Escuro")
+            Text("Automático")
               .font(.system(size: 12.5, weight: .medium))
-              .foregroundStyle(.white)
-            Text("Mais opções de aparência chegam depois.")
-              .font(.system(size: 11.5))
-              .foregroundStyle(Palette.secondaryText)
+              .foregroundStyle(SettingsStyle.ink)
+            Text(
+              "Agora no \(colorScheme == .dark ? "escuro" : "claro"). Mude em Ajustes do Sistema › Aparência."
+            )
+            .font(.system(size: 11.5))
+            .foregroundStyle(SettingsStyle.secondaryText)
           }
           Spacer(minLength: 8)
           SettingsPill(text: "Ativo", tint: SettingsStyle.good)
@@ -58,10 +63,10 @@ private struct StylePicker: View {
       VStack(alignment: .leading, spacing: 3) {
         Text("Ícone flutuante")
           .font(.system(size: 13, weight: .semibold))
-          .foregroundStyle(.white)
+          .foregroundStyle(SettingsStyle.ink)
         Text("Escolha o formato do ícone flutuante.")
           .font(.system(size: 11.5))
-          .foregroundStyle(Palette.secondaryText)
+          .foregroundStyle(SettingsStyle.secondaryText)
       }
       group("Formas clássicas", styles: IconStyle.classics)
       group("Ícones animados", styles: IconStyle.animated)
@@ -78,7 +83,7 @@ private struct StylePicker: View {
     VStack(alignment: .leading, spacing: 8) {
       Text(title)
         .font(.system(size: 11.5, weight: .medium))
-        .foregroundStyle(Palette.secondaryText)
+        .foregroundStyle(SettingsStyle.secondaryText)
       HStack(spacing: 8) {
         ForEach(styles) { style in
           StyleCard(
@@ -93,8 +98,9 @@ private struct StylePicker: View {
   }
 }
 
-/// Um formato: o ícone parado sobre um pedaço de tela clara (o ícone é grafite e some num cartão
-/// escuro), o nome e a marca de escolhido. Um ponto verde diz qual está em uso.
+/// Um formato: o ícone parado, o nome e a marca de escolhido. Um ponto verde diz qual está em uso.
+/// No tema escuro o ícone fica sobre um pedaço de tela clara, porque é grafite e sumiria no cartão
+/// escuro. No claro ele vai direto no cartão branco, como nas pranchas 04 e 05.
 private struct StyleCard: View {
   var style: IconStyle
   var isSelected: Bool
@@ -102,12 +108,14 @@ private struct StyleCard: View {
   var action: () -> Void
 
   @State private var isHovering = false
+  @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
     Button(action: action) {
       VStack(spacing: 7) {
         ZStack(alignment: .topTrailing) {
-          RoundedRectangle(cornerRadius: 7, style: .continuous).fill(PreviewStage.screen)
+          RoundedRectangle(cornerRadius: 7, style: .continuous)
+            .fill(colorScheme == .dark ? PreviewStage.screen : Color.clear)
           IconComposite(style: style, pose: .idle) {
             StaticGlyph(style: style, input: IconMotionInput(pose: .idle))
           }
@@ -124,12 +132,12 @@ private struct StyleCard: View {
         HStack(spacing: 4) {
           Text(style.title)
             .font(.system(size: 11.5, weight: .medium))
-            .foregroundStyle(.white)
+            .foregroundStyle(SettingsStyle.ink)
           Spacer(minLength: 0)
           if isSelected {
             Image(systemName: "checkmark")
               .font(.system(size: 9.5, weight: .bold))
-              .foregroundStyle(.white)
+              .foregroundStyle(SettingsStyle.ink)
               .accessibilityHidden(true)
           } else if isApplied {
             // Não só a cor: o texto diz qual formato está em uso.
@@ -144,13 +152,13 @@ private struct StyleCard: View {
       .padding(6)
       .frame(width: 100)
       .background(
-        isSelected || isHovering ? Palette.control : SettingsStyle.card,
+        isSelected || isHovering ? SettingsStyle.highlight : SettingsStyle.card,
         in: .rect(cornerRadius: 10)
       )
       .overlay {
         RoundedRectangle(cornerRadius: 10)
           .strokeBorder(
-            isSelected ? Color.white.opacity(0.85) : SettingsStyle.cardStroke,
+            isSelected ? SettingsStyle.selectionStroke : SettingsStyle.cardStroke,
             lineWidth: isSelected ? 1.5 : 1)
       }
       .contentShape(.rect)
@@ -189,8 +197,8 @@ private struct PreviewCard: View {
         Text("Prévia na tela")
           .font(.system(size: 11, weight: .medium))
       }
-      .foregroundStyle(.white)
-      Rectangle().fill(Palette.hairline).frame(height: 1)
+      .foregroundStyle(SettingsStyle.ink)
+      Rectangle().fill(SettingsStyle.hairline).frame(height: 1)
       screen
       caption
       SettingsButton(title: preview.isSimulating ? "Ver repouso" : "Simular gravação") {
@@ -202,6 +210,8 @@ private struct PreviewCard: View {
     .frame(width: 230, alignment: .leading)
     .background(SettingsStyle.card, in: .rect(cornerRadius: 12))
     .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(SettingsStyle.cardStroke) }
+    // A prévia é escura nos dois temas (prancha 04).
+    .settingsDarkSurface()
   }
 
   /// A tela em miniatura: uma janela de reunião e o ícone no canto, como ele fica na tela.
@@ -238,11 +248,11 @@ private struct PreviewCard: View {
     VStack(alignment: .leading, spacing: 2) {
       Text(captionText)
         .font(.system(size: 10.5))
-        .foregroundStyle(Palette.secondaryText)
+        .foregroundStyle(SettingsStyle.secondaryText)
       if showsStyleName {
         Text(style.title)
           .font(.system(size: 11.5, weight: .medium))
-          .foregroundStyle(.white)
+          .foregroundStyle(SettingsStyle.ink)
       }
     }
     .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)

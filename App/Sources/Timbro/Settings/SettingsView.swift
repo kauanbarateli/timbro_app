@@ -2,14 +2,16 @@ import Observation
 import SwiftUI
 import TimbroKit
 
-/// As abas da janela, na ordem das pranchas 04 a 07.
+/// As abas da janela: **Geral**, que as pranchas não têm, e as quatro das pranchas 04 a 07, na
+/// ordem delas.
 enum SettingsTab: String, CaseIterable, Identifiable {
-  case appearance, files, integrations, instructions
+  case general, appearance, files, integrations, instructions
 
   var id: String { rawValue }
 
   var title: String {
     switch self {
+    case .general: "Geral"
     case .appearance: "Aparência"
     case .files: "Arquivos"
     case .integrations: "Integrações"
@@ -19,6 +21,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
   var symbol: String {
     switch self {
+    case .general: "gearshape"
     case .appearance: "paintbrush"
     case .files: "folder"
     case .integrations: "puzzlepiece.extension"
@@ -39,13 +42,16 @@ struct SettingsView: View {
   var model: SettingsModel
   var integrations: IntegrationsModel
   var preview: AppearancePreview
+  var loginItem: LoginItemSetting
   var chooseFolder: () -> Void
 
   var body: some View {
     VStack(spacing: 0) {
       SettingsTabStrip(selection: Bindable(navigation).tab)
         .frame(height: SettingsStyle.tabStripHeight)
-      Rectangle().fill(Palette.hairline).frame(height: 1)
+        .background(SettingsStyle.header)
+        .settingsDarkSurface()
+      Rectangle().fill(SettingsStyle.hairline).frame(height: 1)
       // Rola só se o conteúdo passar da janela, por exemplo com um caminho longo na ponte.
       ScrollView {
         content
@@ -57,16 +63,16 @@ struct SettingsView: View {
     }
     // A janela tem o tamanho fixo de `SettingsStyle.windowSize`; a view enche o que ela der.
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(Palette.panel)
+    .background(SettingsStyle.background)
     .reduceMotionOverride()
-    // A faixa de abas ocupa a barra de título, ao lado dos botões do semáforo.
+    // A faixa de abas ocupa também a barra de título.
     .ignoresSafeArea()
-    .preferredColorScheme(.dark)
   }
 
   @ViewBuilder
   private var content: some View {
     switch navigation.tab {
+    case .general: GeneralTab(loginItem: loginItem)
     case .appearance: AppearanceTab(model: model, preview: preview)
     case .files: FilesTab(model: model, chooseFolder: chooseFolder)
     case .integrations: IntegrationsTab(model: integrations)
@@ -75,7 +81,8 @@ struct SettingsView: View {
   }
 }
 
-/// A faixa de abas no alto da janela, ao lado dos botões do semáforo.
+/// A faixa de abas no alto da janela, abaixo dos botões do semáforo. Escura nos dois temas, com a
+/// aba marcada em branco, como nas pranchas 04 a 07.
 private struct SettingsTabStrip: View {
   @Binding var selection: SettingsTab
 
@@ -86,7 +93,7 @@ private struct SettingsTabStrip: View {
       }
     }
     .frame(maxWidth: .infinity)
-    .padding(.top, 6)
+    .padding(.top, SettingsStyle.tabStripTopInset)
     .accessibilityElement(children: .contain)
     .accessibilityLabel("Seções dos ajustes")
   }
@@ -105,11 +112,11 @@ private struct SettingsTabButton: View {
         Image(systemName: tab.symbol).font(.system(size: 12))
         Text(tab.title).font(.system(size: 12.5, weight: .medium))
       }
-      .foregroundStyle(isSelected ? Color.white : Palette.secondaryText)
+      .foregroundStyle(isSelected ? Palette.primaryButtonText : Palette.secondaryText)
       .padding(.horizontal, 14)
       .frame(height: 30)
       .background(
-        isSelected ? Palette.control : (isHovering ? Palette.hairline : Color.clear),
+        isSelected ? Palette.primaryButton : (isHovering ? Palette.control : Color.clear),
         in: .rect(cornerRadius: Metrics.Panel.controlRadius)
       )
       .contentShape(.rect)

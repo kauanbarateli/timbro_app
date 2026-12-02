@@ -1,0 +1,6 @@
+Button: Geral [selecionado]
+Button: Aparência
+Button: Arquivos
+Button: Integrações
+Button: Instruções
+CheckBox: Abrir ao iniciar sessão [valor=1]
