@@ -1,0 +1,24 @@
+#!/bin/zsh
+# Roda o timbro-spike pelo TimbroSpike.app (identidade própria no macOS), mostrando a saída neste terminal.
+#
+#   scripts/spike-app list
+#   scripts/spike-app record --method tap-app --source org.mozilla.firefox --out ~/TimbroProvas/A/A1 --minutes 3
+#
+# Sem teclado: pausa e continua com   scripts/spike-app pause      encerra com   scripts/spike-app stop
+set -uo pipefail
+APP="${0:A:h}/../.build/TimbroSpike.app"
+[[ -d "$APP" ]] || { echo "TimbroSpike.app não existe. Rode scripts/build.sh antes." >&2; exit 1; }
+
+case "${1:-}" in
+  pause) pkill -USR1 -f "TimbroSpike.app/Contents/MacOS/timbro-spike" && echo "pausa alternada" || echo "nenhuma gravação rodando"; exit 0 ;;
+  stop)  pkill -INT  -f "TimbroSpike.app/Contents/MacOS/timbro-spike" && echo "encerrando" || echo "nenhuma gravação rodando"; exit 0 ;;
+esac
+
+LOG="$(mktemp -t timbro-spike).log"
+: > "$LOG"
+tail -f "$LOG" &
+TAIL=$!
+trap 'kill $TAIL 2>/dev/null' EXIT
+# `open` dá ao app identidade própria; -W espera ele terminar. A saída vai para o log acima.
+open -W -n -a "$APP" --stdout "$LOG" --stderr "$LOG" --args "$@"
+sleep 0.3

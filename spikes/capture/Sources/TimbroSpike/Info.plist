@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>dev.timbro.spike</string>
+    <key>CFBundleName</key>
+    <string>timbro-spike</string>
+    <key>CFBundleExecutable</key>
+    <string>timbro-spike</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>26.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>A prova de captura do Timbro grava o microfone para medir o alinhamento das faixas.</string>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>A prova de captura do Timbro grava o áudio do app da chamada em uma faixa separada.</string>
+    <key>NSScreenCaptureUsageDescription</key>
+    <string>A prova de captura do Timbro compara o ScreenCaptureKit com o tap de processo.</string>
+</dict>
+</plist>
