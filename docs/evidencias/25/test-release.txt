@@ -1,0 +1,92 @@
+App/Scripts/test-release.sh
+make release sem XPI assinado (compila em Release)…
+  ok    gera Timbro.zip e versao.json, e nenhum XPI
+  ok    não sobra arquivo temporário na saída
+  ok    avisa que falta a extensão e que é preciso o make ext-sign
+  ok    tudo no zip fica dentro de Timbro.app/
+  ok    o zip não leva metadados do Finder
+  ok    o zip leva Contents/Info.plist
+  ok    o zip leva Contents/MacOS/Timbro
+  ok    o zip leva Contents/Helpers/timbro-bridge
+  ok    o zip leva Contents/Helpers/timbro-mcp
+  ok    o zip leva Contents/Resources/Timbro.icns
+  ok    o zip leva Contents/_CodeSignature/CodeResources
+  ok    a assinatura do app que sai do zip confere
+  ok    Timbro.app: Signature=adhoc
+  ok    Timbro.app: TeamIdentifier=not set
+  ok    Timbro.app: sem nome de certificado
+  ok    Timbro.app: identificador com.kauanbarateli.timbro
+  ok    Timbro.app: sem o direito de depuração
+  ok    timbro-bridge: Signature=adhoc
+  ok    timbro-bridge: TeamIdentifier=not set
+  ok    timbro-bridge: sem nome de certificado
+  ok    timbro-bridge: identificador com.kauanbarateli.timbro.bridge
+  ok    timbro-bridge: sem o direito de depuração
+  ok    timbro-mcp: Signature=adhoc
+  ok    timbro-mcp: TeamIdentifier=not set
+  ok    timbro-mcp: sem nome de certificado
+  ok    timbro-mcp: identificador com.kauanbarateli.timbro.mcp
+  ok    timbro-mcp: sem o direito de depuração
+  ok    o app não leva o caminho da sua pasta pessoal
+  ok    o app não leva o caminho do repositório
+  ok    versao.json: só os campos do contrato
+  ok    versao.json: versao é a do app
+  ok    versao.json: macos é "26"
+  ok    versao.json: gerado é a data de hoje
+  ok    versao.json: app com o nome, o tamanho e o SHA-256 do zip
+  ok    versao.json: extensao é null
+  ok    a saída não escreve o team ID, o e-mail nem o nome do certificado
+
+Com um XPI assinado (de mentira):
+  ok    publica
+  ok    Timbro-Firefox.xpi é a cópia do XPI assinado
+  ok    não avisa que falta a extensão
+  ok    versao.json: só os campos do contrato
+  ok    versao.json: versao é a do app
+  ok    versao.json: macos é "26"
+  ok    versao.json: gerado é a data de hoje
+  ok    versao.json: app com o nome, o tamanho e o SHA-256 do zip
+  ok    versao.json: extensao com o nome, o tamanho, o SHA-256 do XPI e Firefox
+
+Sem o XPI em build/extension, com um da mesma versão já publicado:
+  ok    publica
+  ok    mantém o XPI publicado
+  ok    versao.json: só os campos do contrato
+  ok    versao.json: versao é a do app
+  ok    versao.json: macos é "26"
+  ok    versao.json: gerado é a data de hoje
+  ok    versao.json: app com o nome, o tamanho e o SHA-256 do zip
+  ok    versao.json: extensao com o nome, o tamanho, o SHA-256 do XPI e Firefox
+
+Com um XPI publicado de outra versão:
+  ok    publica
+  ok    apaga o XPI antigo e diz
+  ok    versao.json: só os campos do contrato
+  ok    versao.json: versao é a do app
+  ok    versao.json: macos é "26"
+  ok    versao.json: gerado é a data de hoje
+  ok    versao.json: app com o nome, o tamanho e o SHA-256 do zip
+  ok    versao.json: extensao é null
+
+Com um XPI sem assinatura no lugar do assinado:
+  ok    recusa e diz que não está assinado
+  ok    a pasta de saída fica como estava
+
+Com um team ID que está no app:
+  ok    recusa e diz onde achou
+  ok    não escreve o valor
+  ok    a pasta de saída fica como estava
+
+Com um e-mail de certificado que está no app:
+  ok    recusa e diz onde achou
+  ok    não escreve o valor
+  ok    a pasta de saída fica como estava
+
+Sem certificado com que comparar:
+  ok    recusa
+  ok    a pasta de saída fica como estava
+
+  ok    site/downloads ficou como estava
+
+make release: tudo certo.
+exit 0

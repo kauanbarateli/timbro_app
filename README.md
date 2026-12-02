@@ -4,6 +4,16 @@ App pessoal para macOS que grava reuniões a partir de um ícone flutuante, sepa
 
 **Estado em 01/12/2026.** Planejamento técnico fechado para o piloto, com Q1 a Q4 decididas. Ainda não há código. O repositório remoto `kauanbarateli/timbro_app` existe e está vazio.
 
+## Instalar em outro Mac
+
+Outra pessoa instala o Timbro pela **página de download**, a pasta [`site/`](site/) publicada na Vercel a partir deste repositório (D20). Ela entrega o app (`Timbro.zip`) e a extensão do Firefox (XPI assinado pela AMO, sem listagem), com os passos. Precisa de um Mac com Apple Silicon e macOS 26 ou mais novo.
+
+- O app não é notarizado: na primeira abertura, o macOS bloqueia, e a liberação é em Ajustes do Sistema › Privacidade e Segurança › **Abrir mesmo assim**. A cada versão nova, ele pede as permissões de novo.
+- Mova o `Timbro.app` para **Aplicativos** antes de instalar a ponte em **Configurações › Integrações**.
+- **Organizar com o Claude** vem desligado: nenhum texto de reunião sai do Mac sem a pessoa ligar.
+
+Para publicar uma versão nova: `make ext-sign` quando a extensão mudar de versão (é do Kauan, com as chaves da AMO no ambiente), depois `make release`, e os arquivos de `site/downloads/` vão no commit.
+
 ## Documentos
 
 | Documento | Conteúdo |

@@ -1,0 +1,71 @@
+$ ditto -x -k site/downloads/Timbro.zip $PASTA
+
+$ codesign -dvv $PASTA/Timbro.app
+Executable=$PASTA/Timbro.app/Contents/MacOS/Timbro
+Identifier=com.kauanbarateli.timbro
+Format=app bundle with Mach-O thin (arm64)
+CodeDirectory v=20400 size=15569 flags=0x2(adhoc) hashes=480+3 location=embedded
+Signature=adhoc
+Info.plist entries=26
+TeamIdentifier=not set
+Sealed Resources version=2 rules=13 files=3
+Internal requirements count=0 size=12
+Total signatures=1
+Chosen signature=1
+
+$ codesign -dvv $PASTA/Timbro.app/Contents/Helpers/timbro-bridge
+Executable=$PASTA/Timbro.app/Contents/Helpers/timbro-bridge
+Identifier=com.kauanbarateli.timbro.bridge
+Format=Mach-O thin (arm64)
+CodeDirectory v=20400 size=13528 flags=0x2(adhoc) hashes=417+2 location=embedded
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements count=0 size=12
+Total signatures=1
+Chosen signature=1
+
+$ codesign -dvv $PASTA/Timbro.app/Contents/Helpers/timbro-mcp
+Executable=$PASTA/Timbro.app/Contents/Helpers/timbro-mcp
+Identifier=com.kauanbarateli.timbro.mcp
+Format=Mach-O thin (arm64)
+CodeDirectory v=20400 size=13525 flags=0x2(adhoc) hashes=417+2 location=embedded
+Signature=adhoc
+Info.plist entries=19
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements count=0 size=12
+Total signatures=1
+Chosen signature=1
+
+$ codesign --verify --deep --strict --verbose=2 $PASTA/Timbro.app
+--prepared:$PASTA/Timbro.app/Contents/Helpers/timbro-bridge
+--prepared:$PASTA/Timbro.app/Contents/Helpers/timbro-mcp
+--validated:$PASTA/Timbro.app/Contents/Helpers/timbro-bridge
+--validated:$PASTA/Timbro.app/Contents/Helpers/timbro-mcp
+$PASTA/Timbro.app: valid on disk
+$PASTA/Timbro.app: satisfies its Designated Requirement
+
+$ codesign -d --entitlements - --xml $PASTA/Timbro.app   (nenhum direito)
+
+$ unzip -Z site/downloads/Timbro.zip
+Archive:  site/downloads/Timbro.zip
+Zip file size: 8979335 bytes, number of entries: 13
+drwxr-xr-x  2.1 unx        0 bx stor 26-Dec-02 18:27 Timbro.app/
+drwxr-xr-x  2.1 unx        0 bx stor 26-Dec-02 18:27 Timbro.app/Contents/
+drwxr-xr-x  2.1 unx        0 bx stor 26-Dec-02 18:27 Timbro.app/Contents/_CodeSignature/
+-rw-r--r--  2.1 unx     2891 bX defN 26-Dec-02 18:36 Timbro.app/Contents/_CodeSignature/CodeResources
+drwxr-xr-x  2.1 unx        0 bx stor 26-Dec-02 18:36 Timbro.app/Contents/MacOS/
+-rwxr-xr-x  2.1 unx  7867776 bX defN 26-Dec-02 18:36 Timbro.app/Contents/MacOS/Timbro
+drwxr-xr-x  2.1 unx        0 bx stor 26-Dec-02 18:27 Timbro.app/Contents/Resources/
+-rw-r--r--  2.1 unx   441276 bX defN 26-Dec-02 18:27 Timbro.app/Contents/Resources/Timbro.icns
+drwxr-xr-x  2.1 unx        0 bx stor 26-Dec-02 18:36 Timbro.app/Contents/Helpers/
+-rwxr-xr-x  2.1 unx  6840944 bX defN 26-Dec-02 18:36 Timbro.app/Contents/Helpers/timbro-mcp
+-rwxr-xr-x  2.1 unx  6840944 bX defN 26-Dec-02 18:36 Timbro.app/Contents/Helpers/timbro-bridge
+-rw-r--r--  2.1 unx     2092 bX defN 26-Dec-02 18:27 Timbro.app/Contents/Info.plist
+-rw-r--r--  2.1 unx        8 bX defN 26-Dec-02 18:27 Timbro.app/Contents/PkgInfo
+13 files, 21995931 bytes uncompressed, 8977035 bytes compressed:  59.2%
+
+$ shasum -a 256 site/downloads/Timbro.zip
+89597268c01ab57df7f63420201e4a46ae1829f49d5098dd7cc6cfab395ffb8b  site/downloads/Timbro.zip

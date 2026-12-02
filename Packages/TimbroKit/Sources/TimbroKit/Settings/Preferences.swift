@@ -59,9 +59,10 @@ public struct Preferences: Sendable {
   }
 
   /// **Organizar com o Claude** (D19), em Configurações › Arquivos: o texto de cada reunião salva
-  /// vai ao Claude Code do Mac. Ligado por padrão.
+  /// vai ao Claude Code do Mac. Desligado por padrão (D20): quem instala o Timbro escolhe mandar o
+  /// texto. Quem já tem a escolha guardada continua com ela.
   public var organizeWithClaude: Bool {
-    get { defaults.object(forKey: Key.organizeWithClaude) as? Bool ?? true }
+    get { defaults.bool(forKey: Key.organizeWithClaude) }
     nonmutating set { defaults.set(newValue, forKey: Key.organizeWithClaude) }
   }
 

@@ -51,13 +51,17 @@ final class IntegrationsModel {
   }
 
   /// Instalar não pode sobrescrever um manifesto de outra origem nem uma ponte que já funciona em
-  /// outro lugar.
+  /// outro lugar. Numa cópia isolada pelo macOS também não: o lugar some quando o app fecha.
   var canInstall: Bool {
+    guard installer.appPlace != .isolatedByMacOS else { return false }
     switch status {
-    case .foreign, .installedElsewhere: false
-    default: true
+    case .foreign, .installedElsewhere: return false
+    default: return true
     }
   }
+
+  /// Com o app fora de Aplicativos, o que fazer antes de instalar a ponte; `nil` dentro dela.
+  var placeAdvice: String? { installer.appPlace.advice }
 
   var canTest: Bool { status != .notInstalled && !isTesting }
 

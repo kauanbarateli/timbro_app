@@ -20,6 +20,7 @@ struct SettingsModelTests {
     let first = model()
     first.destinationFolder = URL(filePath: "/Volumes/Trabalho/Atas", directoryHint: .isDirectory)
     first.keepAudio = true
+    first.organizeWithClaude = true
     first.language = "en-US"
     first.ownName = "Kauan"
     first.termsText = "Timbro\nBernardo"
@@ -28,6 +29,7 @@ struct SettingsModelTests {
     let reopened = model()
     #expect(reopened.destinationFolder?.path == "/Volumes/Trabalho/Atas")
     #expect(reopened.keepAudio)
+    #expect(reopened.organizeWithClaude)
     #expect(reopened.language == "en-US")
     #expect(reopened.ownName == "Kauan")
     #expect(reopened.termsText == "Timbro\nBernardo")
@@ -40,7 +42,8 @@ struct SettingsModelTests {
   }
 
   @Test(
-    "sem nada guardado: Documentos / Reuniões, áudio descartado, português e horário em cada fala")
+    "sem nada guardado: Documentos / Reuniões, áudio descartado, organização desligada, português e horário em cada fala"
+  )
   func startsWithTheDefaults() {
     defer { store.cleanUp() }
     let settings = model()
@@ -48,6 +51,7 @@ struct SettingsModelTests {
     #expect(settings.effectiveDestination == Preferences.defaultDestination)
     #expect(settings.destinationLabel == FolderLabel.make(for: Preferences.defaultDestination))
     #expect(settings.keepAudio == false)
+    #expect(settings.organizeWithClaude == false)
     #expect(settings.instructions == LocalInstructions())
     #expect(settings.languages == [LanguageChoice("pt-BR")])
   }

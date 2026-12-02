@@ -1,0 +1,38 @@
+Timbro (build Debug), macOS 27.2.1; pasta pessoal e preferências descartáveis
+
+== A. do zero, aberto de Downloads ==
+  ok      o app lê a ponte na pasta pessoal descartável
+  ok      destino padrão: Documentos/Reuniões da pasta pessoal, sem nada guardado
+  ok      Organizar com o Claude desligado
+  ok      e a preferência não foi gravada
+  ok      sem nome nem termos de ninguém
+  ok      nenhum caminho da pasta pessoal de quem usa o Mac no estado
+  ok      Integrações: ponte não instalada, com Instalar ponte ligado
+  ok      Integrações: o conector para o Claude, com os dois botões ligados
+  ok      fora de Aplicativos: diz para mover antes de instalar a ponte
+  ok      Instalar ponte funciona fora de Aplicativos, na pasta descartável
+  ok      o manifesto aponta para a cópia na pasta descartável
+  ok      Remover volta a não instalada
+
+== B. a escolha guardada continua valendo ==
+  ok      ligada, fica guardada no conjunto de preferências do teste
+  ok      ligada pela pessoa, continua ligada ao reabrir
+  ok      e desligada continua desligada
+
+== C. aberto de uma cópia isolada pelo macOS ==
+  ok      o aviso diz que o macOS isolou a cópia e para mover para Aplicativos
+  ok      Instalar ponte desligado
+  ok      e a instalação é recusada, com o motivo
+  ok      nenhum manifesto nem cópia da ponte nasceu
+
+== D. o app que está no Timbro.zip ==
+  ok      o zip existe (make release)
+  ok      a assinatura do app que sai do zip confere
+  ok      continua aberto depois de 6 s
+  ok      atende a ponte no socket do teste
+  ok      não registra nada no Firefox sozinho
+
+== o que é de quem usa o Mac ficou como estava ==
+  ok      manifesto da ponte, preferências e conector de verdade sem mudança
+
+Tudo certo.

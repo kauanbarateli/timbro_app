@@ -65,6 +65,8 @@ swiftc "$work/gancho.swift" -o "$work/gancho" 2>/dev/null || exit 1
 if [[ "$mode" == "--gastar-o-plano" ]]; then rm -rf "$out"; report="resultado.txt"; else report="so-conferir.txt"; fi
 mkdir -p "$out"
 defaults delete "$suite" 2>/dev/null || true
+# Desde a D20 (ticket 25), a organização vem desligada: este roteiro a liga no conjunto de teste.
+defaults write "$suite" files.organizeWithClaude -bool true
 
 tool() { "$work/gancho" "$@"; }
 dump() { tool dump-state "$work/estado.json"; sleep 0.4; }
