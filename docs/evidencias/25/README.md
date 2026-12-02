@@ -48,6 +48,7 @@ O padrão de `files.organizeWithClaude` passou a `false`; a escolha guardada val
 
 ## O que falta
 
+0. **Integração:** o `Timbro.zip` commitado saiu desta branch, que nasceu antes da correção do exportador que está na `main` (`fde403c`, corte da leitura em letra acentuada). A junção não tem conflito. Depois de integrar, rode `make release` na `main` e commite `site/downloads/` antes de publicar a página.
 1. **Kauan:** assinar a extensão e gerar de novo, e commitar `site/downloads/`:
 
    ```bash

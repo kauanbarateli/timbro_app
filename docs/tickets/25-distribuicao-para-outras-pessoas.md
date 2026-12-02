@@ -43,4 +43,5 @@ Contexto: [especificação](../ESPECIFICACAO.md) (D1, D2, D19, D20, seção 12) 
 - O XPI assinado ainda não existe: `site/downloads/` tem o `Timbro.zip` e o `versao.json` com `extensao: null`. Falta o Kauan rodar `make ext-sign` e `make release`.
 - O nome do Kauan continua só nos identificadores `com.kauanbarateli.timbro` e `timbro@kauanbarateli`, que não mudam sem quebrar permissões e ponte.
 - Numa cópia isolada pelo macOS, **Instalar ponte** fica desligado. Fora de Aplicativos sem isolação, o aviso aparece e o botão continua ligado.
+- O `Timbro.zip` saiu antes de a correção do exportador (`fde403c`) entrar nesta branch: rodar `make release` de novo depois de integrar.
 - Não verificado: a instalação num outro Mac, em especial se o macOS deixa o Firefox e o Claude abrirem os auxiliares de um app não notarizado.
