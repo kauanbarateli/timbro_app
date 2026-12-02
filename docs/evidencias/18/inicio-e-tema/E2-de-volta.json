@@ -1,0 +1,208 @@
+{
+  "activationPolicy": "regular",
+  "announcements": [],
+  "appIsActive": false,
+  "bridge": {
+    "fakeSignals": {
+      "scheduled": 0,
+      "sent": 0
+    },
+    "panelLine": "Sem extensão",
+    "presence": "none",
+    "signals": 0
+  },
+  "controls": {
+    "canBecomeKey": true,
+    "canBecomeMain": false,
+    "canReview": false,
+    "collectionBehavior": [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "contentSize": "{317, 242}",
+    "frame": "{{0, 0}, {389, 254}}",
+    "hidesOnDeactivate": false,
+    "isFloatingPanel": true,
+    "isKeyWindow": false,
+    "isOpen": false,
+    "isVisible": false,
+    "level": 3,
+    "nonactivatingPanel": true,
+    "screen": "controls"
+  },
+  "fakeWorkFolder": "/var/folders/jy/hkns7qbn311bc14ll7_0nj280000gn/T/TimbroDebug-81522",
+  "icon": {
+    "accessibilityHelp": "Abre os controles de gravação.",
+    "accessibilityLabel": "Timbro, pronto para gravar",
+    "amplitude": {
+      "level": 0,
+      "target": 0
+    },
+    "canBecomeKey": false,
+    "canBecomeMain": false,
+    "clockRate": 0,
+    "collectionBehavior": [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame": "{{1386, 838}, {74, 74}}",
+    "frames": 1,
+    "hidesOnDeactivate": false,
+    "hits": {
+      "center": true,
+      "corner": false,
+      "edge": true,
+      "outside": false
+    },
+    "iconFrame": "{{1400, 852}, {46, 46}}",
+    "isFloatingPanel": true,
+    "isKeyWindow": false,
+    "isVisible": true,
+    "level": 3,
+    "nonactivatingPanel": true,
+    "pose": "idle",
+    "reduceMotion": false,
+    "style": "round",
+    "windowSize": "{74, 74}"
+  },
+  "mainMenuTitles": [
+    "Timbro"
+  ],
+  "review": {
+    "open": false
+  },
+  "screens": {
+    "simulated": false,
+    "visibleFrames": [
+      "{{0, 60}, {1470, 862}}",
+      "{{-256, 956}, {1920, 1049}}"
+    ]
+  },
+  "session": {
+    "exportPending": {},
+    "levels": {
+      "microphone": 0,
+      "remote": 0
+    },
+    "meetingAudio": {
+      "active": "",
+      "selected": "Firefox",
+      "subtitle": "Microfone ativo",
+      "warning": ""
+    },
+    "missingPermissions": [],
+    "pauseReason": "",
+    "recovery": {},
+    "retentionNotice": "",
+    "savedVersion": 0,
+    "sessionFolders": [],
+    "state": "ready",
+    "step": "",
+    "stopReason": "",
+    "usingFakes": true
+  },
+  "settings": {
+    "appearance": {
+      "canApply": false,
+      "iconStyle": "round",
+      "previewFrames": 4,
+      "previewStyle": "round",
+      "previewVisible": false,
+      "simulating": false
+    },
+    "integrations": {
+      "canInstall": true,
+      "canRemove": true,
+      "checks": [],
+      "extension": "Não conectada",
+      "isTesting": false,
+      "link": "Nenhuma aba vinculada",
+      "message": "",
+      "messageIsError": false,
+      "status": "Instalada",
+      "statusDetail": "installed(path: \"~/Library/Application Support/Timbro/bin/timbro-bridge\")"
+    },
+    "isOpen": true,
+    "loginItem": {
+      "calls": [
+        "register",
+        "openSystemSettings",
+        "unregister",
+        "register",
+        "register"
+      ],
+      "canChange": true,
+      "isOn": true,
+      "notice": "",
+      "registrar": "falso",
+      "status": "enabled"
+    },
+    "model": {
+      "canChooseParakeet": false,
+      "destinationFolder": "",
+      "destinationLabel": "Documentos / Reuniões",
+      "effectiveDestination": "~/Documents/Reuniões",
+      "engine": "apple",
+      "engineFallsBackToApple": false,
+      "keepAudio": false,
+      "language": "pt-BR",
+      "languages": [
+        "pt-BR",
+        "pt-PT",
+        "en-US",
+        "en-GB",
+        "es-ES",
+        "es-MX",
+        "fr-FR",
+        "de-DE",
+        "it-IT"
+      ],
+      "ownName": "",
+      "parakeetModel": "missing",
+      "termsText": "",
+      "timestamps": true
+    },
+    "stored": {
+      "destinationFolder": "",
+      "engine": "apple",
+      "iconStyle": "round",
+      "keepAudio": false,
+      "language": "pt-BR",
+      "openAtLogin": true,
+      "openAtLoginApplied": true,
+      "ownName": "",
+      "terms": [],
+      "timestamps": true
+    },
+    "tab": "instructions",
+    "theme": {
+      "forced": false,
+      "window": "escuro"
+    }
+  },
+  "statusItem": {
+    "buttonFrame": "{{840, 928.5}, {22, 22}}",
+    "hasImage": true,
+    "isVisible": true,
+    "menuItems": [
+      "Abrir controles",
+      "Iniciar gravação",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  },
+  "voices": {
+    "controlsHeight": 242,
+    "engineNote": "",
+    "model": "missing",
+    "note": "",
+    "otherPersonName": "",
+    "savedNote": ""
+  }
+}

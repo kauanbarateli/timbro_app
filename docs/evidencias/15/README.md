@@ -91,7 +91,7 @@ Feche o Firefox (⌘Q) e abra de novo. Com o Timbro aberto, o popup da extensão
 
 ### 8. Reiniciar o Mac
 
-Reinicie o Mac, abra o Timbro e o Firefox e repita a conferência do passo 7. O que o critério pede: **nenhum passo de instalação ou de registro** (nada de `make`, de **Instalar ponte** nem de recarregar a extensão). O Timbro **não** abre sozinho no login, porque este ticket não registra item de início de sessão (veja os [limites](#limites-desta-entrega)); abra-o você, ou adicione-o em Ajustes do Sistema › Geral › Itens de Login se preferir. Se o Firefox abrir antes do Timbro, o popup mostra o estado de ponte sem app e basta **Reconectar** depois de abrir o app (especificação, 8.5).
+Reinicie o Mac, abra o Timbro e o Firefox e repita a conferência do passo 7. O que o critério pede: **nenhum passo de instalação ou de registro** (nada de `make`, de **Instalar ponte** nem de recarregar a extensão). O Timbro instalado agora abre sozinho no login: **Abrir ao iniciar sessão** entrou depois deste ticket (Configurações › Geral, veja os [limites](#limites-desta-entrega)). Se o Firefox abrir antes do Timbro, o popup mostra o estado de ponte sem app e basta **Reconectar** depois de abrir o app (especificação, 8.5).
 
 ### 9. Capturar o `about:addons`
 
@@ -136,7 +136,7 @@ Os testes em si:
 
 ## Limites desta entrega
 
-- **Início de sessão:** o Timbro não abre sozinho quando você entra no Mac. O ticket e a especificação não pedem isso, e o enunciado proíbe registrar item de início de sessão. Se você quiser, é um ajuste de uma linha em Ajustes do Sistema (ou uma opção **Abrir ao iniciar sessão** em Configurações, num ticket à parte).
+- **Início de sessão:** este ticket não registrava item de início de sessão. Em 02/12 o Kauan pediu a opção: o Timbro de `/Applications` se registra na primeira abertura, e **Abrir ao iniciar sessão** fica em Configurações › Geral (evidência em [docs/evidencias/18/](../18/README.md#abrir-ao-iniciar-sessão)). O `make uninstall` não mexe nesse registro: desligue o interruptor antes.
 - **Atualizar o Timbro:** `make install` de novo troca o app por inteiro. Com o Timbro aberto ele recusa; feche antes.
 - **Extensão e Firefox:** a extensão assinada vale para o Firefox em que você a instalou. Outro perfil ou outro Mac pede o mesmo XPI instalado de novo. Cada mudança no código da extensão pede uma versão nova no manifesto e uma nova assinatura.
 - **Sem notarização:** o app continua assinado com o seu Personal Team (ou ad-hoc), não notarizado. Num Mac que baixe o app de fora, o Gatekeeper reclama; para o seu uso, instalado por `make install`, não.

@@ -9,17 +9,26 @@ import TimbroKit
 final class SettingsWindowController: NSObject, NSWindowDelegate {
   let model: SettingsModel
   let integrations: IntegrationsModel
+  /// **Abrir ao iniciar sessão**, na aba Geral.
+  let loginItem: LoginItemSetting
   let navigation = SettingsNavigation()
   /// A prévia da aba Aparência (ticket 17).
   let preview = AppearancePreview()
   private(set) var window: NSWindow?
+  #if DEBUG
+    /// Para as capturas e os ganchos: força clara ou escura. Sem isso a janela segue o macOS.
+    var debugAppearance: NSAppearance? {
+      didSet { window?.appearance = debugAppearance }
+    }
+  #endif
 
   init(
-    preferences: Preferences, integrations: IntegrationsModel,
+    preferences: Preferences, integrations: IntegrationsModel, loginItem: LoginItemSetting,
     parakeetModel: ModelInstallation = .parakeet()
   ) {
     model = SettingsModel(preferences: preferences, parakeetModel: parakeetModel)
     self.integrations = integrations
+    self.loginItem = loginItem
     super.init()
   }
 
@@ -29,6 +38,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     if let tab { navigation.tab = tab }
     let window = makeWindowIfNeeded()
     integrations.refresh()
+    loginItem.refresh()
     // O modelo do Parakeet pode ter sido apagado (ou copiado à mão) desde a última abertura.
     model.parakeetModel.refresh()
     NSApp.activate()
@@ -37,6 +47,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
   func close() {
     window?.close()
+  }
+
+  /// A pessoa pode estar voltando de Ajustes do Sistema, onde liga e desliga os itens de início.
+  func windowDidBecomeKey(_ notification: Notification) {
+    loginItem.refresh()
   }
 
   /// O seletor de pastas do macOS. Só abre depois de um clique em **Escolher…**.
@@ -75,7 +90,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     if let window { return window }
     let view = SettingsView(
       navigation: navigation, model: model, integrations: integrations, preview: preview,
-      chooseFolder: { [weak self] in self?.chooseFolder() })
+      loginItem: loginItem, chooseFolder: { [weak self] in self?.chooseFolder() })
     let window = NSWindow(
       contentRect: NSRect(origin: .zero, size: SettingsStyle.windowSize),
       styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
@@ -84,8 +99,12 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
     window.isMovableByWindowBackground = true
-    window.appearance = NSAppearance(named: .darkAqua)
-    window.backgroundColor = NSColor(Palette.panel)
+    // Sem `appearance`: a janela segue a aparência do macOS, e as cores de `SettingsStyle` mudam
+    // junto.
+    window.backgroundColor = NSColor(SettingsStyle.background)
+    #if DEBUG
+      window.appearance = debugAppearance
+    #endif
     window.isReleasedWhenClosed = false
     window.delegate = self
     let hosting = NSHostingView(rootView: view)

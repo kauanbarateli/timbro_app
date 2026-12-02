@@ -1,0 +1,166 @@
+{
+  "controls" : {
+    "content" : {
+      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "ControlsPanel",
+    "isKey" : false,
+    "isVisible" : false,
+    "label" : "Gravar reunião",
+    "title" : ""
+  },
+  "icon" : {
+    "content" : {
+      "class" : "FloatingIconContainerView",
+      "enabled" : true,
+      "focused" : false,
+      "help" : "Abre os controles de gravação.",
+      "isElement" : true,
+      "label" : "Timbro, pronto para gravar",
+      "role" : "AXButton",
+      "selected" : false
+    },
+    "firstResponder" : "FloatingIconPanel",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Timbro",
+    "title" : ""
+  },
+  "settings" : {
+    "content" : {
+      "children" : [
+        {
+          "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Geral",
+              "role" : "AXButton",
+              "selected" : true
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Aparência",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Arquivos",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Integrações",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Instruções",
+              "role" : "AXButton",
+              "selected" : false
+            }
+          ],
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Seções dos ajustes",
+          "role" : "AXGroup",
+          "selected" : false
+        },
+        {
+          "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Início de sessão"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Para o Timbro já estar na tela quando a primeira reunião começar."
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Abrir ao iniciar sessão"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Abre o Timbro quando você entra na sua conta do Mac."
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Abrir ao iniciar sessão",
+              "role" : "AXCheckBox",
+              "selected" : false,
+              "subrole" : "AXToggle",
+              "value" : "1"
+            }
+          ],
+          "class" : "HostingScrollView",
+          "enabled" : false,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXScrollArea",
+          "selected" : false
+        }
+      ],
+      "class" : "NSHostingView<SettingsView>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "NSWindow",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Ajustes do Timbro",
+    "title" : "Ajustes do Timbro"
+  }
+}

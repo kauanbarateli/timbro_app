@@ -2,7 +2,7 @@ swift format lint --strict --recursive Packages/TimbroKit App/Sources
 pnpm --dir Extension run lint
 $ tsc --noEmit && pnpm run build && web-ext lint --source-dir dist
 $ node scripts/build.mjs
-Extensão (firefox) empacotada em /Users/kauanbarateli/Desktop/Aplicativos/Timbro/.claude/worktrees/t03-prova-meet-ef8d9d/Extension/dist
+Extensão (firefox) empacotada em ~/Desktop/Aplicativos/Timbro/.claude/worktrees/happy-lumiere-56f638/Extension/dist
 Validation Summary:
 
 errors          0              

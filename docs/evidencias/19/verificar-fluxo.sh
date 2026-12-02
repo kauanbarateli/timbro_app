@@ -301,7 +301,7 @@ short() { python3 -c "import sys; print(sys.argv[1] if len(sys.argv[1]) < 60 els
     python3 "$py" controls "$out/a11y-C5-ajustes-$tab.json" settings > "$out/controles-C5-ajustes-$tab.txt"
   done
   tool settings close; sleep 0.3
-  check "Configurações: as quatro abas são botões com nome, e a faixa tem rótulo" \
+  check "Configurações: as cinco abas são botões com nome, e a faixa tem rótulo" \
     equals "$(python3 "$py" settings-tabs "$out/a11y-C5-ajustes-arquivos.json")" "True"
   check "Configurações › Aparência: a aba marcada diz que está selecionada e o formato em uso diz Em uso" \
     equals "$(grep -c 'Redondo \[selecionado, valor=Em uso\]' "$out/controles-C5-ajustes-aparencia.txt")" "1"

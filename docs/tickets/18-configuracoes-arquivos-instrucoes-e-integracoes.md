@@ -13,3 +13,9 @@ Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [b
 - [ ] Captura de tela das quatro abas aprovada por você.
 
 **Evidência.** Capturas aprovadas e testes verdes.
+
+## Depois da entrega: decisões do Kauan de 02/12
+
+- [x] A janela segue a aparência do macOS, clara ou escura; o painel e o ícone flutuante continuam escuros. Capturas nos dois temas em [docs/evidencias/18/abas/](../evidencias/18/abas/).
+- [x] **Abrir ao iniciar sessão** (aba **Geral**), ligado por padrão no primeiro uso do Timbro instalado (`LoginItemSettingTests`).
+- [ ] No Timbro de `/Applications`: conferir o item em Ajustes do Sistema e reiniciar o Mac. Só você faz (o agente não roda `make install`).

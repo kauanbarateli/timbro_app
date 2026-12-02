@@ -17,9 +17,9 @@ struct IntegrationsTab: View {
             ModeRow(
               name: "Local", detail: "Transcreve neste Mac. O áudio não sai do computador.",
               isActive: true)
-            Divider().overlay(Palette.hairline)
+            Divider().overlay(SettingsStyle.hairline)
             ModeRow(name: "API", detail: "Transcreve por um serviço externo, com a sua chave.")
-            Divider().overlay(Palette.hairline)
+            Divider().overlay(SettingsStyle.hairline)
             ModeRow(name: "Harness", detail: "Encaminha o resultado para o seu harness.")
           }
         }
@@ -89,15 +89,15 @@ private struct ModeRow: View {
     HStack(spacing: 12) {
       Image(systemName: isActive ? "checkmark.circle.fill" : "circle")
         .font(.system(size: 15))
-        .foregroundStyle(isActive ? Color.white : SettingsStyle.neutral)
+        .foregroundStyle(isActive ? SettingsStyle.ink : SettingsStyle.neutral)
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 2) {
         Text(name)
           .font(.system(size: 12.5, weight: .medium))
-          .foregroundStyle(isActive ? Color.white : Palette.secondaryText)
+          .foregroundStyle(isActive ? SettingsStyle.ink : SettingsStyle.secondaryText)
         Text(detail)
           .font(.system(size: 11.5))
-          .foregroundStyle(Palette.secondaryText)
+          .foregroundStyle(SettingsStyle.secondaryText)
       }
       Spacer(minLength: 8)
       if isActive {
@@ -124,7 +124,7 @@ private struct CheckLine: View {
         .accessibilityLabel(check.passed ? "Passou" : "Falhou")
       Text("\(check.name): \(check.detail)")
         .font(.system(size: 11))
-        .foregroundStyle(Palette.secondaryText)
+        .foregroundStyle(SettingsStyle.secondaryText)
         .lineLimit(2)
         .truncationMode(.middle)
         .fixedSize(horizontal: false, vertical: true)

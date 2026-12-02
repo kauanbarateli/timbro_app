@@ -15,15 +15,15 @@ struct FilesTab: View {
           HStack(spacing: 12) {
             Image(systemName: "folder.fill")
               .font(.system(size: 18))
-              .foregroundStyle(Palette.secondaryText)
+              .foregroundStyle(SettingsStyle.secondaryText)
               .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
               Text(model.destinationLabel)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(.white)
+                .foregroundStyle(SettingsStyle.ink)
               Text(pathText)
                 .font(.system(size: 11))
-                .foregroundStyle(Palette.secondaryText)
+                .foregroundStyle(SettingsStyle.secondaryText)
                 .lineLimit(1)
                 .truncationMode(.middle)
             }
@@ -38,6 +38,7 @@ struct FilesTab: View {
       SettingsSection(
         title: "Prévia do Markdown", detail: "Assim fica \(MarkdownPreview.fileName)."
       ) {
+        // O exemplo de arquivo é escuro nos dois temas (prancha 06).
         SettingsCard(padding: 0) {
           ScrollView {
             Text(model.markdownPreview)
@@ -57,6 +58,7 @@ struct FilesTab: View {
             }
           }
         }
+        .settingsDarkSurface()
       }
 
       SettingsSection(title: "Áudio") {

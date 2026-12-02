@@ -19,7 +19,7 @@ O que os construtores deixaram pronto durante a noite e o que só você consegue
 | 11 · Ponte no app | Integrado. Falta aprovar o painel e vincular num Meet de verdade. |
 | 12 · Extensão do Firefox | Integrado e já funciona contra o app. Falta conferir na barra do seu Firefox. |
 | 13 · Sinais de nome | Integrado. O e2e com a extensão real e um DOM sintético passou na `main` (64 de 64). Os seletores do Meet são palpites até a call. |
-| 18 · Configurações | Integrado: Aparência, Arquivos (destino, prévia, **Manter áudio**), Instruções e Integrações com **Instalar ponte**, **Testar** e **Remover**. Feito sem as pranchas do Figma: falta aprovar as quatro abas. |
+| 18 · Configurações | Integrado: Aparência, Arquivos (destino, prévia, **Manter áudio**), Instruções e Integrações com **Instalar ponte**, **Testar** e **Remover**. A janela passou a seguir a aparência do macOS e ganhou a aba **Geral** com **Abrir ao iniciar sessão** (decisões de 02/12). Feito sem as pranchas do Figma: falta aprovar as cinco abas nos dois temas. |
 | 14 · Sugestão de nomes | Integrado: o algoritmo da seção 9 sugere o nome de cada grupo a partir dos sinais do Meet, e o nome entra no primeiro `.md`. Com 24 reuniões sintéticas, acertou 52 de 52 sugestões, cobrindo 71% da fala remota. **Não é a Prova B:** falta o replay com a gravação real da call. O modo falso já mostra o nome sugerido no app e uma **Alternativa** na revisão. |
 | 15 · Instalação | Integrado: `make install` e `make uninstall` (Timbro em `/Applications`), `make ext-package` e `make ext-sign` (XPI não listado). Testado só em pastas descartáveis. Falta o que é seu: chaves da AMO, assinar, instalar e reiniciar o Mac (seção 3). |
 | 17 · Ícones e Aparência | Integrado: cinco formatos do ícone (Redondo, Pílula, Quadrado, Orbe, Timbro) com a amplitude real, poses fixas com Reduzir Movimento e a aba Aparência. Faltam o Instruments, a gravação de tela e aprovar contra as pranchas. |
@@ -59,7 +59,9 @@ make run
    - ponha o Mac em repouso com uma gravação aberta.
 5. **Modelo de vozes (ticket 09).** Baixado por você às 09h10. Falta conferir se dá para digitar no campo **Nome da outra pessoa** com o Firefox em frente. Detalhes em [docs/evidencias/09/README.md](evidencias/09/README.md).
 6. **Extensão (ticket 12).** Siga [docs/evidencias/12/README.md](evidencias/12/README.md): carregue a extensão pelo `about:debugging`, fixe o ícone, confira o tema claro e o escuro e os estados do popup.
-7. **Configurações (ticket 18).** Abra com ⌘, ou pelo botão de ajustes do painel. Confira as quatro abas contra as pranchas 04 a 07. Em Integrações, **Testar** deve passar nos três itens, porque o host da ponte já está instalado.
+7. **Configurações (ticket 18).** Abra com ⌘, ou pelo botão de ajustes do painel. Confira as abas contra as pranchas 04 a 07. Em Integrações, **Testar** deve passar nos três itens, porque o host da ponte já está instalado.
+   - **Tema:** com a janela aberta, troque Ajustes do Sistema › Aparência entre claro e escuro. A janela muda na hora; a faixa de abas e as prévias ficam escuras, e o painel e o ícone flutuante não mudam. Confira também a cor dos interruptores com a janela ativa e as abas ao lado dos botões do semáforo.
+   - **Geral:** pelo `make run`, **Abrir ao iniciar sessão** aparece parado, com o aviso de Timbro de desenvolvimento. O teste de verdade é na seção 4.
    - **Aparência (ticket 17):** clique em cada um dos cinco formatos, use **Simular gravação** e depois **Usar este formato**. O ícone flutuante troca no mesmo lugar, e a escolha fica depois de fechar e abrir o app. Ligue Reduzir Movimento em Ajustes do Sistema › Acessibilidade › Tela e confira que o ícone gravando vira uma pose parada.
    - Checklist completo em [docs/evidencias/17/README.md](evidencias/17/README.md#o-que-falta-para-o-kauan).
 8. **Gravação interrompida (ticket 08).** Durante uma gravação real, rode `kill -9` no Timbro e reabra com `make run`. Detalhes em [docs/evidencias/08/README.md](evidencias/08/README.md).
@@ -95,10 +97,12 @@ Deixe para o fim do dia, depois das checagens: o `make install` troca a ponte de
 1. Crie as chaves em <https://addons.mozilla.org/developers/addon/api/key/> e deixe-as só no terminal ou no Keychain, nunca em arquivo.
 2. Assine a extensão com `make ext-sign` e instale o `.xpi` assinado pelo `about:addons` do seu Firefox de uso diário.
 3. Feche o Timbro e rode `make install`. Abra o Timbro de `/Applications` e confira **Testar** em Configurações › Integrações.
-4. Reinicie o Firefox e depois o Mac. O vínculo num Meet deve funcionar sem nenhum `make` nem **Instalar ponte**.
-5. Salve a captura do `about:addons` em `docs/evidencias/15/about-addons.png`.
+4. Em Configurações › Geral, **Abrir ao iniciar sessão** deve estar ligado e sem aviso: o Timbro instalado se registra na primeira abertura, e o macOS pode avisar que um item de início foi adicionado. Confira que o Timbro aparece em Ajustes do Sistema › Geral, nos itens de início de sessão. Se a aba disser que o macOS está bloqueando, use **Abrir Ajustes do Mac** e permita.
+5. Reinicie o Firefox e depois o Mac. O Timbro deve abrir sozinho, e o vínculo num Meet deve funcionar sem nenhum `make` nem **Instalar ponte**.
+6. Desligue o interruptor e confira que o Timbro sai da lista do macOS. Ligue de novo. Depois remova o Timbro pela lista do macOS, feche e abra o app: ele deve mostrar desligado e não se registrar sozinho.
+7. Salve a captura do `about:addons` em `docs/evidencias/15/about-addons.png`.
 
-O Timbro **não** abre sozinho no login, porque o ticket proíbe registrar item de início de sessão. Para voltar à ponte de desenvolvimento depois do `make install`, rode `make uninstall` antes do `make install-host`.
+Antes de um `make uninstall`, desligue **Abrir ao iniciar sessão**: o script não mexe no registro. Se depois de reinstalar o interruptor aparecer desligado, é só ligar. Para voltar à ponte de desenvolvimento depois do `make install`, rode `make uninstall` antes do `make install-host`.
 
 ## 5. Decisões pequenas, quando der
 
@@ -106,14 +110,14 @@ O Timbro **não** abre sozinho no login, porque o ticket proíbe registrar item 
 - **Painel Pausado (ticket 07).** Foi feito em código, sem comparar com o quadro 6-99 do Figma. Confira `docs/evidencias/07/telas/05e`, `05f` e `05g`.
 - **Painéis de recuperação e de pasta indisponível (ticket 08).** Confira `docs/evidencias/08/telas/20` a `22`.
 - **Janela Revisar falantes (ticket 10).** Confira `docs/evidencias/10/telas/`.
-- **Abas de Configurações (ticket 18).** Confira `docs/evidencias/18/abas/`. Com a janela inativa, o interruptor ligado aparece cinza; a cor de destaque, verde, só aparece na janela de verdade.
+- **Abas de Configurações (ticket 18).** Confira `docs/evidencias/18/abas/claro/` e `escuro/`. Duas escolhas minhas para você confirmar: a faixa de abas continua escura no tema claro, como nas pranchas, e a aba nova **Geral** vem antes das quatro das pranchas. Com a janela inativa, o interruptor ligado aparece cinza; a cor de destaque, verde, só aparece na janela de verdade.
 - **Controles com nome e modelo (ticket 09).** O painel ganha o campo do nome e a linha do modelo, e fica com 242 pt de altura. Confira `docs/evidencias/09/telas/14` a `19`.
 - **Escopo da captura sempre visível (ticket 06).** Hoje o aviso "Todo o áudio do Firefox: outras abas com som entram na gravação" aparece no menu do chip e na dica do mouse. Deixá-lo fixo no painel custa uns 28 pt de altura. Recomendo manter como está.
 - **Motor padrão, depois da call (tickets 04 e 23).** Você decidiu preparar o Parakeet já, sem trocar o padrão. Ele está no app como segundo motor. Com as faixas reais da call, a sessão do ticket 04 mede Apple, Parakeet e WhisperKit em pt-BR de verdade. Aí você escolhe o padrão: Apple, Parakeet, ou um ticket novo para o WhisperKit `large-v3` turbo (1,6 GB), se o Parakeet errar o português do Brasil.
 - **Ícones e aba Aparência (ticket 17).** Compare `docs/evidencias/17/quadros/` e `abas/` com as pranchas 04, 05, 08, 09 e 10. O Orbe é o ponto mais subjetivo.
 - **Acabamento (ticket 19).** Nove propostas, de P1 a P9, em [docs/evidencias/19/README.md](evidencias/19/README.md#proposto-precisa-da-sua-decisão): respiro antes do botão em Gravando, hierarquia do Pausado por repouso, saída do painel mais rápida e sem animação no Esc, cursor branco no campo de nome, entre outras. **Kauan, 02/12: entram as nove.**
-- **Tema da janela de Configurações (tickets 17 e 18).** As pranchas 04 a 07 são claras e a janela é escura. Por isso os cartões da Aparência ganharam uma faixa clara atrás do ícone. A janela muda para o tema claro? **Kauan, 02/12: segue a aparência do macOS** (claro ou escuro).
-- **Abrir ao iniciar sessão (ticket 15).** Hoje você abre o Timbro depois de reiniciar o Mac. Se quiser que ele abra sozinho, vira um ticket pequeno, com a opção em Configurações. **Kauan, 02/12: sim, ligado por padrão, com a opção.**
+- **Tema da janela de Configurações (tickets 17 e 18).** As pranchas 04 a 07 são claras e a janela é escura. Por isso os cartões da Aparência ganharam uma faixa clara atrás do ícone. A janela muda para o tema claro? **Kauan, 02/12: segue a aparência do macOS** (claro ou escuro). **Feito:** capturas em `docs/evidencias/18/abas/`.
+- **Abrir ao iniciar sessão (ticket 15).** Hoje você abre o Timbro depois de reiniciar o Mac. Se quiser que ele abra sozinho, vira um ticket pequeno, com a opção em Configurações. **Kauan, 02/12: sim, ligado por padrão, com a opção.** **Feito:** Configurações › Geral; falta o seu teste com o Timbro instalado (seção 4).
 - **Tela de permissão (ticket 06).** Ganhou o link **Abrir Ajustes do Mac** e ficou com 198 pt de altura, contra 182 no quadro. Confira em `docs/evidencias/06/telas/09-permissao-audio-do-sistema.png`.
 
 ## 6. Decisões que podem esperar

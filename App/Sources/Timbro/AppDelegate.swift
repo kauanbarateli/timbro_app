@@ -75,9 +75,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     bridge = BridgeController(session: recording.session)
     controlsController.setLink(bridge.link)
     if BridgeController.shouldServe { bridge.start() }
+    // No primeiro uso do Timbro instalado, liga **Abrir ao iniciar sessão**; os builds de
+    // desenvolvimento não se registram.
+    let loginItem = LoginItemSetting.forThisApp()
+    loginItem.applyAtLaunch()
     settings = SettingsWindowController(
       preferences: AppPreferences.shared, integrations: IntegrationsModel(link: bridge.link),
-      parakeetModel: Self.parakeetModel)
+      loginItem: loginItem, parakeetModel: Self.parakeetModel)
     // O formato escolhido em Configurações › Aparência vale na hora, sem reabrir o app.
     settings.model.onIconStyleApplied = { [weak self] style in
       self?.iconController.apply(style: style)

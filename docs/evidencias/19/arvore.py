@@ -144,7 +144,7 @@ def settings_tabs(path):
     children = window(path, "settings")["content"].get("children", [])
     strip = [n for n in children if n.get("label") == "Seções dos ajustes"]
     tabs = [c.get("label") for c in strip[0].get("children", [])] if strip else []
-    print(tabs == ["Aparência", "Arquivos", "Integrações", "Instruções"])
+    print(tabs == ["Geral", "Aparência", "Arquivos", "Integrações", "Instruções"])
 
 
 def announcements(path):
