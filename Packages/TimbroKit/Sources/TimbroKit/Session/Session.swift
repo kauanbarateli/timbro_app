@@ -721,6 +721,7 @@ public final class Session {
       if stopReason == .diskFull {
         document.gaps.append(Gap(start: duration, end: duration, reason: .diskFull))
       }
+      document = suggestNames(for: document, in: session)
       session.document = document
       active = session
       persist(
@@ -734,6 +735,25 @@ public final class Session {
 
     guard let document = session.document else { return }
     exportDocument(document, of: session, to: configuration.destination())
+  }
+
+  /// Sugere o nome dos grupos de voz a partir do `sinais.jsonl` (ticket 14). Sem o arquivo, ou sem
+  /// sinais, o documento fica como está: a extensão não estava vinculada, ou o Meet não deu nome.
+  private func suggestNames(for document: SessionDocument, in session: ActiveSession)
+    -> SessionDocument
+  {
+    let url = session.folder.appending(path: SignalLog.fileName)
+    guard let signals = try? SignalLog.read(from: url), !signals.isEmpty else { return document }
+    let attributed = NameAttribution.apply(
+      to: document, signals: signals,
+      pauseStarts: (Self.manifestPauses(session) ?? []).map(\.start),
+      ownNames: Set([session.instructions.userName].compactMap { $0 }),
+      rules: configuration.attributionRules)
+    let suggested = attributed.speakers.compactMap(\.suggestion)
+    Log.session.notice(
+      "Sugestão de nomes: \(signals.count, privacy: .public) sinais, \(suggested.count, privacy: .public) sugestões, \(suggested.filter(\.isApplied).count, privacy: .public) aplicadas"
+    )
+    return attributed
   }
 
   /// Grava o documento já processado em `folder` e conclui: `saved`, `exportPending` se a pasta não

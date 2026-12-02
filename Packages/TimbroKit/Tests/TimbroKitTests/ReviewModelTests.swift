@@ -190,6 +190,24 @@ struct ReviewModelTests {
     #expect(model.document.speaker(for: "participante-1")?.confirmedName == "Bernardo Lima")
   }
 
+  @Test("Return numa alternativa fraca não a aceita: a pessoa escolhe ou digita o nome")
+  func returnDoesNotAcceptAnAlternative() {
+    var alternative = document()
+    alternative.speakers[2].suggestion?.isAlternative = true
+    let model = ReviewModel(
+      context: ReviewContext(
+        document: alternative, remoteTrack: nil, participants: ["Ana", "Bruno", "Carla"]),
+      player: FakePlayer(), onSave: { _ in }, onLeave: {})
+    model.select("participante-2")
+
+    model.confirmSelected()
+    #expect(model.document == model.original)
+
+    // Escolher o nome nas opções vale.
+    model.choose(name: "Carla")
+    #expect(model.document.speaker(for: "participante-2")?.confirmedName == "Carla")
+  }
+
   @Test("Return num grupo sem sugestão e sem nome digitado não muda nada")
   func returnWithoutSuggestionDoesNothing() {
     let (model, _, _) = make()

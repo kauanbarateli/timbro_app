@@ -188,7 +188,7 @@ struct ReviewView: View {
   private func canConfirm(_ group: ReviewGroup) -> Bool {
     let typed = model.nameDraft.trimmingCharacters(in: .whitespaces)
     if !typed.isEmpty { return !(group.isConfirmed && typed == group.displayName) }
-    return !group.isConfirmed && group.suggestion != nil
+    return group.hasConfirmableSuggestion
   }
 
   // MARK: Trecho

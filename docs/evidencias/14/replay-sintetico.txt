@@ -1,0 +1,34 @@
+Replay da atribuição de nomes · B6
+amostra: 4 cenários · 12 grupos · 70 falas · 769 s de fala remota
+precisão de sugestão: 100,0% (4 corretas de 4 feitas, em 12 grupos e 70 falas)
+cobertura de sugestão: 31,4% (242 s de 769 s de fala remota, 70 falas avaliadas)
+alternativas fracas, fora do arquivo: 8
+✔ Test "com nomes iguais (B6) o nome vai para a revisão como alternativa, nunca para o arquivo" passed after 0.058 seconds.
+Replay da atribuição de nomes · sinal perdido
+amostra: 4 cenários · 12 grupos · 71 falas · 739 s de fala remota
+precisão de sugestão: 100,0% (8 corretas de 8 feitas, em 12 grupos e 71 falas)
+cobertura de sugestão: 69,2% (512 s de 739 s de fala remota, 71 falas avaliadas)
+alternativas fracas, fora do arquivo: 0
+✔ Test "sem sinal de uma pessoa, o grupo dela fica como Participante N" passed after 0.062 seconds.
+Replay da atribuição de nomes · só legenda
+amostra: 4 cenários · 12 grupos · 72 falas · 773 s de fala remota
+precisão de sugestão: 100,0% (11 corretas de 11 feitas, em 12 grupos e 72 falas)
+cobertura de sugestão: 89,1% (688 s de 773 s de fala remota, 72 falas avaliadas)
+alternativas fracas, fora do arquivo: 0
+✔ Test "a legenda sozinha também sustenta a sugestão" passed after 0.081 seconds.
+Replay da atribuição de nomes · reuniões sintéticas (não é resultado da Prova B)
+amostra: 24 cenários · 72 grupos · 418 falas · 4542 s de fala remota
+precisão de sugestão: 100,0% (52 corretas de 52 feitas, em 72 grupos e 418 falas)
+cobertura de sugestão: 70,8% (3215 s de 4542 s de fala remota, 418 falas avaliadas)
+alternativas fracas, fora do arquivo: 8
+por condição:
+  B3 · indicador de fala: 12 grupos, 70 falas · precisão 100,0% (11 de 11) · cobertura 90,4% · 0 alternativas
+✔ Test "a mesma semente dá a mesma reunião e o mesmo resultado" passed after 0.130 seconds.
+  B4 · indicador e legenda: 12 grupos, 67 falas · precisão 100,0% (12 de 12) · cobertura 100,0% · 0 alternativas
+  B4 · só legenda: 12 grupos, 72 falas · precisão 100,0% (11 de 11) · cobertura 89,1% · 0 alternativas
+  B6 · nomes iguais: 12 grupos, 70 falas · precisão 100,0% (4 de 4) · cobertura 31,4% · 8 alternativas
+  sinal perdido de uma pessoa: 12 grupos, 71 falas · precisão 100,0% (8 de 8) · cobertura 69,2% · 0 alternativas
+  diarização ruim: 12 grupos, 68 falas · precisão 100,0% (6 de 6) · cobertura 44,6% · 0 alternativas
+✔ Test "a precisão e a cobertura da amostra sintética não regridem" passed after 0.176 seconds.
+✔ Suite "Replay da atribuição: reuniões sintéticas" passed after 0.176 seconds.
+✔ Test run with 5 tests in 1 suite passed after 0.176 seconds.

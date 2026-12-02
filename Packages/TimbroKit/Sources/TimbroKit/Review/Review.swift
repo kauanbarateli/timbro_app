@@ -7,12 +7,13 @@ public enum Review {
   // MARK: Operações
 
   /// **Confirmar**: aceita a sugestão do grupo como o seu nome. Sem sugestão, ou com um nome que a
-  /// pessoa já escreveu, o documento não muda.
+  /// pessoa já escreveu, o documento não muda. Uma alternativa (o nome ficou com outro grupo, ou há
+  /// dois participantes com ele) não se aceita com Return: a pessoa a escolhe ou a digita.
   public static func confirm(_ group: SpeakerID, in document: SessionDocument) -> SessionDocument {
     var document = document
     guard let index = document.speakers.firstIndex(where: { $0.id == group }),
       document.speakers[index].confirmedName == nil,
-      let suggestion = document.speakers[index].suggestion
+      let suggestion = document.speakers[index].suggestion, !suggestion.isAlternative
     else { return document }
     document.speakers[index].confirmedName = suggestion.name
     return document
@@ -120,11 +121,17 @@ public struct ReviewGroup: Equatable, Sendable, Identifiable {
   /// A fala de que sai o trecho para ouvir.
   public var longestUtteranceID: UUID?
 
-  /// "Sugestão: Carla · orador em destaque e legenda · 3 de 4 falas". `nil` sem sugestão, ou com o
-  /// nome já confirmado.
+  /// Há uma sugestão para aceitar com **Confirmar**: ainda não confirmada e que não é alternativa.
+  public var hasConfirmableSuggestion: Bool {
+    !isConfirmed && suggestion.map { !$0.isAlternative } == true
+  }
+
+  /// "Sugestão: Carla · orador em destaque e legenda · 3 de 4 falas". Uma alternativa fraca (outro
+  /// grupo ficou com o nome, ou há dois participantes com ele) diz "Alternativa". `nil` sem
+  /// sugestão, ou com o nome já confirmado.
   public var suggestionDescription: String? {
     guard !isConfirmed, let suggestion else { return nil }
-    var parts = ["Sugestão: \(suggestion.name)"]
+    var parts = ["\(suggestion.isAlternative ? "Alternativa" : "Sugestão"): \(suggestion.name)"]
     if !suggestion.origins.isEmpty { parts.append(suggestion.originsDescription) }
     parts.append("\(suggestion.votes) de \(Self.falas(suggestion.totalVotes))")
     return parts.joined(separator: " · ")
@@ -134,8 +141,11 @@ public struct ReviewGroup: Equatable, Sendable, Identifiable {
   public var accessibilityLabel: String {
     var parts = ["Grupo \(number): \(displayName)", Self.falas(utteranceCount)]
     if !isConfirmed, let suggestion {
-      parts.append(
-        suggestion.name == displayName ? "sugestão não confirmada" : "sugestão: \(suggestion.name)")
+      if suggestion.name == displayName {
+        parts.append("sugestão não confirmada")
+      } else {
+        parts.append("\(suggestion.isAlternative ? "alternativa" : "sugestão"): \(suggestion.name)")
+      }
     }
     if flaggedCount > 0 { parts.append("\(Self.falas(flaggedCount)) para conferir") }
     return parts.joined(separator: ", ")

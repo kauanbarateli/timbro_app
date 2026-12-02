@@ -28,6 +28,8 @@ public struct SessionConfiguration: Sendable {
   /// O nome da outra pessoa numa chamada individual, lido quando o processamento começa, porque a
   /// pessoa pode digitá-lo durante a chamada. Só vale com um único grupo de voz remoto.
   public var otherPersonName: @Sendable () -> String?
+  /// Atrasos, limiares e pesos da sugestão de nomes a partir dos sinais do Meet (ticket 14).
+  public var attributionRules: AttributionRules
   /// `~/Library/Application Support/Timbro/Sessoes`: uma pasta por sessão.
   public var storageRoot: URL
   /// Pasta dos `.md`. Uma função, porque Configurações pode mudá-la com o app aberto.
@@ -67,6 +69,7 @@ public struct SessionConfiguration: Sendable {
     transcriber: any Transcriber,
     diarizer: (any Diarizer)? = nil,
     otherPersonName: @escaping @Sendable () -> String? = { nil },
+    attributionRules: AttributionRules = AttributionRules(),
     storageRoot: URL,
     destination: @escaping @Sendable () -> URL,
     language: Locale = Locale(identifier: "pt-BR"),
@@ -91,6 +94,7 @@ public struct SessionConfiguration: Sendable {
     self.transcriber = transcriber
     self.diarizer = diarizer
     self.otherPersonName = otherPersonName
+    self.attributionRules = attributionRules
     self.storageRoot = storageRoot
     self.destination = destination
     self.language = language
