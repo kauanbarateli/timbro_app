@@ -56,7 +56,7 @@ private struct LoginItemNotice: View {
 
   private var symbol: String {
     switch notice {
-    case .developmentBuild: "hammer"
+    case .developmentBuild: "info.circle"
     case .requiresApproval: "exclamationmark.triangle.fill"
     case .failed: "xmark.circle.fill"
     }
@@ -73,7 +73,7 @@ private struct LoginItemNotice: View {
   private var text: String {
     switch notice {
     case .developmentBuild:
-      "Este é um Timbro de desenvolvimento, fora de Aplicativos, e não se registra. O interruptor vale no instalado com make install."
+      "Fora de Aplicativos, o Timbro não abre ao iniciar sessão. Mova o Timbro.app para a pasta Aplicativos e abra por lá."
     case .requiresApproval:
       "O macOS está bloqueando. Permita o Timbro em Ajustes do Sistema, nos itens de início de sessão."
     case .failed(let message):

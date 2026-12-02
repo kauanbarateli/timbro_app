@@ -1,12 +1,15 @@
 {
   "controls": {
+    "canRetryOrganization": true,
     "canReview": true,
+    "isKeyWindow": false,
     "isOpen": true,
-    "screen": "saved"
+    "screen": "saved",
+    "title": ""
   },
   "organization": {
     "claude": {
-      "calls": 5,
+      "calls": 6,
       "mode": "bad"
     },
     "failure": "rejected.truncated",
@@ -18,7 +21,7 @@
   "session": {
     "savedVersion": 1,
     "sessionFolders": [
-      "ca72ce58-65cc-4c11-a1c2-537509dd2afc"
+      "4643a656-a826-47de-9502-c29f5073a380"
     ],
     "state": "saved"
   },

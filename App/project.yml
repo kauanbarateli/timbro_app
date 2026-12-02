@@ -69,7 +69,6 @@ targets:
         CFBundleVersion: "1"
         LSMinimumSystemVersion: "26.0"
         LSApplicationCategoryType: public.app-category.productivity
-        NSHumanReadableCopyright: "Uso pessoal de Kauan Barateli."
         NSMicrophoneUsageDescription: "O Timbro grava a sua voz pelo microfone para transcrever a reunião no seu Mac."
         NSSpeechRecognitionUsageDescription: "O Timbro transcreve a sua voz no próprio Mac, sem enviar o áudio para fora."
         NSDocumentsFolderUsageDescription: "O Timbro salva as transcrições das reuniões na pasta Documentos/Reuniões."

@@ -1,12 +1,15 @@
 {
   "controls": {
+    "canRetryOrganization": false,
     "canReview": false,
+    "isKeyWindow": false,
     "isOpen": false,
-    "screen": "controls"
+    "screen": "controls",
+    "title": ""
   },
   "organization": {
     "claude": {
-      "calls": 9,
+      "calls": 10,
       "mode": "slow"
     },
     "failure": "",
@@ -18,7 +21,7 @@
   "session": {
     "savedVersion": 0,
     "sessionFolders": [
-      "84d5c6b7-9eb2-4f5b-806b-e34950fc9f07"
+      "bcb33731-18f3-4080-b93f-3a12d375a923"
     ],
     "state": "ready"
   },

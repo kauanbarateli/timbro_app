@@ -1,0 +1,6 @@
+swift format lint --strict --recursive Packages/TimbroKit App/Sources
+$ tsc --noEmit && pnpm run build && web-ext lint --source-dir dist
+errors          0              
+notices         0              
+warnings        0              
+exit 0

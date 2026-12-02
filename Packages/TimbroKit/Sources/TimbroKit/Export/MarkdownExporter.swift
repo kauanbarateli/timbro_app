@@ -46,6 +46,8 @@ public enum ExportError: Error, Equatable, Sendable {
 public struct MarkdownExporter: Sendable {
   /// Quantos arquivos com o mesmo nome o exportador tenta antes de desistir.
   private static let maximumAttempts = 1000
+  /// Quantos bytes do começo de um arquivo o exportador lê para saber de que sessão ele é.
+  private static let headSize = 4096
 
   public init() {}
 
@@ -304,14 +306,20 @@ public struct MarkdownExporter: Sendable {
 
   // MARK: Front matter
 
-  /// O `sessao` do front matter de um arquivo, ou `nil` se não há front matter do Timbro. Lê só o
-  /// começo do arquivo.
+  /// O `sessao` do front matter de um arquivo, ou `nil` se não há front matter do Timbro. Lê só os
+  /// primeiros `headSize` bytes: a linha `sessao` precisa estar inteira ali. O Timbro a escreve logo
+  /// no começo, então o resto do front matter pode passar disso.
   public static func sessionID(inFileAt url: URL) -> UUID? {
     guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
     defer { try? handle.close() }
-    guard let data = try? handle.read(upToCount: 4096),
-      let head = String(data: data, encoding: .utf8)
-    else { return nil }
+    guard var data = try? handle.read(upToCount: headSize) else { return nil }
+    // Uma leitura que encheu o limite pode ter parado no meio de uma letra acentuada, e o pedaço
+    // dela não é UTF-8. A linha cortada fica de fora: uma quebra de linha nunca está dentro de uma
+    // letra.
+    if data.count == headSize, let lastBreak = data.lastIndex(of: UInt8(ascii: "\n")) {
+      data = data[...lastBreak]
+    }
+    guard let head = String(data: data, encoding: .utf8) else { return nil }
 
     var lines = head.split(separator: "\n", omittingEmptySubsequences: false).makeIterator()
     guard lines.next().map({ $0.trimmingCharacters(in: .whitespaces) }) == "---" else { return nil }

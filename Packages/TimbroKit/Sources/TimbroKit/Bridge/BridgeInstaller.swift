@@ -72,6 +72,21 @@ public struct BridgeInstaller: Sendable {
     return path.hasPrefix("/Applications/")
   }
 
+  /// De onde o app foi aberto, para Integrações dizer o que fazer antes de instalar a ponte.
+  public enum AppPlace: Equatable, Sendable {
+    case applications
+    /// Uma cópia isolada pelo macOS (App Translocation): um app baixado e aberto sem ter sido
+    /// movido pelo Finder, direto de Downloads. A pasta é temporária e some quando o app fecha.
+    case isolatedByMacOS
+    case elsewhere
+  }
+
+  public var appPlace: AppPlace {
+    if runsFromApplications { return .applications }
+    let isolated = locations.appBundle?.pathComponents.contains("AppTranslocation") == true
+    return isolated ? .isolatedByMacOS : .elsewhere
+  }
+
   /// Para onde o manifesto deve apontar: o executável do próprio app em `/Applications`, e a cópia
   /// em qualquer outro lugar.
   public var targetExecutableURL: URL {
@@ -129,6 +144,8 @@ public struct BridgeInstaller: Sendable {
   // MARK: Instalar
 
   public enum InstallError: Error, Equatable, Sendable {
+    /// O app está numa cópia isolada pelo macOS: instalar daqui registraria um lugar que some.
+    case appIsolated
     /// O app não traz o `timbro-bridge` em `Contents/Helpers`.
     case bridgeMissing
     /// O manifesto que já existe não é do Timbro: nada é sobrescrito.
@@ -142,6 +159,7 @@ public struct BridgeInstaller: Sendable {
   /// por cima de uma ponte do Timbro quebrada ou desatualizada a conserta.
   @discardableResult
   public func install() throws -> Status {
+    guard appPlace != .isolatedByMacOS else { throw InstallError.appIsolated }
     switch status() {
     case .foreign(let description): throw InstallError.foreignManifest(description: description)
     case .installedElsewhere(let path): throw InstallError.installedElsewhere(path: path)
@@ -401,10 +419,27 @@ extension BridgeInstaller.Status {
   }
 }
 
+extension BridgeInstaller.AppPlace {
+  /// O que o bloco **Extensão do navegador** diz com o app fora de Aplicativos, ou `nil`.
+  public var advice: String? {
+    let move =
+      "Antes de instalar a ponte, mova o Timbro para Aplicativos: feche o Timbro, arraste o "
+      + "Timbro.app para a pasta Aplicativos e abra por lá."
+    return switch self {
+    case .applications: nil
+    case .isolatedByMacOS:
+      "O macOS abriu o Timbro numa cópia isolada, direto de onde ele foi baixado. " + move
+    case .elsewhere: move
+    }
+  }
+}
+
 extension BridgeInstaller.InstallError {
   /// O que a pessoa lê quando **Instalar ponte** não consegue.
   public var message: String {
     switch self {
+    case .appIsolated:
+      BridgeInstaller.AppPlace.isolatedByMacOS.advice ?? ""
     case .bridgeMissing:
       "Este app não traz o executável da ponte. Compile o app de novo."
     case .foreignManifest(let description):

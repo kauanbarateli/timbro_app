@@ -19,7 +19,7 @@ SIGNING   := App/Signing.local.xcconfig
 SWIFT_SRC := $(KIT) App/Sources
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-swift test-ext test-host lint lint-swift lint-ext project build run ext-run ext-package ext-sign signing seed-kit seed-app install uninstall install-host uninstall-host clean
+.PHONY: help test test-swift test-ext test-host test-release lint lint-swift lint-ext project build run ext-run ext-package ext-sign signing seed-kit seed-app install uninstall release install-host uninstall-host clean
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -91,6 +91,32 @@ install: ## Compila em Release, copia o Timbro.app para /Applications e registra
 
 uninstall: ## Remove o Timbro de /Applications e o registro da ponte (não apaga sessões nem preferências)
 	App/Scripts/uninstall-app.sh
+
+# --- Distribuição pela página (ticket 25) ------------------------------------------------------
+
+# O que vai para a página (D20), sempre com os mesmos nomes. A compilação fica numa pasta à parte,
+# para a assinatura ad hoc não se misturar com a do `make install`.
+RELEASE_OUT     ?= site/downloads
+RELEASE_DERIVED := build/release/DerivedData
+RELEASE_APP     := $(RELEASE_DERIVED)/Build/Products/Release/Timbro.app
+# Vale só no `make release`, por cima do Signing.xcconfig e do Signing.local.xcconfig.
+ADHOC_SIGNING   := CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+  PROVISIONING_PROFILE_SPECIFIER= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
+
+release: project ## Gera em site/downloads o app em zip (ad hoc), o XPI assinado, se houver, e o versao.json
+	@App/Scripts/seed-fluidaudio-artifact.sh $(DERIVED)/SourcePackages
+	@mkdir -p build/release
+	@echo "Compilando o Timbro para distribuição (Release, assinatura ad hoc)…"
+	@xcodebuild -project $(PROJECT) -scheme Timbro -configuration Release \
+	  -destination 'platform=macOS,arch=arm64' -derivedDataPath $(RELEASE_DERIVED) \
+	  -clonedSourcePackagesDirPath "$(CURDIR)/$(DERIVED)/SourcePackages" \
+	  build $(ADHOC_SIGNING) > build/release/xcodebuild.log 2>&1 \
+	  || { grep -E 'error:' build/release/xcodebuild.log | sort -u; \
+	       echo "FALHOU. Log completo em build/release/xcodebuild.log" >&2; exit 1; }
+	@App/Scripts/release.sh $(RELEASE_APP) $(RELEASE_OUT)
+
+test-release: ## Roda o make release numa pasta descartável e confere o que sai (compila em Release)
+	App/Scripts/test-release.sh
 
 # --- Ponte do navegador (desenvolvimento) ------------------------------------------------------
 

@@ -1,12 +1,15 @@
 {
   "controls": {
+    "canRetryOrganization": true,
     "canReview": true,
+    "isKeyWindow": false,
     "isOpen": true,
-    "screen": "saved"
+    "screen": "saved",
+    "title": ""
   },
   "organization": {
     "claude": {
-      "calls": 7,
+      "calls": 8,
       "mode": "logged-out"
     },
     "failure": "notLoggedIn",
@@ -18,7 +21,7 @@
   "session": {
     "savedVersion": 1,
     "sessionFolders": [
-      "57ee43c5-a297-48d3-9b86-272cbadee612"
+      "a66d51bc-78fa-4999-8d68-05d6181bf409"
     ],
     "state": "saved"
   },

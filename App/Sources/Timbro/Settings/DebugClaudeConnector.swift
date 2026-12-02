@@ -50,7 +50,8 @@
                 path: "Contents/Helpers/\(ClaudeConnector.executableName)"),
               appBundle: bundle,
               desktopApp: FileManager.default.fileExists(atPath: desktop.path) ? desktop : nil,
-              claudeCommands: [home.appending(path: ".local/bin/claude")]),
+              claude: ClaudeLocator(
+                candidates: [home.appending(path: ".local/bin/claude")], loginShell: nil)),
             version: version)
         },
         openPackage: { package, _ in

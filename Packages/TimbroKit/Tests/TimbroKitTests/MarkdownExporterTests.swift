@@ -6,15 +6,35 @@ import Testing
 private let saoPaulo = TimeZone(identifier: "America/Sao_Paulo")!
 private let startedAt = Date(timeIntervalSince1970: 1_796_144_602)
 
-private func document(id: UUID = UUID(), title: String = "Reunião de 01-12-2026 14h03")
-  -> SessionDocument
-{
+private func document(
+  id: UUID = UUID(), title: String = "Reunião de 01-12-2026 14h03", text: String = "Olá, mundo."
+) -> SessionDocument {
   SessionDocument(
     sessionID: id, title: title, startedAt: startedAt, duration: 30, sourceLabel: "Microfone",
     speakers: [.you()],
-    utterances: [
-      Utterance(start: 1, end: 3, text: "Olá, mundo.", speakerID: Speaker.you().id)
-    ])
+    utterances: [Utterance(start: 1, end: 3, text: text, speakerID: Speaker.you().id)])
+}
+
+/// Quantos bytes do começo do arquivo o exportador lê para achar o `sessao`.
+private let headSize = 4096
+
+/// O documento que `make` monta com um texto comprido, tal que o Markdown dele tem `character`
+/// partido no fim desse começo: `bytesInside` bytes dele ficam dentro, e o resto fica de fora.
+private func document(
+  splitting character: String, bytesInside: Int, in make: (String) -> SessionDocument
+) throws -> SessionDocument {
+  let marker = "marcador"
+  let rendered = Data(MarkdownRenderer.render(make(marker), timeZone: saoPaulo).utf8)
+  let start = try #require(rendered.firstRange(of: Data(marker.utf8))).lowerBound
+  let padding = String(repeating: "a", count: headSize - bytesInside - start)
+  return make(padding + character + " depois")
+}
+
+/// Se o byte `headSize` do arquivo cai mesmo dentro de `character`, com `bytesInside` bytes antes.
+private func isSplit(_ file: URL, inside character: String, after bytesInside: Int) throws -> Bool {
+  let bytes = try Data(contentsOf: file)
+  return bytes.dropFirst(headSize - bytesInside).starts(with: Data(character.utf8))
+    && bytesInside > 0 && bytesInside < character.utf8.count
 }
 
 /// Pasta temporária própria de cada teste, apagada no fim.
@@ -100,6 +120,102 @@ struct MarkdownExporterTests {
     #expect(second.url == first.url)
     #expect(try String(contentsOf: second.url, encoding: .utf8).contains("versao: 2"))
     #expect(try sandbox.names(in: sandbox.reunioes).count == 1)
+  }
+
+  @Test(
+    "exportar de novo substitui o próprio arquivo com um caractere partido no corte",
+    arguments: [
+      ("ã", 1), ("é", 1), ("ç", 1),  // 2 bytes
+      ("€", 1), ("€", 2),  // 3 bytes
+      ("🎙", 1), ("🎙", 2), ("🎙", 3),  // 4 bytes
+    ])
+  func replacesItselfWhenTheReadEndsInsideACharacter(character: String, bytesInside: Int) throws {
+    let sandbox = try Sandbox()
+    let doc = try document(splitting: character, bytesInside: bytesInside) { document(text: $0) }
+    let first = try exporter.export(doc, to: sandbox.reunioes, timeZone: saoPaulo)
+    try #require(try isSplit(first.url, inside: character, after: bytesInside))
+
+    let second = try exporter.export(doc, to: sandbox.reunioes, timeZone: saoPaulo)
+
+    #expect(second.url == first.url)
+    #expect(second.outcome == .replaced)
+    #expect(try sandbox.names(in: sandbox.reunioes) == ["Reunião de 01-12-2026 14h03.md"])
+  }
+
+  @Test("um front matter maior que o começo lido, partido numa letra, continua sendo da sessão")
+  func replacesItselfWhenTheFrontMatterOutgrowsTheHead() throws {
+    let sandbox = try Sandbox()
+    // Um nome comprido leva a linha `falantes`, e o `---` que a segue, para além do corte.
+    let doc = try document(splitting: "é", bytesInside: 1) { name in
+      var doc = document()
+      doc.speakers.append(
+        Speaker(id: "v1", kind: .voiceGroup(1), provisionalLabel: name))
+      return doc
+    }
+    let first = try exporter.export(doc, to: sandbox.reunioes, timeZone: saoPaulo)
+    try #require(try isSplit(first.url, inside: "é", after: 1))
+    let written = try Data(contentsOf: first.url)
+    let closing = try #require(written.firstRange(of: Data("\n---\n".utf8)))
+    try #require(closing.lowerBound > headSize)
+
+    let second = try exporter.export(doc, to: sandbox.reunioes, timeZone: saoPaulo)
+
+    #expect(second.url == first.url)
+    #expect(second.outcome == .replaced)
+  }
+
+  @Test("as versões seguintes seguem num arquivo só, com um caractere partido no corte")
+  func nextVersionsStayInOneFile() throws {
+    let sandbox = try Sandbox()
+    let session = sandbox.root.appending(path: "sessao", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: session, withIntermediateDirectories: true)
+    let doc = try document(splitting: "ç", bytesInside: 1) { document(text: $0) }
+    let first = try exporter.export(
+      doc, to: sandbox.reunioes, sessionFolder: session, timeZone: saoPaulo)
+    try #require(try isSplit(first.url, inside: "ç", after: 1))
+
+    for version in 2...3 {
+      let next = try exporter.exportNextVersion(
+        of: doc, sessionFolder: session, fallbackFolder: sandbox.reunioes, timeZone: saoPaulo)
+
+      #expect(next.url == first.url)
+      #expect(next.outcome == .replaced)
+      #expect(next.version == version)
+    }
+    #expect(try sandbox.names(in: sandbox.reunioes) == ["Reunião de 01-12-2026 14h03.md"])
+  }
+
+  @Test("limite: um `sessao` que só começa depois dos primeiros 4096 bytes não é lido")
+  func doesNotLookForTheSessionPastTheHead() throws {
+    let sandbox = try Sandbox()
+    try FileManager.default.createDirectory(at: sandbox.reunioes, withIntermediateDirectories: true)
+    let doc = document()
+    let reordered = sandbox.reunioes.appending(path: "Reunião de 01-12-2026 14h03.md")
+    // Como se outro editor tivesse reordenado o front matter. Na dúvida, o arquivo fica.
+    let text =
+      "---\nfalantes: [\(String(repeating: "ã", count: headSize))]\n"
+      + "sessao: \(doc.sessionID.uuidString)\n---\n"
+    try text.write(to: reordered, atomically: true, encoding: .utf8)
+
+    let result = try exporter.export(doc, to: sandbox.reunioes, timeZone: saoPaulo)
+
+    #expect(MarkdownExporter.sessionID(inFileAt: reordered) == nil)
+    #expect(result.url.lastPathComponent == "Reunião de 01-12-2026 14h03 (2).md")
+    #expect(try String(contentsOf: reordered, encoding: .utf8) == text)
+  }
+
+  @Test("arquivo de outra sessão com um caractere partido no corte continua intocado")
+  func keepsAnotherSessionsFileWhenTheReadEndsInsideACharacter() throws {
+    let sandbox = try Sandbox()
+    let other = try document(splitting: "ã", bytesInside: 1) { document(text: $0) }
+    let first = try exporter.export(other, to: sandbox.reunioes, timeZone: saoPaulo)
+    let firstText = try String(contentsOf: first.url, encoding: .utf8)
+
+    let second = try exporter.export(document(), to: sandbox.reunioes, timeZone: saoPaulo)
+
+    #expect(MarkdownExporter.sessionID(inFileAt: first.url) == other.sessionID)
+    #expect(second.url.lastPathComponent == "Reunião de 01-12-2026 14h03 (2).md")
+    #expect(try String(contentsOf: first.url, encoding: .utf8) == firstText)
   }
 
   @Test("o número do conflito entra antes da extensão, mesmo com título cheio de acentos")

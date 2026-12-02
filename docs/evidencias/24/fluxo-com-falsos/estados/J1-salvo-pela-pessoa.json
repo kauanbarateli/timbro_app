@@ -1,0 +1,33 @@
+{
+  "controls": {
+    "canRetryOrganization": true,
+    "canReview": true,
+    "isKeyWindow": true,
+    "isOpen": true,
+    "screen": "saved",
+    "title": ""
+  },
+  "organization": {
+    "claude": {
+      "calls": 1,
+      "mode": "limit"
+    },
+    "failure": "planLimit",
+    "note": "Não organizei: o limite do seu plano do Claude foi atingido. A transcrição está salva.",
+    "problem": "",
+    "status": "failed"
+  },
+  "savedNote": "Não organizei: o limite do seu plano do Claude foi atingido. A transcrição está salva.",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "97666511-21b6-466a-a78c-62e7c659f23f",
+      "e2f18219-b533-4b1d-baf4-4953d6a06c36"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "claudeCode": "Procurando o Claude Code…",
+    "organizeWithClaude": true
+  }
+}

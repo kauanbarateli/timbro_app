@@ -1,8 +1,9 @@
 import Foundation
 
-/// Acha o `claude` do Mac. Um app aberto pelo Finder não herda o `PATH` do Terminal: primeiro os
-/// lugares em que os instaladores o põem, depois um shell de login.
-public struct ClaudeLocator: Sendable {
+/// Acha o `claude` do Mac, para a organização das reuniões (ticket 24) e para o conector
+/// (ticket 22). Um app aberto pelo Finder não herda o `PATH` do Terminal: primeiro os lugares em
+/// que os instaladores o põem, depois um shell de login.
+public struct ClaudeLocator: Equatable, Sendable {
   public var candidates: [URL]
   /// O shell a consultar se nenhum candidato existir. `nil` não consulta shell nenhum.
   public var loginShell: URL?

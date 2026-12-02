@@ -1,0 +1,32 @@
+{
+  "controls": {
+    "canRetryOrganization": false,
+    "canReview": true,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "screen": "saved",
+    "title": ""
+  },
+  "organization": {
+    "claude": {
+      "calls": 5,
+      "mode": "slow"
+    },
+    "failure": "",
+    "note": "Organizando com o Claude…",
+    "problem": "",
+    "status": "organizing"
+  },
+  "savedNote": "Organizando com o Claude…",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "49af62b1-de64-4ec3-9e0d-517eb9d386d1"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "claudeCode": "Claude Code encontrado e com login",
+    "organizeWithClaude": true
+  }
+}

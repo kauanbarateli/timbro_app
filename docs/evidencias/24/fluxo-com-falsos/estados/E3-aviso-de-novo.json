@@ -1,0 +1,32 @@
+{
+  "controls": {
+    "canRetryOrganization": true,
+    "canReview": false,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "screen": "notice",
+    "title": "Reunião não organizada"
+  },
+  "organization": {
+    "claude": {
+      "calls": 12,
+      "mode": "limit"
+    },
+    "failure": "",
+    "note": "",
+    "problem": "Não organizei “Reunião de 02-12-2026 18h52”: o limite do seu plano do Claude foi atingido. A transcrição está salva.",
+    "status": "off"
+  },
+  "savedNote": "",
+  "session": {
+    "savedVersion": 0,
+    "sessionFolders": [
+      "f0c6ce38-adec-490b-a745-b4385f6cc104"
+    ],
+    "state": "ready"
+  },
+  "settings": {
+    "claudeCode": "Claude Code encontrado e com login",
+    "organizeWithClaude": true
+  }
+}

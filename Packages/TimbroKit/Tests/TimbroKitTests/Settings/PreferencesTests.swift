@@ -13,7 +13,7 @@ final class TestDefaults: Sendable {
 @Suite("Preferências")
 struct PreferencesTests {
   @Test(
-    "sem nada guardado: pasta padrão em Documentos/Reuniões, Manter áudio desligado, Organizar com o Claude e Abrir ao iniciar sessão ligados, instruções padrão"
+    "sem nada guardado: pasta padrão em Documentos/Reuniões, Manter áudio e Organizar com o Claude desligados, Abrir ao iniciar sessão ligado, instruções padrão"
   )
   func defaults() {
     let store = TestDefaults()
@@ -26,7 +26,7 @@ struct PreferencesTests {
     #expect(
       Preferences.defaultDestination.deletingLastPathComponent().lastPathComponent == "Documents")
     #expect(preferences.keepAudio == false)
-    #expect(preferences.organizeWithClaude)
+    #expect(preferences.organizeWithClaude == false)
     #expect(preferences.openAtLogin)
     #expect(preferences.openAtLoginApplied == false)
     #expect(preferences.instructions == LocalInstructions())
@@ -44,7 +44,7 @@ struct PreferencesTests {
     let writer = Preferences(defaults: store.defaults)
     writer.destinationFolder = folder
     writer.keepAudio = true
-    writer.organizeWithClaude = false
+    writer.organizeWithClaude = true
     writer.openAtLogin = false
     writer.openAtLoginApplied = true
     writer.instructions = instructions
@@ -53,10 +53,30 @@ struct PreferencesTests {
     #expect(reader.destinationFolder == folder)
     #expect(reader.effectiveDestination == folder)
     #expect(reader.keepAudio)
-    #expect(!reader.organizeWithClaude)
+    #expect(reader.organizeWithClaude)
     #expect(!reader.openAtLogin)
     #expect(reader.openAtLoginApplied)
     #expect(reader.instructions == instructions)
+  }
+
+  @Test(
+    "quem já tinha Organizar com o Claude guardado não muda com o padrão novo (D20)",
+    arguments: [true, false])
+  func storedOrganizationChoiceSurvives(stored: Bool) {
+    let store = TestDefaults()
+    defer { store.cleanUp() }
+    // Como um Timbro de antes da D20 deixou no disco: a chave gravada, com o valor que a pessoa
+    // tinha, e nada mais.
+    store.defaults.set(stored, forKey: "files.organizeWithClaude")
+    #expect(Preferences(defaults: store.defaults).organizeWithClaude == stored)
+  }
+
+  @Test("ler o padrão da organização não grava nada: a escolha continua por fazer")
+  func readingTheDefaultStoresNothing() {
+    let store = TestDefaults()
+    defer { store.cleanUp() }
+    _ = Preferences(defaults: store.defaults).organizeWithClaude
+    #expect(store.defaults.object(forKey: Preferences.Key.organizeWithClaude) == nil)
   }
 
   @Test("voltar à pasta padrão apaga a escolha")
