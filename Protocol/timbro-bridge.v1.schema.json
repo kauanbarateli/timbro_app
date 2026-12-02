@@ -236,7 +236,7 @@
       "properties": {
         "v": { "const": 1 },
         "type": { "const": "bridge.error" },
-        "code": { "enum": ["app_closed"] }
+        "code": { "enum": ["app_closed", "frame_too_large", "bad_frame"] }
       }
     }
   }

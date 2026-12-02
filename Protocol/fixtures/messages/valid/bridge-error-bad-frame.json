@@ -1,0 +1,5 @@
+{
+  "v": 1,
+  "type": "bridge.error",
+  "code": "bad_frame"
+}

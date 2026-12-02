@@ -77,5 +77,5 @@ A especificação deixa estes pontos em aberto. Os cenários fixam a escolha mai
 | P8 | Mensagem sem `v`, de tipo desconhecido ou sem campos obrigatórios | Ignorada e registrada no log, sem resposta. |
 | P9 | Janela da regra 7 | Deslizante, por `receivedAt`, sobre os sinais que passaram nas regras 3 a 6. |
 | P10 | `link.reject` a uma mensagem sem `linkId` | `linkId: null`. |
-| P11 | Quando o app envia `status` | Só como resposta a `hello`. A especificação não define quando mais. Sem `status` a cada mudança de estado, o popup só aprende que a gravação começou ao reabrir. **Proposta: enviar também a cada mudança de estado.** |
-| P12 | Códigos de `bridge.error` | Só `app_closed`. Mensagem acima de 64 KB e quadro inválido precisam de um destino. **Proposta: `frame_too_large` e `bad_frame`.** |
+| P11 | Quando o app envia `status` | Só como resposta a `hello`. A especificação não define quando mais. Sem `status` a cada mudança de estado, o popup só aprende que a gravação começou ao reabrir. **Decidido em 02/12/2026: o app envia `status` também a cada mudança de estado.** |
+| P12 | Códigos de `bridge.error` | Só `app_closed`. Mensagem acima de 64 KB e quadro inválido precisam de um destino. **Decidido em 02/12/2026: `frame_too_large` e `bad_frame` entram no esquema.** |

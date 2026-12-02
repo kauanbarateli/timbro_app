@@ -1,0 +1,5 @@
+{
+  "v": 1,
+  "type": "bridge.error",
+  "code": "frame_too_large"
+}

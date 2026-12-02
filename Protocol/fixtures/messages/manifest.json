@@ -249,6 +249,20 @@
       "note": ""
     },
     {
+      "id": "bridge-error-frame-too-large",
+      "file": "valid/bridge-error-frame-too-large.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": "P12: mensagem acima de 64 KB."
+    },
+    {
+      "id": "bridge-error-bad-frame",
+      "file": "valid/bridge-error-bad-frame.json",
+      "direction": "app_to_extension",
+      "expect": "valid",
+      "note": "P12: quadro inválido."
+    },
+    {
       "id": "v-dois",
       "file": "invalid/v-dois.json",
       "direction": "extension_to_app",
@@ -606,7 +620,7 @@
       "direction": "app_to_extension",
       "expect": "invalid",
       "rule": "valor-fechado",
-      "note": "code fora de app_closed no v1."
+      "note": "code fora de app_closed, frame_too_large e bad_frame no v1."
     },
     {
       "id": "json-truncado",

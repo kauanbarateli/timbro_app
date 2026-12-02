@@ -180,6 +180,8 @@ Regras: **Iniciar** fica desabilitado fora de `ready`. O manifesto é gravado a 
 ## 6. Captura e linha do tempo
 
 - **Método [prova].** A Prova A decide entre tap de processo do Core Audio e ScreenCaptureKit. A preferência inicial é o tap: ele pede apenas a permissão de gravação do áudio do sistema e permite mirar processos específicos, incluindo, se a prova confirmar, apenas o processo que toca o áudio do Meet. O ScreenCaptureKit captura o áudio por app, então outras abas do Firefox entram. [Core Audio taps](https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps) · [Escopo de áudio no ScreenCaptureKit](https://developer.apple.com/videos/play/wwdc2022/10155/)
+- **Resultado provisório da Prova A (02/12/2026, sem calls).** O Firefox toca todo o áudio por um único processo, então não há isolamento por aba e vale a D13. `tap-app` é o método padrão e `sck` a alternativa, ambos atrás de `AudioSource`. A deriva entre o microfone e o tap ficou abaixo de 0,1 ms por minuto. Os cenários com call podem rever esta decisão.
+- **Microquedas da fonte.** A prova viu quedas de 0,2 a 0,7 s vindas da própria fonte, iguais nos três métodos. Toda inserção de silêncio a partir de 100 ms fica registrada como lacuna no manifesto. O Markdown só anota lacunas a partir de 2 s.
 - **Sem isolamento por aba [Q1].** Se a prova mostrar que só dá para capturar o Firefox inteiro, o piloto grava o Firefox inteiro, e o seletor avisa que outras abas com som entram na gravação.
 - **Microfone.** `AVAudioEngine` no dispositivo escolhido, sem processamento de voz.
 - **Formato.** CAF, PCM 16 bits, mono, 16 kHz, um arquivo por faixa. O CAF continua legível se o processo cair no meio. Uma hora ocupa cerca de 115 MB por faixa.
@@ -191,6 +193,7 @@ Regras: **Iniciar** fica desabilitado fora de `ready`. O manifesto é gravado a 
 ## 7. Processamento local
 
 - **Motor de transcrição [prova].** A Prova A2 compara Apple SpeechTranscriber (macOS 26+, sem dependência, desde que `supportedLocales` inclua pt-BR), WhisperKit e Parakeet v3 via FluidAudio. Vence o de menor dependência que atingir o mínimo da prova. [SpeechAnalyzer](https://developer.apple.com/documentation/speech/speechanalyzer) · [Whisper.cpp](https://github.com/ggml-org/whisper.cpp) · [FluidAudio](https://github.com/FluidInference/FluidAudio)
+- **Motor provisório (ticket 05).** Apple SpeechTranscriber, com pt-BR suportado e já instalado no macOS 27.2.1. A interface `Transcriber` recebe também um retorno de progresso, que alimenta a etapa real do painel. A Prova A2 confirma ou troca o motor.
 - **Diarização [prova].** FluidAudio, offline, só na faixa remota.
 - **Montagem.** A faixa do microfone vira falas de **Você**. A faixa remota é transcrita e diarizada. Cada trecho remoto vai para o turno com maior sobreposição. Se o motor der tempo por palavra, o trecho é dividido na fronteira entre turnos. Falas seguidas do mesmo falante com menos de 2 s de intervalo são unidas.
 - **Eco no microfone [prova].** Sem fones, a voz remota vaza para o microfone e apareceria duas vezes. Se a Prova A confirmar o vazamento, a montagem descarta a fala do microfone que se sobrepõe no tempo a uma fala remota com texto parecido (similaridade normalizada de pelo menos 0,6). A recomendação de uso continua sendo gravar com fones.
@@ -373,7 +376,7 @@ versao: 1
 
 - **Pasta da sessão:** `~/Library/Application Support/Timbro/Sessoes/<id>/` com `manifesto.json`, `microfone.caf`, `remota.caf`, `sinais.jsonl`, `transcricao-bruta.json`, `documento.json` e `exportacoes.json`.
 - **Retenção [Q4].** A pasta da sessão é apagada quando a revisão é salva ou dispensada, salvo com **Manter áudio** ligado (desligado por padrão). Sessões interrompidas, com exportação pendente ou com revisão em aberto ficam até 7 dias e são limpas ao abrir o app, com aviso.
-- **Permissões.** Microfone (`NSMicrophoneUsageDescription`). Áudio do sistema: com tap, a permissão de gravação de áudio do sistema (`NSAudioCaptureUsageDescription`); com ScreenCaptureKit, a de gravação de tela e áudio do sistema. Reconhecimento de fala, se o motor escolhido exigir. Permissão negada leva a `needsPermission` com atalho para o painel certo dos Ajustes.
+- **Permissões.** Microfone (`NSMicrophoneUsageDescription`). Áudio do sistema: com tap, a permissão de gravação de áudio do sistema (`NSAudioCaptureUsageDescription`); com ScreenCaptureKit, a de gravação de tela e áudio do sistema. Reconhecimento de fala (`NSSpeechRecognitionUsageDescription`), se o motor exigir, e acesso à pasta Documentos na primeira exportação. Permissão negada leva a `needsPermission` com atalho para o painel certo dos Ajustes.
 - **Assinatura estável.** O macOS associa as permissões à assinatura do app. Com assinatura ad-hoc, cada build pede as permissões de novo. O app usa uma identidade Apple Development, que exige entrar com o Apple ID no Xcode.
 - **Sem App Sandbox e sem notarização no piloto.** Simplifica o socket, os taps e a gravação em qualquer pasta.
 - **Logs.** `os.Logger` com nomes, textos e caminhos marcados como privados. Legenda e transcrição nunca vão para o log.
@@ -417,7 +420,7 @@ As telas novas são implementadas direto em SwiftUI e no popup com a identidade 
 | D2 | Sem sandbox, notarização ou lojas no piloto. | Developer ID e notarização. | Uso pessoal. Reavaliar se houver distribuição. |
 | D3 | Assinatura com identidade Apple Development estável. | Assinatura ad-hoc. | As permissões do macOS persistem entre builds. |
 | D4 | Projeto gerado por XcodeGen e núcleo num pacote Swift. | `.xcodeproj` versionado. | Agentes editam YAML sem conflito no `project.pbxproj`, e o núcleo roda `swift test` sem o app. |
-| D5 | Método de captura decidido na Prova A, com preferência inicial pelo tap de processo. | ScreenCaptureKit primeiro, como no plano. | O tap pede uma permissão mais restrita e pode isolar o processo da aba. **[prova]** |
+| D5 | Tap de processo por app (`tap-app`) como padrão e ScreenCaptureKit como alternativa. Provisório até os cenários com call. | ScreenCaptureKit primeiro, como no plano. | O tap pede uma permissão mais restrita. A Prova A mostrou que nenhum método isola a aba no Firefox. **[prova]** |
 | D6 | Faixas contínuas na linha do tempo, em CAF 16 kHz mono. | Arquivos por trecho e um mapa de tempo. | Alinhamento trivial, e o CAF sobrevive à queda do processo. |
 | D7 | Native Messaging e socket Unix restrito ao usuário. | WebSocket em localhost. | Só a extensão autorizada abre a ponte, e o app não escuta porta de rede. |
 | D8 | Script de conteúdo declarado para o Meet, inerte até o vínculo. | `activeTab` com injeção no clique, como no plano. | Sobrevive à recarga da aba sem novo clique. O vínculo continua exigindo o clique. |
