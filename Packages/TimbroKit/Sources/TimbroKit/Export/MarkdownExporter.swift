@@ -20,10 +20,11 @@ public struct MarkdownExporter: Sendable {
   public init() {}
 
   public func export(
-    _ document: SessionDocument, to folder: URL, timeZone: TimeZone = .current
+    _ document: SessionDocument, to folder: URL, timeZone: TimeZone = .current,
+    format: MarkdownFormat = MarkdownFormat()
   ) throws -> ExportResult {
     try prepare(folder)
-    let data = Data(MarkdownRenderer.render(document, timeZone: timeZone).utf8)
+    let data = Data(MarkdownRenderer.render(document, timeZone: timeZone, format: format).utf8)
 
     for number in 1...Self.maximumAttempts {
       let name = number == 1 ? "\(document.title).md" : "\(document.title) (\(number)).md"

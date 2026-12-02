@@ -10,6 +10,10 @@
   ///   exercitar o fluxo todo sem permissões do macOS.
   /// - `--render-states <pasta> [escala]`: desenha cada tela do painel e o ícone em gravação em
   ///   PNGs fora da tela e encerra.
+  /// - `--render-settings <pasta> [escala]`: desenha as abas da janela de Configurações (ticket 18)
+  ///   em PNGs fora da tela e encerra.
+  /// - `--preferences-suite <nome>`: guarda as preferências num `UserDefaults(suiteName:)`, para o
+  ///   teste não tocar nas de verdade e para reabrir o app encontrando o que ficou.
   /// - `--render-controls <arquivo.png> [escala]`: desenha o painel fora da tela num PNG e encerra,
   ///   sem precisar da permissão de gravação de tela.
   /// - Notificações distribuídas, sem permissão de acessibilidade (veja `docs/evidencias/01/`):
@@ -21,12 +25,15 @@
   ///   `pause` e `resume` pausam e retomam a sessão (e o `collect` da ponte);
   ///   `mic-drop`, `mic-sound`, `sleep`, `disk-full` e `disk-ok` mudam o cenário falso da pausa,
   ///   da queda do microfone, do repouso do Mac e do disco (ticket 07);
+  ///   `...debug.settings` (userInfo `action`, `value`) age na janela de Configurações, veja
+  ///   `SettingsDebug.swift`;
   ///   `...debug.dump-state` (userInfo `path`) grava o estado das janelas num JSON.
   struct DebugHooks {
     var openControls: Action
     var clickIcon: Action
     var dragIcon: @MainActor (CGFloat, CGFloat) -> Void
     var session: @MainActor (String) -> Void
+    var settings: @MainActor (String, String) -> Void
     var dumpState: @MainActor () -> [String: Any]
   }
 
@@ -46,6 +53,11 @@
       center.addObserver(forName: .init(prefix + "session"), object: nil, queue: .main) { note in
         guard let action = note.userInfo?["action"] as? String else { return }
         MainActor.assumeIsolated { hooks.session(action) }
+      }
+      center.addObserver(forName: .init(prefix + "settings"), object: nil, queue: .main) { note in
+        guard let action = note.userInfo?["action"] as? String else { return }
+        let value = (note.userInfo?["value"] as? String) ?? ""
+        MainActor.assumeIsolated { hooks.settings(action, value) }
       }
       center.addObserver(forName: .init(prefix + "dump-state"), object: nil, queue: .main) { note in
         guard let path = note.userInfo?["path"] as? String else { return }
@@ -72,6 +84,14 @@
         let scale = index + 2 < args.count ? Double(args[index + 2]) ?? 2 : 2
         renderStates(into: args[index + 1], scale: scale)
         NSApp.terminate(nil)
+      }
+      if let index = args.firstIndex(of: "--render-settings"), index + 1 < args.count {
+        let scale = index + 2 < args.count ? Double(args[index + 2]) ?? 2 : 2
+        let directory = args[index + 1]
+        Task { @MainActor in
+          await DebugSettingsRender.run(into: directory, scale: scale, linkedLink: linkedLink)
+          NSApp.terminate(nil)
+        }
       }
       if let index = args.firstIndex(of: "--render-controls"), index + 1 < args.count {
         let path = args[index + 1]

@@ -1,0 +1,65 @@
+import Foundation
+
+/// As preferências do app que a sessão lê (especificação, seções 7, 11 e 12), guardadas em
+/// `UserDefaults`. É uma visão sobre o `UserDefaults`, sem estado próprio: duas instâncias sobre o
+/// mesmo `UserDefaults` enxergam o mesmo, e a sessão lê de novo a cada uso, então uma mudança em
+/// Configurações vale sem reabrir o app.
+public struct Preferences: Sendable {
+  enum Key {
+    static let destination = "files.destinationFolder"
+    static let keepAudio = "files.keepAudio"
+    static let instructions = "instructions.local"
+  }
+
+  /// `~/Documents/Reuniões`, a pasta padrão dos arquivos.
+  public static var defaultDestination: URL {
+    URL.documentsDirectory.appending(path: "Reuniões", directoryHint: .isDirectory)
+  }
+
+  /// O `UserDefaults` é seguro entre threads (a documentação garante), mas não declara `Sendable`.
+  private nonisolated(unsafe) let defaults: UserDefaults
+
+  public init(defaults: UserDefaults = .standard) {
+    self.defaults = defaults
+  }
+
+  /// A pasta escolhida em Configurações › Arquivos, ou `nil` para a padrão.
+  public var destinationFolder: URL? {
+    get {
+      guard let path = defaults.string(forKey: Key.destination), !path.isEmpty else { return nil }
+      return URL(filePath: path, directoryHint: .isDirectory)
+    }
+    nonmutating set {
+      if let newValue {
+        defaults.set(newValue.path, forKey: Key.destination)
+      } else {
+        defaults.removeObject(forKey: Key.destination)
+      }
+    }
+  }
+
+  /// Para onde a sessão exporta o Markdown: a pasta escolhida, ou a padrão.
+  public var effectiveDestination: URL { destinationFolder ?? Self.defaultDestination }
+
+  /// **Manter áudio** (D16): guarda a pasta da sessão depois de salvar. Desligado por padrão.
+  public var keepAudio: Bool {
+    get { defaults.bool(forKey: Key.keepAudio) }
+    nonmutating set { defaults.set(newValue, forKey: Key.keepAudio) }
+  }
+
+  /// As instruções do modo Local. Sem nada guardado, ou com o que não se lê, vale o padrão.
+  public var instructions: LocalInstructions {
+    get {
+      guard
+        let data = defaults.data(forKey: Key.instructions),
+        let stored = try? JSONDecoder().decode(LocalInstructions.self, from: data)
+      else { return LocalInstructions() }
+      return stored
+    }
+    nonmutating set {
+      if let data = try? JSONEncoder().encode(newValue) {
+        defaults.set(data, forKey: Key.instructions)
+      }
+    }
+  }
+}

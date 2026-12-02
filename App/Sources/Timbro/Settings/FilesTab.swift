@@ -1,0 +1,78 @@
+import SwiftUI
+import TimbroKit
+
+/// Configurações › Arquivos: a pasta dos Markdown, a prévia do arquivo e **Manter áudio**.
+struct FilesTab: View {
+  @Bindable var model: SettingsModel
+  var chooseFolder: () -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 22) {
+      SettingsSection(
+        title: "Pasta dos arquivos", detail: "Onde o Timbro salva o Markdown de cada reunião."
+      ) {
+        SettingsCard {
+          HStack(spacing: 12) {
+            Image(systemName: "folder.fill")
+              .font(.system(size: 18))
+              .foregroundStyle(Palette.secondaryText)
+              .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+              Text(model.destinationLabel)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(.white)
+              Text(pathText)
+                .font(.system(size: 11))
+                .foregroundStyle(Palette.secondaryText)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            }
+            Spacer(minLength: 8)
+            SettingsButton(title: "Usar a padrão") { model.restoreDefaultDestination() }
+              .disabled(model.destinationFolder == nil)
+            SettingsButton(title: "Escolher…", kind: .primary, action: chooseFolder)
+          }
+        }
+      }
+
+      SettingsSection(
+        title: "Prévia do Markdown", detail: "Assim fica \(MarkdownPreview.fileName)."
+      ) {
+        SettingsCard(padding: 0) {
+          ScrollView {
+            Text(model.markdownPreview)
+              .font(.system(size: 11, design: .monospaced))
+              .foregroundStyle(SettingsStyle.previewText)
+              .textSelection(.enabled)
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .padding(12)
+          }
+          .frame(height: 200)
+          // A última linha some aos poucos: o texto continua abaixo, na rolagem.
+          .mask {
+            VStack(spacing: 0) {
+              Rectangle()
+              LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: 22)
+            }
+          }
+        }
+      }
+
+      SettingsSection(title: "Áudio") {
+        SettingsCard {
+          SettingsToggleRow(
+            title: "Manter áudio",
+            detail:
+              "Guarda o áudio da gravação na pasta da sessão depois de salvar. Desligado, ele é apagado ao salvar.",
+            isOn: $model.keepAudio)
+        }
+      }
+    }
+  }
+
+  /// O caminho como o Finder o abrevia: `~/Documents/Reuniões`.
+  private var pathText: String {
+    (model.effectiveDestination.path(percentEncoded: false) as NSString).abbreviatingWithTildeInPath
+  }
+}

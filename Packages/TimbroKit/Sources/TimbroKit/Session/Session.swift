@@ -76,6 +76,9 @@ public final class Session {
     let startedAt: Date
     let microphoneUID: String?
     let sourceApp: SourceApp?
+    /// As instruções do modo Local como estavam ao iniciar. Valem a sessão inteira, mesmo que
+    /// Configurações mude no meio.
+    let instructions: LocalInstructions
     /// Uma faixa por fonte: o microfone, e a remota quando há uma origem escolhida.
     let tracks: [RecordingTrack]
     var timeline: Timeline
@@ -129,6 +132,7 @@ public final class Session {
       return
     }
 
+    let frozenInstructions = configuration.frozenInstructions()
     let id = configuration.makeID()
     let folder = configuration.storageRoot.appending(
       path: id.uuidString.lowercased(), directoryHint: .isDirectory)
@@ -209,7 +213,7 @@ public final class Session {
 
     let session = ActiveSession(
       id: id, folder: folder, startedAt: startedAt, microphoneUID: microphone,
-      sourceApp: sourceApp, tracks: tracks,
+      sourceApp: sourceApp, instructions: frozenInstructions, tracks: tracks,
       timeline: Timeline(startHost: startHost, startWallClock: startedAt))
     active = session
     transition(to: .recording(startedAt: startedAt))
@@ -420,7 +424,8 @@ public final class Session {
       do {
         for (index, track) in session.tracks.enumerated() {
           transcripts[track.role] = try await transcribe(
-            track.recorder.url, trackIndex: index, of: session.tracks.count)
+            track.recorder.url, trackIndex: index, of: session.tracks.count,
+            instructions: session.instructions)
         }
       } catch {
         Log.session.error("Transcrição: \(error.localizedDescription, privacy: .private)")
@@ -439,7 +444,7 @@ public final class Session {
         sourceLabel: session.sourceApp?.name ?? "Microfone",
         microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote], turns: turns,
         microphoneGaps: session.reports[.microphone]?.gaps ?? [],
-        remoteGaps: session.reports[.remote]?.gaps ?? [], userName: configuration.userName,
+        remoteGaps: session.reports[.remote]?.gaps ?? [], userName: session.instructions.userName,
         remoteName: configuration.otherPersonName())
       // O fim por falta de espaço entra no texto como nota, no ponto em que a gravação acabou.
       if stopReason == .diskFull {
@@ -459,7 +464,8 @@ public final class Session {
     guard let document = session.document else { return }
     do {
       let result = try configuration.exporter.export(
-        document, to: configuration.destination(), timeZone: configuration.timeZone)
+        document, to: configuration.destination(), timeZone: configuration.timeZone,
+        format: session.instructions.format)
       session.exportedFile = result.url.lastPathComponent
       active = session
       transition(
@@ -472,7 +478,9 @@ public final class Session {
 
   /// Transcreve uma faixa e leva o progresso real do motor ao estado, em ordem e sem recuar. Com
   /// duas faixas, cada uma ocupa a sua metade da barra.
-  private func transcribe(_ track: URL, trackIndex: Int, of count: Int) async throws -> [Segment] {
+  private func transcribe(
+    _ track: URL, trackIndex: Int, of count: Int, instructions: LocalInstructions
+  ) async throws -> [Segment] {
     let (updates, continuation) = AsyncStream<Double>.makeStream()
     let consumer = Task { [weak self] in
       for await fraction in updates {
@@ -482,7 +490,7 @@ public final class Session {
     defer { continuation.finish() }
     do {
       let segments = try await configuration.transcriber.transcribe(
-        track: track, language: configuration.language, vocabulary: [],
+        track: track, language: instructions.locale, vocabulary: instructions.vocabulary,
         progress: { continuation.yield($0) })
       continuation.finish()
       await consumer.value
@@ -689,6 +697,7 @@ public final class Session {
         uniqueKeysWithValues: session.tracks.map { ($0.role.rawValue, $0.role.fileName) }),
       microphoneUID: session.microphoneUID, sourceApp: session.sourceApp,
       captureMethod: session.sourceApp == nil ? nil : configuration.captureMethod,
+      instructions: session.instructions,
       gaps: session.reports.isEmpty ? nil : Self.manifestGaps(session.reports),
       pauses: Self.manifestPauses(session), endReason: stopReason?.rawValue,
       exportedFile: session.exportedFile, version: session.document?.version,

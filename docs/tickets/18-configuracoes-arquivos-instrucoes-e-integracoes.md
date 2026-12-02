@@ -1,6 +1,6 @@
 # 18 · Configurações: Arquivos, Instruções e Integrações
 
-**Status:** a fazer
+**Status:** feito, menos a aprovação das capturas das quatro abas por você (último critério). As capturas e o roteiro de aprovação estão em [docs/evidencias/18/README.md](../evidencias/18/README.md).
 
 Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -8,8 +8,8 @@ Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [b
 
 **Bloqueado por.** 05, 11. **Trilha 3 · AFK + aprovação · 1,5 dia.** **Toca:** janela de Configurações, preferências.
 
-- [ ] Preferências persistem depois de fechar e abrir o app.
-- [ ] Instruções congeladas no manifesto da sessão, com teste.
+- [x] Preferências persistem depois de fechar e abrir o app (`PreferencesTests`, `SettingsModelTests` e `docs/evidencias/18/verificar-fluxo.sh`, que fecha e reabre o app de verdade).
+- [x] Instruções congeladas no manifesto da sessão, com teste (`SessionInstructionsTests`, e o mesmo no app de verdade em `verificar-fluxo.sh`).
 - [ ] Captura de tela das quatro abas aprovada por você.
 
 **Evidência.** Capturas aprovadas e testes verdes.

@@ -1,0 +1,130 @@
+{
+  "activationPolicy" : "regular",
+  "appIsActive" : false,
+  "bridge" : {
+    "panelLine" : "Sem extensão",
+    "presence" : "none",
+    "signals" : 0
+  },
+  "controls" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "contentSize" : "{346, 216}",
+    "frame" : "{{1058, 83}, {418, 288}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isOpen" : true,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true,
+    "screen" : "saved"
+  },
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/TimbroDebug-67743",
+  "icon" : {
+    "canBecomeKey" : false,
+    "canBecomeMain" : false,
+    "collectionBehavior" : [
+      "canJoinAllSpaces",
+      "fullScreenAuxiliary",
+      "stationary",
+      "ignoresCycle"
+    ],
+    "frame" : "{{1380, 46}, {74, 74}}",
+    "hidesOnDeactivate" : false,
+    "isFloatingPanel" : true,
+    "isKeyWindow" : false,
+    "isVisible" : true,
+    "level" : 3,
+    "nonactivatingPanel" : true
+  },
+  "mainMenuTitles" : [
+    "Timbro"
+  ],
+  "session" : {
+    "levels" : {
+      "microphone" : 0,
+      "remote" : 0
+    },
+    "meetingAudio" : {
+      "active" : "",
+      "selected" : "Firefox",
+      "subtitle" : "Microfone ativo",
+      "warning" : ""
+    },
+    "missingPermissions" : [
+
+    ],
+    "pauseReason" : "",
+    "state" : "saved",
+    "step" : "",
+    "stopReason" : "",
+    "usingFakes" : true
+  },
+  "settings" : {
+    "integrations" : {
+      "canInstall" : true,
+      "canRemove" : true,
+      "checks" : [
+
+      ],
+      "extension" : "Não conectada",
+      "isTesting" : false,
+      "link" : "Nenhuma aba vinculada",
+      "message" : "",
+      "messageIsError" : false,
+      "status" : "Instalada",
+      "statusDetail" : "installed(path: \"\/Users\/kauanbarateli\/Library\/Application Support\/Timbro\/bin\/timbro-bridge\")"
+    },
+    "isOpen" : false,
+    "model" : {
+      "destinationFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.jIliHHL67T\/Destino",
+      "destinationLabel" : "tmp.jIliHHL67T \/ Destino",
+      "effectiveDestination" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.jIliHHL67T\/Destino",
+      "keepAudio" : true,
+      "language" : "pt-BR",
+      "languages" : [
+        "pt-BR"
+      ],
+      "ownName" : "Outro",
+      "termsText" : "Termo novo",
+      "timestamps" : true
+    },
+    "stored" : {
+      "destinationFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.jIliHHL67T\/Destino",
+      "keepAudio" : true,
+      "language" : "pt-BR",
+      "ownName" : "Outro",
+      "terms" : [
+        "Termo novo"
+      ],
+      "timestamps" : true
+    },
+    "tab" : "files"
+  },
+  "statusItem" : {
+    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "hasImage" : true,
+    "isVisible" : true,
+    "menuItems" : [
+      "Abrir controles",
+      "Iniciar gravação",
+      "—",
+      "Ajustes…",
+      "—",
+      "Encerrar Timbro"
+    ]
+  },
+  "voices" : {
+    "controlsHeight" : 216,
+    "model" : "missing",
+    "note" : "As vozes não foram separadas: o modelo ainda não foi baixado.",
+    "otherPersonName" : ""
+  }
+}

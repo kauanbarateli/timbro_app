@@ -19,8 +19,12 @@ final class RecordingController {
 
   /// A configuração de verdade: microfone do Mac, tap de processo do app para o áudio da reunião
   /// (com o ScreenCaptureKit como alternativa), `SpeechTranscriber` da Apple, a separação de vozes
-  /// do FluidAudio (que nunca baixa o modelo sozinha) e as pastas do usuário. Nada disto roda até a pessoa clicar em **Iniciar gravação**.
-  static func liveConfiguration() -> SessionConfiguration {
+  /// do FluidAudio (que nunca baixa o modelo sozinha) e as pastas do usuário. Nada disto roda até
+  /// a pessoa clicar em **Iniciar gravação**. A pasta dos arquivos, as instruções do modo Local e
+  /// **Manter áudio** vêm das preferências (Configurações), lidas de novo a cada uso.
+  static func liveConfiguration(preferences: Preferences = AppPreferences.shared)
+    -> SessionConfiguration
+  {
     SessionConfiguration(
       makeMicrophone: { MicrophoneSource(deviceUID: $0) },
       captureMethod: captureMethod,
@@ -28,12 +32,14 @@ final class RecordingController {
       diarizer: FluidAudioDiarizer(models: VoiceSeparation.shared.models),
       otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
       storageRoot: sessionsFolder,
-      destination: { exportFolder })
+      destination: { preferences.effectiveDestination },
+      instructions: { preferences.instructions },
+      keepAudioProvider: { preferences.keepAudio })
   }
 
   /// O método de captura do áudio da reunião: o tap de processo, a menos que a pessoa troque pelo
-  /// ScreenCaptureKit (decisão D5 provisória) até Ajustes existir (ticket 18):
-  /// `defaults write com.kauanbarateli.timbro capture.method screenCaptureKit`.
+  /// ScreenCaptureKit (decisão D5 provisória). Ajustes não tem seletor para isto, então a troca
+  /// segue por `defaults write com.kauanbarateli.timbro capture.method screenCaptureKit`.
   static var captureMethod: CaptureMethod {
     UserDefaults.standard.string(forKey: "capture.method").flatMap(CaptureMethod.init(rawValue:))
       ?? .tapApp
@@ -42,12 +48,6 @@ final class RecordingController {
   /// `~/Library/Application Support/Timbro/Sessoes`, uma pasta por sessão.
   nonisolated static var sessionsFolder: URL {
     URL.applicationSupportDirectory.appending(path: "Timbro/Sessoes", directoryHint: .isDirectory)
-  }
-
-  /// `~/Documents/Reuniões`, a pasta padrão dos arquivos. A pasta escolhida em Configurações
-  /// (ticket 18) vai ocupar o lugar desta.
-  nonisolated static var exportFolder: URL {
-    URL.documentsDirectory.appending(path: "Reuniões", directoryHint: .isDirectory)
   }
 
   // MARK: Ações

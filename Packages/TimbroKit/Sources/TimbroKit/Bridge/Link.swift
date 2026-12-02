@@ -93,6 +93,16 @@ public final class Link {
   }
 
   public private(set) var presence: Presence = .none
+
+  /// Se há uma extensão ligada à ponte, com ou sem aba vinculada. Configurações › Integrações a
+  /// mostra; o painel de gravação não depende dela.
+  public enum Connection: Equatable, Sendable {
+    case none
+    /// `nil` quando a extensão não disse qual é o navegador.
+    case connected(BrowserKind?)
+  }
+
+  public private(set) var connection: Connection = .none
   /// Os sinais aceitos na sessão, na ordem. O destino definitivo é do ticket 13.
   public private(set) var signals: [AcceptedSignal] = []
   /// `captionText` do `link.ack` (Q3): se o texto das legendas segue para o app.
@@ -114,6 +124,8 @@ public final class Link {
   @ObservationIgnored private var current: Current?
   @ObservationIgnored private var recent: [Int64] = []
   @ObservationIgnored private var browsers: [ConnectionID: BrowserKind] = [:]
+  /// As conexões que disseram `hello` e seguem abertas.
+  @ObservationIgnored private var greeted: Set<ConnectionID> = []
   @ObservationIgnored private var lastStatus: Status?
 
   private struct Pause: Equatable {
@@ -194,6 +206,7 @@ public final class Link {
     case .malformed:
       return LinkOutcome(dropped: .malformed)
     case .message(.hello(let hello)):
+      greeted.insert(connection)
       if let browser = hello.browser { browsers[connection] = browser }
       // Uma extensão que volta a conectar assume o vínculo que a anterior deixou.
       if current?.owner == nil { current?.owner = connection }
@@ -354,6 +367,7 @@ public final class Link {
   /// A conexão acabou. O vínculo fica à espera de que a extensão volte com o mesmo `linkId`.
   public func connectionClosed(_ connection: ConnectionID) {
     browsers[connection] = nil
+    greeted.remove(connection)
     if current?.owner == connection { current?.owner = nil }
     refreshPresence()
   }
@@ -427,6 +441,9 @@ public final class Link {
     let next: Presence
     if let owner = current?.owner { next = .linked(browsers[owner]) } else { next = .none }
     if presence != next { presence = next }
+    let nextConnection: Connection =
+      greeted.isEmpty ? .none : .connected(greeted.lazy.compactMap { self.browsers[$0] }.first)
+    if connection != nextConnection { connection = nextConnection }
   }
 
   private func deliver(_ messages: [Outbound]) {

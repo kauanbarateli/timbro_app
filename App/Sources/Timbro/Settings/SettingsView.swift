@@ -1,0 +1,117 @@
+import Observation
+import SwiftUI
+import TimbroKit
+
+/// As abas da janela, na ordem das pranchas 04 a 07.
+enum SettingsTab: String, CaseIterable, Identifiable {
+  case appearance, files, integrations, instructions
+
+  var id: String { rawValue }
+
+  var title: String {
+    switch self {
+    case .appearance: "Aparência"
+    case .files: "Arquivos"
+    case .integrations: "Integrações"
+    case .instructions: "Instruções"
+    }
+  }
+
+  var symbol: String {
+    switch self {
+    case .appearance: "paintbrush"
+    case .files: "folder"
+    case .integrations: "puzzlepiece.extension"
+    case .instructions: "text.alignleft"
+    }
+  }
+}
+
+/// Qual aba está aberta. Fica fora da view para o menu e os ganchos de depuração poderem trocá-la.
+@MainActor
+@Observable
+final class SettingsNavigation {
+  var tab: SettingsTab = .files
+}
+
+struct SettingsView: View {
+  var navigation: SettingsNavigation
+  var model: SettingsModel
+  var integrations: IntegrationsModel
+  var chooseFolder: () -> Void
+
+  var body: some View {
+    VStack(spacing: 0) {
+      SettingsTabStrip(selection: Bindable(navigation).tab)
+        .frame(height: SettingsStyle.tabStripHeight)
+      Rectangle().fill(Palette.hairline).frame(height: 1)
+      // Rola só se o conteúdo passar da janela, por exemplo com um caminho longo na ponte.
+      ScrollView {
+        content
+          .padding(SettingsStyle.contentPadding)
+          .frame(maxWidth: .infinity, alignment: .topLeading)
+      }
+      .scrollIndicators(.hidden)
+      .frame(maxHeight: .infinity)
+    }
+    // A janela tem o tamanho fixo de `SettingsStyle.windowSize`; a view enche o que ela der.
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(Palette.panel)
+    // A faixa de abas ocupa a barra de título, ao lado dos botões do semáforo.
+    .ignoresSafeArea()
+    .preferredColorScheme(.dark)
+  }
+
+  @ViewBuilder
+  private var content: some View {
+    switch navigation.tab {
+    case .appearance: AppearanceTab()
+    case .files: FilesTab(model: model, chooseFolder: chooseFolder)
+    case .integrations: IntegrationsTab(model: integrations)
+    case .instructions: InstructionsTab(model: model)
+    }
+  }
+}
+
+/// A faixa de abas no alto da janela, ao lado dos botões do semáforo.
+private struct SettingsTabStrip: View {
+  @Binding var selection: SettingsTab
+
+  var body: some View {
+    HStack(spacing: 4) {
+      ForEach(SettingsTab.allCases) { tab in
+        SettingsTabButton(tab: tab, isSelected: selection == tab) { selection = tab }
+      }
+    }
+    .frame(maxWidth: .infinity)
+    .padding(.top, 6)
+  }
+}
+
+private struct SettingsTabButton: View {
+  var tab: SettingsTab
+  var isSelected: Bool
+  var action: () -> Void
+
+  @State private var isHovering = false
+
+  var body: some View {
+    Button(action: action) {
+      HStack(spacing: 6) {
+        Image(systemName: tab.symbol).font(.system(size: 12))
+        Text(tab.title).font(.system(size: 12.5, weight: .medium))
+      }
+      .foregroundStyle(isSelected ? Color.white : Palette.secondaryText)
+      .padding(.horizontal, 14)
+      .frame(height: 30)
+      .background(
+        isSelected ? Palette.control : (isHovering ? Palette.hairline : Color.clear),
+        in: .rect(cornerRadius: Metrics.Panel.controlRadius)
+      )
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .onHover { isHovering = $0 }
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+}

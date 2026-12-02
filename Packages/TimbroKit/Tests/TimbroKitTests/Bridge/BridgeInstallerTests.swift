@@ -1,0 +1,351 @@
+import Darwin
+import Foundation
+import Testing
+
+@testable import TimbroKit
+
+/// Uma pasta pessoal de mentira, com um `timbro-bridge` falso dentro de um app falso.
+private final class InstallBench: Sendable {
+  let root: URL
+  let home: URL
+  let bundledBridge: URL
+  let socket: URL
+
+  init(appFolder: String = "Desktop/Builds") throws {
+    root = FileManager.default.temporaryDirectory.appending(
+      path: "ti-\(UUID().uuidString.prefix(8).lowercased())", directoryHint: .isDirectory)
+    home = root.appending(path: "home", directoryHint: .isDirectory)
+    let helpers = home.appending(path: "\(appFolder)/Timbro.app/Contents/Helpers")
+    try FileManager.default.createDirectory(at: helpers, withIntermediateDirectories: true)
+    bundledBridge = helpers.appending(path: "timbro-bridge")
+    try Data("#!/bin/sh\nexit 0\n".utf8).write(to: bundledBridge)
+    chmod(bundledBridge.path(percentEncoded: false), 0o755)
+    socket = root.appending(path: "p.sock")
+  }
+
+  func installer(appBundle: URL? = nil, bundled: Bool = true) -> BridgeInstaller {
+    BridgeInstaller(
+      locations: .init(
+        home: home, bundledBridge: bundled ? bundledBridge : nil,
+        appBundle: appBundle
+          ?? bundledBridge.deletingLastPathComponent().deletingLastPathComponent()
+          .deletingLastPathComponent(), socket: socket))
+  }
+
+  func cleanUp() { try? FileManager.default.removeItem(at: root) }
+
+  var supportBin: URL { home.appending(path: "Library/Application Support/Timbro/bin") }
+
+  func writeForeignManifest(description: String = "Outra ponte", path: String = "/usr/bin/true")
+    throws
+  {
+    let installer = installer()
+    try FileManager.default.createDirectory(
+      at: installer.manifestURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let json = """
+      {"name":"com.kauanbarateli.timbro","description":"\(description)","path":"\(path)",\
+      "type":"stdio","allowed_extensions":["timbro@kauanbarateli"]}
+      """
+    try Data(json.utf8).write(to: installer.manifestURL)
+  }
+
+  func manifestJSON() throws -> [String: Any] {
+    let data = try Data(contentsOf: installer().manifestURL)
+    return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+  }
+}
+
+@Suite("Instalar a ponte pelo app")
+struct BridgeInstallerTests {
+  @Test("sem manifesto, a ponte não está instalada")
+  func startsNotInstalled() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    #expect(bench.installer().status() == .notInstalled)
+  }
+
+  @Test(
+    "com o app fora de /Applications, copia o executável para Application Support e aponta o manifesto para lá"
+  )
+  func installCopiesOutOfTheDesktop() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer()
+    let copy = bench.supportBin.appending(path: "timbro-bridge")
+
+    let status = try installer.install()
+
+    #expect(status == .installed(path: copy.path(percentEncoded: false)))
+    #expect(FileManager.default.isExecutableFile(atPath: copy.path(percentEncoded: false)))
+    let manifest = try bench.manifestJSON()
+    #expect(manifest["name"] as? String == "com.kauanbarateli.timbro")
+    #expect(manifest["description"] as? String == "Ponte do Timbro")
+    #expect(manifest["path"] as? String == copy.path(percentEncoded: false))
+    #expect(manifest["type"] as? String == "stdio")
+    #expect(manifest["allowed_extensions"] as? [String] == ["timbro@kauanbarateli"])
+    // O executável nunca fica em Mesa, Documentos ou Downloads.
+    #expect(
+      !BridgeInstaller.isInProtectedFolder(copy.path(percentEncoded: false), home: bench.home))
+    #expect(
+      BridgeInstaller.isInProtectedFolder(
+        bench.bundledBridge.path(percentEncoded: false), home: bench.home))
+  }
+
+  @Test(
+    "o executável copiado é o mesmo do app, com permissão de execução e sem arquivo temporário sobrando"
+  )
+  func copyIsIdenticalAndExecutable() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.installer().install()
+
+    let copy = bench.supportBin.appending(path: "timbro-bridge")
+    #expect(try Data(contentsOf: copy) == Data(contentsOf: bench.bundledBridge))
+    #expect(
+      try FileManager.default.contentsOfDirectory(atPath: bench.supportBin.path) == [
+        "timbro-bridge"
+      ])
+    let manifestFolder = bench.installer().manifestURL.deletingLastPathComponent()
+    #expect(
+      try FileManager.default.contentsOfDirectory(atPath: manifestFolder.path) == [
+        "com.kauanbarateli.timbro.json"
+      ])
+  }
+
+  @Test(
+    "com o app em /Applications, o manifesto aponta para o executável do próprio app e nada é copiado"
+  )
+  func installInApplicationsPointsInsideTheApp() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer(appBundle: URL(filePath: "/Applications/Timbro.app"))
+
+    #expect(installer.runsFromApplications)
+    // O executável do bundle é o do teste; o que importa é para onde o manifesto aponta.
+    let target = installer.targetExecutableURL
+    #expect(target == bench.bundledBridge)
+    try installer.install()
+
+    #expect(
+      try bench.manifestJSON()["path"] as? String == bench.bundledBridge.path(percentEncoded: false)
+    )
+    #expect(!FileManager.default.fileExists(atPath: bench.supportBin.path))
+  }
+
+  @Test("instalar de novo é seguro e repara o executável que sumiu")
+  func reinstallRepairs() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer()
+    try installer.install()
+    let copy = bench.supportBin.appending(path: "timbro-bridge")
+
+    try FileManager.default.removeItem(at: copy)
+    guard case .broken(let problem) = installer.status() else {
+      Issue.record("esperava um manifesto quebrado")
+      return
+    }
+    #expect(problem.contains("não existe"))
+
+    #expect(try installer.install() == .installed(path: copy.path(percentEncoded: false)))
+    #expect(FileManager.default.isExecutableFile(atPath: copy.path(percentEncoded: false)))
+    #expect(try installer.install().isInstalled)
+  }
+
+  @Test("recusa sobrescrever um manifesto que não é do Timbro, e o deixa como está")
+  func refusesAForeignManifest() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.writeForeignManifest(description: "Timbro: host de TESTE do ticket 12")
+    let before = try Data(contentsOf: bench.installer().manifestURL)
+
+    #expect(
+      throws: BridgeInstaller.InstallError.foreignManifest(
+        description: "Timbro: host de TESTE do ticket 12")
+    ) {
+      try bench.installer().install()
+    }
+    #expect(try Data(contentsOf: bench.installer().manifestURL) == before)
+    #expect(!FileManager.default.fileExists(atPath: bench.supportBin.path))
+    #expect(
+      bench.installer().status() == .foreign(description: "Timbro: host de TESTE do ticket 12"))
+  }
+
+  @Test("um arquivo no lugar do manifesto que não é JSON também não é sobrescrito")
+  func refusesUnreadableFile() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer()
+    try FileManager.default.createDirectory(
+      at: installer.manifestURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data("lixo".utf8).write(to: installer.manifestURL)
+
+    #expect(throws: BridgeInstaller.InstallError.self) { try installer.install() }
+    #expect(try String(contentsOf: installer.manifestURL, encoding: .utf8) == "lixo")
+  }
+
+  @Test("uma ponte do Timbro que funciona em outro lugar (a de /Applications) não é trocada")
+  func refusesToReplaceAWorkingInstallElsewhere() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.writeForeignManifest(description: "Ponte do Timbro", path: "/usr/bin/true")
+
+    #expect(bench.installer().status() == .installedElsewhere(path: "/usr/bin/true"))
+    #expect(throws: BridgeInstaller.InstallError.installedElsewhere(path: "/usr/bin/true")) {
+      try bench.installer().install()
+    }
+    // Remover também a respeita: o manifesto é do Timbro, e o instalador o apaga, mas só a cópia dele.
+    #expect(try bench.installer().remove() == .removed)
+    #expect(!FileManager.default.fileExists(atPath: bench.installer().manifestURL.path))
+  }
+
+  @Test("sem o timbro-bridge dentro do app, instalar falha sem escrever nada")
+  func bridgeMissing() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer(bundled: false)
+    #expect(throws: BridgeInstaller.InstallError.bridgeMissing) { try installer.install() }
+    #expect(installer.status() == .notInstalled)
+  }
+
+  @Test(
+    "remover apaga o manifesto e a cópia, e deixa as pastas vazias para trás só se estiverem vazias"
+  )
+  func removeUndoesTheInstall() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer()
+    try installer.install()
+    // Uma sessão do app na mesma pasta de suporte não pode ser tocada.
+    let sessions = bench.home.appending(path: "Library/Application Support/Timbro/Sessoes/abc")
+    try FileManager.default.createDirectory(at: sessions, withIntermediateDirectories: true)
+
+    #expect(try installer.remove() == .removed)
+
+    #expect(installer.status() == .notInstalled)
+    #expect(!FileManager.default.fileExists(atPath: bench.supportBin.path))
+    #expect(FileManager.default.fileExists(atPath: sessions.path))
+    #expect(try installer.remove() == .nothingToRemove)
+  }
+
+  @Test("remover não apaga um manifesto de outra origem")
+  func removeKeepsForeign() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.writeForeignManifest()
+    let installer = bench.installer()
+
+    #expect(try installer.remove() == .keptForeign(description: "Outra ponte"))
+    #expect(FileManager.default.fileExists(atPath: installer.manifestURL.path))
+  }
+
+  @Test("remover e instalar de novo volta ao mesmo estado")
+  func removeThenInstall() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer()
+    let first = try installer.install()
+    try installer.remove()
+    #expect(try installer.install() == first)
+  }
+
+  // MARK: Testar
+
+  @Test("Testar confere o manifesto, o executável e o socket, e nomeia o que falta")
+  func testReportsEachCheck() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer()
+
+    let before = installer.test()
+    #expect(before.map(\.name) == ["Manifesto", "Executável", "Socket"])
+    #expect(before.allSatisfy { !$0.passed })
+    #expect(before[0].detail.contains("Instalar ponte"))
+
+    try installer.install()
+    let installed = installer.test()
+    #expect(installed[0].passed)
+    #expect(installed[1].passed)
+    // O app não está servindo o socket neste teste.
+    #expect(!installed[2].passed)
+    #expect(installed[2].detail.contains("O app precisa estar aberto"))
+  }
+
+  @Test("Testar vê o socket quando o app o serve")
+  func testSeesTheSocket() throws {
+    let sandbox = try SocketSandbox()
+    defer { sandbox.cleanUp() }
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let listener = try UnixSocket.listen(path: sandbox.socketPath)
+    defer { close(listener) }
+    let installer = BridgeInstaller(
+      locations: .init(
+        home: bench.home, bundledBridge: bench.bundledBridge,
+        appBundle: bench.bundledBridge, socket: sandbox.socketURL))
+    try installer.install()
+
+    #expect(installer.test().allSatisfy { $0.passed })
+  }
+
+  @Test("Testar acusa o executável em Mesa, Documentos ou Downloads")
+  func testFlagsAProtectedFolder() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    // Um manifesto do Timbro que aponta para o executável que está na Mesa.
+    try bench.writeForeignManifest(
+      description: "Ponte do Timbro", path: bench.bundledBridge.path(percentEncoded: false))
+
+    let checks = bench.installer().test()
+    #expect(checks[0].passed)
+    #expect(!checks[1].passed)
+    #expect(checks[1].detail.contains("Mesa, Documentos ou Downloads"))
+  }
+
+  @Test("Testar acusa um manifesto que não aceita a extensão")
+  func testFlagsAWrongExtension() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer()
+    try FileManager.default.createDirectory(
+      at: installer.manifestURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let json = """
+      {"name":"com.kauanbarateli.timbro","description":"Ponte do Timbro","path":"/usr/bin/true",\
+      "type":"stdio","allowed_extensions":["outra@extensao"]}
+      """
+    try Data(json.utf8).write(to: installer.manifestURL)
+
+    let manifest = installer.test()[0]
+    #expect(!manifest.passed)
+    #expect(manifest.detail.contains("timbro@kauanbarateli"))
+  }
+}
+
+@Suite("Textos da ponte")
+struct BridgeInstallerTextTests {
+  @Test("cada estado tem uma linha que a pessoa entende")
+  func statusSummaries() {
+    #expect(BridgeInstaller.Status.notInstalled.summary == "Não instalada")
+    #expect(BridgeInstaller.Status.installed(path: "/x").summary == "Instalada")
+    #expect(
+      BridgeInstaller.Status.installedElsewhere(path: "/x").summary == "Instalada em outro lugar")
+    #expect(
+      BridgeInstaller.Status.broken(problem: "o executável /x não existe").summary
+        == "Com problema: o executável /x não existe")
+    #expect(
+      BridgeInstaller.Status.foreign(description: "Outra ponte").summary
+        == "Há um manifesto de outra origem")
+  }
+
+  @Test("cada erro de instalação diz o que fazer, sem expor o código do erro")
+  func installErrorMessages() {
+    #expect(BridgeInstaller.InstallError.bridgeMissing.message.contains("Compile o app"))
+    #expect(
+      BridgeInstaller.InstallError.foreignManifest(description: "Outra ponte").message
+        .contains("não o sobrescreve"))
+    #expect(
+      BridgeInstaller.InstallError.installedElsewhere(path: "/Applications/x").message
+        .contains("Remova-a antes"))
+    #expect(BridgeInstaller.InstallError.io("disco cheio").message.contains("disco cheio"))
+  }
+}
