@@ -1,0 +1,38 @@
+{
+  "claude": {
+    "canInstallCode": true,
+    "canInstallDesktop": true,
+    "canRemove": false,
+    "code": "Não instalado",
+    "desktop": "Não instalado",
+    "harness": "Não instalado",
+    "throwaway": true
+  },
+  "integrations": {
+    "canInstall": false,
+    "canRemove": false,
+    "checks": [],
+    "message": "O macOS abriu o Timbro numa cópia isolada, direto de onde ele foi baixado. Antes de instalar a ponte, mova o Timbro para Aplicativos: feche o Timbro, arraste o Timbro.app para a pasta Aplicativos e abra por lá.",
+    "messageIsError": true,
+    "placeAdvice": "O macOS abriu o Timbro numa cópia isolada, direto de onde ele foi baixado. Antes de instalar a ponte, mova o Timbro para Aplicativos: feche o Timbro, arraste o Timbro.app para a pasta Aplicativos e abra por lá.",
+    "status": "Não instalada",
+    "statusDetail": "notInstalled"
+  },
+  "model": {
+    "claudeCode": "Claude Code encontrado, sem login. No Terminal: claude auth login",
+    "destinationFolder": "",
+    "destinationLabel": "Documentos / Reuniões",
+    "effectiveDestination": "$TRABALHO/home/Documents/Reuniões",
+    "keepAudio": false,
+    "organizeWithClaude": false,
+    "ownName": "",
+    "termsText": ""
+  },
+  "stored": {
+    "destinationFolder": "",
+    "organizeWithClaude": false,
+    "ownName": "",
+    "terms": []
+  },
+  "tab": "integrations"
+}

@@ -1,0 +1,35 @@
+cd App && xcodegen generate --spec project.yml
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at $REPO/App/Timbro.xcodeproj
+Compilando o Timbro para distribuição (Release, assinatura ad hoc)…
+Nada pessoal no pacote (21 arquivos conferidos). Comparado com: e-mail do certificado, identificador do certificado, nome do certificado, team ID, caminho da sua pasta pessoal, caminho do repositório.
+
+Assinatura do app dentro do zip (codesign -dvv):
+  Identifier=com.kauanbarateli.timbro
+  Format=app bundle with Mach-O thin (arm64)
+  CodeDirectory v=20400 size=15569 flags=0x2(adhoc) hashes=480+3 location=embedded
+  Signature=adhoc
+  TeamIdentifier=not set
+
+Publicado em site/downloads:
+  Timbro.zip              8979335 bytes
+  versao.json                 235 bytes
+  {
+    "versao": "0.1.0",
+    "macos": "26",
+    "gerado": "2026-12-02",
+    "app": {
+      "arquivo": "Timbro.zip",
+      "bytes": 8979335,
+      "sha256": "89597268c01ab57df7f63420201e4a46ae1829f49d5098dd7cc6cfab395ffb8b"
+    },
+    "extensao": null
+  }
+
+FALTA A EXTENSÃO: não há XPI assinado da versão 0.1.0, e o versao.json saiu com
+"extensao": null. É do Kauan: com AMO_JWT_ISSUER e AMO_JWT_SECRET no ambiente, rode
+  make ext-sign
+  make release
+exit 0

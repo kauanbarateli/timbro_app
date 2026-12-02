@@ -1,6 +1,6 @@
 # 25 · Distribuição para outras pessoas
 
-**Status:** a fazer
+**Status:** feito
 
 Contexto: [especificação](../ESPECIFICACAO.md) (D1, D2, D19, D20, seção 12) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -28,12 +28,19 @@ Contexto: [especificação](../ESPECIFICACAO.md) (D1, D2, D19, D20, seção 12) 
 
   `extensao` é `null` enquanto o XPI assinado não existir. A página lê esse arquivo para mostrar a versão, o tamanho e o SHA-256.
 
-- [ ] `make release` compila em Release com assinatura ad hoc e gera os três arquivos acima. `codesign -dvv` no app gerado mostra `Signature=adhoc`, sem `TeamIdentifier` nem nome de certificado. O comando recusa terminar se achar o team ID ou o e-mail do certificado do Kauan dentro do `.zip`, sem escrever nenhum dos dois na saída.
-- [ ] Sem o XPI assinado, `make release` gera o app, deixa `extensao: null` e diz que o Kauan precisa rodar `make ext-sign`. O agente não assina nem cria chave.
-- [ ] **Organizar com o Claude** vem desligado quando a preferência não existe. Quem já tem a preferência guardada não muda. O Kauan liga a dele uma vez, e a sessão orquestradora grava a dele ao integrar.
-- [ ] Do zero, com um conjunto de preferências e uma pasta pessoal descartáveis: o app abre sem nada do Kauan (nenhum caminho, nome ou pasta dele no código nem nos padrões), a pasta padrão é Documentos/Reuniões, Integrações oferece **Instalar ponte** e o conector, e a organização aparece desligada.
-- [ ] Aberto fora de `/Applications` (por exemplo, direto de Downloads, onde o macOS isola o app), Configurações › Integrações diz para mover o Timbro para Aplicativos antes de instalar a ponte.
-- [ ] Um teste para o `make release` (estrutura do `.zip`, assinatura ad hoc, campos e SHA-256 do `versao.json`) que roda separado do `make test`, porque compila em Release.
-- [ ] `README.md` ganha uma seção curta "Instalar em outro Mac", que aponta para a página, e `AGENTS.md` ganha o comando novo.
+- [x] `make release` compila em Release com assinatura ad hoc e gera os três arquivos acima. `codesign -dvv` no app gerado mostra `Signature=adhoc`, sem `TeamIdentifier` nem nome de certificado. O comando recusa terminar se achar o team ID ou o e-mail do certificado do Kauan dentro do `.zip`, sem escrever nenhum dos dois na saída.
+- [x] Sem o XPI assinado, `make release` gera o app, deixa `extensao: null` e diz que o Kauan precisa rodar `make ext-sign`. O agente não assina nem cria chave.
+- [x] **Organizar com o Claude** vem desligado quando a preferência não existe. Quem já tem a preferência guardada não muda. O Kauan liga a dele uma vez, e a sessão orquestradora grava a dele ao integrar.
+- [x] Do zero, com um conjunto de preferências e uma pasta pessoal descartáveis: o app abre sem nada do Kauan (nenhum caminho, nome ou pasta dele no código nem nos padrões), a pasta padrão é Documentos/Reuniões, Integrações oferece **Instalar ponte** e o conector, e a organização aparece desligada.
+- [x] Aberto fora de `/Applications` (por exemplo, direto de Downloads, onde o macOS isola o app), Configurações › Integrações diz para mover o Timbro para Aplicativos antes de instalar a ponte.
+- [x] Um teste para o `make release` (estrutura do `.zip`, assinatura ad hoc, campos e SHA-256 do `versao.json`) que roda separado do `make test`, porque compila em Release.
+- [x] `README.md` ganha uma seção curta "Instalar em outro Mac", que aponta para a página, e `AGENTS.md` ganha o comando novo.
 
 **Evidência.** Em `docs/evidencias/25/`: a saída do `make release` sem o XPI assinado, o `codesign -dvv` do app gerado e o fluxo do zero com o app recém-aberto.
+
+**Entrega (02/12).** [Evidência](../evidencias/25/README.md).
+
+- O XPI assinado ainda não existe: `site/downloads/` tem o `Timbro.zip` e o `versao.json` com `extensao: null`. Falta o Kauan rodar `make ext-sign` e `make release`.
+- O nome do Kauan continua só nos identificadores `com.kauanbarateli.timbro` e `timbro@kauanbarateli`, que não mudam sem quebrar permissões e ponte.
+- Numa cópia isolada pelo macOS, **Instalar ponte** fica desligado. Fora de Aplicativos sem isolação, o aviso aparece e o botão continua ligado.
+- Não verificado: a instalação num outro Mac, em especial se o macOS deixa o Firefox e o Claude abrirem os auxiliares de um app não notarizado.
