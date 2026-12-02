@@ -82,7 +82,7 @@ header.nav {
 .appwin--doc { grid-template-columns: minmax(0, 1fr); margin-top: 0; background: var(--surface); }
 
 /* ---------- downloads ---------- */
-.dl-card { display: grid; gap: var(--s-5); align-content: start; padding: var(--s-7); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.dl-card { display: grid; gap: var(--s-4); align-content: start; padding: var(--s-6); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .dl-card header { display: flex; align-items: center; gap: var(--s-4); }
 .dl-card header img { width: 64px; height: 64px; border-radius: 14px; }
 .dl-card header img.ic { width: 48px; height: 48px; border-radius: 0; }
@@ -163,7 +163,7 @@ header.nav {
 
 /* ---------- hero: o colar do triptych ---------- */
 .ly-collage .pc-doc { background: var(--surface); }
-.ly-collage .pc-doc .md-doc { font-size: max(13px, 1.9cqw); padding: 3.4cqw 3.6cqw; line-height: 1.6; }
+.ly-collage .pc-doc .md-doc { font-size: max(11px, 1.9cqw); padding: 3.4cqw 3.6cqw; line-height: 1.55; }
 .ly-collage { container-type: inline-size; }
 .ly-collage .ly-piece { box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 22px 48px -22px rgb(0 0 0 / .4); }
 .hero--triptych .hero__lead { max-width: 34ch; }
@@ -190,10 +190,9 @@ header.nav {
 /* ---------- a palavra do fim, sem corte no topo ---------- */
 .close__word { line-height: .95; padding-top: .06em; }
 
-/* ---------- faixa da declaração ---------- */
-#declaracao .frame--band { margin-top: var(--s-7); }
-@media (max-width: 1279px) { #declaracao .frame--band { aspect-ratio: 2 / 1; } }
-@media (max-width: 639px) { #declaracao .frame--band { aspect-ratio: 4 / 3; } }
+/* ---------- declaração: o tipo grande ao lado de uma captura nítida ---------- */
+#declaracao .statement-big { font-size: clamp(44px, 6.4vw, 92px); max-width: 11ch; }
+@media (max-width: 1023px) { #declaracao .grid { row-gap: var(--s-7); } }
 
 /* ---------- tablet: os três passos da extensão ficam lado a lado; seções longas ganham duas telas ---------- */
 @media (min-width: 720px) and (max-width: 1279px) {
@@ -211,14 +210,10 @@ header.nav {
 @media (max-width: 1279px) { .hero--triptych .hero__cta .btn { height: 48px; } }
 
 /* prints dentro dos cartões de download e da lista de problemas */
-.dl-shot { height: 150px; overflow: hidden; border-radius: var(--r-md); background: var(--bg); border: 1px solid var(--line); display: grid; place-items: center; }
-.dl-shot img { width: 100%; height: 100%; object-fit: cover; }
-.dl-shot picture { display: block; width: 100%; height: 100%; }
 .problemas-shot { margin-top: var(--s-6); max-width: 420px; }
 @media (max-width: 639px) {
   .frame.frame--shot:not(.frame--split):not(.frame--band) { --ratio: 80% !important; }
   .dl-card h3 { font-size: 18px; }
-  .dl-shot { height: 170px; }
   #instalar .card--open > .panel { --p-h: 340px !important; }
   #claude .md-doc { font-size: 15px; line-height: 1.8; }
   #app { --hm: 2; }
@@ -232,11 +227,32 @@ header.nav {
 }
 @media (max-width: 420px) { header.nav .nav__actions { display: none !important; } header.nav .nav__toggle { margin-left: auto !important; } }
 .problems summary { min-height: 96px; }
-.dl-shot--panel { height: auto; background: transparent; border: 0; }
-.dl-shot--panel img { height: auto; max-height: 230px; object-fit: cover; object-position: 0 0; border-radius: 14px; }
-.dl-shot:not(.dl-shot--panel) { height: 170px; }
 @media (max-width: 639px) {
   .dl-card { padding: var(--s-5); gap: var(--s-4); }
-  .dl-shot:not(.dl-shot--panel) { height: 280px; }
-  .dl-shot--panel img { max-height: none; }
 }
+
+/* ---------- capturas do app: nunca maiores que o tamanho natural (2x) ---------- */
+.shot[width="628"] { max-width: 314px; }
+.shot[width="634"] { max-width: 317px; }
+.shot[width="686"] { max-width: 343px; }
+.appwin__side .shot { margin-inline: auto; }
+.stack-shots .shot { width: 78%; }
+.stack-shots--one { justify-content: center; align-items: center; }
+.stack-shots--one .shot { align-self: center !important; }
+.frame--lit > picture.blk { position: relative; display: block; flex: none; width: min(96%, 600px); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgb(0 0 0 / .14), 0 28px 48px -22px rgb(0 0 0 / .5); }
+.frame--lit > picture.blk img { display: block; width: 100%; height: auto; }
+
+/* ---------- cartões de download ---------- */
+.dl-shot { height: 190px; border: 0; background: transparent; display: grid; place-items: center; overflow: hidden; }
+.dl-shot--panel img { width: auto; height: auto; max-width: 314px; max-height: 100%; border-radius: 14px; object-fit: contain; }
+.dl-shot--block { background: transparent; height: auto; }
+.dl-shot--block picture { width: 100%; height: auto; }
+.dl-shot--block img { width: 100%; height: auto; max-width: 600px; object-fit: contain; border-radius: 12px; }
+
+/* ---------- hero: botão e versão logo abaixo do texto ---------- */
+.hero--triptych .hero__cta { flex-direction: column; align-items: flex-start; justify-content: flex-start; margin-top: var(--s-6); }
+.hero--triptych .hero__cta .hero-versao { align-self: flex-start; }
+@media (max-width: 639px) { .dl-shot { height: 200px; } .dl-shot--block { height: auto; } }
+.hero--triptych .hero__grid > :first-child { align-self: start; }
+@media (max-width: 639px) { .ly-collage .pc-doc .md-doc { font-size: 10px; line-height: 1.4; padding: 8px 10px; } }
+@media (max-width: 639px) { .ly-collage .ly-piece.pc-doc { top: 52% !important; height: 46% !important; } }
