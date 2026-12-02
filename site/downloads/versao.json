@@ -1,0 +1,11 @@
+{
+  "versao": "0.1.0",
+  "macos": "26",
+  "gerado": "2026-12-02",
+  "app": {
+    "arquivo": "Timbro.zip",
+    "bytes": 8979335,
+    "sha256": "89597268c01ab57df7f63420201e4a46ae1829f49d5098dd7cc6cfab395ffb8b"
+  },
+  "extensao": null
+}
