@@ -417,7 +417,7 @@ versao: 1
 
 ### 11.1 Organização pelo Claude [D19]
 
-- **Quando.** Logo depois que o `.md` é salvo, com **Organizar com o Claude** ligado (Configurações › Arquivos, ligado por padrão). De novo depois de salvar a revisão de falantes, para os nomes novos entrarem. A transcrição continua local: sai do Mac só o texto, nunca o áudio.
+- **Quando.** Logo depois que o `.md` é salvo, com **Organizar com o Claude** ligado (Configurações › Arquivos). Vem desligado para quem instala o Timbro (D20) e ligado no Mac do Kauan. De novo depois de salvar a revisão de falantes, para os nomes novos entrarem. A transcrição continua local: sai do Mac só o texto, nunca o áudio.
 - **Como.** O app roda o Claude Code do Mac em modo não interativo (`claude -p`), logado na conta do Kauan, sem ferramentas e numa pasta vazia: o Claude recebe o texto pela entrada padrão e devolve Markdown, sem ler nem escrever arquivos. O uso conta no plano dele. Serve porque o Timbro é de uso pessoal (D2): a documentação proíbe oferecer o login do claude.ai num produto distribuído, e para isso existe o modo API (ticket 21).
 - **O que volta.** Resumo, decisões, tarefas com responsável (e prazo, quando alguém falou), as falas agrupadas por tópico e as falas limpas: erros de transcrição corrigidos, pontuação, frases picadas juntadas, sem mudar o sentido nem quem falou, com o horário de cada fala.
 - **Onde.** O `.md` organizado substitui o da transcrição, com o mesmo nome e pelas regras de nova versão (hash em `exportacoes.json`; arquivo editado por fora não é sobrescrito). O front matter é escrito pelo app, não pelo Claude, e ganha `organizado: true`. A transcrição original continua no `documento.json` da pasta da sessão enquanto ela existir (seção 12); depois disso, fica só a versão organizada.
@@ -438,6 +438,7 @@ versao: 1
 
   O WhisperKit entra no bloco se for adotado.
 - **Assinatura estável.** O macOS associa as permissões à assinatura do app. Com assinatura ad-hoc, cada build pede as permissões de novo. O app usa uma identidade Apple Development, que exige entrar com o Apple ID no Xcode.
+- **Download público (D20).** O `.zip` da página sai com assinatura ad hoc: o macOS pede as permissões de novo a cada versão, e a primeira abertura passa por Ajustes do Sistema › Privacidade e Segurança › **Abrir mesmo assim**.
 - **Sem App Sandbox e sem notarização no piloto.** Simplifica o socket, os taps e a gravação em qualquer pasta.
 - **Logs.** `os.Logger` com nomes, textos e caminhos marcados como privados. Legenda e transcrição nunca vão para o log.
 - **Modo Local.** Nenhuma chamada de rede além do download explícito de modelo.
@@ -498,6 +499,7 @@ As telas novas são implementadas direto em SwiftUI e no popup com a identidade 
 | D17 | Consultar e pedir a permissão do áudio do sistema pelo framework privado TCC (`TCCAccessPreflight`, `TCCAccessRequest`). | Descobrir só pela falha ou pelo silêncio do tap. | Não há API pública. Vale porque o app não vai para a loja (D2). Se os símbolos sumirem, a checagem de nível cobre. |
 | D18 | Parakeet v3 como segundo motor, escolhido em Configurações, com a Apple como padrão até as faixas reais da call (decisão do Kauan, 02/12). | Trocar o padrão já, ou esperar as faixas reais para mexer no motor. | A Apple reprova com 3 vozes sintéticas. O Parakeet já roda pelo FluidAudio do app, pesa 469 MB e permite transcrever a mesma gravação pelos dois motores na call. Pela regra da prova, o WhisperKit continua sendo o próximo se o Parakeet não passar em pt-BR real. |
 | D19 | Organizar cada reunião com o Claude logo depois de salvar, pelo Claude Code do Mac (`claude -p`) logado na conta do Kauan, trocando o `.md` pela versão organizada (decisão do Kauan, 02/12). | Modo API com chave (Q5), ou só o conector MCP, em que o Claude lê quando se pede. | Automático e sem custo além do plano. A transcrição segue local, e sai só o texto. Vale por ser uso pessoal (D2). |
+| D20 | Distribuir o Timbro a outras pessoas por uma página na Vercel (pasta `site/`): o app em `.zip` com assinatura ad hoc e sem notarização, com o passo **Abrir mesmo assim** explicado; a extensão como XPI assinado pela AMO sem listagem; os dois arquivos versionados em `site/downloads/`. **Organizar com o Claude** vem desligado para quem instala (decisão do Kauan, 02/12). | Developer ID e notarização; publicar na loja do Firefox; GitHub Releases. | Grátis e sem tornar o repositório público. A assinatura ad hoc não leva o nome nem o e-mail do certificado do Kauan. Desligada, a organização não manda reuniões de outras pessoas ao Claude sem elas escolherem. |
 
 ## 15. Decisões de teste
 

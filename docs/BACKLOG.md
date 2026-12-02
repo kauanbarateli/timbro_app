@@ -39,6 +39,7 @@
 | [22](tickets/22-modo-harness.md) | Modo Harness | 18, Q6 | 3 | AFK | 1,5 | O Claude Desktop e o Claude Code listam, leem e buscam as reuniões salvas por um conector MCP local, só de leitura. |
 | [23](tickets/23-motor-parakeet.md) | Motor Parakeet selecionável | 04, 09, 18 | 2 | AFK | 1 | A mesma gravação transcrita pelo Parakeet, escolhido em Configurações. |
 | [24](tickets/24-organizar-com-o-claude.md) | Organizar com o Claude | 18 | 2 | AFK + aprovação | 2 | Reunião salva vira, sozinha, o `.md` organizado pelo Claude Code logado. |
+| [25](tickets/25-distribuicao-para-outras-pessoas.md) | Distribuição para outras pessoas | 15, 22, 24 | 2 | AFK | 1 | `make release` gera o app e a extensão para a página, e o Timbro funciona do zero noutro Mac. |
 
 ## Dependências e caminho crítico
 
@@ -74,6 +75,9 @@ graph LR
   T18 --> T21[21 API]
   T18 --> T22[22 Harness]
   T18 --> T24[24 Organizar com o Claude]
+  T24 --> T25[25 Distribuição]
+  T22 --> T25
+  T15 --> T25
 ```
 
 **Caminho crítico do piloto:** 01 → 05 → 06 → 09 → 10 → 14 → 16, cerca de 9 dias úteis. As provas 02 e 04 precisam terminar antes do 06 e do 09. A cadeia da extensão (03 → 11 e 12 → 13) corre em paralelo e precisa terminar antes do 14.
@@ -138,3 +142,4 @@ Cada ticket tem o que entrega, bloqueios, trilha, áreas que toca, critérios de
 - [22 · Modo Harness](tickets/22-modo-harness.md)
 - [23 · Motor Parakeet selecionável](tickets/23-motor-parakeet.md)
 - [24 · Organizar com o Claude](tickets/24-organizar-com-o-claude.md)
+- [25 · Distribuição para outras pessoas](tickets/25-distribuicao-para-outras-pessoas.md)
