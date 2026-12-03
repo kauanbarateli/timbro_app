@@ -14,9 +14,10 @@
   ///   entrega a tecla à janela que tem o teclado, pelo mesmo caminho de uma tecla de verdade
   ///   (`NSWindow.sendEvent`). `post`, com as mesmas teclas, põe a tecla na fila de eventos do app, de
   ///   onde um menu aberto a lê. `press` com `value` `<janela>:<rótulo>` aciona o elemento com esse
-  ///   rótulo, como o VoiceOver faria. `snapshot` com `value` `<janela>:<arquivo.png>` salva a janela
-  ///   como está, com o anel de foco. `announcements` não existe aqui: os anúncios saem no
-  ///   `dump-state`.
+  ///   rótulo, como o VoiceOver faria. `field` com `value` `<janela>` põe o teclado no campo de texto
+  ///   dela, como um clique nele: numa janela comum sem o app ativo o Tab não chega lá. `snapshot`
+  ///   com `value` `<janela>:<arquivo.png>` salva a janela como está, com o anel de foco.
+  ///   `announcements` não existe aqui: os anúncios saem no `dump-state`.
   @MainActor
   enum AccessibilityDebug {
     private static let prefix = "com.kauanbarateli.timbro.debug."
@@ -45,6 +46,7 @@
           case "key": send(key: value, among: windows())
           case "post": send(key: value, among: windows(), throughQueue: true)
           case "press": press(value, among: windows())
+          case "field": focusField(value, among: windows())
           case "snapshot": snapshot(value, among: windows())
           default: Log.ui.error("Ação de acessibilidade desconhecida")
           }
@@ -170,6 +172,30 @@
       return nil
     }
 
+    // MARK: Campo
+
+    /// `<janela>`: o primeiro campo de texto editável dela vira o primeiro respondedor. O painel e a
+    /// revisão têm um só, o do nome.
+    private static func focusField(
+      _ name: String, among windows: [(name: String, window: NSWindow)]
+    ) {
+      guard let window = windows.first(where: { $0.name == name })?.window,
+        let field = textField(in: window.contentView)
+      else {
+        Log.ui.error("Não achei um campo de texto")
+        return
+      }
+      window.makeFirstResponder(field)
+    }
+
+    private static func textField(in view: NSView?) -> NSTextField? {
+      if let field = view as? NSTextField, field.isEditable { return field }
+      for subview in view?.subviews ?? [] {
+        if let field = textField(in: subview) { return field }
+      }
+      return nil
+    }
+
     // MARK: Árvore
 
     static func dump(windows: [(name: String, window: NSWindow)]) -> [String: Any] {
@@ -235,6 +261,25 @@
       guard object.responds(to: sel), let method = object.method(for: sel) else { return nil }
       typealias Getter = @convention(c) (AnyObject, Selector) -> Bool
       return unsafeBitCast(method, to: Getter.self)(object, sel)
+    }
+  }
+
+  extension NSWindow {
+    /// Do campo em edição nesta janela, em sRGB: a cor do cursor e o fundo que o texto selecionado
+    /// ganha. Vazias sem campo em edição.
+    var debugFieldColors: [String: Any] {
+      let editor = firstResponder as? NSTextView
+      let selection = editor?.selectedTextAttributes[.backgroundColor] as? NSColor
+      return [
+        "fieldCaret": editor.map { Self.debugHex($0.insertionPointColor) } ?? "",
+        "fieldSelection": selection.map(Self.debugHex) ?? "",
+      ]
+    }
+
+    private static func debugHex(_ color: NSColor) -> String {
+      guard let color = color.usingColorSpace(.sRGB) else { return "" }
+      let parts = [color.redComponent, color.greenComponent, color.blueComponent]
+      return "#" + parts.map { String(format: "%02X", Int(($0 * 255).rounded())) }.joined()
     }
   }
 #endif

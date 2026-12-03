@@ -5,9 +5,9 @@
 #
 #   1  capturas fora da tela: `--render-states` e `--render-review`, sem e com Aumentar Contraste
 #      (`TIMBRO_INCREASE_CONTRAST=1`). Não manda comando a nenhum Timbro.
-#   2  ao vivo, pelos ganchos de depuração: medidas das janelas (P1, P3), cursor do campo de nome
-#      (P4), Esc sem animação (P5), o spinner girando (P6), o filtro da revisão (P7), os contornos
-#      junto do anel de foco (P8) e os menus pelo teclado (P9).
+#   2  ao vivo, pelos ganchos de depuração: medidas das janelas (P1, P3), cursor e seleção dos campos
+#      de nome (P4), Esc sem animação (P5), o spinner girando e parado com Reduzir Movimento (P6), o
+#      filtro da revisão (P7), os contornos junto do anel de foco (P8) e os menus pelo teclado (P9).
 #
 # Tudo roda numa cópia isolada do app (`isolar.sh`), que não ouve os comandos de outro Timbro aberto
 # nem manda os seus para ele. As janelas aparecem na tela, e o painel de teste toma o teclado: a parte
@@ -229,7 +229,47 @@ sec_p4p5() {
   await_file "$work/E5.json"
   check "pelo ponteiro: a janela ainda está visível logo depois (saída animada) e some em seguida" \
     equals "$(field E4 "d['controls']['isOpen']"):$(field E4 "d['controls']['isVisible']"):$(field E5 "d['controls']['isVisible']")" "False:True:False"
+
+  echo
+  echo "== P4 · o texto selecionado no campo de nome =="
+  tool click-icon; sleep 1.1
+  key tab; key tab; key tab; key tab; sleep 0.1
+  tool a11y key type:Marina; sleep 0.3
+  key tab; key backtab; sleep 0.3 # voltar ao campo pelo Tab seleciona o texto inteiro
+  snap C2
+  shot controls "$caps/p4-depois-ao-vivo-selecao.png"
+  check "o Tab volta ao campo de nome" equals "$(focus C2)" "Nome da outra pessoa"
+  check "o cursor segue branco e o texto selecionado ganha o fundo cinza" \
+    equals "$(field C2 "d['controls']['fieldCaret']"):$(field C2 "d['controls']['fieldSelection']")" "#FFFFFF:#5E5E5E"
+  check "o cinza da seleção está desenhado na janela" \
+    more_than "$(px color "$caps/p4-depois-ao-vivo-selecao.png" 5E5E5E)" 200
   quit
+}
+sec_p4_revisao() {
+  echo
+  echo "== P4 · o campo de nome da revisão =="
+  fresh; launch
+  tool session install-model; sleep 1.5
+  tool session start; sleep 2.5
+  tool session stop
+  wait_state saved 60
+  tool session review; sleep 1.8
+  tool session "review-name:Marina Alves"; sleep 0.3
+  tool a11y field review; sleep 0.6
+  snap V1
+  echo "   a janela de revisão tem o teclado: $(field V1 "d['review']['isKey']")"
+  check "o cursor é branco e o texto selecionado ganha o fundo cinza" \
+    equals "$(field V1 "d['review']['fieldCaret']"):$(field V1 "d['review']['fieldSelection']")" "#FFFFFF:#5E5E5E"
+  shot review "$caps/p4-depois-ao-vivo-revisao.png"
+  echo "   pixels do cinza da seleção na janela: $(px color "$caps/p4-depois-ao-vivo-revisao.png" 5E5E5E)"
+  echo "   pixels do azul de destaque na janela: $(px blue "$caps/p4-depois-ao-vivo-revisao.png")"
+  tool session review-leave; sleep 0.5
+  quit
+}
+turn() { # turn <despejo> <despejo>: quantos graus o spinner andou entre um e outro
+  python3 -c "import json
+a, b = (json.load(open(f))['controls']['spinner']['angle'] for f in ('$work/$1.json', '$work/$2.json'))
+print(int(abs((b - a + 180) % 360 - 180)))"
 }
 sec_p6() {
   echo
@@ -238,18 +278,25 @@ sec_p6() {
   tool session install-model; sleep 1.5
   tool click-icon; sleep 1.1
   tool session start; sleep 2.5
-  burst 'session|stop' 'sleep|500' "a11y|snapshot|controls:$work/g1.png" 'sleep|230' \
-    "a11y|snapshot|controls:$work/g2.png" 'click-icon' 'sleep|300' 'click-icon' 'sleep|500' \
-    "a11y|snapshot|controls:$work/g3.png" 'sleep|230' "a11y|snapshot|controls:$work/g4.png" \
-    "dump-state|$work/G.json"
-  await_file "$work/G.json"
-  # O spinner ocupa 18 pt a partir de (55, 55) na captura, com a margem da sombra.
-  spinner=53,52,24,28
-  check "a tela ainda era a de Preparando" equals "$(field G "d['controls']['screen']")" "preparing"
-  check "o spinner gira (dois quadros diferentes)" more_than "$(px diff "$work/g1.png" "$work/g2.png" $spinner)" 20
-  check "fechar e reabrir o painel não o para" more_than "$(px diff "$work/g3.png" "$work/g4.png" $spinner)" 20
-  cp "$work/g1.png" "$caps/p6-depois-ao-vivo-quadro-1.png"
-  cp "$work/g2.png" "$caps/p6-depois-ao-vivo-quadro-2.png"
+  # O giro é do Core Animation, e a captura da janela desenha o arco parado: o ângulo na tela sai do
+  # `dump-state`.
+  burst 'session|stop' 'sleep|500' "dump-state|$work/G1.json" 'sleep|230' "dump-state|$work/G2.json" \
+    'click-icon' 'sleep|300' 'click-icon' 'sleep|500' "dump-state|$work/G3.json" 'sleep|230' \
+    "dump-state|$work/G4.json"
+  await_file "$work/G4.json"
+  check "a tela ainda era a de Preparando" equals "$(field G4 "d['controls']['screen']")" "preparing"
+  echo "   o arco andou $(turn G1 G2)° em cerca de 0,25 s, e $(turn G3 G4)° depois de fechar e reabrir"
+  check "o spinner gira" more_than "$(turn G1 G2)" 20
+  check "fechar e reabrir o painel não o para" more_than "$(turn G3 G4)" 20
+  quit
+  fresh; launch TIMBRO_REDUCE_MOTION=1
+  tool session install-model; sleep 1.5
+  tool click-icon; sleep 1.1
+  tool session start; sleep 2.5
+  burst 'session|stop' 'sleep|500' "dump-state|$work/G5.json" 'sleep|230' "dump-state|$work/G6.json"
+  await_file "$work/G6.json"
+  check "com Reduzir Movimento o arco fica parado" \
+    equals "$(field G5 "(d['controls']['screen'], d['controls']['spinner']['isSpinning'])"):$(turn G5 G6)" "('preparing', False):0"
   quit
 }
 sec_p7() {
@@ -409,6 +456,7 @@ swiftc "$here/pixels.swift" -o "$work/pixels" 2>/dev/null || exit 1
 
   run_section sec_p9
   run_section sec_p4p5
+  run_section sec_p4_revisao
   run_section sec_p6
   run_section sec_p7
   run_section sec_medidas

@@ -29,7 +29,9 @@ final class ControlsPanelController {
         presentation: presentation, actions: actions, microphone: microphone
       )
       .environment(meetingAudio)
-      .environment(VoiceSeparation.shared))
+      .environment(VoiceSeparation.shared)
+      // `TIMBRO_REDUCE_MOTION=1` para o spinner de **Preparando** (desenvolvimento).
+      .reduceMotionOverride())
     hosting.sizingOptions = []
     panel.contentView = hosting
     // O Esc é uma ação de teclado, repetida muitas vezes por dia: fecha sem esperar animação.
@@ -220,22 +222,14 @@ final class ControlsPanelController {
       case .organizationFailed: canRetryOrganization = true
       default: break
       }
-      return panel.debugInfo.merging([
+      return panel.debugInfo.merging(panel.debugFieldColors) { $1 }.merging([
         "isOpen": isOpen, "screen": "\(presentation.screen.kind)",
         "title": presentation.screen.noticeTitle ?? "",
         "contentSize": NSStringFromSize(presentation.screen.size),
         "canReview": canReview, "canRetryOrganization": canRetryOrganization,
-        "chipMenu": ChipMenuDebug.info, "fieldCaret": debugFieldCaret,
+        "chipMenu": ChipMenuDebug.info,
+        "spinner": SpinnerRingView.debugInfo(in: panel.contentView),
       ]) { $1 }
-    }
-
-    /// A cor do cursor do campo que tem o teclado, em sRGB, ou vazio sem campo em edição.
-    private var debugFieldCaret: String {
-      guard let editor = panel.firstResponder as? NSTextView,
-        let color = editor.insertionPointColor.usingColorSpace(.sRGB)
-      else { return "" }
-      let parts = [color.redComponent, color.greenComponent, color.blueComponent]
-      return "#" + parts.map { String(format: "%02X", Int(($0 * 255).rounded())) }.joined()
     }
   }
 #endif

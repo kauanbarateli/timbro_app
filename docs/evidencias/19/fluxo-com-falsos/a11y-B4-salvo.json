@@ -18,7 +18,7 @@
           "isElement" : true,
           "role" : "AXStaticText",
           "selected" : false,
-          "value" : "Reunião de 02-12-2026 06h25.md"
+          "value" : "Reunião de 02-12-2026 20h55.md"
         },
         {
           "class" : "AccessibilityNode",
@@ -58,7 +58,7 @@
           "selected" : false
         }
       ],
-      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "class" : "FirstMouseHostingView<_ConditionalContent<ModifiedContent<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>, _EnvironmentKeyWritingModifier<Bool>>, ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>>",
       "enabled" : false,
       "focused" : false,
       "isElement" : true,

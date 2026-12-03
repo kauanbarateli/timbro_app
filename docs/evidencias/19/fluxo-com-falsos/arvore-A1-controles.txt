@@ -2,8 +2,8 @@
   role=AXGroup | subrole=AXHostingView
     role=AXHeading | label=Gravar reunião | enabled=True
     role=AXStaticText | value=Voz e áudio da chamada | enabled=True
-    role=AXMenuButton | title=Microfone | value=Padrão do sistema | enabled=True
-    role=AXMenuButton | title=Áudio da reunião | value=Todo o áudio do Firefox: outras abas com som entram na gravação | help=Todo o áudio do Firefox: outras abas com som entram na gravação | enabled=True
+    role=AXButton | label=Microfone | value=Padrão do sistema | help=Abre a lista de microfones | enabled=True
+    role=AXButton | label=Áudio da reunião | value=Todo o áudio do Firefox: outras abas com som entram na gravação | help=Todo o áudio do Firefox: outras abas com som entram na gravação | enabled=True
     role=AXTextField | label=Nome da outra pessoa | help=Só para chamada individual. Vale para a próxima gravação. | enabled=True
     role=AXStaticText | value=Modelo de vozes não baixado | enabled=True
     role=AXButton | label=Baixar (21 MB) | help=Baixa o modelo uma vez. Depois funciona sem rede. | enabled=True

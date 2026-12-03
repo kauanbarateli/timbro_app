@@ -1,0 +1,71 @@
+Timbro (macOS 27.2.1), acabamento P1 a P9 do ticket 19
+
+== 1 · capturas fora da tela ==
+   21 capturas de depois e 12 de antes em acabamento/
+
+
+== P9 · os menus Microfone e Áudio da reunião pelo teclado ==
+   Tab ×7 a partir do principal: Ajustes → Microfone → Áudio da reunião → Nome da outra pessoa → Baixar (21 MB) → Iniciar gravação → Ajustes
+   ✔ o Tab passa pelos dois menus, na ordem visual
+   Espaço no chip Microfone: aberto=True linhas=['# Microfone', '✓ Padrão do sistema', '<microfone>']
+   ✔ Espaço abre o menu Microfone, com o padrão do sistema marcado
+   ✔ Esc fecha só o menu: o painel continua aberto e o foco no chip
+   Return no chip Áudio da reunião: ['# Áudio da reunião', 'Só o microfone', '✓ Firefox', '---', 'Nenhum app com áudio agora (não se escolhe)', '---', 'Todo o áudio do Firefox: outras abas com som entram na gravação (não se escolhe)']
+   ✔ Return abre o menu Áudio da reunião, com o Firefox marcado
+   ✔ seta e Return escolhem Só o microfone, e o painel perde o campo de nome
+   ✔ o foco continua no chip depois da escolha, e a tela segue a de controles
+   ✔ Espaço reabre o menu no mesmo chip, agora com Só o microfone marcado
+   ✔ o VoiceOver (acionar o elemento) também abre o menu
+
+
+== P4 · o cursor do campo de nome ==
+   ✔ o Tab chega ao campo de nome
+   ✔ o cursor é branco
+   pixels azuis na captura: 0
+
+== P5 · saída do painel ==
+   ✔ Esc: o painel fecha e a janela já saiu no comando seguinte (sem animação)
+   ✔ reabrir depois do Esc mostra o painel, com o foco no principal
+   ✔ o painel reaberto está desenhado por inteiro (o título é o mesmo de antes do Esc)
+   ✔ pelo ponteiro: a janela ainda está visível logo depois (saída animada) e some em seguida
+
+== P4 · o texto selecionado no campo de nome ==
+   ✔ o Tab volta ao campo de nome
+   ✔ o cursor segue branco e o texto selecionado ganha o fundo cinza
+   ✔ o cinza da seleção está desenhado na janela
+
+
+== P4 · o campo de nome da revisão ==
+   a janela de revisão tem o teclado: True
+   ✔ o cursor é branco e o texto selecionado ganha o fundo cinza
+   pixels do cinza da seleção na janela: 3997
+   pixels do azul de destaque na janela: 0
+
+
+== P6 · o spinner de Preparando ==
+   ✔ a tela ainda era a de Preparando
+   o arco andou 83° em cerca de 0,25 s, e 83° depois de fechar e reabrir
+   ✔ o spinner gira
+   ✔ fechar e reabrir o painel não o para
+   ✔ com Reduzir Movimento o arco fica parado
+
+
+== P7 · Todas / Para conferir na revisão ==
+   o VoiceOver vê: Todas (2)=False | Para conferir (1)=True
+   depois de acionar "Todas (2)": Todas (2)=True | Para conferir (1)=False
+   ✔ o filtro continua sendo um controle de duas opções para o VoiceOver, e acioná-lo troca
+   ✔ acionar o filtro mudou o que a janela mostra
+
+
+== 2 · P1, P2 e P3 · medidas das janelas ==
+   ✔ P1: Gravando mede 346×207
+   ✔ P1: Pausado mede 346×207
+   ✔ P2: a pausa por repouso aparece na janela de verdade
+   P3: gravação interrompida mede {317, 157} (antes {317, 198}); janela {{1093, 646}, {389, 229}}
+   ✔ P3: a altura acompanha a mensagem de duas linhas
+
+
+== P8 · Aumentar Contraste ao vivo (simulado) ==
+   ✔ o anel de foco e o contorno convivem no chip Microfone
+
+Tudo conferido.

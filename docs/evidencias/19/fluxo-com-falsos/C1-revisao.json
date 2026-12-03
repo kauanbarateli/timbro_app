@@ -32,8 +32,12 @@
       "text" : "Timbro, revisão de falantes aberta"
     }
   ],
-  "appIsActive" : false,
+  "appIsActive" : true,
   "bridge" : {
+    "fakeSignals" : {
+      "scheduled" : 0,
+      "sent" : 0
+    },
     "panelLine" : "Sem extensão",
     "presence" : "none",
     "signals" : 0
@@ -41,7 +45,11 @@
   "controls" : {
     "canBecomeKey" : true,
     "canBecomeMain" : false,
+    "canRetryOrganization" : false,
     "canReview" : false,
+    "chipMenu" : {
+
+    },
     "collectionBehavior" : [
       "canJoinAllSpaces",
       "fullScreenAuxiliary",
@@ -49,6 +57,8 @@
       "ignoresCycle"
     ],
     "contentSize" : "{317, 219}",
+    "fieldCaret" : "",
+    "fieldSelection" : "",
     "frame" : "{{1064, 621}, {418, 254}}",
     "hidesOnDeactivate" : false,
     "isFloatingPanel" : true,
@@ -57,10 +67,14 @@
     "isVisible" : false,
     "level" : 3,
     "nonactivatingPanel" : true,
-    "screen" : "controls"
+    "screen" : "controls",
+    "spinner" : {
+
+    },
+    "title" : ""
   },
-  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.orifdWH0tK\/fake",
-  "frontmostApp" : "SecurityAgent",
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.ZhFpHKVu1E\/fake",
+  "frontmostApp" : "Timbro",
   "icon" : {
     "accessibilityHelp" : "Abre os controles de gravação.",
     "accessibilityLabel" : "Timbro, pronto para gravar",
@@ -78,7 +92,7 @@
       "ignoresCycle"
     ],
     "frame" : "{{1386, 838}, {74, 74}}",
-    "frames" : 321,
+    "frames" : 326,
     "hidesOnDeactivate" : false,
     "hits" : {
       "center" : true,
@@ -100,34 +114,51 @@
   "mainMenuTitles" : [
     "Timbro"
   ],
+  "organization" : {
+    "claude" : {
+      "mode" : "off"
+    },
+    "failure" : "",
+    "note" : "",
+    "problem" : "",
+    "status" : "off"
+  },
   "review" : {
     "announcement" : "",
     "canPlay" : true,
     "clips" : [
 
     ],
+    "fieldCaret" : "",
+    "fieldSelection" : "",
     "frame" : "{{325, 262}, {820, 592}}",
     "groups" : [
       {
+        "confirmable" : false,
         "confirmed" : false,
         "displayName" : "Participante 1",
         "flagged" : 0,
         "id" : "participante-1",
+        "isAlternative" : false,
         "label" : "Grupo 1: Participante 1, 1 fala",
+        "suggestion" : "",
         "utterances" : 1
       },
       {
+        "confirmable" : false,
         "confirmed" : false,
         "displayName" : "Participante 2",
         "flagged" : 0,
         "id" : "participante-2",
+        "isAlternative" : false,
         "label" : "Grupo 2: Participante 2, 1 fala",
+        "suggestion" : "",
         "utterances" : 1
       }
     ],
     "hasChanges" : false,
     "isConfirmingLeave" : false,
-    "isKey" : false,
+    "isKey" : true,
     "isPlaying" : false,
     "nameDraft" : "",
     "nameOptions" : [
@@ -169,7 +200,7 @@
     "retentionNotice" : "",
     "savedVersion" : 0,
     "sessionFolders" : [
-      "f2389f99-eebe-417e-b82a-95fd6c8dd92b"
+      "70e349b7-ea01-4de9-831a-5e5c04f08261"
     ],
     "state" : "reviewing",
     "step" : "",
@@ -191,43 +222,87 @@
       "checks" : [
 
       ],
+      "claude" : {
+        "canInstallCode" : true,
+        "canInstallDesktop" : true,
+        "canRemove" : false,
+        "code" : "Não instalado",
+        "codeDetail" : "notInstalled",
+        "desktop" : "Não instalado",
+        "desktopDetail" : "notInstalled",
+        "harness" : "Não instalado",
+        "home" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/TimbroConnector-29806",
+        "isWorking" : false,
+        "manualCommand" : "",
+        "message" : "",
+        "messageIsError" : false,
+        "openedPackages" : [
+
+        ],
+        "throwaway" : true
+      },
       "extension" : "Não conectada",
       "isTesting" : false,
       "link" : "Nenhuma aba vinculada",
       "message" : "",
       "messageIsError" : false,
+      "placeAdvice" : "Antes de instalar a ponte, mova o Timbro para Aplicativos: feche o Timbro, arraste o Timbro.app para a pasta Aplicativos e abra por lá.",
       "status" : "Instalada",
       "statusDetail" : "installed(path: \"\/Users\/kauanbarateli\/Library\/Application Support\/Timbro\/bin\/timbro-bridge\")"
     },
     "isOpen" : false,
+    "loginItem" : {
+      "calls" : [
+
+      ],
+      "canChange" : true,
+      "isOn" : true,
+      "notice" : "",
+      "registrar" : "falso",
+      "status" : "enabled"
+    },
     "model" : {
+      "canChooseParakeet" : false,
+      "claudeCode" : "Procurando o Claude Code…",
       "destinationFolder" : "",
       "destinationLabel" : "Documentos \/ Reuniões",
       "effectiveDestination" : "\/Users\/kauanbarateli\/Documents\/Reuniões",
+      "engine" : "apple",
+      "engineFallsBackToApple" : false,
       "keepAudio" : false,
       "language" : "pt-BR",
       "languages" : [
         "pt-BR"
       ],
+      "organizeWithClaude" : false,
       "ownName" : "",
+      "parakeetModel" : "missing",
       "termsText" : "",
       "timestamps" : true
     },
     "stored" : {
       "destinationFolder" : "",
+      "engine" : "apple",
       "iconStyle" : "round",
       "keepAudio" : false,
       "language" : "pt-BR",
+      "openAtLogin" : true,
+      "openAtLoginApplied" : true,
+      "organizeWithClaude" : false,
       "ownName" : "",
       "terms" : [
 
       ],
       "timestamps" : true
     },
-    "tab" : "files"
+    "tab" : "files",
+    "theme" : {
+      "forced" : false,
+      "window" : ""
+    }
   },
   "statusItem" : {
-    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "buttonFrame" : "{{891, 928.5}, {22, 22}}",
     "hasImage" : true,
     "isVisible" : true,
     "menuItems" : [
@@ -241,8 +316,10 @@
   },
   "voices" : {
     "controlsHeight" : 219,
+    "engineNote" : "",
     "model" : "installed",
     "note" : "",
-    "otherPersonName" : ""
+    "otherPersonName" : "",
+    "savedNote" : ""
   }
 }

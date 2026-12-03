@@ -159,8 +159,9 @@ private struct StyleCard: View {
         RoundedRectangle(cornerRadius: 10)
           .strokeBorder(
             isSelected ? SettingsStyle.selectionStroke : SettingsStyle.cardStroke,
-            lineWidth: isSelected ? 1.5 : 1)
+            lineWidth: selectionWidth)
       }
+      .contrastBorder(radius: 10, isWanted: !isSelected)
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
@@ -168,6 +169,13 @@ private struct StyleCard: View {
     .accessibilityLabel(style.title)
     .accessibilityValue(isApplied ? "Em uso" : "")
     .accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+
+  /// Com **Aumentar Contraste**, os outros cartões ganham contorno, e o marcado engrossa para
+  /// continuar se destacando deles.
+  private var selectionWidth: CGFloat {
+    guard isSelected else { return 1 }
+    return IncreaseContrast.shared.isOn ? 2 : 1.5
   }
 }
 
@@ -210,6 +218,7 @@ private struct PreviewCard: View {
     .frame(width: 230, alignment: .leading)
     .background(SettingsStyle.card, in: .rect(cornerRadius: 12))
     .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(SettingsStyle.cardStroke) }
+    .contrastBorder(radius: 12)
     // A prévia é escura nos dois temas (prancha 04).
     .settingsDarkSurface()
   }
