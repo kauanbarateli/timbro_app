@@ -1,0 +1,51 @@
+Cópia isolada do Timbro com --fake-session e o Claude falso, macOS 27.2.1
+
+== A · mudadas durante a gravação, valem as de quando ela começou ==
+  ok      as orientações e as duas seções ficam guardadas
+  ok      a prévia mostra as seções entre Tarefas e Transcrição
+  ok      no meio da gravação, a janela já tem as novas
+  ok      o .md organizado traz Riscos e Perguntas em aberto entre Tarefas e Transcrição, sem Custos
+  ok      e cada uma com o que o Claude devolveu para ela
+  ok      o manifesto da sessão guarda as de quando a gravação começou
+          títulos: Resumo|Decisões|Tarefas|Riscos|Perguntas em aberto|Transcrição|
+          manifesto: Destaque riscos e prazos. / Resumo em tópicos curtos. [Riscos, Perguntas em aberto]
+
+== B · a reunião seguinte sai com as novas ==
+  ok      o .md traz Custos, sem Riscos nem Perguntas em aberto
+          títulos: Resumo|Decisões|Tarefas|Custos|Transcrição|
+
+== C · Tentar de novo usa as da gravação ==
+  ok      a repetição organiza com Riscos e Perguntas em aberto
+          títulos: Resumo|Decisões|Tarefas|Riscos|Perguntas em aberto|Transcrição|
+
+== D · kill -9 no meio da organização ==
+  ok      ao reabrir, a organização é refeita com as da gravação
+  ok      que o manifesto manteve
+          títulos: Resumo|Decisões|Tarefas|Riscos|Perguntas em aberto|Transcrição|
+
+== E · reabrir mantém o escrito; sem nada, o arquivo é o de sempre ==
+  ok      o app reaberto mostra as orientações e a seção escritas antes
+  ok      sem orientações nem seções, só os títulos fixos
+          títulos: Resumo|Decisões|Tarefas|Transcrição|
+
+== F · limites ==
+  ok      a sexta seção não entra, e a janela diz por quê
+  ok      um título fixo não vira seção extra
+  ok      uma chave colada nas orientações não é guardada, e a janela avisa
+  ok      nem fica nas preferências do conjunto de teste
+
+== G · a aba Instruções na cópia ==
+  ok      a janela é desenhada sem aparecer
+  ok      o VoiceOver lê “Orientações para o Claude”
+  ok      o VoiceOver lê “Tirar a seção Riscos”
+  ok      o VoiceOver lê “Tirar a seção Perguntas em aberto”
+  ok      o VoiceOver lê “Adicionar a seção Próximos passos por pessoa”
+  ok      o VoiceOver lê “Adicionar a seção Objeções do cliente”
+  ok      o VoiceOver lê “Nome da seção extra”
+  ok      e nenhum controle da janela fica sem nome
+
+== H · os logs não levam o texto ==
+  ok      o log do app tem as linhas da organização
+  ok      e nenhuma leva orientação, nome de seção, fala, nome ou resumo da reunião
+
+Tudo certo.

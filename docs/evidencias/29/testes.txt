@@ -1,0 +1,49 @@
+swift test --package-path Packages/TimbroKit --filter 'OrganizationGuidanceTests|SessionGuidanceTests|SettingsGuidanceTests|LocalInstructionsTests'
+
+◇ Test run started.
+✔ Test "o campo de termos quebra por linha, vírgula e ponto e vírgula" passed after 0.001 seconds.
+✔ Test "o motor padrão é a Apple: o Parakeet só vale se a pessoa escolher" passed after 0.001 seconds.
+✔ Test "ida e volta pelo JSON mantém tudo" passed after 0.001 seconds.
+✔ Test "o motor vai e volta pelo JSON, junto com o resto" passed after 0.001 seconds.
+✔ Test "um manifesto de antes de existir um campo continua legível, com o padrão no lugar" passed after 0.001 seconds.
+✔ Test "o vocabulário sai limpo, sem repetição (sem distinguir maiúsculas) e dentro dos limites" passed after 0.004 seconds.
+✔ Test "um manifesto de antes do motor existir lê como Apple, e um motor desconhecido também" passed after 0.004 seconds.
+✔ Test "um nome só com espaços vale como nome nenhum, e o nome sai aparado" passed after 0.005 seconds.
+✔ Test "o padrão é português do Brasil, sem nome, sem termos e com horário em cada fala" passed after 0.005 seconds.
+✔ Test "a sexta seção não entra" passed after 0.005 seconds.
+✔ Test "um organizacao.json de antes das seções extras abre sem elas" passed after 0.005 seconds.
+✔ Test "as orientações valem até 1 500 caracteres" passed after 0.005 seconds.
+✔ Test "valem até 5 seções extras, de 1 a 40 caracteres, sem repetir nem os títulos fixos" passed after 0.005 seconds.
+✔ Test "sem orientações nem seções, o pedido é o de antes, byte a byte" passed after 0.005 seconds.
+✔ Test "as seções extras pedidas são lidas, na ordem pedida e com os títulos de quem pediu" passed after 0.005 seconds.
+✔ Test "uma fala que pede uma seção não cria seção nenhuma" passed after 0.005 seconds.
+✔ Test "um título que não foi pedido, ou fora do lugar, continua como texto da seção em que está" passed after 0.005 seconds.
+✔ Test "só seções extras, sem texto: os títulos entram e não há bloco de orientações" passed after 0.005 seconds.
+✔ Test "só orientações, sem seções extras: o bloco entra e nenhum título a mais é pedido" passed after 0.005 seconds.
+✔ Test "um nome recusado diz por quê" with 8 test cases passed after 0.005 seconds.
+✔ Test "sem seções pedidas, a reunião não ganha nenhuma" passed after 0.005 seconds.
+✔ Suite "Instruções do modo Local" passed after 0.006 seconds.
+✔ Test "um manifesto de antes das orientações abre sem nenhuma" passed after 0.006 seconds.
+✔ Test "uma seção extra que falta ou vem vazia sai sem nada, e a reunião não é recusada" passed after 0.007 seconds.
+✔ Test "finais de linha ficam iguais, e uma linha de título ou a marca do fim são neutralizadas" passed after 0.007 seconds.
+✔ Test "a reunião curta leva as orientações e as seções extras antes das regras e do fim" passed after 0.008 seconds.
+✔ Test "numa reunião longa, a visão geral traz as extras e as partes não mexem nelas" passed after 0.009 seconds.
+✔ Test "numa reunião longa, a visão geral leva as orientações e as partes não" passed after 0.009 seconds.
+✔ Test "uma chave de API colada não entra no pedido nem vai para o disco" passed after 0.009 seconds.
+✔ Test "o que é guardado são os nomes limpos, e o texto como a pessoa o escreveu" passed after 0.010 seconds.
+✔ Test "os quatro títulos fixos e as falas continuam estritos com seções extras" passed after 0.010 seconds.
+✔ Test "o .md organizado traz as seções extras entre Tarefas e Transcrição" passed after 0.011 seconds.
+✔ Test "o guardado vale com as mesmas orientações; mudadas, a visão geral vai de novo" passed after 0.017 seconds.
+✔ Test "as orientações e as seções ficam, e mudar outro campo não as apaga" passed after 0.041 seconds.
+✔ Test "um nome recusado não entra e diz por quê; digitar de novo tira o aviso" passed after 0.041 seconds.
+✔ Test "a prévia mostra o .md organizado com as seções extras entre Tarefas e Transcrição" passed after 0.041 seconds.
+✔ Test "as orientações avisam quando passam do limite ou parecem uma chave" passed after 0.041 seconds.
+✔ Test "as sugestões somem quando entram, e a lista cheia não oferece nem aceita mais" passed after 0.041 seconds.
+✔ Suite "Configurações · organização pelo Claude" passed after 0.041 seconds.
+✔ Test "mudar as orientações durante a gravação não muda a organização dela" passed after 0.057 seconds.
+✔ Test "tentar de novo usa as orientações da gravação, não as de agora" passed after 0.064 seconds.
+✔ Suite "Sessão: orientações para o Claude" passed after 0.064 seconds.
+✔ Test "numa reunião muito longa, a junção recebe as extras dos blocos e as devolve juntas" passed after 0.142 seconds.
+✔ Test "numa reunião muito longa, os blocos e a junção levam as orientações, e as partes não" passed after 0.143 seconds.
+✔ Suite "Organização: orientações e seções extras" passed after 0.144 seconds.
+✔ Test run with 41 tests in 4 suites passed after 0.144 seconds.
