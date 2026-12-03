@@ -1,0 +1,38 @@
+{
+  "controls": {
+    "canRetryOrganization": false,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "offersNewRecording": false,
+    "screen": "recording"
+  },
+  "organization": {
+    "api": {
+      "calls": 0,
+      "mode": "offline",
+      "requests": []
+    },
+    "claude": {
+      "calls": 1,
+      "mode": "limit",
+      "requests": [
+        {
+          "answer": "asked",
+          "call": "reunião inteira",
+          "effort": "medium",
+          "retry": false,
+          "speeches": 4
+        }
+      ]
+    },
+    "failure": "",
+    "note": "",
+    "problem": "Não organizei “Reunião de 03-12-2026 12h00”: o limite do seu plano do Claude foi atingido. A transcrição está salva.",
+    "status": "off"
+  },
+  "savedNote": "Uma reunião anterior não foi organizada.",
+  "session": {
+    "savedVersion": 0,
+    "state": "recording"
+  }
+}

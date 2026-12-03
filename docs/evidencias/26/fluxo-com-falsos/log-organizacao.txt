@@ -1,6 +1,24 @@
-   4 [com.kauanbarateli.timbro:session] Organização concluída
-   2 [com.kauanbarateli.timbro:session] Organização falhou: rejected.missingUtterances, parte 2 de 3, tentativa 3
-   2 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida
-   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 1
-   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 2
-   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 3
+  11 [com.kauanbarateli.timbro:session] Organização concluída
+   3 [com.kauanbarateli.timbro:session] Organização falhou: planLimit, reunião inteira, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização falhou: rejected.missingUtterances, parte 2 de 3, trecho 1.1.1, tentativa 3
+   3 [com.kauanbarateli.timbro:session] Organização: chamada falhou (planLimit), reunião inteira, tentativa 1
+   3 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida
+   3 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3 dividida
+   3 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3, trecho 1 dividida
+   2 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3, trecho 1.1 dividida
+   1 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3, trecho 2 dividida
+   4 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 1
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 2
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 3
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1, tentativa 1
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1, tentativa 2
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1, tentativa 3
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1, tentativa 2
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1, tentativa 3
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1.1, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1.1, tentativa 2
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1.1, tentativa 3
+   1 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 2, tentativa 1
+   1 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 2, tentativa 2
+   1 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 2, tentativa 3

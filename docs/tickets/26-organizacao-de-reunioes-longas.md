@@ -1,6 +1,6 @@
 # 26 · Organização de reuniões longas
 
-**Status:** em andamento
+**Status:** feito
 
 Contexto: [especificação](../ESPECIFICACAO.md) (seção 11.1) · [ticket 24](24-organizar-com-o-claude.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -8,9 +8,9 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seção 11.1) · [ticket 24](2
 
 **O que entrega.** Uma resposta fora do formato custa só uma repetição daquela chamada. A conferência tolera o que não perde nada e continua recusando o que perde fala. O que já passou fica guardado, e **Tentar de novo** continua da parte que falhou. Quando falha, o motivo fica localizável no Mac.
 
-**Bloqueado por.** 24 e 21 (feitos). **Trilha 2 · AFK · 1 dia.** **Toca:** `TimbroKit/Organization` (organizador, conferência, instruções, registro), a fila da organização em `TimbroKit/Session`, o Claude falso do modo de depuração (`App/Sources/Timbro/Debug*.swift`) e a especificação (11.1 e 12). Não muda Configurações, painel nem revisão.
+**Bloqueado por.** 24 e 21 (feitos). **Trilha 2 · AFK · 1 dia.** **Toca:** `TimbroKit/Organization` (organizador, conferência, instruções, registro), a fila e a `Session` em `TimbroKit/Session`, o painel de arquivo salvo (`App/Sources/Timbro/Controls`, `AppDelegate`, `RecordingController`), o Claude falso do modo de depuração (`App/Sources/Timbro/Debug*.swift`) e a especificação (5, 11.1, 12 e 13). Não muda Configurações nem revisão. Até os requisitos novos, o painel não mudava.
 
-- [x] Uma chamada recusada (visão geral, reunião curta ou uma parte) é repetida até 2 vezes, com `effort` médio e uma nota genérica com a categoria da recusa. As outras falhas (limite do plano, sem login, tempo esgotado, API) encerram na hora, e o cancelamento é respeitado.
+- [x] Uma chamada recusada (visão geral, reunião curta ou uma parte) é repetida até 2 vezes, com `effort` médio e uma nota genérica com a categoria da recusa. O cancelamento é respeitado. (Quais outras falhas repetem mudou com os requisitos novos, abaixo.)
 - [x] A conferência aceita, numa parte, `## Transcrição` com complemento ou ausente quando a resposta começa direto em `###` ou numa fala; a fala antes do primeiro `###` entra no assunto em andamento; `- [12]`, `**[12]**` e `[12—14]`.
 - [x] Réguas, `## Transcrição` repetido, notas de lacuna ou de fim e notas inteiras entre parênteses ou em itálico são ignoradas, sem grudar na fala.
 - [x] Continuam recusados: número faltando, repetido ou fora de ordem, falas de pessoas diferentes juntas, fala resumida, resposta vazia ou sem `<<<FIM>>>`.
@@ -25,17 +25,17 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seção 11.1) · [ticket 24](2
 
 **Organizada até o fim, qualquer que seja o tamanho.** Desistir é o último recurso.
 
-- [ ] Uma chamada que não passa depois das repetições é dividida em metades, e cada metade é organizada do mesmo jeito, até o mínimo de 1 500 caracteres (e nunca abaixo de uma fala). A reunião curta recusada passa a ir em visão geral e partes. As divisões ficam guardadas: a retomada não repete o pedido que já se dividiu.
-- [ ] Acima de 96 000 caracteres de transcrição, o resumo, as decisões e as tarefas são feitos em blocos de até 48 000 e juntados numa chamada final. Um bloco recusado se divide; a junção recusada de vez é feita pelo próprio app.
-- [ ] Só encerram na hora as falhas que repetir não resolve: sem Claude Code, sem login, limite do plano, sem conexão, na API chave, acesso, crédito, gasto, limite de pedidos, URL, modelo ou pedido inválidos, e o cancelamento.
-- [ ] Teste com uma reunião inventada de mais de 3 h em que uma parte é recusada várias vezes e só passa dividida.
+- [x] Uma chamada que não passa depois das repetições é dividida em metades, e cada metade é organizada do mesmo jeito, até o mínimo de 1 500 caracteres (e nunca abaixo de uma fala). A reunião curta recusada passa a ir em visão geral e partes. As divisões ficam guardadas: a retomada não repete o pedido que já se dividiu.
+- [x] Acima de 96 000 caracteres de transcrição, o resumo, as decisões e as tarefas são feitos em blocos de até 48 000 e juntados numa chamada final. Um bloco recusado se divide; a junção recusada de vez é feita pelo próprio app.
+- [x] Só encerram na hora as falhas que repetir não resolve: sem Claude Code, sem login, limite do plano, sem conexão, na API chave, acesso, crédito, gasto, limite de pedidos, URL, modelo ou pedido inválidos, e o cancelamento.
+- [x] Teste com uma reunião inventada de mais de 3 h em que uma parte é recusada várias vezes e só passa dividida.
 
 **Gravar outra reunião enquanto a anterior é organizada.**
 
-- [ ] Dá para começar outra gravação a qualquer momento depois de salva a anterior: pelo painel de arquivo salvo (**Nova gravação**) e pela barra de menus. A organização segue na fila, uma reunião de cada vez.
-- [ ] O resultado da anterior não toma o teclado nem troca o painel de gravação. Aparece no painel de arquivo salvo da gravação nova, e o aviso com **Tentar de novo** quando esse painel é fechado ou o painel abre.
-- [ ] A falha de organização de uma sessão anterior continua com **Tentar de novo**, também quando a gravação nova começa com a falha na tela.
-- [ ] Teste da `Session` e roteiro no modo falso, com capturas.
+- [x] Dá para começar outra gravação a qualquer momento depois de salva a anterior: pelo painel de arquivo salvo (**Nova gravação**) e pela barra de menus. A organização segue na fila, uma reunião de cada vez.
+- [x] O resultado da anterior não toma o teclado nem troca o painel de gravação. Aparece no painel de arquivo salvo da gravação nova, e o aviso com **Tentar de novo** quando esse painel é fechado ou o painel abre.
+- [x] A falha de organização de uma sessão anterior continua com **Tentar de novo**, também quando a gravação nova começa com a falha na tela.
+- [x] Teste da `Session` e roteiro no modo falso, com capturas.
 
 **O limite de 96 000 caracteres.** A reunião de 03/12 tinha cerca de 81 mil, e a visão geral dela passou numa chamada nas duas tentativas. Uma hora de conversa rende por volta de 50 mil caracteres no pedido (estimativa: 150 palavras por minuto mais o cabeçalho de cada fala), então uma chamada cobre até perto de 2 h, e uma reunião de 3 h vai em quatro blocos. Os blocos de 48 000 são a metade do limite, o dobro de uma parte da transcrição. O mínimo de 1 500 mantém cada metade acima do tamanho em que a conferência ainda percebe uma fala resumida (600 caracteres).
 
@@ -43,6 +43,6 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seção 11.1) · [ticket 24](2
 
 **Fora do recorte.** Durante **Preparando transcrição** (a transcrição local da gravação que acabou) e com a janela de revisão aberta ainda não dá para gravar outra: o pedido é sobre a organização pelo Claude.
 
-**Evidência.** Em `docs/evidencias/26/`: o fluxo numa cópia isolada do app com a reunião longa inventada (repetição, falha com diagnóstico, **Tentar de novo** e retomada sem refazer o que passou) e a saída das suítes. Nenhuma chamada ao Claude de verdade. Registrada em [evidencias/26](../evidencias/26/README.md): 930 testes Swift, 392 da extensão e os roteiros do host passam, o `make lint` passa, e os cinco cenários do fluxo passam.
+**Evidência.** Em `docs/evidencias/26/`: o fluxo numa cópia isolada do app, com reuniões inventadas, e a saída das suítes. Nenhuma chamada ao Claude de verdade. Registrada em [evidencias/26](../evidencias/26/README.md): 948 testes Swift, 392 da extensão (2 pulados) e os roteiros do host passam, o `make lint` passa, e os onze cenários do fluxo (A a K) passam.
 
 **Falta do Kauan.** Depois de integrar e recompilar, usar **Tentar de novo** na reunião pendente. Nada foi verificado com o Claude de verdade.

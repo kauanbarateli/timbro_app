@@ -40,7 +40,7 @@
 | [23](tickets/23-motor-parakeet.md) | Motor Parakeet selecionável | 04, 09, 18 | 2 | AFK | 1 | A mesma gravação transcrita pelo Parakeet, escolhido em Configurações. |
 | [24](tickets/24-organizar-com-o-claude.md) | Organizar com o Claude | 18 | 2 | AFK + aprovação | 2 | Reunião salva vira, sozinha, o `.md` organizado pelo Claude Code logado. |
 | [25](tickets/25-distribuicao-para-outras-pessoas.md) | Distribuição para outras pessoas | 15, 22, 24 | 2 | AFK | 1 | `make release` gera o app e a extensão para a página, e o Timbro funciona do zero noutro Mac. |
-| [26](tickets/26-organizacao-de-reunioes-longas.md) | Organização de reuniões longas | 21, 24 | 2 | AFK | 1 | Uma parte recusada é repetida, e **Tentar de novo** continua de onde parou. |
+| [26](tickets/26-organizacao-de-reunioes-longas.md) | Organização de reuniões longas | 21, 24 | 2 | AFK | 1 | A reunião sai organizada em qualquer tamanho (repete, divide, continua de onde parou), e dá para gravar outra enquanto isso. |
 
 ## Dependências e caminho crítico
 

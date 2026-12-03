@@ -1,7 +1,9 @@
 {
   "controls": {
     "canRetryOrganization": false,
+    "isKeyWindow": false,
     "isOpen": true,
+    "offersNewRecording": true,
     "screen": "saved"
   },
   "organization": {
@@ -18,31 +20,36 @@
           "answer": "asked",
           "call": "visão geral",
           "effort": "medium",
-          "retry": false
+          "retry": false,
+          "speeches": 300
         },
         {
           "answer": "asked",
           "call": "parte 1 de 3",
           "effort": "low",
-          "retry": false
+          "retry": false,
+          "speeches": 112
         },
         {
           "answer": "refused",
           "call": "parte 2 de 3",
           "effort": "low",
-          "retry": false
+          "retry": false,
+          "speeches": 111
         },
         {
           "answer": "asked",
           "call": "parte 2 de 3",
           "effort": "medium",
-          "retry": true
+          "retry": true,
+          "speeches": 111
         },
         {
           "answer": "asked",
           "call": "parte 3 de 3",
           "effort": "low",
-          "retry": false
+          "retry": false,
+          "speeches": 77
         }
       ]
     },

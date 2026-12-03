@@ -1,7 +1,9 @@
 {
   "controls": {
     "canRetryOrganization": true,
+    "isKeyWindow": false,
     "isOpen": true,
+    "offersNewRecording": true,
     "screen": "saved"
   },
   "organization": {
@@ -11,38 +13,106 @@
       "requests": []
     },
     "claude": {
-      "calls": 5,
+      "calls": 14,
       "mode": "part-refused",
       "requests": [
         {
           "answer": "asked",
           "call": "visão geral",
           "effort": "medium",
-          "retry": false
+          "retry": false,
+          "speeches": 300
         },
         {
           "answer": "asked",
           "call": "parte 1 de 3",
           "effort": "low",
-          "retry": false
+          "retry": false,
+          "speeches": 112
         },
         {
           "answer": "refused",
           "call": "parte 2 de 3",
           "effort": "low",
-          "retry": false
+          "retry": false,
+          "speeches": 111
         },
         {
           "answer": "refused",
           "call": "parte 2 de 3",
           "effort": "medium",
-          "retry": true
+          "retry": true,
+          "speeches": 111
         },
         {
           "answer": "refused",
           "call": "parte 2 de 3",
           "effort": "medium",
-          "retry": true
+          "retry": true,
+          "speeches": 111
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 55
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 55
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 55
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 27
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 27
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 27
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 13
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 13
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 13
         }
       ]
     },

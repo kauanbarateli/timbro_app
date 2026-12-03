@@ -1,7 +1,9 @@
 {
   "controls": {
     "canRetryOrganization": false,
+    "isKeyWindow": false,
     "isOpen": false,
+    "offersNewRecording": false,
     "screen": "controls"
   },
   "organization": {
@@ -18,13 +20,15 @@
           "answer": "asked",
           "call": "parte 2 de 3",
           "effort": "low",
-          "retry": false
+          "retry": false,
+          "speeches": 111
         },
         {
           "answer": "asked",
           "call": "parte 3 de 3",
           "effort": "low",
-          "retry": false
+          "retry": false,
+          "speeches": 77
         }
       ]
     },
@@ -33,7 +37,7 @@
     "problem": "",
     "status": "off"
   },
-  "savedNote": "",
+  "savedNote": "A reunião anterior foi organizada.",
   "session": {
     "savedVersion": 0,
     "state": "ready"

@@ -1,0 +1,45 @@
+{
+  "controls": {
+    "canRetryOrganization": false,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "offersNewRecording": true,
+    "screen": "saved"
+  },
+  "organization": {
+    "api": {
+      "calls": 0,
+      "mode": "offline",
+      "requests": []
+    },
+    "claude": {
+      "calls": 2,
+      "mode": "ok",
+      "requests": [
+        {
+          "answer": "asked",
+          "call": "reunião inteira",
+          "effort": "medium",
+          "retry": false,
+          "speeches": 4
+        },
+        {
+          "answer": "asked",
+          "call": "reunião inteira",
+          "effort": "medium",
+          "retry": false,
+          "speeches": 4
+        }
+      ]
+    },
+    "failure": "",
+    "note": "Organizada pelo Claude.",
+    "problem": "",
+    "status": "organized"
+  },
+  "savedNote": "Organizada pelo Claude.\nA reunião anterior foi organizada.",
+  "session": {
+    "savedVersion": 2,
+    "state": "saved"
+  }
+}

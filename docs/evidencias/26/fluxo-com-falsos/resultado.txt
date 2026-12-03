@@ -1,7 +1,7 @@
 Cópia isolada do Timbro com --fake-session e o Claude falso, macOS 27.2.1
 
 == A · uma parte recusada uma vez ==
-     chamadas: visão geral [medium] · parte 1 de 3 [low] · parte 2 de 3 RECUSADA [low] · parte 2 de 3 (repetição) [medium] · parte 3 de 3 [low]
+     chamadas: visão geral 300 falas [medium] · parte 1 de 3 112 falas [low] · parte 2 de 3 111 falas RECUSADA [low] · parte 2 de 3 111 falas (repetição) [medium] · parte 3 de 3 77 falas [low]
   ok      a reunião longa foi em pelo menos três partes
   ok      só a parte 2 foi repetida, e as outras uma vez
   ok      a repetição foi com esforço médio, e a primeira tentativa com baixo
@@ -10,41 +10,97 @@ Cópia isolada do Timbro com --fake-session e o Claude falso, macOS 27.2.1
   ok      a resposta recusada ficou na pasta da sessão
   ok      fechada, sem Manter áudio, a pasta some com a resposta recusada
 
-== B · três recusas, e Tentar de novo continua da parte 2 ==
-     chamadas: visão geral [medium] · parte 1 de 3 [low] · parte 2 de 3 RECUSADA [low] · parte 2 de 3 (repetição) RECUSADA [medium] · parte 2 de 3 (repetição) RECUSADA [medium]
-  ok      visão geral, parte 1 e três vezes a parte 2; depois nada
+== B · a parte 2 nunca passa: repete, divide e só então falha; Tentar de novo continua ==
+     chamadas: visão geral 300 falas [medium] · parte 1 de 3 112 falas [low] · parte 2 de 3 111 falas RECUSADA [low] · parte 2 de 3 111 falas (repetição) RECUSADA [medium] · parte 2 de 3 111 falas (repetição) RECUSADA [medium] · parte 2 de 3 55 falas RECUSADA [low] · parte 2 de 3 55 falas (repetição) RECUSADA [medium] · parte 2 de 3 55 falas (repetição) RECUSADA [medium] · parte 2 de 3 27 falas RECUSADA [low] · parte 2 de 3 27 falas (repetição) RECUSADA [medium] · parte 2 de 3 27 falas (repetição) RECUSADA [medium] · parte 2 de 3 13 falas RECUSADA [low] · parte 2 de 3 13 falas (repetição) RECUSADA [medium] · parte 2 de 3 13 falas (repetição) RECUSADA [medium]
+  ok      visão geral, parte 1 e depois só a parte 2; nada da parte 3
+  ok      três vezes a parte inteira, três a primeira metade, e assim até o menor trecho
   ok      o painel diz que a transcrição está salva e oferece Tentar de novo
-     organizacao.json, diagnosis: {"attempts": 3, "call": {"kind": "part", "part": 2, "parts": 3}, "line": 4, "rejection": "missingUtterances"}
-  ok      o diagnóstico diz a parte 2, três tentativas, a recusa e a linha
+     organizacao.json, diagnosis: {"attempts": 3, "call": {"halves": [1, 1, 1], "kind": "part", "part": 2, "parts": 3}, "line": 4, "rejection": "missingUtterances"}
+  ok      o diagnóstico diz a parte 2, o trecho, três tentativas, a recusa e a linha
   ok      o diagnóstico não tem texto da reunião
-  ok      o progresso guardado tem a visão geral e a parte 1
+  ok      o progresso guardado tem a visão geral, a parte 1 e o que foi dividido
   ok      a linha anotada existe em resposta-recusada.txt
   ok      o .md segue sendo a transcrição
-     chamadas depois do Tentar de novo: parte 2 de 3 [low] · parte 3 de 3 [low]
-  ok      Tentar de novo começa na parte 2: nem visão geral nem parte 1
+     chamadas depois do Tentar de novo: parte 2 de 3 13 falas · parte 2 de 3 14 falas · parte 2 de 3 28 falas · parte 2 de 3 56 falas · parte 3 de 3 77 falas
+  ok      Tentar de novo começa num trecho da parte 2: nem visão geral nem parte 1
   ok      organizada, com as 300 falas, no mesmo arquivo
 
 == C · falhou, o app foi fechado, e Tentar de novo continua de onde parou ==
   ok      ao reabrir, avisa a falha sem chamar o Claude
-     chamadas: parte 2 de 3 [low] · parte 3 de 3 [low]
-  ok      a nova tentativa começa na parte 2
+     chamadas: parte 2 de 3 13 falas [low] · parte 2 de 3 14 falas [low] · parte 2 de 3 28 falas [low] · parte 2 de 3 56 falas [low] · parte 3 de 3 77 falas [low]
+  ok      a nova tentativa começa num trecho da parte 2
 
 == D · kill -9 no meio de uma reunião longa ==
      no momento do kill -9: pending, 1 parte(s) guardada(s)
   ok      a organização ficou pendente, com a visão geral e as partes prontas
-     chamadas ao reabrir: parte 2 de 3 [low] · parte 3 de 3 [low]
+     chamadas ao reabrir: parte 2 de 3 111 falas [low] · parte 3 de 3 77 falas [low]
   ok      ao reabrir, continua sozinho: nem visão geral nem parte 1
   ok      e a reunião sai organizada, com as 300 falas
 
-== E · o log leva categoria, chamada e tentativa, e nada da reunião ==
-   4 [com.kauanbarateli.timbro:session] Organização concluída
-   2 [com.kauanbarateli.timbro:session] Organização falhou: rejected.missingUtterances, parte 2 de 3, tentativa 3
-   2 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida
-   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 1
-   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 2
-   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 3
+== E · uma parte que só passa dividida ==
+     chamadas: visão geral 300 falas [medium] · parte 1 de 3 112 falas [low] · parte 2 de 3 111 falas RECUSADA [low] · parte 2 de 3 111 falas (repetição) RECUSADA [medium] · parte 2 de 3 111 falas (repetição) RECUSADA [medium] · parte 2 de 3 55 falas RECUSADA [low] · parte 2 de 3 55 falas (repetição) RECUSADA [medium] · parte 2 de 3 55 falas (repetição) RECUSADA [medium] · parte 2 de 3 27 falas [low] · parte 2 de 3 28 falas [low] · parte 2 de 3 56 falas RECUSADA [low] · parte 2 de 3 56 falas (repetição) RECUSADA [medium] · parte 2 de 3 56 falas (repetição) RECUSADA [medium] · parte 2 de 3 28 falas [low] · parte 2 de 3 28 falas [low] · parte 3 de 3 77 falas [low]
+  ok      a parte 2 só foi aceita em trechos de até 30 falas
+  ok      a parte 2 inteira e as metades foram recusadas três vezes cada
+  ok      organizada até o fim, com as 300 falas
+
+== F · mais de três horas: a visão geral sai por blocos ==
+     chamadas: 24 · visão geral, bloco 1 de 8 224 falas · visão geral, bloco 2 de 8 223 falas · visão geral, bloco 3 de 8 223 falas · visão geral, bloco 4 de 8 223 falas · visão geral, bloco 5 de 8 222 falas · visão geral, bloco 6 de 8 221 falas · visão geral, bloco 7 de 8 221 falas · visão geral, bloco 8 de 8 43 falas · junção da visão geral 0 falas
+  ok      pelo menos quatro blocos, juntados numa chamada, antes das partes
+  ok      os blocos cobrem as 1600 falas, e as partes também
+  ok      organizada, com as 1600 falas
+
+== G · Nova gravação com a anterior ainda no Claude ==
+  ok      o painel salvo oferece Nova gravação enquanto organiza
+  ok      vai aos controles, com o painel aberto
+  ok      a anterior saiu organizada, e o painel segue na gravação, sem tomar o teclado
+  ok      só a pasta da gravação em curso ficou
+  ok      o painel da nova conta que a anterior foi organizada
+  ok      as duas reuniões estão organizadas
+
+== H · Iniciar pelo menu, e a anterior falha no meio da gravação ==
+  ok      a falha da anterior fica guardada, e o painel segue na gravação, sem tomar o teclado
+  ok      o painel da nova diz que uma anterior não foi organizada
+  ok      ao fechar, o painel fica e mostra o aviso, com Tentar de novo
+  ok      a anterior sai organizada, e as pastas somem
+
+== I · falha na tela e outra gravação: a anterior não se perde ==
+  ok      a falha da anterior segue guardada durante a gravação
+  ok      e a pasta dela ficou, marcada como fechada
+  ok      fechada a nova, o aviso aparece
+  ok      entendida, a pasta some e a transcrição fica
+
+== J · Nova gravação com a falha na tela ==
+  ok      o painel salvo oferece Tentar de novo e Nova gravação
+  ok      vai aos controles, sem o aviso na frente
+  ok      ao reabrir o painel, o aviso está lá
+
+== K · o log leva categoria, chamada e tentativa, e nada da reunião ==
+  11 [com.kauanbarateli.timbro:session] Organização concluída
+   3 [com.kauanbarateli.timbro:session] Organização falhou: planLimit, reunião inteira, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização falhou: rejected.missingUtterances, parte 2 de 3, trecho 1.1.1, tentativa 3
+   3 [com.kauanbarateli.timbro:session] Organização: chamada falhou (planLimit), reunião inteira, tentativa 1
+   3 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida
+   3 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3 dividida
+   3 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3, trecho 1 dividida
+   2 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3, trecho 1.1 dividida
+   1 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3, trecho 2 dividida
+   4 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 1
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 2
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 3
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1, tentativa 1
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1, tentativa 2
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1, tentativa 3
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1, tentativa 2
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1, tentativa 3
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1.1, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1.1, tentativa 2
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1.1, tentativa 3
+   1 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 2, tentativa 1
+   1 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 2, tentativa 2
+   1 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 2, tentativa 3
   ok      cada recusa diz a categoria, a chamada e a tentativa
-  ok      a falha final também
+  ok      a divisão e o trecho em que parou também
   ok      nenhuma linha leva fala, resumo, decisão ou título da reunião
 
 Tudo certo.

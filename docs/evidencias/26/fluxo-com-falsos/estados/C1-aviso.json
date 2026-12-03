@@ -1,7 +1,9 @@
 {
   "controls": {
     "canRetryOrganization": true,
+    "isKeyWindow": false,
     "isOpen": true,
+    "offersNewRecording": false,
     "screen": "notice"
   },
   "organization": {
@@ -17,10 +19,10 @@
     },
     "failure": "",
     "note": "",
-    "problem": "Não organizei “Reunião de 03-12-2026 11h31”: a resposta do Claude veio incompleta. A transcrição está salva.",
+    "problem": "Não organizei “Reunião de 03-12-2026 11h57”: a resposta do Claude veio incompleta. A transcrição está salva.",
     "status": "off"
   },
-  "savedNote": "",
+  "savedNote": "Uma reunião anterior não foi organizada.",
   "session": {
     "savedVersion": 0,
     "state": "ready"
