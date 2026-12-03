@@ -67,8 +67,16 @@ struct OrganizationStop: Error {
   let failure: OrganizationFailure
   let diagnosis: OrganizationDiagnosis
 
+  /// Quantas vezes seguidas um pedido que estoura o tempo é dividido.
+  static let timeoutHalvings = 2
+
   /// Se o pedido ainda pode passar em metades.
-  var canSplit: Bool { failure.recovery?.splits == true }
+  var canSplit: Bool {
+    guard failure.recovery?.splits == true else { return false }
+    // Cada espera esgotada são minutos, com a fila parada: num quarto do pedido ainda sem
+    // resposta, o tamanho não é o problema.
+    return failure != .timedOut || (diagnosis.call.halves?.count ?? 0) < Self.timeoutHalvings
+  }
 }
 
 extension OrganizationFailure {

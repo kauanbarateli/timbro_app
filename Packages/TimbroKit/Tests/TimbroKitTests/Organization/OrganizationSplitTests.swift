@@ -259,6 +259,26 @@ struct OrganizationSplitTests {
     #expect(first.count == recovery.attempts)
   }
 
+  @Test("com o tempo sempre esgotado, o pedido se divide duas vezes e a organização encerra")
+  func timeoutsDoNotSplitForever() async {
+    let claude = Self.claude(failing: { _ in true }, with: { throw OrganizationFailure.timedOut })
+    let organizer = MeetingOrganizer(
+      claude: claude, partCharacters: 1_500, smallestPartCharacters: 150)
+
+    let stop = await #expect(throws: OrganizationStop.self) {
+      try await organizer.organize(
+        SyntheticMeeting.talk(40), vocabulary: [], timeZone: SyntheticMeeting.saoPaulo,
+        resuming: OrganizationProgress()
+      ) { _ in }
+    }
+
+    // Duas tentativas da parte, da primeira metade e do primeiro quarto, e fim: cada uma pode
+    // levar dez minutos, e as reuniões seguintes esperam na fila.
+    #expect(stop?.failure == .timedOut)
+    #expect(stop?.diagnosis.call.halves == [1, 1])
+    #expect(await claude.requests.filter { Self.kind($0) == .part }.count == 6)
+  }
+
   @Test(
     "erro do Claude Code ou do servidor repete o mesmo pedido, sem dividir",
     arguments: [

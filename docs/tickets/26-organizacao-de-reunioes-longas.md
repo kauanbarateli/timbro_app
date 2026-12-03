@@ -25,7 +25,7 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seção 11.1) · [ticket 24](2
 
 **Organizada até o fim, qualquer que seja o tamanho.** Desistir é o último recurso.
 
-- [x] Uma chamada que não passa depois das repetições é dividida em metades, e cada metade é organizada do mesmo jeito, até o mínimo de 1 500 caracteres (e nunca abaixo de uma fala). A reunião curta recusada passa a ir em visão geral e partes. As divisões ficam guardadas: a retomada não repete o pedido que já se dividiu.
+- [x] Uma chamada que não passa depois das repetições é dividida em metades, e cada metade é organizada do mesmo jeito, até o mínimo de 1 500 caracteres (e nunca abaixo de uma fala); por tempo esgotado, só duas vezes. A reunião curta recusada passa a ir em visão geral e partes. As divisões ficam guardadas: a retomada não repete o pedido que já se dividiu.
 - [x] Acima de 96 000 caracteres de transcrição, o resumo, as decisões e as tarefas são feitos em blocos de até 48 000 e juntados numa chamada final. Um bloco recusado se divide; a junção recusada de vez é feita pelo próprio app.
 - [x] Só encerram na hora as falhas que repetir não resolve: sem Claude Code, sem login, limite do plano, sem conexão, na API chave, acesso, crédito, gasto, limite de pedidos, URL, modelo ou pedido inválidos, e o cancelamento.
 - [x] Teste com uma reunião inventada de mais de 3 h em que uma parte é recusada várias vezes e só passa dividida.
@@ -39,10 +39,10 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seção 11.1) · [ticket 24](2
 
 **O limite de 96 000 caracteres.** A reunião de 03/12 tinha cerca de 81 mil, e a visão geral dela passou numa chamada nas duas tentativas. Uma hora de conversa rende por volta de 50 mil caracteres no pedido (estimativa: 150 palavras por minuto mais o cabeçalho de cada fala), então uma chamada cobre até perto de 2 h, e uma reunião de 3 h vai em quatro blocos. Os blocos de 48 000 são a metade do limite, o dobro de uma parte da transcrição. O mínimo de 1 500 mantém cada metade acima do tamanho em que a conferência ainda percebe uma fala resumida (600 caracteres).
 
-**Quais falhas repetem.** Muda o que o primeiro brief dizia (só recusa repetia). Recusa e recusa do modelo: até duas repetições, depois divide. Tempo esgotado: uma repetição, depois divide. Pedido grande demais para a API: divide direto. Erro do Claude Code, servidor ocupado ou com erro e resposta ilegível da API: até duas repetições, sem dividir.
+**Quais falhas repetem.** Muda o que o primeiro brief dizia (só recusa repetia). Recusa e recusa do modelo: até duas repetições, depois divide. Tempo esgotado: uma repetição, depois divide, no máximo duas vezes: cada espera são 10 minutos com a fila parada, e sem o limite uma reunião longa passaria mais de duas horas esgotando o tempo antes de avisar. Pedido grande demais para a API: divide direto. Erro do Claude Code, servidor ocupado ou com erro e resposta ilegível da API: até duas repetições, sem dividir.
 
 **Fora do recorte.** Durante **Preparando transcrição** (a transcrição local da gravação que acabou) e com a janela de revisão aberta ainda não dá para gravar outra: o pedido é sobre a organização pelo Claude.
 
-**Evidência.** Em `docs/evidencias/26/`: o fluxo numa cópia isolada do app, com reuniões inventadas, e a saída das suítes. Nenhuma chamada ao Claude de verdade. Registrada em [evidencias/26](../evidencias/26/README.md): 948 testes Swift, 392 da extensão (2 pulados) e os roteiros do host passam, o `make lint` passa, e os onze cenários do fluxo (A a K) passam.
+**Evidência.** Em `docs/evidencias/26/`: o fluxo numa cópia isolada do app, com reuniões inventadas, e a saída das suítes. Nenhuma chamada ao Claude de verdade. Registrada em [evidencias/26](../evidencias/26/README.md): 949 testes Swift, 392 da extensão (2 pulados) e os roteiros do host passam, o `make lint` passa, e os onze cenários do fluxo (A a K) passam.
 
 **Falta do Kauan.** Depois de integrar e recompilar, usar **Tentar de novo** na reunião pendente. Nada foi verificado com o Claude de verdade.

@@ -37,6 +37,8 @@ A saída está em [`fluxo-com-falsos/resultado.txt`](fluxo-com-falsos/resultado.
 | J · **Nova gravação** com a falha na tela | vai aos controles sem o aviso na frente; reaberto o painel, o aviso está lá |
 | K · log | cada recusa com categoria, chamada e tentativa, a divisão e o trecho em que parou; nenhuma linha com texto da reunião |
 
+O roteiro rodou antes do último ajuste, o limite de duas divisões por tempo esgotado. Nenhum cenário acima passa por tempo esgotado; o caso tem teste próprio (`timeoutsDoNotSplitForever`), e o `make test` e o `make lint` rodaram já com ele.
+
 ## Antes deste ticket, gravar durante a organização
 
 O que o app fazia, conferido numa cópia isolada antes da mudança, está em [`antes/resultado.txt`](antes/resultado.txt) e [`antes/A1-salvo-organizando.png`](antes/A1-salvo-organizando.png): o painel salvo não oferecia gravar de novo (só a barra de menus), e começar outra gravação com a falha na tela perdia o **Tentar de novo** e apagava a pasta da anterior.
