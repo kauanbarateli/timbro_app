@@ -1,17 +1,22 @@
 {
   "versao": "0.1.0",
   "macos": "26",
-  "gerado": "2026-12-02",
+  "gerado": "2026-12-03",
   "app": {
     "arquivo": "Timbro.zip",
-    "bytes": 9211598,
-    "sha256": "5d231f147706495ecf679453aefc99c407fc1f799125fbd9d7478d36ea52252c"
+    "bytes": 9211601,
+    "sha256": "fe067ad5d81a6dc1c36c6a218d2cf8710635a84e04e6875c85dc99df28549e31"
   },
-  "extensao": null,
+  "extensao": {
+    "arquivo": "Timbro-Firefox.xpi",
+    "bytes": 30129,
+    "sha256": "493f9c7fc77fdf2f1ddd8ece8762bd6f17b43b10008d76eca3be40e8d41d27ea",
+    "navegador": "Firefox"
+  },
   "extensaoChrome": {
     "arquivo": "Timbro-Chrome.zip",
     "bytes": 29342,
-    "sha256": "7105ac422a352028a7dbbe2d6328768dfa865dda2ddc3fca84b1a04f59f1f990",
+    "sha256": "b190bc5ea1f4411922713c60829a0dc587dbfe2a7f61b5d09c8c778d483c0754",
     "navegador": "Chrome"
   }
 }
