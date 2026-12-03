@@ -104,6 +104,43 @@ enum SyntheticMeeting {
   }
 }
 
+extension SyntheticMeeting {
+  /// Uma reunião inventada, com os defeitos de uma transcrição automática: sem pontuação, com
+  /// muletas e palavras erradas, uma fala inaudível e uma lacuna. Tem decisões, tarefas com e sem
+  /// prazo e uma pessoa sem nome.
+  static var launchSchedule: SessionDocument {
+    let marina = Speaker.you(name: "Marina")
+    let rafael = Speaker(
+      id: "voz-1", kind: .voiceGroup(1), provisionalLabel: "Participante 1",
+      confirmedName: "Rafael")
+    let unnamed = Speaker(id: "voz-2", kind: .voiceGroup(2), provisionalLabel: "Participante 2")
+    func line(
+      _ start: TimeInterval, _ speaker: Speaker, _ text: String, flags: Set<Utterance.Flag> = []
+    ) -> Utterance {
+      utterance(start, text, by: speaker, flags: flags)
+    }
+    return SessionDocument(
+      sessionID: sessionID, title: "Cronograma do lançamento",
+      startedAt: startedAt, duration: 100, sourceLabel: "Google Meet · Firefox",
+      speakers: [marina, rafael, unnamed],
+      utterances: [
+        line(4, marina, "então é bom dia pessoal vamos fechar o cronograma do lançamento"),
+        line(11, rafael, "é a página nova tá quase pronta falta tipo o formulário de contato"),
+        line(16, rafael, "eu eu termino até sexta"),
+        line(24, unnamed, "o orçamento de anúncios ficou em dois mil reais por semana né"),
+        line(
+          33, marina, "a gente decidiu então segurar em dois mil e não subir antes do lançamento"),
+        line(41, unnamed, "fechado eu mando a planilha atualizada amanhã de manhã"),
+        line(50, marina, "e a data do lançamento fica quinze de desembro certo"),
+        line(55, rafael, "certo quinze de dezembro"),
+        line(83, marina, "alguém precisa revisar os testos do formulário antes de publicar"),
+        line(89, unnamed, "", flags: [.inaudible]),
+        line(94, marina, "tá eu mesma faço isso na quinta"),
+      ],
+      gaps: [Gap(start: 62, end: 80, reason: .meetingAudioUnavailable)])
+  }
+}
+
 /// Um Claude que devolve cada fala como veio, com ponto final, no formato pedido. Como o de
 /// verdade, tem um limite de resposta: passado dele, a resposta sai cortada.
 actor EchoClaude: ClaudeRunning {

@@ -338,6 +338,8 @@ final class Bench {
   var keepAudio = false
   /// O Claude da organização (ticket 24). Sem ele, a sessão não organiza.
   var claude: (any ClaudeRunning)?
+  /// Troca o organizador inteiro, como o app faz ao seguir a escolha das Configurações (ticket 21).
+  var organizer: MeetingOrganizer?
   var organizesWithClaude = true
   var levelCheck = LevelCheck()
   /// A vigília de quedas confere de hora em hora, ou seja, nunca: os testes de queda a ligam.
@@ -414,7 +416,7 @@ final class Bench {
         destination: { [destination] in destination },
         timeZone: sessionTimeZone, userName: userName, keepAudio: keepAudio,
         makeID: idGenerator,
-        organizer: claude.map { MeetingOrganizer(claude: $0) },
+        organizer: organizer ?? claude.map { MeetingOrganizer(claude: $0) },
         organizesWithClaude: { [organizesWithClaude] in organizesWithClaude }))
   }
 
