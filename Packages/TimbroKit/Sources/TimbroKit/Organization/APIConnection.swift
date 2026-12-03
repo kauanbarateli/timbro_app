@@ -69,17 +69,20 @@ extension AnthropicAPI {
 
 extension MeetingOrganizer {
   /// Segue a escolha das Configurações, lida no começo de cada reunião (ticket 21). A chave só sai
-  /// do cofre quando a API vai mesmo ser usada.
+  /// do cofre quando a API vai mesmo ser usada. `tuning` são os ajustes que só se mudam por
+  /// `defaults` (ticket 30): sem nenhum, três chamadas ao mesmo tempo.
   public static func chosen(
     preferences: Preferences, vault: any APIKeyVault,
     claudeCode: @escaping @Sendable () throws -> any ClaudeRunning,
-    api: @escaping @Sendable (APIConnection) -> any ClaudeRunning = { AnthropicAPI($0) }
+    api: @escaping @Sendable (APIConnection) -> any ClaudeRunning = { AnthropicAPI($0) },
+    tuning: @escaping @Sendable () -> OrganizationTuning = { .read(from: .standard) }
   ) -> MeetingOrganizer {
-    MeetingOrganizer(resolving: {
-      switch preferences.organizationProvider {
-      case .claudeCode: try claudeCode()
-      case .api: api(try APIConnection.resolve(preferences: preferences, vault: vault))
-      }
-    })
+    MeetingOrganizer(
+      resolving: {
+        switch preferences.organizationProvider {
+        case .claudeCode: try claudeCode()
+        case .api: api(try APIConnection.resolve(preferences: preferences, vault: vault))
+        }
+      }, tuning: tuning)
   }
 }

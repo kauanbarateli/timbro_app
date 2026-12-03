@@ -47,10 +47,15 @@ public struct AnthropicAPI: ClaudeRunning {
 
   @concurrent
   public func reply(to request: ClaudeRequest) async throws -> String {
+    try await answer(to: request).text
+  }
+
+  @concurrent
+  public func answer(to request: ClaudeRequest) async throws -> ClaudeAnswer {
     let answer = try await send(
       request, maxTokens: Self.maxTokens, retries: Self.retries, timeout: timeout)
     do {
-      return try answer.checkedText()
+      return ClaudeAnswer(text: try answer.checkedText(), usage: answer.usage)
     } catch {
       Log.session.notice("API: \(error.logCode, privacy: .public)")
       throw error
@@ -212,10 +217,11 @@ public struct AnthropicAPI: ClaudeRunning {
     result.setValue("application/json", forHTTPHeaderField: "content-type")
     result.setValue(connection.key, forHTTPHeaderField: "x-api-key")
     result.setValue(Self.version, forHTTPHeaderField: "anthropic-version")
+    // Um modelo no pedido, como o das partes, vale no lugar do das Configurações.
+    let model = request.model ?? connection.model
     // Só no endereço da Anthropic: outro servidor pode não conhecer o recurso.
     let hasFallback =
-      connection.baseURL.host() == "api.anthropic.com"
-      && Self.modelsWithFallback.contains(connection.model)
+      connection.baseURL.host() == "api.anthropic.com" && Self.modelsWithFallback.contains(model)
     if hasFallback {
       result.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta")
     }
@@ -223,10 +229,10 @@ public struct AnthropicAPI: ClaudeRunning {
     encoder.keyEncodingStrategy = .convertToSnakeCase
     result.httpBody = try encoder.encode(
       Body(
-        model: connection.model, maxTokens: maxTokens, system: request.instructions,
+        model: model, maxTokens: maxTokens, system: request.instructions,
         messages: [Body.Message(role: "user", content: request.input)],
         // O Haiku 4.5 não tem o ajuste de esforço.
-        outputConfig: connection.model.hasPrefix("claude-haiku-4")
+        outputConfig: model.hasPrefix("claude-haiku-4")
           ? nil : Body.OutputConfig(effort: request.effort.rawValue),
         fallbacks: hasFallback ? "default" : nil))
     return result

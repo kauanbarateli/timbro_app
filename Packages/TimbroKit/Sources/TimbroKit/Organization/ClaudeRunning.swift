@@ -10,20 +10,46 @@ public struct ClaudeRequest: Equatable, Sendable {
   public var instructions: String
   public var input: String
   public var effort: Effort
+  /// O modelo só deste pedido (ticket 30), no lugar do que quem fala com o Claude usa.
+  public var model: String?
 
-  public init(instructions: String, input: String, effort: Effort) {
+  public init(instructions: String, input: String, effort: Effort, model: String? = nil) {
     self.instructions = instructions
     self.input = input
     self.effort = effort
+    self.model = model
+  }
+}
+
+/// O que voltou de uma chamada.
+public struct ClaudeAnswer: Sendable {
+  /// O texto da resposta, sem conferência.
+  public var text: String
+  /// O consumo, quando quem fala com o Claude o informa. Vai para o log.
+  public var usage: ClaudeUsage?
+
+  public init(text: String, usage: ClaudeUsage? = nil) {
+    self.text = text
+    self.usage = usage
   }
 }
 
 /// A costura com o Claude: o `ClaudeCLI` roda o Claude Code do Mac, o `AnthropicAPI` fala com a
 /// Messages API; os testes e o modo falso respondem eles mesmos. Falhas saem como
-/// `OrganizationFailure`.
+/// `OrganizationFailure`. As chamadas de uma reunião longa vêm várias ao mesmo tempo (ticket 30).
 public protocol ClaudeRunning: Sendable {
   /// O texto da resposta, sem conferência.
   func reply(to request: ClaudeRequest) async throws -> String
+
+  /// O mesmo, com o consumo da chamada.
+  func answer(to request: ClaudeRequest) async throws -> ClaudeAnswer
+}
+
+extension ClaudeRunning {
+  /// Para quem não sabe o consumo.
+  public func answer(to request: ClaudeRequest) async throws -> ClaudeAnswer {
+    ClaudeAnswer(text: try await reply(to: request))
+  }
 }
 
 /// Por que a reunião não foi organizada. O `.md` da transcrição fica como estava.

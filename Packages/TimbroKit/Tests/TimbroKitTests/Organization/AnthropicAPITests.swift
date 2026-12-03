@@ -86,6 +86,21 @@ struct AnthropicAPITests {
     #expect(server.requests.first?.model == "claude-haiku-4-5")
   }
 
+  @Test("um modelo no pedido vale no lugar do das Configurações, com o esforço que ele aceita")
+  func requestModel() async throws {
+    let server = FakeMessagesAPI(.stream("ok", model: "claude-haiku-4-5"))
+    var part = request
+    part.model = "claude-haiku-4-5"
+
+    let answer = try await client(server).answer(to: part)
+
+    #expect(server.requests.first?.model == "claude-haiku-4-5")
+    #expect(server.requests.first?.json["output_config"] == nil)
+    #expect(answer.text == "ok")
+    #expect(answer.usage?.outputTokens == 42)
+    #expect(answer.usage?.models == ["claude-haiku-4-5"])
+  }
+
   // MARK: A resposta
 
   @Test("junta o texto do stream e deixa de fora o pensamento e os pings")
@@ -427,5 +442,19 @@ struct AnthropicHostTests {
     #expect(sent.url.absoluteString == "https://api.anthropic.com/v1/messages")
     #expect((sent.json["fallbacks"] as? String == "default") == expected)
     #expect((sent.headers["anthropic-beta"] == "server-side-fallback-2026-07-01") == expected)
+  }
+
+  @Test("o modelo do pedido é o que decide o modelo reserva")
+  func fallbackFollowsRequestModel() async throws {
+    let server = FakeMessagesAPI(host: "api.anthropic.com") { _, _ in .stream("ok") }
+    var part = request
+    part.model = "claude-haiku-5-5"
+
+    _ = try await client(server, model: "claude-opus-5-5").reply(to: part)
+
+    let sent = try #require(server.requests.first)
+    #expect(sent.model == "claude-haiku-5-5")
+    #expect(sent.json["fallbacks"] == nil)
+    #expect(sent.headers["anthropic-beta"] == nil)
   }
 }

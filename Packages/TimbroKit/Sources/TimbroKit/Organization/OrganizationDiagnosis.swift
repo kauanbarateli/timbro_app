@@ -66,6 +66,9 @@ struct OrganizationDiagnosis: Codable, Equatable, Sendable {
 struct OrganizationStop: Error {
   let failure: OrganizationFailure
   let diagnosis: OrganizationDiagnosis
+  /// A resposta recusada da chamada que parou: dado privado. Com várias chamadas ao mesmo tempo,
+  /// outra pode ter guardado a dela depois.
+  var refusedReply: String? = nil
 
   /// Quantas vezes seguidas um pedido que estoura o tempo é dividido.
   static let timeoutHalvings = 2
