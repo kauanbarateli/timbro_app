@@ -41,7 +41,7 @@
 | [24](tickets/24-organizar-com-o-claude.md) | Organizar com o Claude | 18 | 2 | AFK + aprovação | 2 | Reunião salva vira, sozinha, o `.md` organizado pelo Claude Code logado. |
 | [25](tickets/25-distribuicao-para-outras-pessoas.md) | Distribuição para outras pessoas | 15, 22, 24 | 2 | AFK | 1 | `make release` gera o app e a extensão para a página, e o Timbro funciona do zero noutro Mac. |
 | [26](tickets/26-organizacao-de-reunioes-longas.md) | Organização de reuniões longas | 21, 24 | 2 | AFK | 1 | A reunião sai organizada em qualquer tamanho (repete, divide, continua de onde parou), e dá para gravar outra enquanto isso. |
-| [27](tickets/27-icone-ao-transmitir-a-tela.md) | Ícone ao transmitir a tela | 17, 19 | 2 | HITL | 0,5 | O ícone se comporta como deve com a tela transmitida para outra tela ou no Meet, sem mudar a gravação. |
+| [27](tickets/27-icone-que-nao-parece-gravando.md) | Ícone que não parece gravando | 17 | 2 | AFK + aprovação | 0,5 | Num ambiente barulhento, as barras do ícone continuam se mexendo com a fala, e a gravação fica igual. |
 
 ## Dependências e caminho crítico
 
@@ -82,8 +82,7 @@ graph LR
   T15 --> T25
   T21 --> T26[26 Reuniões longas]
   T24 --> T26
-  T17 --> T27[27 Ícone ao transmitir]
-  T19 --> T27
+  T17 --> T27[27 Ícone gravando]
 ```
 
 **Caminho crítico do piloto:** 01 → 05 → 06 → 09 → 10 → 14 → 16, cerca de 9 dias úteis. As provas 02 e 04 precisam terminar antes do 06 e do 09. A cadeia da extensão (03 → 11 e 12 → 13) corre em paralelo e precisa terminar antes do 14.
@@ -150,4 +149,4 @@ Cada ticket tem o que entrega, bloqueios, trilha, áreas que toca, critérios de
 - [24 · Organizar com o Claude](tickets/24-organizar-com-o-claude.md)
 - [25 · Distribuição para outras pessoas](tickets/25-distribuicao-para-outras-pessoas.md)
 - [26 · Organização de reuniões longas](tickets/26-organizacao-de-reunioes-longas.md)
-- [27 · Ícone ao transmitir a tela](tickets/27-icone-ao-transmitir-a-tela.md)
+- [27 · Ícone que não parece gravando](tickets/27-icone-que-nao-parece-gravando.md)
