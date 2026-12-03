@@ -40,6 +40,26 @@ public struct TrackReport: Equatable, Sendable {
   public var heardSound: Bool
 }
 
+/// O que o gravador acabou de escrever numa faixa, na ordem do arquivo: o que vai à transcrição ao
+/// vivo (ticket 28). Já sem as pausas e com o silêncio das quedas no lugar.
+public struct TrackAudio: Sendable {
+  public enum Content: Sendable {
+    /// Mono, Float32, 16 kHz.
+    case samples([Float])
+    /// Silêncio inserido no lugar do que a fonte não entregou.
+    case silence(frames: Int)
+  }
+
+  /// A posição na faixa, em quadros desde o início dela.
+  public var frame: Int64
+  public var content: Content
+
+  public init(frame: Int64, content: Content) {
+    self.frame = frame
+    self.content = content
+  }
+}
+
 /// Recebe os pedaços de áudio de uma fonte, de qualquer thread, e os leva ao arquivo da faixa:
 /// reamostra para 16 kHz, posiciona pelo horário de host (`TrackPlacer`), escreve o silêncio das
 /// quedas e mede o nível. O trabalho roda numa fila própria, para a thread de áudio da fonte não
@@ -68,6 +88,7 @@ public final class TrackRecorder: @unchecked Sendable {
   private let writer: TrackWriter
   private let origin: TimeInterval
   private let onLevel: (@Sendable (Float) -> Void)?
+  private let onAudio: (@Sendable (TrackAudio) -> Void)?
   private let flags = Mutex(Flags())
 
   // Confinado à fila.
@@ -79,11 +100,16 @@ public final class TrackRecorder: @unchecked Sendable {
   private var pauses: [PausedSpan] = []
 
   /// `origin` é o horário de host do início da gravação, o mesmo das duas faixas. `onLevel`
-  /// recebe o RMS (0 a 1) de cada pedaço escrito, na fila do gravador.
-  public init(url: URL, origin: TimeInterval, onLevel: (@Sendable (Float) -> Void)? = nil) throws {
+  /// recebe o RMS (0 a 1) de cada pedaço escrito, e `onAudio` o próprio pedaço, os dois na fila do
+  /// gravador: quem os recebe não pode demorar.
+  public init(
+    url: URL, origin: TimeInterval, onLevel: (@Sendable (Float) -> Void)? = nil,
+    onAudio: (@Sendable (TrackAudio) -> Void)? = nil
+  ) throws {
     writer = try TrackWriter(url: url)
     self.origin = origin
     self.onLevel = onLevel
+    self.onAudio = onAudio
   }
 
   public var url: URL { writer.url }
@@ -234,10 +260,14 @@ public final class TrackRecorder: @unchecked Sendable {
       for op in result.ops {
         switch op {
         case .silence(let frames):
+          let position = writer.frames
           try writer.appendSilence(frames: frames)
+          onAudio?(TrackAudio(frame: position, content: .silence(frames: frames)))
         case .samples(let range):
           let slice = Array(samples[range])
+          let position = writer.frames
           try writer.append(samples: slice)
+          onAudio?(TrackAudio(frame: position, content: .samples(slice)))
           let level = AudioLevel.rms(of: slice)
           if level >= Self.soundThreshold { flags.withLock { $0.heardSound = true } }
           onLevel?(level)

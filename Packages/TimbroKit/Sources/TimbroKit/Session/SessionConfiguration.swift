@@ -27,6 +27,13 @@ public struct SessionConfiguration: Sendable {
   /// O motor Parakeet (ticket 23), usado quando as instruções congeladas da sessão o escolhem. Sem
   /// ele, ou sem o modelo no disco, a sessão transcreve pela Apple e avisa no painel.
   public var parakeet: (any Transcriber)?
+  /// Transcreve cada faixa enquanto grava (ticket 28), quando as instruções congeladas escolhem a
+  /// Apple. `nil` transcreve só ao parar, como o Parakeet.
+  public var liveTranscriber: (any StreamingTranscriber)?
+  /// `processing.liveTranscription`, lido ao iniciar uma gravação e ao recuperar uma.
+  public var transcribesLive: @Sendable () -> Bool
+  /// Os tamanhos e prazos da transcrição ao vivo.
+  public var liveLimits: LiveTranscriptionLimits
   /// Separa as vozes da faixa remota (ticket 09). `nil` deixa toda a faixa como **Participante 1**.
   public var diarizer: (any Diarizer)?
   /// O nome da outra pessoa numa chamada individual, lido quando o processamento começa, porque a
@@ -76,6 +83,9 @@ public struct SessionConfiguration: Sendable {
     manifestRefresh: Duration = .seconds(15),
     transcriber: any Transcriber,
     parakeet: (any Transcriber)? = nil,
+    liveTranscriber: (any StreamingTranscriber)? = nil,
+    transcribesLive: @escaping @Sendable () -> Bool = { true },
+    liveLimits: LiveTranscriptionLimits = LiveTranscriptionLimits(),
     diarizer: (any Diarizer)? = nil,
     otherPersonName: @escaping @Sendable () -> String? = { nil },
     attributionRules: AttributionRules = AttributionRules(),
@@ -104,6 +114,9 @@ public struct SessionConfiguration: Sendable {
     self.manifestRefresh = manifestRefresh
     self.transcriber = transcriber
     self.parakeet = parakeet
+    self.liveTranscriber = liveTranscriber
+    self.transcribesLive = transcribesLive
+    self.liveLimits = liveLimits
     self.diarizer = diarizer
     self.otherPersonName = otherPersonName
     self.attributionRules = attributionRules

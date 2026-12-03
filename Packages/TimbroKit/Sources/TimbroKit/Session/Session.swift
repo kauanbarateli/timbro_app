@@ -116,6 +116,8 @@ public final class Session {
   /// Pausas e retomadas das fontes, uma depois da outra, na ordem em que a pessoa pediu.
   @ObservationIgnored private var sourceControl: Task<Void, Never>?
   @ObservationIgnored private var warningFlags = WarningFlags()
+  /// As gravações da parte salva da transcrição ao vivo, uma depois da outra.
+  @ObservationIgnored private var partialWrites: Task<Void, Never>?
   /// Sessões que o app encontrou ao abrir e ainda não ofereceu, a seguinte primeiro.
   @ObservationIgnored private var pendingSessions: [StoredSession] = []
   /// A sessão interrompida que o painel está oferecendo agora.
@@ -127,6 +129,14 @@ public final class Session {
     var meetingAudioStalled = false
     var meetingAudioSilent = false
     var microphoneSwitchedTo: String?
+  }
+
+  /// O que o ponto de salvamento da transcrição ao vivo gravou por último. Até onde cada faixa está
+  /// coberta fica na própria parte salva.
+  private struct SavedMark {
+    var revision = 0
+    /// Tempo gravado quando salvou.
+    var recorded: TimeInterval = 0
   }
 
   /// Tudo o que a sessão em andamento carrega entre uma etapa e outra.
@@ -151,6 +161,13 @@ public final class Session {
     /// transcrever outra vez.
     var document: SessionDocument?
     var exportedFile: String?
+    /// Os transcritores ao vivo, um por faixa, enquanto grava e até o processamento pegar o que têm
+    /// (ticket 28). Vazio quando a gravação só é transcrita ao parar.
+    var live: [TrackRole: LiveTranscriber] = [:]
+    /// O que o ao vivo já finalizou: vai ao `transcricao-parcial.json` e é o que o processamento
+    /// aproveita, também na recuperação.
+    var partial: PartialTranscript?
+    var saved = SavedMark()
 
     // O que uma sessão recuperada do disco traz no lugar das fontes e do relógio da gravação.
     var recoveredFiles: [TrackFile] = []
@@ -227,6 +244,10 @@ public final class Session {
     let id = configuration.makeID()
     let folder = configuration.storageRoot.appending(
       path: id.uuidString.lowercased(), directoryHint: .isDirectory)
+    var live: [TrackRole: LiveTranscriber] = [:]
+    for role in sourceApp == nil ? [TrackRole.microphone] : [.microphone, .remote] {
+      live[role] = await makeLiveTranscriber(for: frozenInstructions)
+    }
     let clock = configuration.clock
     let startedAt = clock.now()
     // A origem da linha do tempo, igual para as duas faixas: o segundo N de cada arquivo é o
@@ -245,7 +266,7 @@ public final class Session {
           recorder: try TrackRecorder(
             url: folder.appending(path: TrackRole.microphone.fileName), origin: startHost,
             onLevel: LevelPublisher(role: .microphone, clock: clock, continuation: continuation)
-              .publish)))
+              .publish, onAudio: Self.tap(of: live[.microphone]))))
       if let sourceApp {
         tracks.append(
           RecordingTrack(
@@ -254,12 +275,13 @@ public final class Session {
             recorder: try TrackRecorder(
               url: folder.appending(path: TrackRole.remote.fileName), origin: startHost,
               onLevel: LevelPublisher(role: .remote, clock: clock, continuation: continuation)
-                .publish)))
+                .publish, onAudio: Self.tap(of: live[.remote]))))
       }
     } catch {
       continuation.finish()
       for track in tracks { track.recorder.close(atHost: startHost) }
       for track in tracks { _ = track.recorder.finish() }
+      await Self.abandon(live)
       try? FileManager.default.removeItem(at: folder)
       Log.session.error("Pasta da sessão: \(error.localizedDescription, privacy: .private)")
       transition(
@@ -292,6 +314,7 @@ public final class Session {
         for track in started { await track.source.stop() }
         for track in tracks { track.recorder.close(atHost: startHost) }
         for track in tracks { _ = track.recorder.finish() }
+        await Self.abandon(live)
         try? FileManager.default.removeItem(at: folder)
         Log.session.error("Fonte não abriu: \(error.localizedDescription, privacy: .private)")
         transition(
@@ -302,10 +325,15 @@ public final class Session {
       }
     }
 
-    let session = ActiveSession(
+    var session = ActiveSession(
       id: id, folder: folder, startedAt: startedAt, microphoneUID: microphone,
       sourceApp: sourceApp, instructions: frozenInstructions, tracks: tracks,
       timeline: Timeline(startHost: startHost, startWallClock: startedAt))
+    session.live = live
+    if !live.isEmpty {
+      session.partial = PartialTranscript(
+        engine: .apple, language: frozenInstructions.locale.identifier(.bcp47))
+    }
     active = session
     transition(to: .recording(startedAt: startedAt))
     if let remote = tracks.first(where: { $0.role == .remote }), let sourceApp {
@@ -686,6 +714,16 @@ public final class Session {
     session.duration = Self.recordedDuration(of: stored)
     session.exportedFile = manifest.exportedFile
     session.document = Self.loadDocument(in: stored.folder)
+    // A parte que o ao vivo já tinha salvo, só com a Apple congelada e o recurso ligado.
+    if configuration.liveTranscriber != nil, configuration.transcribesLive(),
+      session.instructions.engine == .apple
+    {
+      session.partial = PartialTranscript.read(
+        in: stored.folder, engine: .apple,
+        language: session.instructions.locale.identifier(.bcp47),
+        durations: Dictionary(
+          uniqueKeysWithValues: reports.map { ($0.key.rawValue, $0.value.duration) }))
+    }
     return session
   }
 
@@ -926,6 +964,9 @@ public final class Session {
 
     if session.document == nil {
       transition(to: .processing(step: .transcribing, progress: 0))
+      await settleLive()
+      guard let settled = active else { return }
+      session = settled
       let transcripts: [TrackRole: [Segment]]
       do {
         transcripts = try await transcribeTracks(of: session)
@@ -960,6 +1001,13 @@ public final class Session {
         as: "transcricao-bruta.json", in: session.folder)
       if let turns { persist(turns, as: "turnos-de-voz.json", in: session.folder) }
       persist(document, as: "documento.json", in: session.folder)
+      // Com o documento no disco, a parte salva não serve mais.
+      if session.partial != nil {
+        session.partial = nil
+        active = session
+        store(nil, in: session.folder)
+        await partialWrites?.value
+      }
     } else {
       transition(to: .processing(step: .writingMarkdown, progress: 0))
     }
@@ -1044,6 +1092,21 @@ public final class Session {
     var transcripts: [TrackRole: [Segment]] = [:]
     let files = session.trackFiles
     for (index, file) in files.enumerated() {
+      if let saved = session.partial?.tracks[file.role.rawValue] {
+        if saved.isComplete {
+          // Já transcrita enquanto gravava: não há o que ler do disco.
+          transcripts[file.role] = saved.segments
+          advanceTranscription(to: Double(index + 1) / Double(files.count))
+          continue
+        }
+        if let resumed = await resume(
+          file, from: saved, duration: session.reports[file.role]?.duration ?? 0, trackIndex: index,
+          of: files.count, session: session, using: transcriber)
+        {
+          transcripts[file.role] = resumed
+          continue
+        }
+      }
       transcripts[file.role] = try await transcribe(
         file.url, trackIndex: index, of: files.count, instructions: session.instructions,
         using: transcriber)
@@ -1051,16 +1114,45 @@ public final class Session {
     return transcripts
   }
 
+  /// Aproveita a parte salva de uma faixa e transcreve do arquivo só o que falta, da marca ao fim.
+  /// `nil` quando não há o que aproveitar ou o resto não sai: aí a faixa inteira é transcrita.
+  private func resume(
+    _ file: TrackFile, from saved: PartialTranscript.Track, duration: TimeInterval, trackIndex: Int,
+    of count: Int, session: ActiveSession, using transcriber: any Transcriber
+  ) async -> [Segment]? {
+    guard saved.covered > 0, duration > 0 else { return nil }
+    let start = max(0, saved.covered - configuration.liveLimits.tailLead)
+    let tail = session.folder.appending(
+      path: file.url.deletingPathExtension().lastPathComponent + "-restante.caf")
+    defer { try? FileManager.default.removeItem(at: tail) }
+    do {
+      try await TrackTail.write(of: file.url, from: start, to: tail)
+      let segments = try await transcribe(
+        tail, trackIndex: trackIndex, of: count, from: saved.covered / duration,
+        instructions: session.instructions, using: transcriber)
+      Log.session.notice(
+        "Faixa \(file.role.rawValue, privacy: .public): parte salva até \(saved.covered, privacy: .public) s, o resto do arquivo"
+      )
+      return TrackTail.join(
+        saved: saved.segments, covered: saved.covered, tail: segments, offset: start)
+    } catch {
+      Log.session.error("Resto da faixa: \(error.localizedDescription, privacy: .private)")
+      return nil
+    }
+  }
+
   /// Transcreve uma faixa e leva o progresso real do motor ao estado, em ordem e sem recuar. Com
-  /// duas faixas, cada uma ocupa a sua metade da barra.
+  /// duas faixas, cada uma ocupa a sua metade da barra. `done` é a fração da faixa que já estava
+  /// pronta, quando só o resto vai ao motor.
   private func transcribe(
-    _ track: URL, trackIndex: Int, of count: Int, instructions: LocalInstructions,
-    using transcriber: any Transcriber
+    _ track: URL, trackIndex: Int, of count: Int, from done: Double = 0,
+    instructions: LocalInstructions, using transcriber: any Transcriber
   ) async throws -> [Segment] {
     let (updates, continuation) = AsyncStream<Double>.makeStream()
     let consumer = Task { [weak self] in
       for await fraction in updates {
-        self?.advanceTranscription(to: (Double(trackIndex) + fraction) / Double(count))
+        let ofTrack = done + fraction * (1 - done)
+        self?.advanceTranscription(to: (Double(trackIndex) + ofTrack) / Double(count))
       }
     }
     defer { continuation.finish() }
@@ -1114,6 +1206,101 @@ public final class Session {
     transition(to: .processing(step: .transcribing, progress: min(fraction, 1)), persist: false)
   }
 
+  // MARK: Transcrição durante a gravação (ticket 28)
+
+  /// O transcritor ao vivo de uma faixa, ou `nil` quando esta gravação só é transcrita ao parar: o
+  /// motor congelado é outro, ou `processing.liveTranscription` está desligado.
+  private func makeLiveTranscriber(for instructions: LocalInstructions) async -> LiveTranscriber? {
+    guard instructions.engine == .apple, let engine = configuration.liveTranscriber,
+      configuration.transcribesLive()
+    else { return nil }
+    return await LiveTranscriber(
+      engine: engine, language: instructions.locale, vocabulary: instructions.vocabulary,
+      limits: configuration.liveLimits)
+  }
+
+  /// O que o gravador de uma faixa entrega ao transcritor ao vivo dela.
+  private static func tap(of live: LiveTranscriber?) -> (@Sendable (TrackAudio) -> Void)? {
+    guard let live else { return nil }
+    return { (audio: TrackAudio) in live.receive(audio) }
+  }
+
+  private static func abandon(_ live: [TrackRole: LiveTranscriber]) async {
+    for transcriber in live.values { await transcriber.cancel() }
+  }
+
+  /// Leva ao disco o que o ao vivo já finalizou, quando há novidade e passou o intervalo, no áudio
+  /// coberto de alguma faixa ou no tempo gravado, ou quando a gravação está pausada. Cada faixa
+  /// conta a sua parte: a que alcança a gravação depois da outra também é salva.
+  private func saveCheckpoint() async {
+    guard let session = active, !session.live.isEmpty else { return }
+    var points: [TrackRole: LiveTranscriber.Checkpoint] = [:]
+    for (role, live) in session.live { points[role] = await live.checkpoint() }
+    // O estado pode ter mudado enquanto esperava.
+    guard var current = active, current.id == session.id, !current.live.isEmpty else { return }
+    let isPaused: Bool
+    switch state {
+    case .recording: isPaused = false
+    case .paused: isPaused = true
+    default: return
+    }
+    let mark = SavedMark(
+      revision: points.values.reduce(0) { $0 + $1.revision },
+      recorded: current.timeline.recordingTime(atHost: configuration.clock.hostTime()))
+    let every = configuration.liveLimits.checkpointEvery
+    let advanced = points.contains { role, point in
+      point.covered - (current.partial?.tracks[role.rawValue]?.covered ?? 0) >= every
+    }
+    guard mark.revision > current.saved.revision,
+      isPaused || advanced || mark.recorded - current.saved.recorded >= every
+    else { return }
+    for (role, point) in points {
+      current.partial?.tracks[role.rawValue] = PartialTranscript.Track(
+        covered: point.covered, isComplete: false, segments: point.segments)
+    }
+    current.saved = mark
+    active = current
+    store(current.partial, in: current.folder)
+  }
+
+  /// A gravação acabou: espera cada transcritor ao vivo finalizar. A faixa que ele cobriu inteira
+  /// entra no documento sem ler o disco; a que atrasou, falhou ou não terminou no prazo é
+  /// transcrita do arquivo.
+  private func settleLive() async {
+    guard let session = active, !session.live.isEmpty else { return }
+    // As faixas terminam juntas, cada uma no seu prazo.
+    let finishing = session.live.map { role, live in (role, Task { await live.finish() }) }
+    var outcomes: [TrackRole: LiveTranscriber.Outcome] = [:]
+    for (role, task) in finishing { outcomes[role] = await task.value }
+    guard var current = active, current.id == session.id else { return }
+    current.live = [:]
+    for (role, outcome) in outcomes {
+      if case .complete(let segments) = outcome {
+        Log.session.notice(
+          "Faixa \(role.rawValue, privacy: .public): transcrita ao vivo, \(segments.count, privacy: .public) trechos"
+        )
+        current.partial?.tracks[role.rawValue] = PartialTranscript.Track(
+          covered: current.reports[role]?.duration ?? 0, isComplete: true, segments: segments)
+      } else {
+        Log.session.notice(
+          "Faixa \(role.rawValue, privacy: .public): ao vivo não serviu (\(String(describing: outcome), privacy: .public)), sai do arquivo"
+        )
+        current.partial?.tracks[role.rawValue] = nil
+      }
+    }
+    active = current
+    store(current.partial, in: current.folder)
+  }
+
+  /// Grava (ou, com `nil`, apaga) a parte salva depois das gravações anteriores, em ordem.
+  private func store(_ partial: PartialTranscript?, in folder: URL) {
+    let previous = partialWrites
+    partialWrites = Task {
+      await previous?.value
+      await PartialTranscript.store(partial, in: folder)
+    }
+  }
+
   // MARK: Vigílias da gravação
 
   private func startMonitors() {
@@ -1162,6 +1349,18 @@ public final class Session {
         }
       },
     ]
+    // Transcrição ao vivo: o que já é final vai ao disco aos poucos.
+    if active?.live.isEmpty == false {
+      let poll = configuration.liveLimits.checkpointPoll
+      monitorTasks.append(
+        Task { [weak self] in
+          while !Task.isCancelled {
+            try? await Task.sleep(for: poll)
+            guard !Task.isCancelled, let self else { return }
+            await self.saveCheckpoint()
+          }
+        })
+    }
   }
 
   private func stopMonitors() {

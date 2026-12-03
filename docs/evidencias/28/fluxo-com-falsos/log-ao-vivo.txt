@@ -1,0 +1,7 @@
+   1 [com.kauanbarateli.timbro:session] Faixa microphone: ao vivo não serviu (failed), sai do arquivo
+   1 [com.kauanbarateli.timbro:session] Faixa microphone: parte salva até 8.000000 s, o resto do arquivo
+   1 [com.kauanbarateli.timbro:session] Faixa microphone: transcrita ao vivo, 3 trechos
+   1 [com.kauanbarateli.timbro:session] Faixa remote: ao vivo não serviu (failed), sai do arquivo
+   1 [com.kauanbarateli.timbro:session] Faixa remote: parte salva até 8.000000 s, o resto do arquivo
+   1 [com.kauanbarateli.timbro:session] Faixa remote: transcrita ao vivo, 3 trechos
+   2 [com.kauanbarateli.timbro:session] Transcrição ao vivo: <private>

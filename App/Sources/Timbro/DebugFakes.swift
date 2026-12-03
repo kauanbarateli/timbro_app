@@ -1,4 +1,5 @@
 #if DEBUG
+  import AVFoundation
   import Foundation
   import Synchronization
   import TimbroKit
@@ -15,6 +16,12 @@
   /// `TIMBRO_FAKE_FOLDER=/caminho` fixa a pasta de trabalho, em vez de uma nova por processo: um
   /// Timbro falso aberto depois de um `kill -9` encontra a gravação que o anterior deixou
   /// (ticket 08, `docs/evidencias/08/`).
+  ///
+  /// A transcrição durante a gravação (ticket 28) só existe com `TIMBRO_FAKE_LIVE`: `canned` (um
+  /// trecho inventado a cada 4 s de áudio), `fail` (o motor ao vivo falha) ou `apple` (o motor de
+  /// verdade, ao vivo e por arquivo, alimentado por `TIMBRO_FAKE_AUDIO=<pasta com microphone.caf e
+  /// meeting.caf>` sintéticos, em tempo real e sem tocar som: é a medição de CPU e de espera). Sem a
+  /// variável, o modo falso transcreve só ao parar, como os roteiros anteriores esperam.
   enum DebugFakes {
     static var isEnabled: Bool { CommandLine.arguments.contains("--fake-session") }
 
@@ -31,6 +38,8 @@
     static let sourceApp = SourceApp(bundleID: "org.mozilla.firefox", name: "Firefox")
 
     static let scenario = DebugScenario()
+
+    static var liveMode: String? { ProcessInfo.processInfo.environment["TIMBRO_FAKE_LIVE"] }
 
     /// O modelo de separação de vozes falso (ticket 09). Sai **sem baixar**, como o modelo de
     /// verdade antes de a pessoa clicar em **Baixar**: a sessão falsa segue com Participante 1 e o
@@ -88,19 +97,26 @@
       try? FileManager.default.createDirectory(
         at: folder.appending(path: "Documentos", directoryHint: .isDirectory),
         withIntermediateDirectories: true)
+      var liveLimits = LiveTranscriptionLimits()
+      // O falso finaliza de 4 em 4 s, e o ponto de salvamento acompanha.
+      if liveMode == "canned" { liveLimits.checkpointEvery = 4 }
       return SessionConfiguration(
         permissions: DebugPermissions(scenario: scenario),
-        makeMicrophone: { _ in ToneSource(voice: .microphone, scenario: scenario) },
-        makeMeetingAudio: { _, _ in ToneSource(voice: .meeting, scenario: scenario) },
+        makeMicrophone: { _ in source(.microphone, scenario: scenario) },
+        makeMeetingAudio: { _, _ in source(.meeting, scenario: scenario) },
         // Mais curta que a de verdade (4 s), para o aviso aparecer logo na verificação.
         levelCheck: LevelCheck(delay: .seconds(2), interval: .seconds(1)),
         // O disco confere a cada segundo, e não a cada minuto, para a verificação não esperar.
         diskCheck: DiskCheck(interval: .seconds(1), freeBytes: { scenario.freeBytes }),
         powerEvents: DebugPowerEvents(scenario: scenario),
-        transcriber: CannedTranscriber(
-          requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
+        transcriber: liveMode == "apple"
+          ? AppleSpeechTranscriber()
+          : CannedTranscriber(requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
         parakeet: CannedParakeetTranscriber(
           model: parakeetFake, requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
+        liveTranscriber: liveTranscriber(),
+        transcribesLive: { preferences.liveTranscription },
+        liveLimits: liveLimits,
         diarizer: CannedDiarizer(model: voiceModel),
         otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
         storageRoot: folder.appending(path: "Sessoes", directoryHint: .isDirectory),
@@ -121,6 +137,25 @@
         // `TIMBRO_FAKE_API=<modo>`.
         organizer: organizer(preferences: preferences),
         organizesWithClaude: { preferences.organizeWithClaude })
+    }
+
+    private static func liveTranscriber() -> (any StreamingTranscriber)? {
+      switch liveMode {
+      case "canned": CannedLiveTranscriber()
+      case "fail": CannedLiveTranscriber(fails: true)
+      case "apple": AppleSpeechTranscriber()
+      default: nil
+      }
+    }
+
+    private nonisolated static func source(_ voice: ToneSource.Voice, scenario: DebugScenario)
+      -> any AudioSource
+    {
+      let name = voice == .microphone ? "microphone.caf" : "meeting.caf"
+      if let file = ProcessInfo.processInfo.environment["TIMBRO_FAKE_AUDIO"] {
+        return FileSource(url: URL(fileURLWithPath: file, isDirectory: true).appending(path: name))
+      }
+      return ToneSource(voice: voice, scenario: scenario)
     }
 
     /// Segue a escolha de Configurações, como no app de verdade, com os falsos dos dois lados.
@@ -295,6 +330,75 @@
     func stop() async { task.cancel() }
   }
 
+  /// Entrega, em tempo real e em pedaços de 100 ms, o áudio de um arquivo sintético, recomeçando
+  /// quando acaba. Não toca som: só alimenta o gravador.
+  nonisolated final class FileSource: AudioSource {
+    private let url: URL
+    private let task = LockedTask()
+
+    init(url: URL) { self.url = url }
+
+    func start(sink: any AudioSink, clock: any SessionClock) async throws {
+      let file = try AVAudioFile(
+        forReading: url, commonFormat: .pcmFormatFloat32, interleaved: false)
+      guard
+        let buffer = AVAudioPCMBuffer(
+          pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length))
+      else { throw CocoaError(.fileReadCorruptFile) }
+      try file.read(into: buffer)
+      let samples = Array(
+        UnsafeBufferPointer(start: buffer.floatChannelData![0], count: Int(buffer.frameLength)))
+      let rate = file.processingFormat.sampleRate
+      guard !samples.isEmpty else { return }
+      task.set(
+        Task.detached {
+          let start = clock.hostTime()
+          var sent = 0
+          while !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(100))
+            let due = Int((clock.hostTime() - start) * rate)
+            while sent < due {
+              let offset = sent % samples.count
+              let count = min(due - sent, Int(rate / 10), samples.count - offset)
+              sink.deliver(
+                AudioChunk(
+                  hostTime: start + Double(sent) / rate, sampleRate: rate,
+                  samples: Array(samples[offset..<offset + count])))
+              sent += count
+            }
+          }
+        })
+    }
+
+    func stop() async { task.cancel() }
+  }
+
+  /// O transcritor ao vivo falso (ticket 28): um trecho inventado a cada 4 s de áudio, um segundo
+  /// depois de ele passar, como o de verdade, que só finaliza o que já ficou para trás.
+  nonisolated struct CannedLiveTranscriber: StreamingTranscriber {
+    var fails = false
+
+    func transcribe(
+      live audio: LiveAudio, language: Locale, vocabulary: [String],
+      finalized: @escaping FinalizedSpeech
+    ) async throws {
+      if fails { throw TranscriptionError.failed("roteiro") }
+      var heard = 0
+      var phrases = 0
+      for await samples in audio {
+        heard += samples.count
+        while Double(phrases + 1) * 4 <= Double(heard) / 16_000 - 1 {
+          let start = Double(phrases) * 4 + 0.5
+          phrases += 1
+          await finalized(
+            [Segment(start: start, end: start + 2.5, text: "Trecho ao vivo \(phrases).")],
+            Double(phrases) * 4)
+        }
+      }
+      await finalized([], Double(heard) / 16_000)
+    }
+  }
+
   /// Guarda uma `Task` de forma segura entre threads.
   private nonisolated final class LockedTask: @unchecked Sendable {
     private let lock = NSLock()
@@ -331,9 +435,9 @@
       // A reunião longa do ticket 26, com o Claude falso que a pede.
       if let count = DebugClaude.shared?.longMeetingCount {
         return DebugLongMeeting.segments(
-          remote: track.lastPathComponent == "remota.caf", count: count)
+          remote: track.lastPathComponent.hasPrefix("remota"), count: count)
       }
-      if track.lastPathComponent == "remota.caf" {
+      if track.lastPathComponent.hasPrefix("remota") {
         // Com sinais do Meet na pasta da sessão (`session meet-signals`), a conversa é a de
         // `DebugMeetScript`: três pessoas, falas suficientes para a sugestão de nomes (ticket 14).
         if DebugMeetScript.isActive(forTrack: track) { return DebugMeetScript.segments }
