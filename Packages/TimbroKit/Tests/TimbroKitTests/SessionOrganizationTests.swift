@@ -285,10 +285,10 @@ struct SessionOrganizationTests {
     await waitUntil { session.organizationProblem != nil }
 
     let problem = try #require(session.organizationProblem)
-    #expect(problem.failure == .timedOut)
+    #expect(problem.failure == .planLimit)
     #expect(
       problem.message
-        == "Não organizei “Reunião de 01-12-2026 14h03”: o Claude demorou demais. A transcrição está salva."
+        == "Não organizei “Reunião de 01-12-2026 14h03”: o limite do seu plano do Claude foi atingido. A transcrição está salva."
     )
     #expect(bench.sessionFolders().count == 1)
 
@@ -435,7 +435,8 @@ actor FailingOnceWhenReleased: ClaudeRunning {
     calls += 1
     if calls == 1 {
       while !isReleased { try await Task.sleep(for: .milliseconds(5)) }
-      throw OrganizationFailure.timedOut
+      // O limite do plano não se resolve repetindo: a organização encerra na primeira.
+      throw OrganizationFailure.planLimit
     }
     return EchoClaude.answer(request)
   }

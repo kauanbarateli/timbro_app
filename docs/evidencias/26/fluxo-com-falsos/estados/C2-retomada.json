@@ -1,0 +1,66 @@
+{
+  "controls": {
+    "canRetryOrganization": false,
+    "isKeyWindow": false,
+    "isOpen": false,
+    "offersNewRecording": false,
+    "screen": "controls"
+  },
+  "organization": {
+    "api": {
+      "calls": 0,
+      "mode": "offline",
+      "requests": []
+    },
+    "claude": {
+      "calls": 5,
+      "mode": "ok",
+      "requests": [
+        {
+          "answer": "asked",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 13
+        },
+        {
+          "answer": "asked",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 14
+        },
+        {
+          "answer": "asked",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 28
+        },
+        {
+          "answer": "asked",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 56
+        },
+        {
+          "answer": "asked",
+          "call": "parte 3 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 77
+        }
+      ]
+    },
+    "failure": "",
+    "note": "",
+    "problem": "",
+    "status": "off"
+  },
+  "savedNote": "A reunião anterior foi organizada.",
+  "session": {
+    "savedVersion": 0,
+    "state": "ready"
+  }
+}

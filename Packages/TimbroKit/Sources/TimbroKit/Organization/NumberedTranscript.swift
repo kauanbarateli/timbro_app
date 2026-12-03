@@ -87,6 +87,34 @@ struct NumberedTranscript: Sendable {
     return result
   }
 
+  /// Duas metades de tamanho parecido, ou `nil` se o trecho é uma fala só ou menor que o dobro de
+  /// `smallest`.
+  func halves(of slice: ArraySlice<Line>, smallest: Int)
+    -> (ArraySlice<Line>, ArraySlice<Line>)?
+  {
+    let total = slice.reduce(0) { $0 + $1.rendered.count }
+    guard slice.count > 1, total >= 2 * smallest else { return nil }
+    var cut = slice.startIndex + 1
+    var size = slice[slice.startIndex].rendered.count
+    // A fala do meio fica no lado em que está a maior parte dela.
+    while cut < slice.endIndex - 1, size + slice[cut].rendered.count / 2 < total / 2 {
+      size += slice[cut].rendered.count
+      cut += 1
+    }
+    return (slice[slice.startIndex..<cut], slice[cut..<slice.endIndex])
+  }
+
+  /// O texto da entrada padrão da junção: o cabeçalho e as visões gerais parciais, na ordem.
+  func input(merging partials: [OrganizationProgress.Overview]) -> String {
+    let blocks = partials.enumerated().map { index, partial in
+      "--- Trecho \(index + 1) de \(partials.count) ---\n"
+        + "## Resumo\n\(partial.summary)\n\n## Decisões\n\(partial.decisions)\n\n"
+        + "## Tarefas\n\(partial.tasks)"
+    }
+    return header.joined(separator: "\n")
+      + "\n\nResumos parciais, na ordem da reunião:\n\n" + blocks.joined(separator: "\n\n")
+  }
+
   private static func note(_ gap: Gap) -> String {
     let from = ElapsedFormat.hoursMinutesSeconds(gap.start)
     if gap.reason.endsTheRecording {

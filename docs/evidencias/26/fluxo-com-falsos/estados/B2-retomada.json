@@ -1,0 +1,164 @@
+{
+  "controls": {
+    "canRetryOrganization": false,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "offersNewRecording": true,
+    "screen": "saved"
+  },
+  "organization": {
+    "api": {
+      "calls": 0,
+      "mode": "offline",
+      "requests": []
+    },
+    "claude": {
+      "calls": 19,
+      "mode": "ok",
+      "requests": [
+        {
+          "answer": "asked",
+          "call": "visão geral",
+          "effort": "medium",
+          "retry": false,
+          "speeches": 300
+        },
+        {
+          "answer": "asked",
+          "call": "parte 1 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 112
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 111
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 111
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 55
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 55
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 55
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 27
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 27
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 27
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 13
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 13
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true,
+          "speeches": 13
+        },
+        {
+          "answer": "asked",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 13
+        },
+        {
+          "answer": "asked",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 14
+        },
+        {
+          "answer": "asked",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 28
+        },
+        {
+          "answer": "asked",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 56
+        },
+        {
+          "answer": "asked",
+          "call": "parte 3 de 3",
+          "effort": "low",
+          "retry": false,
+          "speeches": 77
+        }
+      ]
+    },
+    "failure": "",
+    "note": "Organizada pelo Claude.",
+    "problem": "",
+    "status": "organized"
+  },
+  "savedNote": "Organizada pelo Claude.",
+  "session": {
+    "savedVersion": 2,
+    "state": "saved"
+  }
+}

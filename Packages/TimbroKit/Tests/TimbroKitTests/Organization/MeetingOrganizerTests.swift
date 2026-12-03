@@ -191,6 +191,22 @@ struct MeetingOrganizerTests {
         == document.utterances.filter { !$0.text.isEmpty }.map(\.id))
   }
 
+  @Test("as instruções das partes pedem a resposta começando no título e num assunto, sem notas")
+  func partInstructionsAreFirm() async throws {
+    let claude = EchoClaude()
+
+    _ = try await MeetingOrganizer(claude: claude, partCharacters: 110).organize(
+      SyntheticMeeting.document())
+
+    let part = try #require(await claude.requests.last?.instructions)
+    #expect(part.contains("A resposta começa exatamente com a linha ## Transcrição"))
+    #expect(part.contains("A primeira linha depois dela é um título ###"))
+    #expect(part.contains("repita o mesmo título"))
+    #expect(part.contains("Não escreva notas"))
+    #expect(part.contains("lacunas"))
+    #expect(!part.contains("## Resumo"))
+  }
+
   @Test("uma reunião de três horas é organizada em partes, sem estourar o limite de resposta")
   func threeHourMeetingFits() async throws {
     let claude = EchoClaude(replyLimit: 40_000)
@@ -201,16 +217,24 @@ struct MeetingOrganizerTests {
     let requests = await claude.requests
     #expect(requests.count >= 6)
     #expect(await claude.longestReply < 40_000)
-    #expect(EchoClaude.numbers(in: requests[0].input) == Array(1...document.utterances.count))
+    // Grande demais para uma visão geral só: ela vai em blocos, juntados numa chamada, e depois vêm
+    // as partes. Tanto os blocos quanto as partes cobrem todas as falas, na ordem.
+    let all = Array(1...document.utterances.count)
+    let blocks = requests.filter {
+      $0.instructions.hasPrefix(OrganizationInstructions.blockOverview)
+    }
+    let parts = requests.filter { $0.instructions == OrganizationInstructions.transcriptPart }
+    #expect(blocks.count > 1)
+    #expect(blocks.flatMap { EchoClaude.numbers(in: $0.input) } == all)
     #expect(
-      requests.dropFirst().flatMap { EchoClaude.numbers(in: $0.input) }
-        == Array(1...document.utterances.count))
+      requests.filter { $0.instructions == OrganizationInstructions.mergedOverview }.count == 1)
+    #expect(parts.flatMap { EchoClaude.numbers(in: $0.input) } == all)
     #expect(
       organized.topics.flatMap(\.passages).flatMap(\.utteranceIDs) == document.utterances.map(\.id))
   }
 
-  @Test("com uma parte recusada, a reunião inteira é recusada e as seguintes nem são pedidas")
-  func stopsAtFirstBadPart() async {
+  @Test("com uma parte sempre recusada, a reunião é recusada e as seguintes nem são pedidas")
+  func stopsAtBadPart() async {
     let claude = ScriptedClaude { request, call in
       call == 1
         ? "## Resumo\nR\n\n## Decisões\nD\n\n## Tarefas\nT\n<<<FIM>>>"
@@ -221,7 +245,7 @@ struct MeetingOrganizerTests {
       try await MeetingOrganizer(claude: claude, partCharacters: 110).organize(
         SyntheticMeeting.document())
     }
-    #expect(await claude.requests.count == 2)
+    #expect(await claude.requests.count == 4)
   }
 }
 

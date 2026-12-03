@@ -33,6 +33,8 @@ struct ControlsActions {
   var acknowledgeNotice: Action = {}
   /// **Tentar de novo**, na organização pelo Claude que falhou (ticket 24).
   var retryOrganization: Action = {}
+  /// **Nova gravação**, no painel de arquivo salvo: vai aos controles (ticket 26).
+  var newRecording: Action = {}
   /// Fecha a tela de resultado e volta aos controles.
   var dismiss: Action = {}
   var revealDestination: Action = {}
@@ -64,10 +66,13 @@ struct PanelScreenView: View {
         PausedScreen(elapsed: elapsed, reason: reason, actions: actions)
       case .preparing(let step, let progress):
         PreparingScreen(step: step, progress: progress)
-      case .saved(let fileName, let folder, let note, let canReview, let canRetryOrganization):
+      case .saved(
+        let fileName, let folder, let note, let canReview, let canRetryOrganization,
+        let offersNewRecording):
         SavedScreen(
           fileName: fileName, folder: folder, note: note, canReview: canReview,
-          canRetryOrganization: canRetryOrganization, actions: actions)
+          canRetryOrganization: canRetryOrganization, offersNewRecording: offersNewRecording,
+          actions: actions)
       case .permission(let missing):
         NoticeScreen(
           content: .permission(missing: missing), height: screen.size.height,

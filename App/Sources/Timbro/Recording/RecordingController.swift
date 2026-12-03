@@ -69,9 +69,10 @@ final class RecordingController {
   // MARK: Ações
 
   func start() {
-    // Depois de um resultado, **Iniciar gravação** da barra de menus abre uma sessão nova.
+    // Depois de um resultado, **Iniciar gravação** da barra de menus abre uma sessão nova. Do
+    // arquivo salvo quem sai é a própria sessão, sem perder a organização que falhou.
     switch session.state {
-    case .saved, .failed, .exportPending: session.dismiss()
+    case .failed, .exportPending: session.dismiss()
     default: break
     }
     let uid = microphone.effectiveUID

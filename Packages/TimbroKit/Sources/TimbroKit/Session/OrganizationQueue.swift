@@ -56,6 +56,7 @@ final class OrganizationQueue {
     var record = OrganizationRecord.read(in: job.folder) ?? OrganizationRecord()
     record.stage = .pending
     record.failure = nil
+    record.diagnosis = nil
     record.write(in: job.folder)
     waiting.append(job)
     startNext()
@@ -98,12 +99,18 @@ final class OrganizationQueue {
         organized = stored
       } else {
         organized = try await organizer.organize(
-          job.document, vocabulary: job.instructions.vocabulary, timeZone: timeZone)
+          job.document, vocabulary: job.instructions.vocabulary, timeZone: timeZone,
+          resuming: OrganizationRecord.read(in: job.folder)?.progress ?? OrganizationProgress()
+        ) { [weak self] event in await self?.note(event, of: job, run: run) }
         // Cancelada enquanto o Claude respondia: nada é escrito.
         guard current?.run == run else { return }
-        var record = OrganizationRecord.read(in: job.folder) ?? OrganizationRecord()
-        record.result = organized
-        record.write(in: job.folder)
+        // Todas as chamadas passaram: o que foi recusado no caminho não explica uma falha daqui
+        // em diante, como a de gravar o arquivo.
+        update(job, run: run) {
+          $0.result = organized
+          $0.progress = nil
+          $0.diagnosis = nil
+        }
       }
       let result = try exporter.exportOrganized(
         organized, of: job.document, sessionFolder: job.folder, timeZone: timeZone,
@@ -111,6 +118,9 @@ final class OrganizationQueue {
       finish(job, run: run, .organized(result))
     } catch is CancellationError {
       return
+    } catch let stop as OrganizationStop {
+      update(job, run: run) { $0.diagnosis = stop.diagnosis }
+      finish(job, run: run, .failed(stop.failure))
     } catch let failure as OrganizationFailure {
       finish(job, run: run, .failed(failure))
     } catch let error as ExportError {
@@ -122,6 +132,37 @@ final class OrganizationQueue {
     }
   }
 
+  /// Guarda o andamento enquanto o Claude trabalha, para um app que cai continuar dali.
+  private func note(_ event: OrganizationEvent, of job: OrganizationJob, run: Int) {
+    guard current?.run == run else { return }
+    switch event {
+    case .progress(let progress):
+      update(job, run: run) { $0.progress = progress }
+    case .attemptFailed(let diagnosis, let failure, let reply):
+      // No log, só a categoria, a chamada e a tentativa: a resposta fica no arquivo da pasta.
+      let what = diagnosis.rejection == nil ? "chamada falhou" : "resposta recusada"
+      Log.session.notice(
+        "Organização: \(what, privacy: .public) (\(failure.logCode, privacy: .public)), \(diagnosis.call.logName, privacy: .public), tentativa \(diagnosis.attempts, privacy: .public)"
+      )
+      if let reply, diagnosis.rejection != nil {
+        OrganizationRecord.writeRefusedReply(reply, in: job.folder)
+      }
+      update(job, run: run) { $0.diagnosis = diagnosis }
+    case .split(let call):
+      Log.session.notice("Organização: \(call.logName, privacy: .public) dividida")
+    }
+  }
+
+  /// Muda o registro da vez. De uma vez cancelada, nada é escrito.
+  private func update(
+    _ job: OrganizationJob, run: Int, _ change: (inout OrganizationRecord) -> Void
+  ) {
+    guard current?.run == run else { return }
+    var record = OrganizationRecord.read(in: job.folder) ?? OrganizationRecord()
+    change(&record)
+    record.write(in: job.folder)
+  }
+
   private func finish(_ job: OrganizationJob, run: Int, _ end: OrganizationEnd) {
     guard current?.run == run else { return }
     current = nil
@@ -131,11 +172,15 @@ final class OrganizationQueue {
     case .organized:
       record.stage = .done
       record.result = nil
+      record.progress = nil
+      record.diagnosis = nil
       Log.session.notice("Organização concluída")
     case .failed(let failure):
       record.stage = .failed
       record.failure = failure
-      Log.session.notice("Organização falhou: \(failure.logCode, privacy: .public)")
+      let stopped = record.diagnosis.map { ", \($0.call.logName), tentativa \($0.attempts)" } ?? ""
+      Log.session.notice(
+        "Organização falhou: \(failure.logCode, privacy: .public)\(stopped, privacy: .public)")
     case .switchedOff:
       Log.session.notice("Organização desligada antes da vez")
     }
