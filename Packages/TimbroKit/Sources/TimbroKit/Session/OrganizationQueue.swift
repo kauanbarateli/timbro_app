@@ -98,12 +98,15 @@ final class OrganizationQueue {
         organized = stored
       } else {
         organized = try await organizer.organize(
-          job.document, vocabulary: job.instructions.vocabulary, timeZone: timeZone)
+          job.document, vocabulary: job.instructions.vocabulary, timeZone: timeZone,
+          resuming: OrganizationRecord.read(in: job.folder)?.progress ?? OrganizationProgress()
+        ) { [weak self] event in await self?.note(event, of: job, run: run) }
         // Cancelada enquanto o Claude respondia: nada é escrito.
         guard current?.run == run else { return }
-        var record = OrganizationRecord.read(in: job.folder) ?? OrganizationRecord()
-        record.result = organized
-        record.write(in: job.folder)
+        update(job, run: run) {
+          $0.result = organized
+          $0.progress = nil
+        }
       }
       let result = try exporter.exportOrganized(
         organized, of: job.document, sessionFolder: job.folder, timeZone: timeZone,
@@ -122,6 +125,23 @@ final class OrganizationQueue {
     }
   }
 
+  /// Guarda o andamento enquanto o Claude trabalha, para um app que cai continuar dali.
+  private func note(_ event: OrganizationEvent, of job: OrganizationJob, run: Int) {
+    switch event {
+    case .progress(let progress): update(job, run: run) { $0.progress = progress }
+    }
+  }
+
+  /// Muda o registro da vez. De uma vez cancelada, nada é escrito.
+  private func update(
+    _ job: OrganizationJob, run: Int, _ change: (inout OrganizationRecord) -> Void
+  ) {
+    guard current?.run == run else { return }
+    var record = OrganizationRecord.read(in: job.folder) ?? OrganizationRecord()
+    change(&record)
+    record.write(in: job.folder)
+  }
+
   private func finish(_ job: OrganizationJob, run: Int, _ end: OrganizationEnd) {
     guard current?.run == run else { return }
     current = nil
@@ -131,6 +151,7 @@ final class OrganizationQueue {
     case .organized:
       record.stage = .done
       record.result = nil
+      record.progress = nil
       Log.session.notice("Organização concluída")
     case .failed(let failure):
       record.stage = .failed

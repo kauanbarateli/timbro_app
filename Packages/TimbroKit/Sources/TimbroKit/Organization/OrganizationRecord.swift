@@ -15,6 +15,8 @@ struct OrganizationRecord: Codable, Equatable {
   /// A resposta já conferida que ainda não foi gravada: **Tentar de novo** depois de uma pasta
   /// indisponível não chama o Claude outra vez.
   var result: OrganizedMeeting?
+  /// O que já passou de uma reunião longa: **Tentar de novo** e a retomada continuam dali.
+  var progress: OrganizationProgress?
   /// A pessoa já fechou a sessão: resolvida a organização, vale a retenção.
   var isClosed = false
 
