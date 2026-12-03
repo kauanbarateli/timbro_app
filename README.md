@@ -10,7 +10,7 @@ Outra pessoa instala o Timbro pela **página de download**, a pasta [`site/`](si
 
 - O app não é notarizado: na primeira abertura, o macOS bloqueia, e a liberação é em Ajustes do Sistema › Privacidade e Segurança › **Abrir mesmo assim**. A cada versão nova, ele pede as permissões de novo.
 - Mova o `Timbro.app` para **Aplicativos** antes de instalar a ponte em **Configurações › Integrações**.
-- **Organizar com o Claude** vem desligado: nenhum texto de reunião sai do Mac sem a pessoa ligar.
+- **Organizar com o Claude** vem desligado: nenhum texto de reunião sai do Mac sem a pessoa ligar. Quem não usa o Claude Code pode organizar com uma **chave da API da Anthropic**, em **Configurações › Arquivos**: a chave fica no Keychain, sai só o texto (o áudio fica no Mac) e o uso é cobrado na conta da API.
 
 Para publicar uma versão nova: `make ext-sign` quando a extensão mudar de versão (é do Kauan, com as chaves da AMO no ambiente), depois `make release`, e os arquivos de `site/downloads/` vão no commit.
 

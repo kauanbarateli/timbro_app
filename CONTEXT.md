@@ -22,10 +22,11 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Revisão** | `Review` | Etapa em que a pessoa confirma ou renomeia grupos e corrige falas isoladas. |
 | **Documento da sessão** | `SessionDocument` | Modelo com falantes, falas, lacunas e versão. O Markdown é sempre gerado a partir dele. |
 | **Versão** | `version` | Cada Markdown salvo de uma sessão. A revisão e a organização geram novas versões. |
-| **Organização** | `Organization` / `MeetingOrganizer` | A reunião salva reescrita pelo Claude Code do Mac: resumo, decisões, tarefas, assuntos e falas limpas (seção 11.1). A **versão organizada** substitui a da transcrição no arquivo. |
+| **Organização** | `Organization` / `MeetingOrganizer` | A reunião salva reescrita pelo Claude: resumo, decisões, tarefas, assuntos e falas limpas (seção 11.1). A **versão organizada** substitui a da transcrição no arquivo. |
+| **Quem organiza** | `OrganizationProvider` | **Claude Code do Mac** (padrão), logado no plano, ou **Chave da API da Anthropic**, pela Messages API. Nos dois, sai só o texto. |
 | **Ponte** | `Bridge` / `timbro-bridge` | Executável auxiliar que o navegador abre por Native Messaging e que repassa mensagens ao app por um socket local. |
 | **Conector** | `ClaudeConnector` / `timbro-mcp` | Servidor MCP local e só de leitura sobre as reuniões salvas, que o Claude Desktop ou o Claude Code abrem. É o **Harness** de Configurações › Integrações. |
-| **Modo de processamento** | `ProcessingMode` | **Local** (padrão), **API** ou **Harness**. O piloto implementa só o Local. |
+| **Modo de processamento** | `ProcessingMode` | **Local** (padrão), **API** ou **Harness**. A transcrição é sempre local: a **API** (ticket 21) só organiza o texto, e o **Harness** é o conector. |
 | **Formato do ícone** | `IconStyle` | A forma do ícone flutuante, escolhida em Configurações › Aparência: **Redondo** (padrão), **Pílula**, **Quadrado**, **Orbe** ou **Timbro**. Os três primeiros são as formas clássicas; os outros dois são os ícones animados. |
 | **Pose** | `IconPose` | O que o ícone flutuante mostra, uma por estado da sessão: repouso, gravando, pausado, processando, escrevendo, salvo e falha. Com **Reduzir Movimento**, cada pose é uma imagem fixa. |
 | **Amplitude** | `IconAmplitude` | O nível de áudio da captura (`Session.levels`), em decibéis, suavizado por um medidor (`IconAmplitudeMeter`) para mexer as barras, o orbe e o balão. Só a prévia de Aparência usa amplitude simulada (`SimulatedAmplitude`). |

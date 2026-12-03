@@ -56,6 +56,60 @@ struct SettingsModelTests {
     #expect(settings.languages == [LanguageChoice("pt-BR")])
   }
 
+  @Test("a escolha de quem organiza, o modelo e a URL ficam; uma chave colada neles, não")
+  func apiChoicePersists() {
+    defer { store.cleanUp() }
+    let first = model()
+    #expect(first.organizationProvider == .claudeCode)
+    #expect(first.apiModelText == "")
+    first.organizationProvider = .api
+    first.apiModelText = "claude-sonnet-5-5"
+    first.apiBaseURLText = "https://proxy.empresa.com"
+
+    let reopened = model()
+    #expect(reopened.organizationProvider == .api)
+    #expect(reopened.apiModelText == "claude-sonnet-5-5")
+    #expect(reopened.apiBaseURLText == "https://proxy.empresa.com")
+    #expect(reopened.apiFieldWarning == nil)
+
+    reopened.apiModelText = "sk-ant-api03-colada"
+    #expect(reopened.apiFieldWarning == "Isso parece uma chave. Cole a chave no campo Chave.")
+    #expect(Preferences(defaults: store.defaults).apiModel == "")
+    #expect(model().apiModelText == "")
+  }
+
+  @Test("o texto ao lado de Organizar com o Claude diz para onde o texto vai")
+  func organizationDetail() {
+    defer { store.cleanUp() }
+    let settings = model()
+    #expect(settings.organizationDetail.contains("ao Claude Code deste Mac"))
+    #expect(settings.organizationDetail.hasSuffix("O áudio não sai do Mac."))
+
+    settings.organizationProvider = .api
+
+    #expect(settings.organizationDetail.contains("à API da Anthropic, com a sua chave"))
+    #expect(settings.organizationDetail.hasSuffix("O áudio não sai do Mac."))
+
+    // Com outro endereço, a frase não promete a Anthropic.
+    settings.apiBaseURLText = "https://proxy.empresa.com"
+
+    #expect(settings.organizationDetail.contains("ao endereço da sua URL, com a sua chave"))
+    #expect(!settings.organizationDetail.contains("Anthropic"))
+  }
+
+  @Test("uma URL que não serve é dita na hora; vazia ou https, não")
+  func apiURLWarning() {
+    defer { store.cleanUp() }
+    let settings = model()
+    #expect(settings.apiURLWarning == nil)
+    settings.apiBaseURLText = "http://api.anthropic.com"
+    #expect(
+      settings.apiURLWarning
+        == "Esta URL não vale. Use um endereço https, sem usuário nem parâmetros.")
+    settings.apiBaseURLText = "https://proxy.empresa.com"
+    #expect(settings.apiURLWarning == nil)
+  }
+
   @Test("o rótulo da pasta acompanha a escolha, e restaurar volta ao padrão")
   func folderLabel() {
     defer { store.cleanUp() }

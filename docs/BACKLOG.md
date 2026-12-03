@@ -35,7 +35,7 @@
 | [18](tickets/18-configuracoes-arquivos-instrucoes-e-integracoes.md) | Configurações: Arquivos, Instruções e Integrações | 05, 11 | 3 | AFK + aprovação | 1,5 | Quatro abas persistentes e bloco da extensão. |
 | [19](tickets/19-acessibilidade-e-acabamento.md) | Acessibilidade e acabamento | 17, 18 | 2 | HITL | 1 | Teclado, VoiceOver, monitores e comparação com os quadros. |
 | [20](tickets/20-chrome-e-chromium.md) | Chrome e Chromium | 16 | 3 | HITL | 1 | Mesmo roteiro do Firefox nos dois navegadores. |
-| [21](tickets/21-modo-api.md) | Modo API | 18, Q5 | 3 | AFK + chave de teste | 1,5 | Arquivo gerado por um provedor configurado. |
+| [21](tickets/21-modo-api.md) | Modo API | 18, Q5 | 3 | AFK + chave de teste | 1,5 | A reunião salva é organizada pela Messages API, com a chave no Keychain. |
 | [22](tickets/22-modo-harness.md) | Modo Harness | 18, Q6 | 3 | AFK | 1,5 | O Claude Desktop e o Claude Code listam, leem e buscam as reuniões salvas por um conector MCP local, só de leitura. |
 | [23](tickets/23-motor-parakeet.md) | Motor Parakeet selecionável | 04, 09, 18 | 2 | AFK | 1 | A mesma gravação transcrita pelo Parakeet, escolhido em Configurações. |
 | [24](tickets/24-organizar-com-o-claude.md) | Organizar com o Claude | 18 | 2 | AFK + aprovação | 2 | Reunião salva vira, sozinha, o `.md` organizado pelo Claude Code logado. |
@@ -98,9 +98,9 @@ graph LR
 | 8 | 14 | 19 Acabamento | Correções | Aprovar o acabamento. |
 | 9 | 16 Piloto | Correções | Correções | Piloto: Meet de 3 pessoas e WhatsApp. |
 | 10 a 12 | Margem para correções do piloto | — | 20 Chrome e Chromium | Instalar Chrome e Chromium. |
-| Depois | — | — | 21 API, sem data (Q5 decidida na D19). O 22 Harness saiu em 02/12, com a Q6 respondida. | Instalar o conector e pedir um resumo (22). |
+| Depois | — | — | 21 API e 22 Harness saíram em 02/12. Falta o caso real do 21, com a sua chave. | Instalar o conector e pedir um resumo (22). Salvar a chave e rodar `verificar-real.sh` (21). |
 
-**Piloto Firefox:** dia 9 no melhor caso, de 9 a 12 dias úteis com margem. **Escopo completo sem API e Harness:** cerca de 12 dias úteis. **Com API e Harness:** de 14 a 16 dias úteis; o Harness já está feito, e a API ficou sem data.
+**Piloto Firefox:** dia 9 no melhor caso, de 9 a 12 dias úteis com margem. **Escopo completo sem API e Harness:** cerca de 12 dias úteis. **Com API e Harness:** de 14 a 16 dias úteis; o Harness e a API já estão feitos, a API sem o caso real com a chave.
 
 ### O que pode mudar as estimativas
 

@@ -1,0 +1,20 @@
+   3 [com.kauanbarateli.timbro:session] API: HTTP 401
+   3 [com.kauanbarateli.timbro:session] API: HTTP 429
+   3 [com.kauanbarateli.timbro:session] API: HTTP 529
+   2 [com.kauanbarateli.timbro:session] API: api.offline
+   1 [com.kauanbarateli.timbro:session] API: api.overloaded
+   3 [com.kauanbarateli.timbro:session] API: api.spendLimit
+   3 [com.kauanbarateli.timbro:session] API: api.unauthorized
+   7 [com.kauanbarateli.timbro:session] API: claude-opus-5-5: entrada 900 (+0 no cache, 0 lidos), saída 400 tokens, 1 s
+   1 [com.kauanbarateli.timbro:session] API: claude-opus-5-5: entrada 900 (+0 no cache, 0 lidos), saída 400 tokens, 4 s
+   1 [com.kauanbarateli.timbro:session] API: timedOut
+   5 [com.kauanbarateli.timbro:session] Organização concluída
+   1 [com.kauanbarateli.timbro:session] Organização falhou: api.missingKey
+   1 [com.kauanbarateli.timbro:session] Organização falhou: api.offline
+   1 [com.kauanbarateli.timbro:session] Organização falhou: api.overloaded
+   2 [com.kauanbarateli.timbro:session] Organização falhou: api.spendLimit
+   2 [com.kauanbarateli.timbro:session] Organização falhou: api.unauthorized
+   1 [com.kauanbarateli.timbro:session] Organização falhou: claudeNotFound
+   1 [com.kauanbarateli.timbro:session] Organização falhou: rejected.truncated
+   1 [com.kauanbarateli.timbro:session] Organização falhou: timedOut
+   2 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida

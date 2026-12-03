@@ -24,10 +24,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
 
   init(
     preferences: Preferences, integrations: IntegrationsModel, loginItem: LoginItemSetting,
-    parakeetModel: ModelInstallation = .parakeet(), claudeCode: ClaudeCodeModel = ClaudeCodeModel()
+    parakeetModel: ModelInstallation = .parakeet(), claudeCode: ClaudeCodeModel = ClaudeCodeModel(),
+    api: APIAccessModel
   ) {
     model = SettingsModel(
-      preferences: preferences, parakeetModel: parakeetModel, claudeCode: claudeCode)
+      preferences: preferences, parakeetModel: parakeetModel, claudeCode: claudeCode, api: api)
     self.integrations = integrations
     self.loginItem = loginItem
     super.init()
@@ -51,6 +52,8 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     loginItem.refresh()
     // O modelo do Parakeet pode ter sido apagado (ou copiado à mão) desde a última abertura.
     model.parakeetModel.refresh()
+    // A chave pode ter sido apagada no Acesso às Chaves. Olhar não a lê.
+    model.api.refresh()
     // O login do Claude Code pode ter mudado no Terminal. Conferir não gasta o plano.
     Task { [claude = model.claudeCode] in await claude.refresh() }
     return window
