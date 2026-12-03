@@ -89,10 +89,10 @@ final class FloatingIconController {
     }
   }
 
-  /// O nível da captura (`IconAmplitude.level(of:)`), a até 30 Hz. Não redesenha nada por si: o
-  /// próximo quadro do glifo o lê.
-  func setLevel(_ level: Float) {
-    model.amplitude.setTarget(level)
+  /// O RMS linear da captura (`IconAmplitude.level(of:)`), a até 30 Hz. Não redesenha nada por si:
+  /// o próximo quadro do glifo o lê e o leva à escala do ícone.
+  func setLevel(_ rms: Float) {
+    model.amplitude.setRMS(rms)
   }
 
   /// Troca o formato, mantendo o ícone onde está: a janela muda de tamanho ao redor do centro, a
@@ -229,6 +229,7 @@ final class FloatingIconController {
           style: model.style, pose: model.pose, reduceMotion: DebugReduceMotion.isOn) ?? 0,
         "reduceMotion": DebugReduceMotion.isOn,
         "amplitude": [
+          "rms": Double(model.amplitude.debugLevels.rms),
           "target": Double(model.amplitude.debugLevels.target),
           "level": Double(model.amplitude.debugLevels.level),
         ],

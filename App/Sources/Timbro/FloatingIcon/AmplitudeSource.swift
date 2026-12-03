@@ -8,23 +8,23 @@ import TimbroKit
 @MainActor
 final class AmplitudeSource {
   private var meter = IconAmplitudeMeter()
-  private var target: Float = 0
+  private var rms: Float = 0
   /// Na prévia da aba Aparência, o nível sai da fala simulada em vez da captura.
   var isSimulated = false
   private var epoch = Date()
   #if DEBUG
     /// Um quadro fixo, para os PNGs de evidência da aba Aparência saírem iguais a cada execução.
     var debugFrozen: Frame?
-    /// O alvo e o nível suavizado de agora, para o `dump-state`.
-    var debugLevels: (target: Float, level: Float) { (target, meter.level) }
+    /// O RMS que chegou, o alvo na escala do ícone e o nível suavizado de agora, para o `dump-state`.
+    var debugLevels: (rms: Float, target: Float, level: Float) { (rms, meter.target, meter.level) }
   #endif
 
-  /// O nível da captura, de 0 a 1 (`IconAmplitude.level(of:)`).
-  func setTarget(_ level: Float) { target = level }
+  /// O RMS linear da captura (`IconAmplitude.level(of:)`).
+  func setRMS(_ value: Float) { rms = value }
 
   /// Fim da gravação: o ícone volta ao repouso sem esperar a queda.
   func reset() {
-    target = 0
+    rms = 0
     meter.reset()
   }
 
@@ -41,7 +41,11 @@ final class AmplitudeSource {
     #endif
     let time = date.timeIntervalSince(epoch)
     guard advancing else { return Frame(time: time, level: 0, trail: []) }
-    meter.advance(to: time, target: isSimulated ? SimulatedAmplitude.level(at: time) : target)
+    if isSimulated {
+      meter.advance(to: time, target: SimulatedAmplitude.level(at: time))
+    } else {
+      meter.advance(to: time, rms: rms)
+    }
     return Frame(time: time, level: meter.level, trail: meter.trail)
   }
 

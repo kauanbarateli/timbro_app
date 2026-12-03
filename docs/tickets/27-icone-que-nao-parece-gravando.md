@@ -1,6 +1,10 @@
 # 27 · Ícone que não parece gravando
 
-**Status:** a fazer
+**Status:** feito. Falta só ver o ícone numa reunião de verdade, que fica com o Kauan. Evidência em [docs/evidencias/27/README.md](../evidencias/27/README.md).
+
+**Decisão (03/12):** a opção 1, a escala que se adapta ao ambiente, sem marca fixa (a marca fixa precisaria da aprovação visual do Kauan, que não foi dada).
+
+**Como ficou.** O piso (a parte quieta) e o teto (a parte alta) saem dos últimos 6 s de som, e as barras desenham onde o som de agora cai entre os dois; abaixo de −50 dBFS continua sendo silêncio. Na sala barulhenta de mentira (ruído em −20 dBFS, fala até −10 dBFS), o ícone deixou de ficar no máximo em 75% dos quadros e passou a ir de 4% a 86% (barra direita do Timbro: de 49,9–52 para 17,4–46,9, no desenho de 100).
 
 Contexto: [ticket 17](17-icones-flutuantes-e-aparencia.md) (ícones e amplitude) · [ticket 19](19-acessibilidade-e-acabamento.md) (monitores e Spaces) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -32,12 +36,12 @@ Verifique também o nível de entrada do microfone em Ajustes do Sistema › Som
 
 ## Critérios de aceite
 
-- [ ] Com uma fixture sintética de ruído constante em −20 dBFS e fala por cima até −10 dBFS, as barras variam visivelmente em todos os formatos. Teste do `IconAmplitudeMeter` e folha de quadros, como a `07-amplitude-timbro.png`.
-- [ ] O repouso continua parado e de graça: sem relógio fora da gravação.
-- [ ] Um silêncio de verdade ainda abaixa as barras, e uma fala baixa num ambiente quieto ainda as levanta.
-- [ ] Reduzir Movimento continua sem animação. Se a opção 2 for escolhida, a marca fixa aparece também com ele.
-- [ ] Se houver marca fixa, a aprovação visual do Kauan fica registrada.
-- [ ] A gravação continua igual. `make test` e `make lint` passam.
+- [x] Com uma fixture sintética de ruído constante em −20 dBFS e fala por cima até −10 dBFS, as barras variam visivelmente em todos os formatos. Teste do `IconAmplitudeMeter` e folha de quadros, como a `07-amplitude-timbro.png` (a nova é a `08-ambiente-barulhento.png`).
+- [x] O repouso continua parado e de graça: sem relógio fora da gravação.
+- [x] Um silêncio de verdade ainda abaixa as barras, e uma fala baixa num ambiente quieto ainda as levanta.
+- [x] Reduzir Movimento continua sem animação. Se a opção 2 for escolhida, a marca fixa aparece também com ele.
+- [x] Se houver marca fixa, a aprovação visual do Kauan fica registrada. (Não se aplica: sem marca fixa.)
+- [x] A gravação continua igual. `make test` e `make lint` passam.
 
 ## Fora do recorte
 

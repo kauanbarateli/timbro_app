@@ -1,0 +1,5 @@
+Reunião barulhenta de mentira: ruído em −20 dBFS, fala até −10 dBFS, de 12 s a 42 s
+Nível do ícone: mínimo 0,94, mediana 1,00, máximo 1,00; no máximo (≥ 0,99) em 75% dos quadros
+Redondo, Pílula e Quadrado, altura de cada barra em pt (mínimo–máximo): 9,6–10,0 · 19,3–20,0 · 27,1–28,0 · 17,3–18,0 · 23,2–24,0 · 9,6–10,0
+Timbro, no desenho de 100: barra esquerda 40,4–42,0, barra direita 49,9–52,0
+Orbe, raio (1 é o de repouso): 1,188–1,200

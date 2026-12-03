@@ -11,7 +11,8 @@
   /// - `--render-states <pasta> [escala]`: desenha cada tela do painel e o ícone em gravação em
   ///   PNGs fora da tela e encerra.
   /// - `--render-icons <pasta> [escala]`: desenha os cinco formatos do ícone em cada pose, com e sem
-  ///   Reduzir Movimento, e uma folha de contato da amplitude simulada por formato (ticket 17).
+  ///   Reduzir Movimento, e uma folha de contato da amplitude simulada por formato (ticket 17), e a
+  ///   reunião barulhenta de mentira nos cinco formatos, com os números ao lado (ticket 27).
   /// - `--render-review <pasta>`: desenha a janela **Revisar falantes** com uma reunião inventada,
   ///   em PNGs, e encerra (ticket 10). `07-alternativa` é o grupo com uma alternativa (ticket 14).
   ///   Com `--review-session <pasta da sessão>`, desenha também cada grupo do `documento.json` dessa

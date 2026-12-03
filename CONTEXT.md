@@ -29,7 +29,7 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Modo de processamento** | `ProcessingMode` | **Local** (padrão), **API** ou **Harness**. A transcrição é sempre local: a **API** (ticket 21) só organiza o texto, e o **Harness** é o conector. |
 | **Formato do ícone** | `IconStyle` | A forma do ícone flutuante, escolhida em Configurações › Aparência: **Redondo** (padrão), **Pílula**, **Quadrado**, **Orbe** ou **Timbro**. Os três primeiros são as formas clássicas; os outros dois são os ícones animados. |
 | **Pose** | `IconPose` | O que o ícone flutuante mostra, uma por estado da sessão: repouso, gravando, pausado, processando, escrevendo, salvo e falha. Com **Reduzir Movimento**, cada pose é uma imagem fixa. |
-| **Amplitude** | `IconAmplitude` | O nível de áudio da captura (`Session.levels`), em decibéis, suavizado por um medidor (`IconAmplitudeMeter`) para mexer as barras, o orbe e o balão. Só a prévia de Aparência usa amplitude simulada (`SimulatedAmplitude`). |
+| **Amplitude** | `IconAmplitude` | O nível de áudio da captura (`Session.levels`), em decibéis, medido numa escala que se adapta ao ambiente (o ruído e os picos dos últimos segundos, `IconAmplitudeScale`) e suavizado por um medidor (`IconAmplitudeMeter`) para mexer as barras, o orbe e o balão. Só a prévia de Aparência usa amplitude simulada (`SimulatedAmplitude`). |
 
 ## Termos a evitar
 
