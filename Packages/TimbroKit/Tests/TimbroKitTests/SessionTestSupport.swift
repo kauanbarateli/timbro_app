@@ -331,6 +331,14 @@ final class Bench {
   var source = ScriptedSource()
   var remote = ScriptedSource()
   var transcriber: ScriptedTranscriber
+  /// Troca o transcritor de arquivo roteirizado por outro motor falso.
+  var fileTranscriber: (any Transcriber)?
+  /// O transcritor ao vivo (ticket 28). Sem ele, a sessão transcreve só ao parar.
+  var live: (any StreamingTranscriber)?
+  var transcribesLive = true
+  var liveLimits = LiveTranscriptionLimits()
+  var engine = TranscriptionEngine.apple
+  var parakeet: (any Transcriber)?
   var diarizer: ScriptedDiarizer?
   var otherPersonName: String?
   var attributionRules = AttributionRules()
@@ -400,6 +408,12 @@ final class Bench {
   func makeSession() -> Session {
     let source = source
     let remote = remote
+    var instructions: (@Sendable () -> LocalInstructions)?
+    if engine != .apple {
+      var frozen = LocalInstructions(language: "pt-BR", ownName: userName ?? "")
+      frozen.engine = engine
+      instructions = { [frozen] in frozen }
+    }
     return Session(
       configuration: SessionConfiguration(
         clock: clock, permissions: permissions,
@@ -408,13 +422,18 @@ final class Bench {
         captureMethod: captureMethod,
         levelCheck: levelCheck, stallCheck: stallCheck, diskCheck: disk.check,
         powerEvents: power, manifestRefresh: manifestRefresh,
-        transcriber: transcriber,
+        transcriber: fileTranscriber ?? transcriber,
+        parakeet: parakeet,
+        liveTranscriber: live,
+        transcribesLive: { [transcribesLive] in transcribesLive },
+        liveLimits: liveLimits,
         diarizer: diarizer,
         otherPersonName: { [otherPersonName] in otherPersonName },
         attributionRules: attributionRules,
         storageRoot: sessionsFolder,
         destination: { [destination] in destination },
-        timeZone: sessionTimeZone, userName: userName, keepAudio: keepAudio,
+        timeZone: sessionTimeZone, userName: userName, instructions: instructions,
+        keepAudio: keepAudio,
         makeID: idGenerator,
         organizer: organizer ?? claude.map { MeetingOrganizer(claude: $0) },
         organizesWithClaude: { [organizesWithClaude] in organizesWithClaude }))

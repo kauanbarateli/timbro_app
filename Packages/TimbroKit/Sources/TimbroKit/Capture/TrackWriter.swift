@@ -26,10 +26,11 @@ public final class TrackWriter: Sendable {
     state = Mutex(State(file: file))
   }
 
+  /// Quadros já gravados.
+  public var frames: Int64 { state.withLock { $0.frames } }
+
   /// Segundos já gravados.
-  public var duration: TimeInterval {
-    TimeInterval(state.withLock { $0.frames }) / TrackFormat.sampleRate
-  }
+  public var duration: TimeInterval { TimeInterval(frames) / TrackFormat.sampleRate }
 
   public func append(samples: [Float]) throws {
     guard !samples.isEmpty else { return }

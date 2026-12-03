@@ -32,6 +32,10 @@ final class RecordingController {
       captureMethod: captureMethod,
       transcriber: AppleSpeechTranscriber(),
       parakeet: ParakeetTranscriber(),
+      // A transcrição durante a gravação (ticket 28), com o motor da Apple:
+      // `defaults write com.kauanbarateli.timbro processing.liveTranscription -bool false` desliga.
+      liveTranscriber: AppleSpeechTranscriber(),
+      transcribesLive: { preferences.liveTranscription },
       diarizer: FluidAudioDiarizer(models: VoiceSeparation.shared.models),
       otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
       storageRoot: sessionsFolder,

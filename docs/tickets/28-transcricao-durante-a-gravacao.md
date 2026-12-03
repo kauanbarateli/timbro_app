@@ -1,6 +1,6 @@
 # 28 · Transcrição durante a gravação
 
-**Status:** a fazer
+**Status:** em andamento
 
 Contexto: [especificação](../ESPECIFICACAO.md) (seções 5, 6, 7 e 12) · [ticket 07](07-pausa-quedas-de-fonte-e-troca-de-dispositivo.md) (pausa e quedas) · [ticket 08](08-recuperacao-pasta-indisponivel-e-versoes.md) (recuperação) · [ticket 23](23-motor-parakeet.md) (motor congelado) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 

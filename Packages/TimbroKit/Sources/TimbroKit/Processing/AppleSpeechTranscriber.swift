@@ -38,40 +38,55 @@ public struct AppleSpeechTranscriber: Transcriber {
     return words
   }
 
+  /// O idioma como o motor o chama, com tudo o que a transcrição exige: o Mac oferece, o idioma é
+  /// aceito e o modelo está instalado.
+  private static func readyLocale(for language: Locale) async throws -> Locale {
+    let tag = language.identifier(.bcp47)
+    guard SpeechTranscriber.isAvailable else { throw TranscriptionError.unavailable }
+    guard let locale = await supportedLocale(for: language) else {
+      throw TranscriptionError.languageUnsupported(tag)
+    }
+    guard await isModelInstalled(for: locale) else {
+      throw TranscriptionError.modelMissing(tag)
+    }
+    return locale
+  }
+
+  /// O mesmo motor para o arquivo e ao vivo. Sem `volatileResults`: só chegam resultados finais,
+  /// cada um com o seu trecho do áudio.
+  private static func makeTranscriber(_ locale: Locale) -> SpeechTranscriber {
+    SpeechTranscriber(
+      locale: locale, transcriptionOptions: [], reportingOptions: [],
+      attributeOptions: [.audioTimeRange])
+  }
+
+  /// O trecho de um resultado, ou `nil` se não há texto nele.
+  private static func segment(from result: SpeechTranscriber.Result) -> Segment? {
+    let text = String(result.text.characters).trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !text.isEmpty else { return nil }
+    return Segment(
+      start: result.range.start.seconds, end: result.range.end.seconds, text: text,
+      words: words(in: result.text))
+  }
+
   public func transcribe(
     track: URL, language: Locale, vocabulary: [String],
     progress: @escaping @Sendable (Double) -> Void
   ) async throws -> [Segment] {
-    let tag = language.identifier(.bcp47)
-    guard SpeechTranscriber.isAvailable else { throw TranscriptionError.unavailable }
-    guard let locale = await Self.supportedLocale(for: language) else {
-      throw TranscriptionError.languageUnsupported(tag)
-    }
-    guard await Self.isModelInstalled(for: locale) else {
-      throw TranscriptionError.modelMissing(tag)
-    }
+    let locale = try await Self.readyLocale(for: language)
 
     do {
       let file = try AVAudioFile(forReading: track)
       let total = Double(file.length) / file.fileFormat.sampleRate
-      // Sem `volatileResults`: só chegam resultados finais, cada um com o seu trecho do áudio.
-      let transcriber = SpeechTranscriber(
-        locale: locale, transcriptionOptions: [], reportingOptions: [],
-        attributeOptions: [.audioTimeRange])
+      let transcriber = Self.makeTranscriber(locale)
       let analyzer = SpeechAnalyzer(modules: [transcriber])
 
       async let collected: [Segment] = {
         var segments: [Segment] = []
         for try await result in transcriber.results {
-          let range = result.range
-          let text = String(result.text.characters).trimmingCharacters(in: .whitespacesAndNewlines)
-          if !text.isEmpty {
-            segments.append(
-              Segment(
-                start: range.start.seconds, end: range.end.seconds, text: text,
-                words: Self.words(in: result.text)))
-          }
-          progress(TranscriptionProgress.fraction(processed: range.end.seconds, total: total))
+          if let segment = Self.segment(from: result) { segments.append(segment) }
+          progress(
+            TranscriptionProgress.fraction(processed: result.range.end.seconds, total: total))
         }
         return segments
       }()
@@ -86,5 +101,84 @@ public struct AppleSpeechTranscriber: Transcriber {
     } catch {
       throw TranscriptionError.failed(error.localizedDescription)
     }
+  }
+}
+
+// MARK: Ao vivo (ticket 28)
+
+extension AppleSpeechTranscriber: StreamingTranscriber {
+  /// O mesmo `SpeechAnalyzer` do arquivo, alimentado à medida que o áudio chega
+  /// (`start(inputSequence:)`). Só os resultados finais saem. O motor consome a entrada no ritmo
+  /// dele, e o término vem do fim do áudio: `finalizeAndFinishThroughEndOfInput()` espera ele.
+  public func transcribe(
+    live audio: LiveAudio, language: Locale, vocabulary: [String],
+    finalized: @escaping FinalizedSpeech
+  ) async throws {
+    let locale = try await Self.readyLocale(for: language)
+    let transcriber = Self.makeTranscriber(locale)
+    // O formato da faixa em 16 bits, como o arquivo: o motor converte um para um.
+    guard
+      let format = await transcriber.availableCompatibleAudioFormats.first(where: {
+        $0.sampleRate == TrackFormat.sampleRate && $0.channelCount == 1
+      })
+    else { throw TranscriptionError.unavailable }
+    let analyzer = SpeechAnalyzer(modules: [transcriber])
+    let results = Task {
+      for try await result in transcriber.results {
+        await finalized(
+          Self.segment(from: result).map { [$0] } ?? [], result.resultsFinalizationTime.seconds)
+      }
+    }
+    do {
+      try await withTaskCancellationHandler {
+        try await analyzer.start(inputSequence: LiveAnalyzerInput(audio: audio, format: format))
+        try await analyzer.finalizeAndFinishThroughEndOfInput()
+        try await results.value
+      } onCancel: {
+        results.cancel()
+        Task { await analyzer.cancelAndFinishNow() }
+      }
+      try Task.checkCancellation()
+    } catch {
+      results.cancel()
+      await analyzer.cancelAndFinishNow()
+      if error is CancellationError || Task.isCancelled { throw CancellationError() }
+      if let error = error as? TranscriptionError { throw error }
+      throw TranscriptionError.failed(error.localizedDescription)
+    }
+  }
+}
+
+/// O áudio ao vivo como o `SpeechAnalyzer` o pede: um `AnalyzerInput` por pedaço, já no formato do
+/// motor. Sem horário explícito: a entrada é contígua desde o começo da faixa.
+private struct LiveAnalyzerInput: AsyncSequence, Sendable {
+  let audio: LiveAudio
+  let format: AVAudioFormat
+
+  struct AsyncIterator: AsyncIteratorProtocol {
+    var samples: LiveAudio.AsyncIterator
+    let format: AVAudioFormat
+    var converter: AVAudioConverter?
+
+    mutating func next() async throws -> AnalyzerInput? {
+      guard let samples = await samples.next() else { return nil }
+      let source = TrackFormat.processing
+      if converter == nil { converter = AVAudioConverter(from: source, to: format) }
+      guard let converter,
+        let input = AVAudioPCMBuffer(
+          pcmFormat: source, frameCapacity: AVAudioFrameCount(samples.count)),
+        let output = AVAudioPCMBuffer(
+          pcmFormat: format, frameCapacity: AVAudioFrameCount(samples.count))
+      else { throw TrackWriterError.invalidFormat }
+      input.frameLength = AVAudioFrameCount(samples.count)
+      input.floatChannelData![0].update(from: samples, count: samples.count)
+      // Sem mudar a taxa, a conversão é quadro a quadro: nada fica retido para o pedaço seguinte.
+      try converter.convert(to: output, from: input)
+      return AnalyzerInput(buffer: output)
+    }
+  }
+
+  func makeAsyncIterator() -> AsyncIterator {
+    AsyncIterator(samples: audio.makeAsyncIterator(), format: format)
   }
 }

@@ -16,6 +16,7 @@ public struct Preferences: Sendable {
     static let iconStyle = "appearance.iconStyle"
     static let openAtLogin = "general.openAtLogin"
     static let openAtLoginApplied = "general.openAtLoginApplied"
+    static let liveTranscription = "processing.liveTranscription"
   }
 
   /// `~/Documents/Reuniões`, a pasta padrão dos arquivos.
@@ -121,6 +122,14 @@ public struct Preferences: Sendable {
   public var openAtLoginApplied: Bool {
     get { defaults.bool(forKey: Key.openAtLoginApplied) }
     nonmutating set { defaults.set(newValue, forKey: Key.openAtLoginApplied) }
+  }
+
+  /// Transcrever cada faixa enquanto grava (ticket 28). Ligado por padrão e sem controle em
+  /// Configurações: `defaults write com.kauanbarateli.timbro processing.liveTranscription -bool
+  /// false` volta a transcrever só ao parar. Lido ao iniciar uma gravação e ao recuperar uma.
+  public var liveTranscription: Bool {
+    get { defaults.object(forKey: Key.liveTranscription) as? Bool ?? true }
+    nonmutating set { defaults.set(newValue, forKey: Key.liveTranscription) }
   }
 
   /// O formato do ícone flutuante, aplicado em Configurações › Aparência. Sem nada guardado, ou
