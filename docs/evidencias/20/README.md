@@ -42,8 +42,10 @@ O resto ele faz e confere pelo app: vínculo automático, recarga, queda da pont
 | `make test-release` | 94 verificações, com o zip do Chrome, o `extensaoChrome` e as recusas | [test-release.txt](test-release.txt) |
 | Pacote do Chrome empacotado, contra o contrato | `Extension/test/built-extension.test.ts` roda o `background.js`, o popup e o script de conteúdo empacotados como Firefox, Chrome e Chromium, inclusive o service worker que adormece e acorda | no `make test` |
 | Pacote do Chrome + `timbro-bridge` + Timbro de verdade | 28 de 28: vínculo automático, sinais, pausa, recarga, queda da ponte, service worker adormecido, fim da gravação, nos dois navegadores | [sem-navegador.md](sem-navegador.md) |
-| Configurações › Integrações | sem ponte, instalada nos três com **Testar** certo, e manifesto de outra origem no Chrome | [abas/](abas/) |
+| Configurações › Integrações | sem ponte, instalada nos três com **Testar** certo, e manifesto de outra origem no Chrome; com **Aumentar Contraste** simulado, o cartão e os botões ganham o contorno das sobras do 19 | [abas/](abas/) |
 | Scripts de instalação | Chrome e Chromium num `HOME` descartável: registro, remoção, recusa sem copiar nada | no `make test-host` |
+
+Depois de integrar a `main` com as sobras do ticket 19, rodaram de novo, e passaram: `make test` (inteiro, de uma vez, em paralelo), `make lint`, `make build`, `make test-release`, a verificação sem navegador, o `--so-preparar` e o `--render-settings` (as capturas desta pasta só diferem nos caminhos temporários).
 
 Para repetir a verificação sem navegador (precisa de `make build`; a cópia de teste mostra o ícone por alguns segundos, sem som):
 

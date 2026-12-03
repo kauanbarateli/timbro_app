@@ -1,6 +1,6 @@
 # Ponte e extensão do Chrome sem navegador (ticket 20)
 
-Execução: 2026-12-03T02:00:49.153Z · macOS 27.2.1 · Node v26.13.0
+Execução: 2026-12-03T02:07:17.899Z · macOS 27.2.1 · Node v26.13.0
 
 O `background.js` do pacote do Chrome roda num `node:vm` com uma API `chrome` de mentira; o `timbro-bridge` e o Timbro (build Debug, cópia isolada, `--fake-session`) são os de verdade. Nomes e código de reunião são inventados. Gerado por `sem-navegador.mjs`.
 
