@@ -214,3 +214,18 @@ struct TrackTailTests {
     #expect(abs(first - samples[Int(64.5 * 16_000)]) <= 1.0 / 32_768)
   }
 }
+
+@Suite("Motor da Apple: faixa sem áudio")
+struct EmptyTrackTests {
+  @Test("uma faixa sem nenhum quadro não tem fala, e não prende o motor", .timeLimit(.minutes(1)))
+  func emptyTrack() async throws {
+    let url = FileManager.default.temporaryDirectory.appending(path: "timbro-\(UUID()).caf")
+    defer { try? FileManager.default.removeItem(at: url) }
+    try TrackWriter(url: url).finish()
+
+    let segments = try await AppleSpeechTranscriber().transcribe(
+      track: url, language: Locale(identifier: "pt-BR"), vocabulary: [])
+
+    #expect(segments.isEmpty)
+  }
+}

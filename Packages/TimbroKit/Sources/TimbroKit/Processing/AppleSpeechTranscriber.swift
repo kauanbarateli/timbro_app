@@ -73,6 +73,12 @@ public struct AppleSpeechTranscriber: Transcriber {
     track: URL, language: Locale, vocabulary: [String],
     progress: @escaping @Sendable (Double) -> Void
   ) async throws -> [Segment] {
+    // Sem nenhum quadro de áudio o `SpeechAnalyzer` nunca termina, e não há o que transcrever: o
+    // caso de uma faixa em que nada chegou antes de uma queda (ticket 28).
+    if let file = try? AVAudioFile(forReading: track), file.length == 0 {
+      progress(1)
+      return []
+    }
     let locale = try await Self.readyLocale(for: language)
 
     do {
@@ -159,9 +165,15 @@ private struct LiveAnalyzerInput: AsyncSequence, Sendable {
     var samples: LiveAudio.AsyncIterator
     let format: AVAudioFormat
     var converter: AVAudioConverter?
+    var delivered = false
 
     mutating func next() async throws -> AnalyzerInput? {
-      guard let samples = await samples.next() else { return nil }
+      var next = await samples.next()
+      // Sem nenhum áudio o motor nunca termina: uma gravação que acaba antes do primeiro trecho
+      // leva um instante de silêncio.
+      if next == nil, !delivered { next = [Float](repeating: 0, count: Self.silentFrames) }
+      guard let samples = next else { return nil }
+      delivered = true
       let source = TrackFormat.processing
       if converter == nil { converter = AVAudioConverter(from: source, to: format) }
       guard let converter,
@@ -176,6 +188,8 @@ private struct LiveAnalyzerInput: AsyncSequence, Sendable {
       try converter.convert(to: output, from: input)
       return AnalyzerInput(buffer: output)
     }
+
+    private static let silentFrames = 160
   }
 
   func makeAsyncIterator() -> AsyncIterator {
