@@ -200,6 +200,7 @@ header.nav {
   #extensao .grid > .card { grid-column: auto; }
   #baixar .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #baixar .grid > .dl-card { grid-column: auto; padding: var(--s-5); }
+  #baixar .grid > .dl-card:last-child { grid-column: 1 / -1; }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
   #privacidade { --h: 2; }
@@ -226,7 +227,7 @@ header.nav {
   .appwin__pane + .appwin__pane { border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (max-width: 420px) { header.nav .nav__actions { display: none !important; } header.nav .nav__toggle { margin-left: auto !important; } }
-.problems summary { min-height: 96px; }
+.problems summary { min-height: 76px; }
 @media (max-width: 639px) {
   .dl-card { padding: var(--s-5); gap: var(--s-4); }
 }
@@ -256,3 +257,7 @@ header.nav {
 .hero--triptych .hero__grid > :first-child { align-self: start; }
 @media (max-width: 639px) { .ly-collage .pc-doc .md-doc { font-size: 10px; line-height: 1.4; padding: 8px 10px; } }
 @media (max-width: 639px) { .ly-collage .ly-piece.pc-doc { top: 52% !important; height: 46% !important; } }
+
+/* ---------- pílula Beta no cartão do Chrome ---------- */
+.dl-beta { display: inline-flex; align-items: center; height: 22px; padding: 0 var(--s-3); margin-left: var(--s-2); vertical-align: 1px; border: 1px solid var(--line); border-radius: 999px; vertical-align: middle; color: var(--muted); font: 500 12px/1 var(--font-text); letter-spacing: .02em; }
+#baixar .dl-card h3 { font-size: clamp(19px, 1.7vw, 24px); }
