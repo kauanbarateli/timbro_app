@@ -328,11 +328,14 @@ public final class Session {
   /// do painel pronto, com **Tentar de novo**.
   private func leaveSavedSession() {
     guard case .saved = state else { return }
-    var problem: OrganizationProblem?
-    if let active, case .failed(let failure) = organization, let document = active.document {
-      problem = OrganizationProblem(job: job(for: document, of: active), failure: failure)
-    }
-    finishSession(keeping: problem)
+    finishSession(keeping: failedOrganization())
+  }
+
+  /// A organização da sessão da tela que falhou, para o aviso do painel pronto guardar.
+  private func failedOrganization() -> OrganizationProblem? {
+    guard let active, case .failed(let failure) = organization, let document = active.document
+    else { return nil }
+    return OrganizationProblem(job: job(for: document, of: active), failure: failure)
   }
 
   private var canStart: Bool {
@@ -509,11 +512,12 @@ public final class Session {
   /// Fecha o painel de resultado e volta a `ready`. Depois de salvo, a faixa e os arquivos da
   /// sessão são apagados (retenção da D16), salvo com **Manter áudio**. Uma falha recuperável ou
   /// uma exportação pendente guarda a sessão: ela volta a ser oferecida ao abrir o app, por até
-  /// 7 dias. Se ao abrir o app havia mais de uma sessão a resolver, a seguinte aparece.
+  /// 7 dias. Uma organização que falhou também guarda a pasta e vira o aviso do painel pronto, com
+  /// **Tentar de novo**. Se ao abrir o app havia mais de uma sessão a resolver, a seguinte aparece.
   public func dismiss() {
     switch state {
     case .saved:
-      finishSession()
+      leaveSavedSession()
     case .failed, .needsPermission, .exportPending:
       active = nil
       organization = .off
@@ -775,13 +779,13 @@ public final class Session {
   }
 
   /// **Sair sem revisar**: o arquivo continua como está, e a sessão volta a `ready`, com a pasta
-  /// apagada conforme a retenção.
+  /// apagada conforme a retenção. Uma organização que falhou vira o aviso do painel pronto.
   public func leaveReview() {
     guard case .reviewing = state else {
       Log.session.notice("Sair da revisão ignorado no estado \(self.state.kind, privacy: .public)")
       return
     }
-    finishSession()
+    finishSession(keeping: failedOrganization())
   }
 
   // MARK: Organização pelo Claude (ticket 24)

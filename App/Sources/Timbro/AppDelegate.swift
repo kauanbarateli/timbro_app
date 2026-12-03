@@ -208,11 +208,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   /// O **X** de uma tela de resultado: volta a sessão a `ready` e fecha o painel. Saindo do arquivo
-  /// salvo com uma reunião anterior sem organizar, o painel fica e mostra o aviso dela.
+  /// salvo com uma reunião anterior sem organizar, o painel fica e mostra o aviso dela. A falha da
+  /// própria reunião da tela, que o painel já mostrava, fica para a próxima vez que ele abrir.
   private func dismissResult() {
-    let wasSaved = recording.session.state.kind == "saved"
+    let hadEarlierProblem =
+      recording.session.state.kind == "saved" && recording.session.organizationProblem != nil
     recording.dismiss()
-    if wasSaved, recording.session.state == .ready, recording.session.organizationProblem != nil {
+    if hadEarlierProblem, recording.session.state == .ready,
+      recording.session.organizationProblem != nil
+    {
       return
     }
     controlsController.close()
