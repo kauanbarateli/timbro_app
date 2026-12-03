@@ -1,0 +1,24 @@
+== A · em repouso ==
+  ok      formato Timbro, em repouso, sem relógio
+  ok      em repouso o ícone não desenha quadros
+
+== B · gravando ==
+  ok      gravando: pose recording e relógio a 30 quadros por segundo
+  ok      o RMS da faixa mais alta chega ao ícone
+  ok      o ícone desenha quadros gravando (pelo menos 20 em 1 s)
+  ok      o tom constante vira o piso: as barras ficam embaixo, e não no máximo
+  RMS 0.212, nível 0
+
+== C · o som muda: o microfone cai e volta ==
+  17 amostras: RMS de 0.141 a 0.212, nível do ícone de 0.000 a 0.226
+  ok      o nível do ícone sobe e desce com o som
+
+== D · pausado ==
+  ok      pausado: pose paused e sem relógio
+  ok      pausado, o ícone não desenha quadros
+
+== E · Reduzir Movimento ==
+  ok      gravando com Reduzir Movimento: sem relógio
+  ok      com Reduzir Movimento o ícone não desenha quadros
+
+Tudo conferido.

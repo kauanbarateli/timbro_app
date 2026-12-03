@@ -1,0 +1,29 @@
+Testes novos do medidor contra a escala fixa de antes (−50 a −18 dBFS): vermelho.
+swift test --package-path Packages/TimbroKit --filter IconAmplitude
+
+✘ Test "o silêncio digital, de uma faixa sem dado, não ensina ao ícone que a sala ficou quieta" recorded an issue at IconAmplitudeTests.swift:170:5: Expectation failed: back.max()! < 0.15
+✘ Test "ruído constante sem ninguém falando deixa as barras embaixo, por mais alto que seja" recorded an issue at IconAmplitudeTests.swift:111:7: Expectation failed: levels.suffix(300).max()! == 0
+✘ Test "numa sala barulhenta, o nível desce nas pausas, sobe na fala e não fica no máximo" recorded an issue at IconAmplitudeTests.swift:92:5: Expectation failed: levels.min()! < 0.15
+✘ Test "já na primeira frase da gravação as barras se mexem, sem esperar a escala aprender" recorded an issue at IconAmplitudeTests.swift:103:5: Expectation failed: levels.suffix(6).max()! < 0.3
+✘ Test "numa sala barulhenta, o nível desce nas pausas, sobe na fala e não fica no máximo" recorded an issue at IconAmplitudeTests.swift:95:5: Expectation failed: stuck < 0.1
+✘ Test "uma fala baixa num ambiente quieto ainda levanta as barras" recorded an issue at IconAmplitudeTests.swift:130:5: Expectation failed: levels.prefix(90).max()! > 0.6
+✘ Test "uma fala baixa num ambiente quieto ainda levanta as barras" recorded an issue at IconAmplitudeTests.swift:131:5: Expectation failed: levels.suffix(300).max()! > 0.6
+✘ Test "ruído constante sem ninguém falando deixa as barras embaixo, por mais alto que seja" recorded an issue at IconAmplitudeTests.swift:111:7: Expectation failed: levels.suffix(300).max()! == 0
+✘ Test "o silêncio digital, de uma faixa sem dado, não ensina ao ícone que a sala ficou quieta" failed after 0.002 seconds with 1 issue.
+✘ Test "já na primeira frase da gravação as barras se mexem, sem esperar a escala aprender" failed after 0.002 seconds with 1 issue.
+✘ Test "numa sala barulhenta, o nível desce nas pausas, sobe na fala e não fica no máximo" failed after 0.002 seconds with 2 issues.
+✘ Test "uma fala baixa num ambiente quieto ainda levanta as barras" failed after 0.002 seconds with 2 issues.
+✘ Test "quando a sala fica barulhenta no meio, o piso sobe e as barras voltam a seguir a fala" recorded an issue at IconAmplitudeTests.swift:150:5: Expectation failed: noisy.min()! < 0.15
+✘ Test "quando a sala fica barulhenta no meio, o piso sobe e as barras voltam a seguir a fala" failed after 0.002 seconds with 1 issue.
+✘ Test "numa sala barulhenta, as barras de todos os formatos sobem e descem com a fala" recorded an issue with 1 argument style → .timbro at IconAmplitudeTests.swift:84:5: Expectation failed: swing(of: style, over: frames) >= 0.5
+✘ Test "ruído constante sem ninguém falando deixa as barras embaixo, por mais alto que seja" recorded an issue at IconAmplitudeTests.swift:111:7: Expectation failed: levels.suffix(300).max()! == 0
+✘ Test "a fala baixa que vem depois de uma sala barulhenta volta a aparecer em segundos" recorded an issue at IconAmplitudeTests.swift:141:5: Expectation failed: quiet.filter { $0.time >= 30 }.map(\.level).max()! > 0.6
+✘ Test "ruído constante sem ninguém falando deixa as barras embaixo, por mais alto que seja" failed after 0.002 seconds with 3 issues.
+✘ Test "a fala baixa que vem depois de uma sala barulhenta volta a aparecer em segundos" failed after 0.002 seconds with 1 issue.
+✘ Test "numa sala barulhenta, as barras de todos os formatos sobem e descem com a fala" recorded an issue with 1 argument style → .orb at IconAmplitudeTests.swift:84:5: Expectation failed: swing(of: style, over: frames) >= 0.5
+✘ Test "numa sala barulhenta, as barras de todos os formatos sobem e descem com a fala" recorded an issue with 1 argument style → .pill at IconAmplitudeTests.swift:84:5: Expectation failed: swing(of: style, over: frames) >= 0.5
+✘ Test "numa sala barulhenta, as barras de todos os formatos sobem e descem com a fala" recorded an issue with 1 argument style → .square at IconAmplitudeTests.swift:84:5: Expectation failed: swing(of: style, over: frames) >= 0.5
+✘ Test "numa sala barulhenta, as barras de todos os formatos sobem e descem com a fala" recorded an issue with 1 argument style → .round at IconAmplitudeTests.swift:84:5: Expectation failed: swing(of: style, over: frames) >= 0.5
+✘ Test "numa sala barulhenta, as barras de todos os formatos sobem e descem com a fala" with 5 test cases failed after 0.005 seconds with 5 issues.
+✘ Suite "Ícone flutuante: amplitude" failed after 0.005 seconds with 16 issues.
+✘ Test run with 21 tests in 1 suite failed after 0.005 seconds with 16 issues.
