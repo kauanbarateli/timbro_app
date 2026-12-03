@@ -259,9 +259,12 @@ struct SessionOrganizationTests {
     #expect(try bench.exportedText().contains("organizado: true"))
   }
 
-  @Test("fechar o painel depois de uma falha apaga a pasta, como sempre")
+  @Test("fechar o painel depois de uma falha guarda a pasta e o aviso, com Tentar de novo")
   func dismissAfterFailure() async throws {
-    let claude = ScriptedClaude { _, _ in throw OrganizationFailure.notLoggedIn }
+    let claude = ScriptedClaude { request, call in
+      if call == 1 { throw OrganizationFailure.notLoggedIn }
+      return EchoClaude.answer(request)
+    }
     let bench = try bench(claude: claude)
     defer { bench.cleanUp() }
     let session = await record(bench)
@@ -269,8 +272,37 @@ struct SessionOrganizationTests {
 
     session.dismiss()
 
-    #expect(bench.sessionFolders().isEmpty)
+    #expect(session.state == .ready)
+    #expect(session.organizationProblem?.failure == .notLoggedIn)
+    #expect(bench.sessionFolders().count == 1)
+    #expect(OrganizationRecord.read(in: bench.sessionFolder)?.isClosed == true)
+
+    session.retryOrganization()
+    await waitUntil { bench.sessionFolders().isEmpty }
+
     #expect(session.organizationProblem == nil)
+    #expect(try bench.exportedText().contains("organizado: true"))
+  }
+
+  @Test("sair da revisão depois de uma falha guarda a pasta e o aviso")
+  func leaveReviewAfterFailure() async throws {
+    let claude = ScriptedClaude { _, _ in throw OrganizationFailure.planLimit }
+    let bench = try bench(claude: claude)
+    defer { bench.cleanUp() }
+    let session = await record(bench)
+    await finished(session)
+    _ = try #require(session.beginReview())
+
+    session.leaveReview()
+
+    #expect(session.state == .ready)
+    #expect(session.organizationProblem?.failure == .planLimit)
+    #expect(bench.sessionFolders().count == 1)
+
+    session.dismissOrganizationProblem()
+
+    #expect(session.organizationProblem == nil)
+    #expect(bench.sessionFolders().isEmpty)
   }
 
   @Test("falha depois de o painel fechado: o aviso aparece, e tentar de novo organiza")

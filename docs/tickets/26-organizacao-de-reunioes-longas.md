@@ -41,6 +41,8 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seção 11.1) · [ticket 24](2
 
 **Quais falhas repetem.** Muda o que o primeiro brief dizia (só recusa repetia). Recusa e recusa do modelo: até duas repetições, depois divide. Tempo esgotado: uma repetição, depois divide, no máximo duas vezes: cada espera são 10 minutos com a fila parada, e sem o limite uma reunião longa passaria mais de duas horas esgotando o tempo antes de avisar. Pedido grande demais para a API: divide direto. Erro do Claude Code, servidor ocupado ou com erro e resposta ilegível da API: até duas repetições, sem dividir.
 
+**Depois da integração.** O **X** do painel de arquivo salvo com a organização falha, e **Sair sem revisar** nesse caso, apagavam a pasta e o **Tentar de novo** sumia. Agora guardam a falha: o painel fecha, e o aviso **Reunião não organizada**, com **Tentar de novo** e **Entendi**, aparece na próxima vez que ele abrir.
+
 **Fora do recorte.** Durante **Preparando transcrição** (a transcrição local da gravação que acabou) e com a janela de revisão aberta ainda não dá para gravar outra: o pedido é sobre a organização pelo Claude.
 
 **Evidência.** Em `docs/evidencias/26/`: o fluxo numa cópia isolada do app, com reuniões inventadas, e a saída das suítes. Nenhuma chamada ao Claude de verdade. Registrada em [evidencias/26](../evidencias/26/README.md): 949 testes Swift, 392 da extensão (2 pulados) e os roteiros do host passam, o `make lint` passa, e os onze cenários do fluxo (A a K) passam.
