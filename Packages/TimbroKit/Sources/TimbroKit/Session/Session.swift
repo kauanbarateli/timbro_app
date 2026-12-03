@@ -33,15 +33,39 @@ public final class Session {
   public private(set) var organization = OrganizationStatus.off
   /// As organizações de sessões já fechadas que falharam, a mais antiga primeiro.
   private var organizationProblems: [OrganizationProblem] = []
+  /// Quantas reuniões anteriores foram organizadas desde que a gravação da tela começou.
+  private var earlierOrganized = 0
   /// A que o painel pronto avisa agora: **Tentar de novo** (`retryOrganization`) ou **Entendi**
-  /// (`dismissOrganizationProblem`).
-  public var organizationProblem: OrganizationProblem? { organizationProblems.first }
+  /// (`dismissOrganizationProblem`). Enquanto uma gravação está sendo iniciada, nenhuma.
+  public var organizationProblem: OrganizationProblem? {
+    isStarting ? nil : organizationProblems.first
+  }
 
-  /// O que o painel de arquivo salvo diz sobre o texto: o andamento da organização, o aviso do
-  /// motor e o das vozes, um por linha, ou `nil` se não há nenhum.
+  /// O que o painel de arquivo salvo diz: o andamento da organização, o que houve com as reuniões
+  /// anteriores, o aviso do motor e o das vozes, um por linha, ou `nil` se não há nada.
   public var savedNote: String? {
-    let notes = [organization.note, engineNote, voiceSeparationNote].compactMap { $0 }
+    let notes = ([organization.note] + earlierNotes + [engineNote, voiceSeparationNote])
+      .compactMap { $0 }
     return notes.isEmpty ? nil : notes.joined(separator: "\n")
+  }
+
+  /// Se há notícia das reuniões anteriores em `savedNote`.
+  public var hasEarlierNotes: Bool { earlierNotes.contains { $0 != nil } }
+
+  private var earlierNotes: [String?] {
+    let organized: String? =
+      switch earlierOrganized {
+      case 0: nil
+      case 1: "A reunião anterior foi organizada."
+      default: "As \(earlierOrganized) reuniões anteriores foram organizadas."
+      }
+    let failed: String? =
+      switch organizationProblems.count {
+      case 0: nil
+      case 1: "Uma reunião anterior não foi organizada."
+      default: "\(organizationProblems.count) reuniões anteriores não foram organizadas."
+      }
+    return [organized, failed]
   }
 
   /// A gravação interrompida que o painel oferece processar ou descartar, enquanto o estado é
@@ -159,16 +183,23 @@ public final class Session {
 
   // MARK: Iniciar
 
-  /// **Iniciar gravação**, ou **Tentar novamente** depois de `needsPermission`. `microphone` é o
+  /// **Iniciar gravação**, ou **Tentar novamente** depois de `needsPermission`. Do arquivo salvo,
+  /// fecha a sessão da tela e começa a próxima, sem esperar a organização dela. `microphone` é o
   /// UID do dispositivo escolhido, e `nil` é o microfone padrão do sistema. `sourceApp` é a origem
   /// do áudio da reunião; sem ela, grava só o microfone.
   public func start(microphone: String? = nil, sourceApp: SourceApp? = nil) async {
-    guard !isStarting, canStart else {
-      Log.session.notice("Iniciar ignorado no estado \(self.state.kind, privacy: .public)")
+    guard !isStarting else {
+      Log.session.notice("Iniciar ignorado: já há uma gravação sendo iniciada")
       return
     }
     isStarting = true
     defer { isStarting = false }
+    leaveSavedSession()
+    guard canStart else {
+      Log.session.notice("Iniciar ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    earlierOrganized = 0
     // Quem começa a gravar já seguiu em frente: o aviso da retenção não volta mais.
     retentionNotice = nil
     lastMicrophoneUID = microphone
@@ -281,6 +312,27 @@ public final class Session {
       watchForSound(on: remote.recorder, appName: sourceApp.name)
     }
     startMonitors()
+  }
+
+  /// **Nova gravação**, no painel de arquivo salvo: volta aos controles sem perder nada da sessão
+  /// da tela.
+  public func prepareNewRecording() {
+    guard case .saved = state else {
+      Log.session.notice("Nova gravação ignorada no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    leaveSavedSession()
+  }
+
+  /// Sai do arquivo salvo. Uma organização em andamento segue na fila; uma que falhou vira o aviso
+  /// do painel pronto, com **Tentar de novo**.
+  private func leaveSavedSession() {
+    guard case .saved = state else { return }
+    var problem: OrganizationProblem?
+    if let active, case .failed(let failure) = organization, let document = active.document {
+      problem = OrganizationProblem(job: job(for: document, of: active), failure: failure)
+    }
+    finishSession(keeping: problem)
   }
 
   private var canStart: Bool {
@@ -644,12 +696,12 @@ public final class Session {
   }
 
   /// Encerra a sessão salva: apaga a pasta, salvo com **Manter áudio**, e volta a `ready`, ou
-  /// apresenta a próxima sessão encontrada ao abrir o app. Com o Claude ainda trabalhando nela, a
-  /// pasta fica até ele terminar.
-  private func finishSession() {
+  /// apresenta a próxima sessão encontrada ao abrir o app. Com o Claude ainda trabalhando nela, ou
+  /// com uma falha a resolver (`problem`), a pasta fica até isso acabar.
+  private func finishSession(keeping problem: OrganizationProblem? = nil) {
     if let active {
-      let isOrganizing = organizations?.contains(active.id) == true
-      if isOrganizing, var record = OrganizationRecord.read(in: active.folder) {
+      let isHeld = problem != nil || organizations?.contains(active.id) == true
+      if isHeld, var record = OrganizationRecord.read(in: active.folder) {
         record.isClosed = true
         record.write(in: active.folder)
       } else {
@@ -657,14 +709,16 @@ public final class Session {
       }
       if configuration.keepAudio {
         saveManifest(stateName: SessionManifest.keptState)
-      } else if !isOrganizing {
+      } else if !isHeld {
         try? FileManager.default.removeItem(at: active.folder)
       }
     }
+    if let problem { organizationProblems.append(problem) }
     active = nil
     voiceSeparationNote = nil
     engineNote = nil
     organization = .off
+    earlierOrganized = 0
     finishAndPresentNext()
   }
 
@@ -793,6 +847,7 @@ public final class Session {
         organization = .organized
         adopt(result)
       } else {
+        earlierOrganized += 1
         releaseOrganized(job.folder)
       }
     case .failed(let failure):

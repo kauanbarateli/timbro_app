@@ -11,13 +11,15 @@ struct SavedScreen: View {
   var canReview = false
   /// A organização pelo Claude falhou: **Tentar de novo** fica junto do motivo (ticket 24).
   var canRetryOrganization = false
+  /// **Nova gravação**: começa a próxima sem perder o que o Claude está fazendo (ticket 26).
+  var offersNewRecording = false
   let actions: ControlsActions
   @FocusState private var primaryFocused: Bool
   @Environment(\.panelKeyboard) private var keyboard
 
   private static let noteFontSize: CGFloat = 11.5
   private static let noteLineSpacing: CGFloat = 2
-  private static let noteLineLimit = 5
+  private static let noteLineLimit = 8
 
   /// Quantas linhas a nota ocupa no painel, para a janela ter a altura certa.
   static func noteLines(_ note: String) -> Int {
@@ -25,6 +27,20 @@ struct SavedScreen: View {
       note, fontSize: noteFontSize, lineSpacing: noteLineSpacing,
       width: Metrics.Status.width - 2 * Metrics.Status.padding, limit: noteLineLimit
     ).lines
+  }
+
+  private func link(
+    _ title: String, systemImage: String, _ action: @escaping Action
+  ) -> some View {
+    Button(action: action) {
+      HStack(spacing: 4) {
+        Image(systemName: systemImage).font(.system(size: 9, weight: .semibold))
+          .accessibilityHidden(true)
+        Text(title)
+      }
+    }
+    .buttonStyle(LinkButtonStyle())
+    .panelKeys(ringRadius: 4, action)
   }
 
   var body: some View {
@@ -66,16 +82,15 @@ struct SavedScreen: View {
           .accessibilityLabel(note)
       }
 
-      if canRetryOrganization {
-        Button(action: actions.retryOrganization) {
-          HStack(spacing: 4) {
-            Image(systemName: "arrow.clockwise").font(.system(size: 9, weight: .semibold))
-              .accessibilityHidden(true)
-            Text("Tentar de novo")
+      if canRetryOrganization || offersNewRecording {
+        HStack(spacing: 16) {
+          if canRetryOrganization {
+            link("Tentar de novo", systemImage: "arrow.clockwise", actions.retryOrganization)
+          }
+          if offersNewRecording {
+            link("Nova gravação", systemImage: "record.circle", actions.newRecording)
           }
         }
-        .buttonStyle(LinkButtonStyle())
-        .panelKeys(ringRadius: 4, actions.retryOrganization)
         .padding(.top, 10)
       }
 
@@ -119,7 +134,8 @@ struct SavedScreen: View {
     .padding(.top, 18)
     .frame(
       width: Metrics.Status.width,
-      height: PanelScreen.savedHeight(note: note, offersRetry: canRetryOrganization),
+      height: PanelScreen.savedHeight(
+        note: note, hasLinks: canRetryOrganization || offersNewRecording),
       alignment: .topLeading
     )
     .environment(\.panelStyle, .roomy)

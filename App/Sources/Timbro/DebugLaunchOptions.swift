@@ -339,17 +339,21 @@
       return [
         (
           "23-salvo-organizando",
-          .saved(fileName: file, folder: folder, note: OrganizationStatus.organizing.note), none
+          .saved(
+            fileName: file, folder: folder, note: OrganizationStatus.organizing.note,
+            offersNewRecording: true), none
         ),
         (
           "23b-salvo-organizacao-falhou",
-          .saved(fileName: file, folder: folder, note: failed, canRetryOrganization: true), none
+          .saved(
+            fileName: file, folder: folder, note: failed, canRetryOrganization: true,
+            offersNewRecording: true), none
         ),
         (
           "23c-salvo-falha-revisao-e-vozes",
           .saved(
             fileName: file, folder: folder, note: "\(failed)\n\(voices)", canReview: true,
-            canRetryOrganization: true), none
+            canRetryOrganization: true, offersNewRecording: true), none
         ),
         (
           "24-aviso-organizacao",
@@ -368,8 +372,19 @@
           "23d-salvo-organizacao-api-falhou",
           .saved(
             fileName: file, folder: folder,
-            note: OrganizationStatus.failed(.api(.missingKey)).note, canRetryOrganization: true),
+            note: OrganizationStatus.failed(.api(.missingKey)).note, canRetryOrganization: true,
+            offersNewRecording: true),
           none
+        ),
+        // O caso mais alto com **Nova gravação** (ticket 26): a falha desta e notícias das
+        // anteriores.
+        (
+          "23e-salvo-com-anteriores",
+          .saved(
+            fileName: file, folder: folder,
+            note: "\(failed)\nA reunião anterior foi organizada.\n"
+              + "2 reuniões anteriores não foram organizadas.\n\(voices)", canReview: true,
+            canRetryOrganization: true, offersNewRecording: true), none
         ),
       ]
     }

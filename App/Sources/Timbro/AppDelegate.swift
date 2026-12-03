@@ -11,6 +11,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// A janela **Revisar falantes**, enquanto a sessão está em revisão (ticket 10).
   private var reviewWindow: ReviewWindowController?
   private var clipPlayer: (any ReviewAudioPlayer)?
+  /// A pessoa pediu **Nova gravação** no painel salvo: os controles passam na frente do aviso de
+  /// uma reunião anterior, até a gravação começar ou o painel ser aberto de novo (ticket 26).
+  private var showsControlsOverNotice = false
   private var settings: SettingsWindowController!
   /// Diz ao VoiceOver cada transição de estado (ticket 19).
   private let announcer = AccessibilityAnnouncer()
@@ -51,6 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         chooseOtherFolder: { [weak self] in self?.chooseOtherFolder() },
         acknowledgeNotice: { [weak self] in self?.acknowledgeNotice() },
         retryOrganization: { [weak self] in self?.retryOrganization() },
+        newRecording: { [weak self] in self?.newRecording() },
         dismiss: { [weak self] in self?.dismissResult() },
         revealDestination: { [weak self] in
           self?.recording.revealDestination()
@@ -160,6 +164,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Abre o painel junto do ícone. Se o menu da barra abriu o painel, o ícone continua sendo a
   /// âncora, porque ele é quem fica na tela.
   private func toggleControls() {
+    // Ao abrir de novo, o aviso que **Nova gravação** deixou para depois volta.
+    if !controlsController.isOpen, showsControlsOverNotice {
+      showsControlsOverNotice = false
+      refreshScreen(opening: false)
+    }
     controlsController.toggle(anchoredTo: iconController.iconFrame)
   }
 
@@ -195,10 +204,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     settings.show()
   }
 
-  /// O **X** de uma tela de resultado: fecha o painel e volta a sessão a `ready`.
+  /// O **X** de uma tela de resultado: volta a sessão a `ready` e fecha o painel. Saindo do arquivo
+  /// salvo com uma reunião anterior sem organizar, o painel fica e mostra o aviso dela.
   private func dismissResult() {
+    let wasSaved = recording.session.state.kind == "saved"
     recording.dismiss()
+    if wasSaved, recording.session.state == .ready, recording.session.organizationProblem != nil {
+      return
+    }
     controlsController.close()
+  }
+
+  /// **Nova gravação**, no painel de arquivo salvo: o painel segue aberto, nos controles, mesmo com
+  /// um aviso de reunião anterior por ler, que fica para depois da gravação ou da próxima abertura.
+  private func newRecording() {
+    showsControlsOverNotice = true
+    recording.session.prepareNewRecording()
   }
 
   // MARK: Sessões pendentes (ticket 08)
@@ -307,6 +328,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   /// Leva cada mudança de estado da sessão à interface: tela do painel, ícone e barra de menus.
   private func sessionDidChange(_ state: SessionState) {
+    if state.kind != "ready" { showsControlsOverNotice = false }
     let screen = refreshScreen()
     // A revisão tem janela própria: o painel sai da frente.
     if state.kind == "reviewing" { controlsController.close() }
@@ -346,7 +368,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       state: session.state, pauseReason: session.pauseReason,
       savedNote: session.savedNote, recovery: session.recovery,
       retentionNotice: session.retentionNotice, organization: session.organization,
-      organizationProblem: session.organizationProblem?.message)
+      hasEarlierNotes: session.hasEarlierNotes,
+      organizationProblem: showsControlsOverNotice ? nil : session.organizationProblem?.message)
     controlsController.show(screen: screen)
     if let title = screen.noticeTitle { announcer.announce(.notice(title: title)) }
     if opening, screen.opensItself, !controlsController.isOpen { openControlsForAttention() }
@@ -410,6 +433,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       case "acknowledge-notice": acknowledgeNotice()
       // Do ticket 24: age como o **Tentar de novo** do painel.
       case "organize-retry": retryOrganization()
+      // Do ticket 26: age como o **Nova gravação** do painel de arquivo salvo.
+      case "new-recording": newRecording()
       // Do ticket 17: o ícone flutuante como está agora, num PNG, sem gravação de tela.
       case _ where action.hasPrefix("icon-snapshot:"):
         _ = iconController.debugSnapshot(

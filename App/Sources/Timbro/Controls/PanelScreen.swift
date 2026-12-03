@@ -26,9 +26,11 @@ enum PanelScreen: Equatable {
   /// o texto e por que as vozes não foram separadas. `canReview` mostra **Revisar falantes**: há
   /// rótulo provisório, sugestão por confirmar ou fala em dúvida (ticket 10).
   /// `canRetryOrganization` mostra **Tentar de novo**: a organização falhou (ticket 24).
+  /// `offersNewRecording` mostra **Nova gravação**: há organização a mostrar, e dá para começar a
+  /// próxima sem fechá-la (ticket 26).
   case saved(
     fileName: String, folder: String, note: String? = nil, canReview: Bool = false,
-    canRetryOrganization: Bool = false)
+    canRetryOrganization: Bool = false, offersNewRecording: Bool = false)
   /// Prancha 02 · Permissão de áudio. `missing` diz qual falta: microfone, áudio do sistema ou as
   /// duas.
   case permission(missing: Set<Permission>)
@@ -91,10 +93,10 @@ enum PanelScreen: Equatable {
     case .recording, .paused:
       CGSize(width: Metrics.Status.width, height: Metrics.Status.recordingHeight)
     case .preparing: CGSize(width: Metrics.Status.width, height: 153)
-    case .saved(_, _, let note, _, let canRetry):
+    case .saved(_, _, let note, _, let canRetry, let offersNew):
       CGSize(
         width: Metrics.Status.width,
-        height: Self.savedHeight(note: note, offersRetry: canRetry))
+        height: Self.savedHeight(note: note, hasLinks: canRetry || offersNew))
     case .permission: CGSize(width: Metrics.Panel.width, height: 198)
     case .failure, .notice: CGSize(width: Metrics.Panel.width, height: 190)
     case .interrupted(let message):
@@ -116,11 +118,11 @@ enum PanelScreen: Equatable {
   }
 
   /// A prancha do arquivo salvo tem 182 pt. A nota soma 34 pt com até duas linhas e 16 pt por
-  /// linha a mais; **Tentar de novo** soma 24 pt.
-  static func savedHeight(note: String?, offersRetry: Bool = false) -> CGFloat {
+  /// linha a mais; a linha de **Tentar de novo** e **Nova gravação** soma 24 pt.
+  static func savedHeight(note: String?, hasLinks: Bool = false) -> CGFloat {
     guard let note else { return 182 }
     let extraLines = max(SavedScreen.noteLines(note) - 2, 0)
-    return 182 + 34 + CGFloat(extraLines) * 16 + (offersRetry ? 24 : 0)
+    return 182 + 34 + CGFloat(extraLines) * 16 + (hasLinks ? 24 : 0)
   }
 
   /// Progresso total da barra de **Preparando transcrição**: a transcrição ocupa quase tudo, separar
@@ -135,16 +137,16 @@ enum PanelScreen: Equatable {
     }
   }
 
-  /// `pauseReason` é o motivo da pausa, que o estado `paused` não carrega. `savedNote` e
-  /// `organization` são da sessão salva: aparecem só no painel de arquivo salvo. `recovery` é o
+  /// `pauseReason` é o motivo da pausa, que o estado `paused` não carrega. `savedNote`,
+  /// `organization` e `hasEarlierNotes` são do painel de arquivo salvo. `recovery` é o
   /// resumo da gravação interrompida (`Session.recovery`). `retentionNotice`, o aviso das sessões
   /// antigas apagadas, e `organizationProblem`, a organização que falhou numa sessão já fechada,
   /// ocupam o painel enquanto a sessão está em `ready`, nesta ordem.
   init(
     state: SessionState, pauseReason: PauseReason? = nil, savedNote: String? = nil,
     recovery: RecoverySummary? = nil, retentionNotice: String? = nil,
-    organization: OrganizationStatus = .off, organizationProblem: String? = nil,
-    timeZone: TimeZone = .current
+    organization: OrganizationStatus = .off, hasEarlierNotes: Bool = false,
+    organizationProblem: String? = nil, timeZone: TimeZone = .current
   ) {
     switch state {
     case .ready:
@@ -178,7 +180,8 @@ enum PanelScreen: Equatable {
       if case .failed = organization { failed = true }
       self = .saved(
         fileName: file.lastPathComponent, folder: FolderLabel.make(forFile: file), note: savedNote,
-        canReview: needsReview, canRetryOrganization: failed)
+        canReview: needsReview, canRetryOrganization: failed,
+        offersNewRecording: organization != .off || hasEarlierNotes)
     case .failed(let reason, let recoverable):
       let title =
         switch reason {

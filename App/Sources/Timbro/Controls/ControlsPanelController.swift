@@ -216,9 +216,10 @@ final class ControlsPanelController {
     var debugInfo: [String: Any] {
       var canReview = false
       var canRetryOrganization = false
+      var offersNewRecording = false
       switch presentation.screen {
-      case .saved(_, _, _, let review, let retry):
-        (canReview, canRetryOrganization) = (review, retry)
+      case .saved(_, _, _, let review, let retry, let new):
+        (canReview, canRetryOrganization, offersNewRecording) = (review, retry, new)
       case .organizationFailed: canRetryOrganization = true
       default: break
       }
@@ -227,6 +228,7 @@ final class ControlsPanelController {
         "title": presentation.screen.noticeTitle ?? "",
         "contentSize": NSStringFromSize(presentation.screen.size),
         "canReview": canReview, "canRetryOrganization": canRetryOrganization,
+        "offersNewRecording": offersNewRecording,
         "chipMenu": ChipMenuDebug.info,
         "spinner": SpinnerRingView.debugInfo(in: panel.contentView),
       ]) { $1 }
