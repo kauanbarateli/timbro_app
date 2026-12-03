@@ -8,6 +8,8 @@ struct OrganizationProgress: Codable, Equatable, Sendable {
     var summary: String
     var decisions: String
     var tasks: String
+    /// As seções extras (ticket 29). `nil` sem nenhuma pedida, e num progresso de antes delas.
+    var extras: [OrganizedMeeting.ExtraSection]?
   }
 
   var overviews: [String: Overview]?
@@ -40,7 +42,19 @@ extension OrganizationProgress.Overview {
     self.init(
       summary: partials.map(\.summary).joined(separator: "\n\n"),
       decisions: Self.items(partials.map(\.decisions), none: "Nenhuma decisão registrada."),
-      tasks: Self.items(partials.map(\.tasks), none: "Nenhuma tarefa registrada."))
+      tasks: Self.items(partials.map(\.tasks), none: "Nenhuma tarefa registrada."),
+      extras: Self.extras(partials.compactMap(\.extras)))
+  }
+
+  /// As seções extras das parciais, cada uma com os itens de todas.
+  private static func extras(_ partials: [[OrganizedMeeting.ExtraSection]])
+    -> [OrganizedMeeting.ExtraSection]?
+  {
+    partials.first?.map { section in
+      let bodies = partials.flatMap { $0.filter { $0.title == section.title }.map(\.body) }
+      return OrganizedMeeting.ExtraSection(
+        title: section.title, body: items(bodies, none: OrganizedMeeting.ExtraSection.emptyBody))
+    }
   }
 
   /// As linhas de todas as seções, cada uma uma vez, sem as que só dizem que não há nada.

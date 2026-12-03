@@ -1,6 +1,6 @@
 # 29 · Orientações para o Claude
 
-**Status:** a fazer
+**Status:** em andamento
 
 Contexto: [especificação](../ESPECIFICACAO.md) (seções 11.1 e 13) · [ticket 18](18-configuracoes-arquivos-instrucoes-e-integracoes.md) (Configurações) · [ticket 24](24-organizar-com-o-claude.md) · [ticket 26](26-organizacao-de-reunioes-longas.md) · [documentação visual](../../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) (prancha 06) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 

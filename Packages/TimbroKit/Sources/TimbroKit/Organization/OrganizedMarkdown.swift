@@ -2,7 +2,8 @@ import Foundation
 
 /// O `.md` organizado (especificação, seção 11.1). O front matter é o do app, com
 /// `organizado: true`; horário, quem fala, marcadores e lacunas saem do documento da sessão, e do
-/// Claude vêm só o resumo, as decisões, as tarefas, os assuntos e o texto limpo.
+/// Claude vêm só o resumo, as decisões, as tarefas, as seções extras pedidas, os assuntos e o texto
+/// limpo.
 public enum OrganizedMarkdown {
   public static func render(
     _ organized: OrganizedMeeting, of document: SessionDocument, timeZone: TimeZone = .current,
@@ -14,6 +15,9 @@ public enum OrganizedMarkdown {
     lines += ["", "## Resumo", "", organized.summary]
     lines += ["", "## Decisões", "", organized.decisions]
     lines += ["", "## Tarefas", "", organized.tasks]
+    for section in organized.extras ?? [] {
+      lines += ["", "## \(MarkdownRenderer.singleLine(section.title))", "", section.body]
+    }
     lines += ["", "## Transcrição"]
     for block in transcriptBlocks(organized, document: document, format: format) {
       lines += ["", block]

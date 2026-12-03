@@ -12,8 +12,9 @@ public struct MarkdownFormat: Codable, Equatable, Sendable {
 }
 
 /// As instruções do modo Local (especificação, seção 7): idioma, nome próprio, nomes e termos
-/// preferidos e formato. A sessão congela uma cópia no manifesto ao iniciar, então mudar as
-/// preferências com uma gravação em andamento só vale para a próxima.
+/// preferidos, formato e o que a pessoa pede ao Claude que organiza (seção 11.1). A sessão congela
+/// uma cópia no manifesto ao iniciar, então mudar as preferências com uma gravação em andamento só
+/// vale para a próxima.
 public struct LocalInstructions: Codable, Equatable, Sendable {
   public static let defaultLanguage = "pt-BR"
   /// Quantos termos seguem para o motor. Um vocabulário enorme só atrapalha o reconhecimento.
@@ -31,17 +32,24 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
   /// O motor que transcreve (ticket 23). Congelado com o resto ao iniciar a gravação, então **Tentar
   /// novamente** e a recuperação usam o motor da gravação, não o de agora.
   public var engine: TranscriptionEngine
+  /// As **Orientações** para o Claude que organiza (ticket 29), como a pessoa as escreveu. O que
+  /// entra no pedido é `organizationGuidance`.
+  public var guidance: String
+  /// Os nomes das **Seções extras** do `.md` organizado, na ordem.
+  public var extraSections: [String]
 
   public init(
     language: String = LocalInstructions.defaultLanguage, ownName: String = "",
     terms: [String] = [], format: MarkdownFormat = MarkdownFormat(),
-    engine: TranscriptionEngine = .default
+    engine: TranscriptionEngine = .default, guidance: String = "", extraSections: [String] = []
   ) {
     self.language = language
     self.ownName = ownName
     self.terms = terms
     self.format = format
     self.engine = engine
+    self.guidance = guidance
+    self.extraSections = extraSections
   }
 
   /// Só as chaves que estiverem no arquivo mudam o padrão: um manifesto gravado antes de um campo
@@ -57,6 +65,8 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
     engine =
       try container.decodeIfPresent(String.self, forKey: .engine)
       .flatMap(TranscriptionEngine.init(rawValue:)) ?? .default
+    guidance = try container.decodeIfPresent(String.self, forKey: .guidance) ?? ""
+    extraSections = try container.decodeIfPresent([String].self, forKey: .extraSections) ?? []
   }
 
   /// O idioma pedido ao motor de transcrição.
@@ -66,6 +76,20 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
   public var userName: String? {
     let trimmed = ownName.trimmingCharacters(in: .whitespacesAndNewlines)
     return trimmed.isEmpty ? nil : trimmed
+  }
+
+  /// O que vai ao Claude além do formato fixo: o texto e os nomes limpos e dentro dos limites.
+  public var organizationGuidance: OrganizationGuidance {
+    OrganizationGuidance(text: guidance, sections: extraSections)
+  }
+
+  /// O que vai para o disco: sem uma chave de API colada nas orientações, e só os nomes de seção que
+  /// valem.
+  var storable: LocalInstructions {
+    var copy = self
+    copy.guidance = OrganizationGuidance.storableText(guidance)
+    copy.extraSections = OrganizationGuidance.accepted(extraSections)
+    return copy
   }
 
   /// Os termos como o motor os recebe: limpos, sem repetição e dentro dos limites.

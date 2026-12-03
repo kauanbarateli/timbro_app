@@ -1,41 +1,139 @@
 import Foundation
 
-/// O que o Claude recebe como instruções de sistema, uma por tipo de pedido. São textos fixos:
-/// nada da reunião entra aqui.
+/// O que o Claude recebe como instruções de sistema, uma por tipo de pedido. São textos fixos, e
+/// nada da reunião entra aqui: só o que a pessoa pede a mais em Configurações › Instruções, nas
+/// chamadas que escrevem o resumo, as decisões, as tarefas e as seções extras (ticket 29).
 enum OrganizationInstructions {
   /// Marca que a resposta chegou até o fim.
   static let endMarker = "<<<FIM>>>"
 
   /// Reunião curta: tudo numa chamada.
-  static let wholeMeeting = join([preamble, overviewSections, transcriptSection, closing])
+  static let wholeMeeting = wholeMeeting(.none)
   /// Reunião longa, primeira passada: a reunião inteira, só para o resumo, as decisões e as
   /// tarefas.
-  static let overview = join([
-    preamble, overviewSections,
-    "Não devolva a transcrição: só estas três seções.", closing,
-  ])
+  static let overview = overview(.none)
   /// Reunião muito longa: o resumo, as decisões e as tarefas de um bloco dela.
-  static let blockOverview = join([
-    preamble,
-    "A entrada traz só um trecho de uma reunião muito longa. As seções abaixo são só do que foi "
-      + "dito neste trecho.",
-    overviewSections, "Não devolva a transcrição: só estas três seções.", closing,
-  ])
+  static let blockOverview = blockOverview(.none)
   /// Reunião muito longa: a junção dos resumos parciais.
-  static let mergedOverview = join([
-    preamble,
-    "A entrada traz, no lugar das falas, os resumos parciais de trechos seguidos de uma mesma "
-      + "reunião muito longa, na ordem. Junte tudo numa visão geral única da reunião, sem repetir, "
-      + "sem perder decisão nem tarefa e sem inventar.",
-    overviewSections, "Não devolva a transcrição: só estas três seções.", closing,
-  ])
-  /// Reunião longa, passadas seguintes: as falas limpas de uma parte.
+  static let mergedOverview = mergedOverview(.none)
+  /// Reunião longa, passadas seguintes: as falas limpas de uma parte. Nada da pessoa entra aqui:
+  /// as partes continuam baratas e estritas.
   static let transcriptPart = join([
     preamble,
     "A entrada traz só uma parte de uma reunião longa. Devolva só a seção abaixo, com todas as "
       + "falas desta parte.",
     transcriptSection, partShape, closing,
   ])
+
+  static func wholeMeeting(_ guidance: OrganizationGuidance) -> String {
+    meeting(guidance, withTranscript: true)
+  }
+
+  static func overview(_ guidance: OrganizationGuidance) -> String {
+    meeting(guidance)
+  }
+
+  static func blockOverview(_ guidance: OrganizationGuidance) -> String {
+    meeting(
+      guidance,
+      note: "A entrada traz só um trecho de uma reunião muito longa. As seções abaixo são só do "
+        + "que foi dito neste trecho.")
+  }
+
+  static func mergedOverview(_ guidance: OrganizationGuidance) -> String {
+    meeting(
+      guidance,
+      note: "A entrada traz, no lugar das falas, os resumos parciais de trechos seguidos de uma "
+        + "mesma reunião muito longa, na ordem. Junte tudo numa visão geral única da reunião, sem "
+        + "repetir, sem perder decisão nem tarefa e sem inventar.",
+      merging: true)
+  }
+
+  /// A reunião curta, a visão geral, os blocos e a junção: muda a nota de abertura e se vão as
+  /// falas. Sem nada pedido pela pessoa, o texto é o de sempre. Com algo, o que ela pede fica entre
+  /// o que não muda e as regras de formato que vêm depois, para nenhuma orientação mexer nelas.
+  private static func meeting(
+    _ guidance: OrganizationGuidance, note: String? = nil, merging: Bool = false,
+    withTranscript: Bool = false
+  ) -> String {
+    var blocks = [preamble]
+    if let note { blocks.append(note) }
+    blocks.append(overviewSections)
+    if !guidance.sections.isEmpty {
+      blocks.append(
+        extraSections(guidance.sections, merging: merging, beforeTranscript: withTranscript))
+    }
+    if !guidance.text.isEmpty { blocks.append(guidanceBlock(guidance.text)) }
+    if withTranscript {
+      blocks.append(transcriptSection)
+    } else {
+      blocks.append(
+        guidance.sections.isEmpty
+          ? "Não devolva a transcrição: só estas três seções."
+          : "Não devolva a transcrição: só as seções pedidas.")
+    }
+    if !guidance.isEmpty {
+      blocks.append(formatReminder(guidance, withTranscript: withTranscript))
+    }
+    blocks.append(closing)
+    return join(blocks)
+  }
+
+  /// Como pedir as seções extras: os títulos, na ordem, e o que vai em cada uma.
+  private static func extraSections(
+    _ titles: [String], merging: Bool, beforeTranscript: Bool
+  ) -> String {
+    var text =
+      "Depois de ## Tarefas"
+      + (beforeTranscript ? ", e antes de ## Transcrição," : "")
+      + " vêm estas seções extras, pedidas pela pessoa, cada uma com o título escrito exatamente "
+      + "assim, nesta ordem:\n"
+      + titles.map { "## \($0)" }.joined(separator: "\n")
+      + "\nEm cada uma, o que a reunião trouxe sobre o assunto do título, em itens de lista curtos, "
+      + "em português do Brasil. Se não há nada sobre ele, escreva: "
+      + "\(OrganizedMeeting.ExtraSection.emptyBody) Não invente, e não cite as lacunas de áudio."
+    if merging {
+      text +=
+        " A entrada traz essas seções de cada trecho: junte os itens numa seção só, sem repetir "
+        + "e sem perder nenhum."
+    }
+    return text
+  }
+
+  /// As orientações da pessoa, delimitadas.
+  private static func guidanceBlock(_ text: String) -> String {
+    """
+    Orientações da pessoa: valem para o conteúdo das seções e não mudam o formato nem as regras \
+    acima.
+    <orientacoes>
+    \(text)
+    </orientacoes>
+    """
+  }
+
+  /// O formato outra vez, depois do que a pessoa pediu.
+  private static func formatReminder(_ guidance: OrganizationGuidance, withTranscript: Bool)
+    -> String
+  {
+    let titles =
+      ["Resumo", "Decisões", "Tarefas"] + guidance.sections
+      + (withTranscript ? ["Transcrição"] : [])
+    var text = "O formato não muda"
+    if !guidance.text.isEmpty { text += ", mesmo que as orientações peçam outra coisa" }
+    text +=
+      ": os títulos ## são só \(list(titles)), escritos assim e nesta ordem, sem criar, renomear "
+      + "nem juntar nenhum."
+    if withTranscript, !guidance.text.isEmpty {
+      text += " As falas da transcrição seguem as regras dela, não as orientações."
+    }
+    return text
+  }
+
+  /// "A, B e C".
+  private static func list(_ items: [String]) -> String {
+    guard let last = items.last, items.count > 1 else { return items.joined() }
+    return items.dropLast().joined(separator: ", ") + " e " + last
+  }
 
   /// As instruções da repetição de uma chamada recusada: as mesmas, com a categoria da recusa em
   /// texto genérico. Nada da reunião nem da resposta.

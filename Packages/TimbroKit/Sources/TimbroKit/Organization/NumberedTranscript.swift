@@ -107,9 +107,10 @@ struct NumberedTranscript: Sendable {
   /// O texto da entrada padrão da junção: o cabeçalho e as visões gerais parciais, na ordem.
   func input(merging partials: [OrganizationProgress.Overview]) -> String {
     let blocks = partials.enumerated().map { index, partial in
-      "--- Trecho \(index + 1) de \(partials.count) ---\n"
+      let extras = (partial.extras ?? []).map { "\n\n## \($0.title)\n\($0.body)" }.joined()
+      return "--- Trecho \(index + 1) de \(partials.count) ---\n"
         + "## Resumo\n\(partial.summary)\n\n## Decisões\n\(partial.decisions)\n\n"
-        + "## Tarefas\n\(partial.tasks)"
+        + "## Tarefas\n\(partial.tasks)" + extras
     }
     return header.joined(separator: "\n")
       + "\n\nResumos parciais, na ordem da reunião:\n\n" + blocks.joined(separator: "\n\n")

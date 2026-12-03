@@ -57,13 +57,16 @@ public struct MeetingOrganizer: Sendable {
   }
 
   /// Falha com `OrganizationFailure`, ou com `CancellationError` se a tarefa foi cancelada.
+  /// `guidance` é o que a pessoa pede ao Claude além do formato fixo.
   @concurrent
   public func organize(
-    _ document: SessionDocument, vocabulary: [String] = [], timeZone: TimeZone = .current
+    _ document: SessionDocument, vocabulary: [String] = [],
+    guidance: OrganizationGuidance = .none, timeZone: TimeZone = .current
   ) async throws -> OrganizedMeeting {
     do {
       return try await organize(
-        document, vocabulary: vocabulary, timeZone: timeZone, resuming: OrganizationProgress()
+        document, vocabulary: vocabulary, guidance: guidance, timeZone: timeZone,
+        resuming: OrganizationProgress()
       ) { _ in }
     } catch let stop as OrganizationStop {
       throw stop.failure
@@ -75,20 +78,21 @@ public struct MeetingOrganizer: Sendable {
   /// como `OrganizationStop`, que diz qual foi.
   @concurrent
   func organize(
-    _ document: SessionDocument, vocabulary: [String], timeZone: TimeZone,
-    resuming saved: OrganizationProgress,
+    _ document: SessionDocument, vocabulary: [String], guidance: OrganizationGuidance = .none,
+    timeZone: TimeZone, resuming saved: OrganizationProgress,
     journal: @escaping @Sendable (OrganizationEvent) async -> Void
   ) async throws -> OrganizedMeeting {
     let claude = try resolve()
     let tuning = tuning()
     let caller = Caller(
-      claude: claude, partModel: tuning.partModel, meter: CallMeter(limit: tuning.concurrency),
-      journal: journal)
+      claude: claude, partModel: tuning.partModel, extras: guidance.sections,
+      meter: CallMeter(limit: tuning.concurrency), journal: journal)
     let transcript = NumberedTranscript(
       document: document, vocabulary: vocabulary, timeZone: timeZone)
     do {
       let organized = try await organize(
-        transcript, with: caller, concurrency: tuning.concurrency, resuming: saved)
+        transcript, with: caller, guidance: guidance, concurrency: tuning.concurrency,
+        resuming: saved)
       caller.meter.logTotals(completed: true)
       return organized
     } catch {
@@ -98,17 +102,18 @@ public struct MeetingOrganizer: Sendable {
   }
 
   private func organize(
-    _ transcript: NumberedTranscript, with caller: Caller, concurrency: Int,
-    resuming saved: OrganizationProgress
+    _ transcript: NumberedTranscript, with caller: Caller, guidance: OrganizationGuidance,
+    concurrency: Int, resuming saved: OrganizationProgress
   ) async throws -> OrganizedMeeting {
     var progress = saved
     if transcript.length <= partCharacters {
       let lines = transcript.lines[...]
       let input = transcript.input(lines)
-      let key = OrganizationProgress.key(OrganizationInstructions.wholeMeeting, input)
+      let instructions = OrganizationInstructions.wholeMeeting(guidance)
+      let key = OrganizationProgress.key(instructions, input)
       if !progress.isSplit(key) {
         do {
-          return try await organizeWhole(lines, input, with: caller)
+          return try await organizeWhole(lines, instructions, input, with: caller)
         } catch let stop as OrganizationStop where stop.canSplit {
           // Em visão geral e partes, cada pedido é menor e mais simples.
           progress.splits = (progress.splits ?? []).union([key])
@@ -118,19 +123,21 @@ public struct MeetingOrganizer: Sendable {
       }
     }
     return try await organizeInParts(
-      transcript, with: caller, concurrency: concurrency, resuming: progress)
+      transcript, with: caller, guidance: guidance, concurrency: concurrency, resuming: progress)
   }
 
   private func organizeWhole(
-    _ lines: ArraySlice<NumberedTranscript.Line>, _ input: String, with caller: Caller
+    _ lines: ArraySlice<NumberedTranscript.Line>, _ instructions: String, _ input: String,
+    with caller: Caller
   ) async throws -> OrganizedMeeting {
-    try await caller.ask(.whole, OrganizationInstructions.wholeMeeting, input, effort: .medium) {
+    try await caller.ask(.whole, instructions, input, effort: .medium) {
       reply throws(OrganizationResponse.Refusal) in
       let response = try OrganizationResponse(
-        reply, expecting: OrganizationResponse.Section.allCases)
+        reply, expecting: OrganizationResponse.Section.allCases, extras: caller.extras)
       return OrganizedMeeting(
         summary: try response.text(.summary), decisions: try response.text(.decisions),
-        tasks: try response.text(.tasks), topics: try response.topics(covering: lines))
+        tasks: try response.text(.tasks), extras: response.extras,
+        topics: try response.topics(covering: lines))
     }
   }
 
@@ -149,13 +156,13 @@ public struct MeetingOrganizer: Sendable {
   /// traz é guardado assim que ela termina. Uma que falha de vez cancela as outras, que só gastariam
   /// o plano; o limite de pedidos faz a reunião voltar a uma chamada de cada vez.
   private func organizeInParts(
-    _ transcript: NumberedTranscript, with caller: Caller, concurrency: Int,
-    resuming progress: OrganizationProgress
+    _ transcript: NumberedTranscript, with caller: Caller, guidance: OrganizationGuidance,
+    concurrency: Int, resuming progress: OrganizationProgress
   ) async throws -> OrganizedMeeting {
     var plan = LongMeetingPlan(
-      transcript, partCharacters: partCharacters, overviewCharacters: overviewCharacters,
-      smallestPartCharacters: smallestPartCharacters, givesHint: concurrency == 1,
-      resuming: progress)
+      transcript, guidance: guidance, partCharacters: partCharacters,
+      overviewCharacters: overviewCharacters, smallestPartCharacters: smallestPartCharacters,
+      givesHint: concurrency == 1, resuming: progress)
     let ending: (any Error)? = await withTaskGroup(of: Finished.self) { group in
       var limit = concurrency
       var running = 0
@@ -217,6 +224,8 @@ public struct MeetingOrganizer: Sendable {
     let claude: any ClaudeRunning
     /// O modelo das falas limpas, se for outro.
     let partModel: String?
+    /// Os títulos das seções extras que a visão geral deve trazer.
+    let extras: [String]
     let meter: CallMeter
     let journal: @Sendable (OrganizationEvent) async -> Void
 
@@ -229,10 +238,10 @@ public struct MeetingOrganizer: Sendable {
           try await ask(piece.call, pending.instructions, pending.input, effort: .medium) {
             reply throws(OrganizationResponse.Refusal) in
             let response = try OrganizationResponse(
-              reply, expecting: [.summary, .decisions, .tasks])
+              reply, expecting: [.summary, .decisions, .tasks], extras: extras)
             return OrganizationProgress.Overview(
               summary: try response.text(.summary), decisions: try response.text(.decisions),
-              tasks: try response.text(.tasks))
+              tasks: try response.text(.tasks), extras: response.extras)
           })
       case .part:
         let (lines, continuing) = (piece.lines, pending.continuing)

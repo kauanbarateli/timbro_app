@@ -30,9 +30,13 @@ struct OrganizationResponse {
   }
 
   private let sections: [Section: Body]
+  private let requestedExtras: [String]
+  /// As linhas das seções extras achadas, pelo título pedido.
+  private let extraLines: [String: [Line]]
 
-  /// Separa a resposta nas seções pedidas, na ordem.
-  init(_ reply: String, expecting expected: [Section]) throws(Refusal) {
+  /// Separa a resposta nas seções pedidas, na ordem. `extras` são os títulos das seções extras
+  /// (ticket 29): lidas quando vêm, entre **Tarefas** e **Transcrição**, e nunca exigidas.
+  init(_ reply: String, expecting expected: [Section], extras: [String] = []) throws(Refusal) {
     var lines = reply.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
       .enumerated().map { Line(number: $0.offset + 1, text: $0.element) }[...]
     func trimEnd() {
@@ -49,33 +53,73 @@ struct OrganizationResponse {
     else { throw Refusal(rejection: .truncated) }
     lines = lines.dropLast()
     trimEnd()
+    requestedExtras = extras
     // Uma parte de reunião longa pede só a transcrição, e o título dela pode variar.
-    sections =
-      expected == [.transcript]
-      ? [.transcript: try Self.transcriptOfPart(lines)]
-      : try Self.split(lines, into: expected)
+    if expected == [.transcript] {
+      sections = [.transcript: try Self.transcriptOfPart(lines)]
+      extraLines = [:]
+    } else {
+      (sections, extraLines) = try Self.split(lines, into: expected, extras: extras)
+    }
   }
 
-  private static func split(_ lines: ArraySlice<Line>, into expected: [Section]) throws(Refusal)
-    -> [Section: Body]
-  {
+  private static func split(
+    _ lines: ArraySlice<Line>, into expected: [Section], extras requested: [String]
+  ) throws(Refusal) -> (sections: [Section: Body], extras: [String: [Line]]) {
     // Um comentário antes do primeiro título é descartado.
     var found: [Section: Body] = [:]
+    var extras: [String: [Line]] = [:]
     var current: Section?
+    var extra: String?
     var next = expected[...]
     for line in lines {
-      if let wanted = next.first,
-        line.text.trimmingCharacters(in: .whitespaces) == wanted.rawValue
-      {
-        current = wanted
+      let text = line.text.trimmingCharacters(in: .whitespaces)
+      if let wanted = next.first, text == wanted.rawValue {
+        (current, extra) = (wanted, nil)
         found[wanted] = Body(heading: line.number, lines: [])
         next = next.dropFirst()
+      } else if found[.tasks] != nil, found[.transcript] == nil,
+        let title = extraTitle(text, among: requested)
+      {
+        extra = title
+      } else if let extra {
+        extras[extra, default: []].append(line)
       } else if let current {
         found[current]?.lines.append(line)
       }
     }
     guard next.isEmpty else { throw Refusal(rejection: .missingSections) }
-    return found
+    return (found, extras)
+  }
+
+  /// O título pedido de uma seção extra, se a linha é o título dela: `## Nome`, sem diferenciar
+  /// maiúsculas, também em negrito ou com dois-pontos.
+  private static func extraTitle(_ line: String, among requested: [String]) -> String? {
+    guard line.hasPrefix("## ") else { return nil }
+    let name = headingName(line.dropFirst(3))
+    return requested.first { headingName($0[...]) == name }
+  }
+
+  private static func headingName(_ text: Substring) -> String {
+    var name = text.trimmingCharacters(in: .whitespaces)[...]
+    if name.last == ":" { name = name.dropLast() }
+    if name.count > 4, name.hasPrefix("**"), name.hasSuffix("**") {
+      name = name.dropFirst(2).dropLast(2)
+    }
+    if name.last == ":" { name = name.dropLast() }
+    return name.trimmingCharacters(in: .whitespaces).lowercased()
+  }
+
+  /// As seções extras pedidas, na ordem pedida e com o título de quem pediu. A que falta ou vem
+  /// vazia sai sem nada: ela nunca recusa a reunião. `nil` quando nenhuma foi pedida.
+  var extras: [OrganizedMeeting.ExtraSection]? {
+    guard !requestedExtras.isEmpty else { return nil }
+    return requestedExtras.map { title in
+      let body = (extraLines[title] ?? []).map(\.text).joined(separator: "\n")
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+      return OrganizedMeeting.ExtraSection(
+        title: title, body: body.isEmpty ? OrganizedMeeting.ExtraSection.emptyBody : body)
+    }
   }
 
   /// A transcrição de uma parte: o que vem depois do título, que pode ter um complemento na mesma

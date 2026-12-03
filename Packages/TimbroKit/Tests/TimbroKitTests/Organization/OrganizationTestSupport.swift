@@ -260,14 +260,17 @@ actor GatedClaude: ClaudeRunning {
         String($0.output[1].substring!)
       } ?? "?"
     }
+    // Pela nota de abertura de cada pedido: o que a pessoa pede a mais entra depois dela.
     let instructions = request.instructions
-    if instructions.hasPrefix(OrganizationInstructions.wholeMeeting) { return "reunião inteira" }
-    if instructions.hasPrefix(OrganizationInstructions.mergedOverview) { return "junção" }
-    if instructions.hasPrefix(OrganizationInstructions.blockOverview) {
+    if instructions.contains("no lugar das falas, os resumos parciais") { return "junção" }
+    if instructions.contains("traz só um trecho de uma reunião muito longa") {
       return "bloco \(number("Bloco"))"
     }
-    if instructions.hasPrefix(OrganizationInstructions.overview) { return "visão geral" }
-    return "parte \(number("Parte"))"
+    if instructions.contains("traz só uma parte de uma reunião longa") {
+      return "parte \(number("Parte"))"
+    }
+    return instructions.contains("## Transcrição\nAs falas limpas")
+      ? "reunião inteira" : "visão geral"
   }
 }
 
