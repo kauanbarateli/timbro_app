@@ -35,4 +35,6 @@ struct OrganizationProgress: Codable, Equatable, Sendable {
 enum OrganizationEvent: Sendable {
   /// Uma chamada de uma reunião longa passou.
   case progress(OrganizationProgress)
+  /// Uma resposta foi recusada. `reply` é o texto dela, quando chegou: dado privado.
+  case refused(OrganizationDiagnosis, reply: String?)
 }

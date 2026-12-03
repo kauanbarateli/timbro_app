@@ -38,34 +38,38 @@ public struct MeetingOrganizer: Sendable {
   public func organize(
     _ document: SessionDocument, vocabulary: [String] = [], timeZone: TimeZone = .current
   ) async throws -> OrganizedMeeting {
-    try await organize(
-      document, vocabulary: vocabulary, timeZone: timeZone, resuming: OrganizationProgress()
-    ) { _ in }
+    do {
+      return try await organize(
+        document, vocabulary: vocabulary, timeZone: timeZone, resuming: OrganizationProgress()
+      ) { _ in }
+    } catch let stop as OrganizationStop {
+      throw stop.failure
+    }
   }
 
   /// O mesmo, continuando do que já passou: a visão geral e as partes de `progress` cujo pedido
-  /// não mudou não vão de novo. `journal` recebe o que vale guardar antes da chamada seguinte.
+  /// não mudou não vão de novo. `journal` recebe o que vale guardar antes da chamada seguinte. Uma
+  /// chamada que falha sai como `OrganizationStop`, que diz qual foi.
   @concurrent
   func organize(
     _ document: SessionDocument, vocabulary: [String], timeZone: TimeZone,
     resuming progress: OrganizationProgress,
     journal: @escaping @Sendable (OrganizationEvent) async -> Void
   ) async throws -> OrganizedMeeting {
-    let claude = try resolve()
+    let claude = Caller(claude: try resolve(), journal: journal)
     let transcript = NumberedTranscript(
       document: document, vocabulary: vocabulary, timeZone: timeZone)
     return transcript.length <= partCharacters
       ? try await organizeWhole(transcript, with: claude)
-      : try await organizeInParts(
-        transcript, with: claude, resuming: progress, journal: journal)
+      : try await organizeInParts(transcript, with: claude, resuming: progress)
   }
 
-  private func organizeWhole(_ transcript: NumberedTranscript, with claude: any ClaudeRunning)
-    async throws -> OrganizedMeeting
+  private func organizeWhole(_ transcript: NumberedTranscript, with claude: Caller) async throws
+    -> OrganizedMeeting
   {
     let lines = transcript.lines[...]
-    return try await ask(
-      claude, OrganizationInstructions.wholeMeeting, transcript.input(lines), effort: .medium
+    return try await claude.ask(
+      .whole, OrganizationInstructions.wholeMeeting, transcript.input(lines), effort: .medium
     ) { reply throws(OrganizationResponse.Refusal) in
       let response = try OrganizationResponse(
         reply, expecting: OrganizationResponse.Section.allCases)
@@ -79,16 +83,13 @@ public struct MeetingOrganizer: Sendable {
   /// inteira, e as falas limpas vão em partes, uma de cada vez. O que já passou fica guardado;
   /// uma chamada que falha de vez encerra, porque as seguintes só gastariam o plano.
   private func organizeInParts(
-    _ transcript: NumberedTranscript, with claude: any ClaudeRunning,
-    resuming saved: OrganizationProgress,
-    journal: @escaping @Sendable (OrganizationEvent) async -> Void
+    _ transcript: NumberedTranscript, with claude: Caller, resuming saved: OrganizationProgress
   ) async throws -> OrganizedMeeting {
     var progress = saved
-    let overview = try await overview(
-      of: transcript, with: claude, saved: progress.overview)
+    let overview = try await overview(of: transcript, with: claude, saved: progress.overview)
     if overview != progress.overview {
       progress.overview = overview
-      await journal(.progress(progress))
+      await claude.journal(.progress(progress))
     }
     var result = OrganizedMeeting(
       summary: overview.summary, decisions: overview.decisions, tasks: overview.tasks, topics: [])
@@ -107,14 +108,15 @@ public struct MeetingOrganizer: Sendable {
       if let done = progress.topics(for: key, covering: part) {
         topics = done
       } else {
-        topics = try await ask(
-          claude, OrganizationInstructions.transcriptPart, input, effort: .low
+        topics = try await claude.ask(
+          .part(index + 1, of: parts.count), OrganizationInstructions.transcriptPart, input,
+          effort: .low
         ) { reply throws(OrganizationResponse.Refusal) in
           try OrganizationResponse(reply, expecting: [.transcript])
             .topics(covering: part, continuing: current)
         }
         progress.parts[key] = topics
-        await journal(.progress(progress))
+        await claude.journal(.progress(progress))
       }
       for topic in topics {
         if let last = result.topics.indices.last, result.topics[last].title == topic.title {
@@ -129,14 +131,13 @@ public struct MeetingOrganizer: Sendable {
 
   /// A visão geral da reunião longa: a guardada, se o pedido é o mesmo, ou uma nova.
   private func overview(
-    of transcript: NumberedTranscript, with claude: any ClaudeRunning,
-    saved: OrganizationProgress.Overview?
+    of transcript: NumberedTranscript, with claude: Caller, saved: OrganizationProgress.Overview?
   ) async throws -> OrganizationProgress.Overview {
     let input = transcript.input(transcript.lines[...])
     let key = OrganizationProgress.key(OrganizationInstructions.overview, input)
     if let saved, saved.request == key { return saved }
-    return try await ask(claude, OrganizationInstructions.overview, input, effort: .medium) {
-      reply throws(OrganizationResponse.Refusal) in
+    return try await claude.ask(.overview, OrganizationInstructions.overview, input, effort: .medium)
+    { reply throws(OrganizationResponse.Refusal) in
       let response = try OrganizationResponse(reply, expecting: [.summary, .decisions, .tasks])
       return OrganizationProgress.Overview(
         request: key, summary: try response.text(.summary),
@@ -144,33 +145,50 @@ public struct MeetingOrganizer: Sendable {
     }
   }
 
-  /// Uma chamada ao Claude, conferida por `check`. A resposta recusada repete só esta chamada, com
-  /// esforço médio e a categoria da recusa; as outras falhas saem como vieram.
-  private func ask<Value>(
-    _ claude: any ClaudeRunning, _ instructions: String, _ input: String,
-    effort: ClaudeRequest.Effort,
-    check: @Sendable (String) throws(OrganizationResponse.Refusal) -> Value
-  ) async throws -> Value {
-    var request = ClaudeRequest(instructions: instructions, input: input, effort: effort)
-    var attempt = 1
-    while true {
-      try Task.checkCancellation()
-      let rejection: OrganizationRejection
-      do {
-        let reply = try await claude.reply(to: request)
+  /// Quem faz as chamadas de uma reunião: o mesmo Claude do começo ao fim, e quem anota o que
+  /// acontece.
+  private struct Caller: Sendable {
+    let claude: any ClaudeRunning
+    let journal: @Sendable (OrganizationEvent) async -> Void
+
+    /// Uma chamada, conferida por `check`. A resposta recusada repete só esta chamada, com esforço
+    /// médio e a categoria da recusa; as outras falhas encerram na hora.
+    func ask<Value>(
+      _ call: OrganizationCall, _ instructions: String, _ input: String,
+      effort: ClaudeRequest.Effort,
+      check: @Sendable (String) throws(OrganizationResponse.Refusal) -> Value
+    ) async throws -> Value {
+      var request = ClaudeRequest(instructions: instructions, input: input, effort: effort)
+      var attempt = 1
+      while true {
         try Task.checkCancellation()
-        return try check(reply)
-      } catch let refusal as OrganizationResponse.Refusal {
-        rejection = refusal.rejection
-      } catch OrganizationFailure.rejected(let reason) {
-        // Quem fala com o Claude também recusa: a resposta cortada no limite de tamanho.
-        rejection = reason
+        var reply: String?
+        let refusal: OrganizationResponse.Refusal
+        do {
+          let text = try await claude.reply(to: request)
+          try Task.checkCancellation()
+          reply = text
+          return try check(text)
+        } catch let error as OrganizationResponse.Refusal {
+          refusal = error
+        } catch OrganizationFailure.rejected(let rejection) {
+          // Quem fala com o Claude também recusa: a resposta cortada no limite de tamanho.
+          refusal = OrganizationResponse.Refusal(rejection: rejection)
+        } catch let failure as OrganizationFailure {
+          throw OrganizationStop(
+            failure: failure, diagnosis: OrganizationDiagnosis(call: call, attempts: attempt))
+        }
+        let diagnosis = OrganizationDiagnosis(
+          call: call, attempts: attempt, rejection: refusal.rejection, line: refusal.line)
+        await journal(.refused(diagnosis, reply: reply))
+        guard attempt <= MeetingOrganizer.retriesPerCall else {
+          throw OrganizationStop(failure: .rejected(refusal.rejection), diagnosis: diagnosis)
+        }
+        attempt += 1
+        request = ClaudeRequest(
+          instructions: OrganizationInstructions.retrying(instructions, after: refusal.rejection),
+          input: input, effort: .medium)
       }
-      guard attempt <= Self.retriesPerCall else { throw OrganizationFailure.rejected(rejection) }
-      attempt += 1
-      request = ClaudeRequest(
-        instructions: OrganizationInstructions.retrying(instructions, after: rejection),
-        input: input, effort: .medium)
     }
   }
 }

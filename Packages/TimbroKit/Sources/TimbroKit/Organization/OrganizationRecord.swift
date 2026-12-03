@@ -1,9 +1,12 @@
 import Foundation
 
 /// `organizacao.json`, na pasta da sessão: o andamento da organização. É o que faz um app que caiu
-/// no meio refazê-la ao reabrir, e uma falha voltar a avisar. Some com a pasta.
+/// no meio continuá-la ao reabrir, e uma falha voltar a avisar. Some com a pasta.
 struct OrganizationRecord: Codable, Equatable {
   static let fileName = "organizacao.json"
+  /// A última resposta recusada, como veio, ao lado do registro. Tem texto da reunião: fica só
+  /// neste Mac e some com a pasta.
+  static let refusedReplyFileName = "resposta-recusada.txt"
 
   enum Stage: String, Codable {
     case pending, failed, done
@@ -17,6 +20,8 @@ struct OrganizationRecord: Codable, Equatable {
   var result: OrganizedMeeting?
   /// O que já passou de uma reunião longa: **Tentar de novo** e a retomada continuam dali.
   var progress: OrganizationProgress?
+  /// A chamada que foi recusada ou falhou, sem texto.
+  var diagnosis: OrganizationDiagnosis?
   /// A pessoa já fechou a sessão: resolvida a organização, vale a retenção.
   var isClosed = false
 
@@ -34,6 +39,17 @@ struct OrganizationRecord: Codable, Equatable {
     } catch {
       Log.session.error(
         "\(Self.fileName, privacy: .public): \(error.localizedDescription, privacy: .private)")
+    }
+  }
+
+  static func writeRefusedReply(_ reply: String, in folder: URL) {
+    do {
+      try Data(reply.utf8).write(
+        to: folder.appending(path: refusedReplyFileName), options: .atomic)
+    } catch {
+      Log.session.error(
+        "\(refusedReplyFileName, privacy: .public): \(error.localizedDescription, privacy: .private)"
+      )
     }
   }
 
