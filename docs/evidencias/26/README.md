@@ -31,6 +31,8 @@ A saída está em [`fluxo-com-falsos/resultado.txt`](fluxo-com-falsos/resultado.
 | D · `kill -9` no meio | ficam a visão geral e a parte pronta; ao reabrir, continua sozinho, sem refazê-las |
 | E · log | cada recusa com categoria, chamada e tentativa; nenhuma linha com texto da reunião |
 
+O roteiro rodou antes do último ajuste na fila ("Não deixa uma recusa recuperada explicar a falha de gravar o arquivo"), que só muda o diagnóstico quando a gravação do `.md` falha depois de uma recusa recuperada. Nenhum cenário acima passa por isso; o caso tem teste próprio, e o `make test` e o `make lint` rodaram já com ele.
+
 ## O que a conferência passou a aceitar
 
 Coberto em `OrganizationToleranceTests`: numa parte, `## Transcrição` com complemento, ausente (começando em `###` ou numa fala) ou repetido; fala antes do primeiro `###` (entra no assunto em andamento); réguas, notas de lacuna e de fim e notas inteiras entre parênteses ou em itálico (ignoradas, sem grudar na fala); `- [12]`, `**[12]**` e `[12—14]`. Continuam recusados: número faltando, repetido ou fora de ordem, falas de pessoas diferentes juntas, fala resumida, resposta vazia, sem `<<<FIM>>>`, com outro título no meio ou com comentário no lugar do título.
