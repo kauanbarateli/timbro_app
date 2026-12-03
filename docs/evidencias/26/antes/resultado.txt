@@ -1,0 +1,17 @@
+Antes das mudanças de "gravar durante a organização" (commit bde3288): sonda numa cópia isolada
+do Timbro, --fake-session, TIMBRO_FAKE_CLAUDE=slow e depois limit. Sem Claude de verdade.
+
+== organizando ==
+     estado: saved · organização organizing · painel aberto, tela saved
+     botões do painel: Revisar falantes, Ver destino, Fechar (nenhum começa outra gravação)
+     menu da barra: Abrir controles, Iniciar gravação, Ajustes…, Encerrar Timbro
+     clique no ícone: fecha o painel; outro clique: abre o mesmo painel salvo
+     Iniciar gravação pelo menu: grava
+     a anterior falha durante a gravação: o painel de gravação fica, e o aviso fica guardado
+     a nova salva: a nota diz só "Organizando com o Claude…" (nada da anterior)
+     fechar o painel salvo: o painel fecha; o aviso da anterior só aparece ao abrir de novo
+
+== falha na tela e começar outra pela barra de menus ==
+     painel salvo com a falha e Tentar de novo
+     Iniciar gravação: o aviso não é guardado, e a pasta da sessão anterior é apagada
+     tudo fechado: nenhum Tentar de novo; a reunião anterior ficou sem como ser organizada

@@ -1,6 +1,6 @@
 # 26 · Organização de reuniões longas
 
-**Status:** feito
+**Status:** em andamento
 
 Contexto: [especificação](../ESPECIFICACAO.md) (seção 11.1) · [ticket 24](24-organizar-com-o-claude.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -18,6 +18,30 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seção 11.1) · [ticket 24](2
 - [x] O `organizacao.json` diz qual chamada falhou, a recusa, as tentativas e a linha recusada, sem texto; a última resposta recusada fica em `resposta-recusada.txt`, na pasta da sessão; o log público leva só categoria, chamada e tentativa.
 - [x] As instruções das partes pedem a resposta começando em `## Transcrição`, seguida de um `###` (o em andamento, se continua), sem notas nem lacunas.
 - [x] Testes com um Claude roteirizado, um modo do Claude falso com uma reunião longa inventada em que uma parte falha, tentativas no `dump-state`, `make test` e `make lint`.
+
+## Requisitos novos (03/12, pedidos pelo Kauan)
+
+> "Independente do tamanho da transcrição é importante ela vim toda organizada. Deve ser possível também enquanto a transcrição está sendo organizada, eu conseguir criar outra."
+
+**Organizada até o fim, qualquer que seja o tamanho.** Desistir é o último recurso.
+
+- [ ] Uma chamada que não passa depois das repetições é dividida em metades, e cada metade é organizada do mesmo jeito, até o mínimo de 1 500 caracteres (e nunca abaixo de uma fala). A reunião curta recusada passa a ir em visão geral e partes. As divisões ficam guardadas: a retomada não repete o pedido que já se dividiu.
+- [ ] Acima de 96 000 caracteres de transcrição, o resumo, as decisões e as tarefas são feitos em blocos de até 48 000 e juntados numa chamada final. Um bloco recusado se divide; a junção recusada de vez é feita pelo próprio app.
+- [ ] Só encerram na hora as falhas que repetir não resolve: sem Claude Code, sem login, limite do plano, sem conexão, na API chave, acesso, crédito, gasto, limite de pedidos, URL, modelo ou pedido inválidos, e o cancelamento.
+- [ ] Teste com uma reunião inventada de mais de 3 h em que uma parte é recusada várias vezes e só passa dividida.
+
+**Gravar outra reunião enquanto a anterior é organizada.**
+
+- [ ] Dá para começar outra gravação a qualquer momento depois de salva a anterior: pelo painel de arquivo salvo (**Nova gravação**) e pela barra de menus. A organização segue na fila, uma reunião de cada vez.
+- [ ] O resultado da anterior não toma o teclado nem troca o painel de gravação. Aparece no painel de arquivo salvo da gravação nova, e o aviso com **Tentar de novo** quando esse painel é fechado ou o painel abre.
+- [ ] A falha de organização de uma sessão anterior continua com **Tentar de novo**, também quando a gravação nova começa com a falha na tela.
+- [ ] Teste da `Session` e roteiro no modo falso, com capturas.
+
+**O limite de 96 000 caracteres.** A reunião de 03/12 tinha cerca de 81 mil, e a visão geral dela passou numa chamada nas duas tentativas. Uma hora de conversa rende por volta de 50 mil caracteres no pedido (estimativa: 150 palavras por minuto mais o cabeçalho de cada fala), então uma chamada cobre até perto de 2 h, e uma reunião de 3 h vai em quatro blocos. Os blocos de 48 000 são a metade do limite, o dobro de uma parte da transcrição. O mínimo de 1 500 mantém cada metade acima do tamanho em que a conferência ainda percebe uma fala resumida (600 caracteres).
+
+**Quais falhas repetem.** Muda o que o primeiro brief dizia (só recusa repetia). Recusa e recusa do modelo: até duas repetições, depois divide. Tempo esgotado: uma repetição, depois divide. Pedido grande demais para a API: divide direto. Erro do Claude Code, servidor ocupado ou com erro e resposta ilegível da API: até duas repetições, sem dividir.
+
+**Fora do recorte.** Durante **Preparando transcrição** (a transcrição local da gravação que acabou) e com a janela de revisão aberta ainda não dá para gravar outra: o pedido é sobre a organização pelo Claude.
 
 **Evidência.** Em `docs/evidencias/26/`: o fluxo numa cópia isolada do app com a reunião longa inventada (repetição, falha com diagnóstico, **Tentar de novo** e retomada sem refazer o que passou) e a saída das suítes. Nenhuma chamada ao Claude de verdade. Registrada em [evidencias/26](../evidencias/26/README.md): 930 testes Swift, 392 da extensão e os roteiros do host passam, o `make lint` passa, e os cinco cenários do fluxo passam.
 
