@@ -9,9 +9,11 @@
   /// `session claude-ok`; `limit`, `timeout`, `logged-out`, `absent` e `bad` falham como o de
   /// verdade; `session claude-<modo>` troca o modo em tempo real.
   ///
-  /// `part-once` e `part-refused` (ticket 26) fazem, com a escolha na abertura, a transcrição
-  /// falsa ser a reunião longa de `DebugLongMeeting`, que vai em partes: a parte 2 é recusada uma
-  /// vez, ou todas as vezes, com uma fala a menos.
+  /// Do ticket 26, e com a escolha na abertura, a transcrição falsa passa a ser uma reunião longa
+  /// de `DebugLongMeeting`, que vai em partes. Em `part-once`, `part-refused` e `part-halves` a
+  /// parte 2 é recusada, com uma fala a menos: uma vez, sempre, ou enquanto o pedido tiver mais de
+  /// 30 falas (só passa dividida). `very-long` é uma reunião de mais de três horas, que responde
+  /// bem: o resumo, as decisões e as tarefas saem em blocos.
   ///
   /// `TIMBRO_FAKE_CLAUDE=real` usa o Claude Code do Mac, **que gasta o plano da pessoa**: serve só
   /// para conferir de ponta a ponta com a reunião inventada do modo falso (`session meet-signals`).
@@ -21,8 +23,17 @@
       case loggedOut = "logged-out"
       case partOnce = "part-once"
       case partRefused = "part-refused"
+      case partHalves = "part-halves"
+      case veryLong = "very-long"
 
-      var isLongMeeting: Bool { self == .partOnce || self == .partRefused }
+      /// Quantas falas tem a reunião inventada que o modo pede, ou `nil` na reunião curta.
+      var longMeetingCount: Int? {
+        switch self {
+        case .partOnce, .partRefused, .partHalves: DebugLongMeeting.count
+        case .veryLong: DebugLongMeeting.veryLongCount
+        default: nil
+        }
+      }
     }
 
     static let shared: DebugClaude? = ProcessInfo.processInfo.environment["TIMBRO_FAKE_CLAUDE"]
@@ -43,12 +54,13 @@
 
     private let state: Mutex<State>
     private let real = ClaudeCLI(model: "opus")
-    /// Se a transcrição falsa é a da reunião longa: vale o modo pedido na abertura.
-    let hasLongMeeting: Bool
+    /// Quantas falas tem a transcrição falsa, quando é uma reunião longa: vale o modo pedido na
+    /// abertura.
+    let longMeetingCount: Int?
 
     init(mode: Mode) {
       state = Mutex(State(mode: mode))
-      hasLongMeeting = mode.isLongMeeting
+      longMeetingCount = mode.longMeetingCount
     }
 
     private var mode: Mode { state.withLock { $0.mode } }
@@ -72,19 +84,22 @@
       case .real: await real.status()
       case .absent: .notFound
       case .loggedOut: .loggedOut
-      case .ok, .slow, .limit, .timeout, .bad, .partOnce, .partRefused: .ready
+      case .ok, .slow, .limit, .timeout, .bad, .partOnce, .partRefused, .partHalves, .veryLong:
+        .ready
       }
     }
 
     func reply(to request: ClaudeRequest) async throws -> String {
       let refuses = state.withLock { state -> Bool in
         state.calls += 1
+        let speeches = Self.speechCount(request)
         let refuses =
           Self.isSecondPart(request)
-          && (state.mode == .partRefused || (state.mode == .partOnce && !state.refusedPart))
+          && (state.mode == .partRefused || (state.mode == .partOnce && !state.refusedPart)
+            || (state.mode == .partHalves && speeches > 30))
         if refuses { state.refusedPart = true }
         state.requests.append([
-          "call": Self.name(of: request), "effort": request.effort.rawValue,
+          "call": Self.name(of: request), "effort": request.effort.rawValue, "speeches": speeches,
           "retry": request.instructions.contains("resposta anterior a este pedido foi recusada"),
           "answer": refuses ? "refused" : "asked",
         ])
@@ -100,8 +115,8 @@
       case .loggedOut: throw OrganizationFailure.notLoggedIn
       case .absent: throw OrganizationFailure.claudeNotFound
       case .bad: return "## Resumo\nResposta cortada no meio"
-      case .ok, .slow: return Self.answer(to: request)
-      case .partOnce, .partRefused:
+      case .ok, .slow, .veryLong: return Self.answer(to: request)
+      case .partOnce, .partRefused, .partHalves:
         return refuses ? Self.missingOneSpeech(Self.answer(to: request)) : Self.answer(to: request)
       }
     }
@@ -110,10 +125,25 @@
       request.input.contains("Parte 2 de ")
     }
 
-    /// "visão geral", "parte 2 de 4" ou "reunião inteira".
+    /// Quantas falas o pedido leva.
+    private static func speechCount(_ request: ClaudeRequest) -> Int {
+      request.input.split(separator: "\n").count {
+        let fields = $0.components(separatedBy: " | ")
+        return fields.count >= 4 && Int(fields[0]) != nil
+      }
+    }
+
+    /// "visão geral", "visão geral, bloco 2 de 8", "junção da visão geral", "parte 2 de 4" ou
+    /// "reunião inteira".
     private static func name(of request: ClaudeRequest) -> String {
       if let part = request.input.firstMatch(of: /Parte (\d+) de (\d+)/) {
         return "parte \(part.1) de \(part.2)"
+      }
+      if let block = request.input.firstMatch(of: /Bloco (\d+) de (\d+)/) {
+        return "visão geral, bloco \(block.1) de \(block.2)"
+      }
+      if request.input.contains("Resumos parciais, na ordem da reunião") {
+        return "junção da visão geral"
       }
       return request.instructions.contains("## Transcrição") ? "reunião inteira" : "visão geral"
     }

@@ -2,12 +2,14 @@
   import Foundation
   import TimbroKit
 
-  /// Uma reunião longa inventada para o modo falso (ticket 26). Com o Claude falso em `part-once`
-  /// ou `part-refused` na abertura, a transcrição falsa devolve estas falas, que passam do que cabe
+  /// Uma reunião longa inventada para o modo falso (ticket 26). Com o Claude falso num modo de
+  /// reunião longa na abertura, a transcrição falsa devolve estas falas, que passam do que cabe
   /// numa chamada e vão ao Claude em partes. Tudo é sintético: frases montadas de listas.
   nonisolated enum DebugLongMeeting {
     /// Cerca do tamanho da reunião que falhou em 03/12: 300 falas, que vão ao Claude em três partes.
     static let count = 300
+    /// Mais de três horas de conversa, grande demais para uma visão geral numa chamada só.
+    static let veryLongCount = 1_600
 
     private static let topics = [
       "o cronograma", "o orçamento", "o site novo", "a campanha de lançamento",
@@ -29,14 +31,14 @@
     private static func start(_ index: Int) -> TimeInterval { Double(index) * 7 + 1 }
 
     /// As falas alternam: as pares são do microfone, as ímpares da reunião.
-    static func segments(remote: Bool) -> [Segment] {
+    static func segments(remote: Bool, count: Int) -> [Segment] {
       (0..<count).filter { ($0 % 2 == 1) == remote }.map {
         Segment(start: start($0), end: start($0) + 4, text: sentence($0))
       }
     }
 
     /// Duas vozes remotas, uma de cada vez.
-    static var turns: [VoiceTurn] {
+    static func turns(count: Int) -> [VoiceTurn] {
       (0..<count).filter { $0 % 2 == 1 }.map {
         VoiceTurn(group: $0 % 4 == 1 ? "S1" : "S2", start: start($0) - 0.2, end: start($0) + 4.2)
       }

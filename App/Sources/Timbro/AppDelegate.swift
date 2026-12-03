@@ -164,12 +164,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Abre o painel junto do ícone. Se o menu da barra abriu o painel, o ícone continua sendo a
   /// âncora, porque ele é quem fica na tela.
   private func toggleControls() {
-    // Ao abrir de novo, o aviso que **Nova gravação** deixou para depois volta.
-    if !controlsController.isOpen, showsControlsOverNotice {
-      showsControlsOverNotice = false
-      refreshScreen(opening: false)
-    }
+    if !controlsController.isOpen { bringNoticeBack() }
     controlsController.toggle(anchoredTo: iconController.iconFrame)
+  }
+
+  /// Ao abrir o painel de novo, o aviso que **Nova gravação** deixou para depois volta.
+  private func bringNoticeBack() {
+    guard showsControlsOverNotice else { return }
+    showsControlsOverNotice = false
+    refreshScreen(opening: false)
   }
 
   /// Há quanto tempo a gravação corre, ou correu até a pausa. `nil` fora da gravação.
@@ -435,6 +438,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       case "organize-retry": retryOrganization()
       // Do ticket 26: age como o **Nova gravação** do painel de arquivo salvo.
       case "new-recording": newRecording()
+      // Fecha e reabre o painel como o clique no ícone, sem tomar o teclado de quem usa o Mac.
+      case "reopen-panel":
+        controlsController.close(animated: false)
+        bringNoticeBack()
+        openControlsForAttention()
       // Do ticket 17: o ícone flutuante como está agora, num PNG, sem gravação de tela.
       case _ where action.hasPrefix("icon-snapshot:"):
         _ = iconController.debugSnapshot(

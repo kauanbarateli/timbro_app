@@ -327,8 +327,9 @@
         try await Task.sleep(for: .milliseconds(300))
       }
       // A reunião longa do ticket 26, com o Claude falso que a pede.
-      if DebugClaude.shared?.hasLongMeeting == true {
-        return DebugLongMeeting.segments(remote: track.lastPathComponent == "remota.caf")
+      if let count = DebugClaude.shared?.longMeetingCount {
+        return DebugLongMeeting.segments(
+          remote: track.lastPathComponent == "remota.caf", count: count)
       }
       if track.lastPathComponent == "remota.caf" {
         // Com sinais do Meet na pasta da sessão (`session meet-signals`), a conversa é a de
@@ -465,7 +466,9 @@
     func diarize(track: URL) async throws -> [VoiceTurn] {
       guard model.isInstalled else { throw DiarizationError.modelMissing }
       try await Task.sleep(for: .milliseconds(1500))
-      if DebugClaude.shared?.hasLongMeeting == true { return DebugLongMeeting.turns }
+      if let count = DebugClaude.shared?.longMeetingCount {
+        return DebugLongMeeting.turns(count: count)
+      }
       // O cenário dos sinais do Meet traz as suas três vozes, uma por pessoa ou homônimo.
       if DebugMeetScript.isActive(forTrack: track) { return DebugMeetScript.turns }
       // As duas falas de `CannedTranscriber`, cada uma de uma voz.
