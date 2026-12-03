@@ -6,7 +6,7 @@
   /// ou `part-refused` na abertura, a transcrição falsa devolve estas falas, que passam do que cabe
   /// numa chamada e vão ao Claude em partes. Tudo é sintético: frases montadas de listas.
   nonisolated enum DebugLongMeeting {
-    /// Cerca do tamanho da reunião que falhou em 03/12: 300 falas, em quatro partes.
+    /// Cerca do tamanho da reunião que falhou em 03/12: 300 falas, que vão ao Claude em três partes.
     static let count = 300
 
     private static let topics = [
