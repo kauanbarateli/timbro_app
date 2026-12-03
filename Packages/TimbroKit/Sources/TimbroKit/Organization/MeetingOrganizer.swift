@@ -7,6 +7,8 @@ public struct MeetingOrganizer: Sendable {
   /// Quanto de transcrição uma chamada de limpeza leva. A resposta tem o tamanho das falas que
   /// entram, e este é folgado para o limite de resposta.
   public static let defaultPartCharacters = 24_000
+  /// Quantas vezes a mais uma chamada recusada é refeita antes de a organização falhar.
+  static let retriesPerCall = 2
 
   private let resolve: @Sendable () throws -> any ClaudeRunning
   private let partCharacters: Int
@@ -39,51 +41,58 @@ public struct MeetingOrganizer: Sendable {
     let claude = try resolve()
     let transcript = NumberedTranscript(
       document: document, vocabulary: vocabulary, timeZone: timeZone)
-    do {
-      return transcript.length <= partCharacters
-        ? try await organizeWhole(transcript, with: claude)
-        : try await organizeInParts(transcript, with: claude)
-    } catch let refusal as OrganizationResponse.Refusal {
-      throw OrganizationFailure.rejected(refusal.rejection)
-    }
+    return transcript.length <= partCharacters
+      ? try await organizeWhole(transcript, with: claude)
+      : try await organizeInParts(transcript, with: claude)
   }
 
   private func organizeWhole(_ transcript: NumberedTranscript, with claude: any ClaudeRunning)
     async throws -> OrganizedMeeting
   {
     let lines = transcript.lines[...]
-    let response = try await ask(
-      claude, OrganizationInstructions.wholeMeeting, transcript.input(lines), effort: .medium,
-      expecting: OrganizationResponse.Section.allCases)
-    return OrganizedMeeting(
-      summary: try response.text(.summary), decisions: try response.text(.decisions),
-      tasks: try response.text(.tasks), topics: try response.topics(covering: lines))
+    return try await ask(
+      claude, OrganizationInstructions.wholeMeeting, transcript.input(lines), effort: .medium
+    ) { reply throws(OrganizationResponse.Refusal) in
+      let response = try OrganizationResponse(
+        reply, expecting: OrganizationResponse.Section.allCases)
+      return OrganizedMeeting(
+        summary: try response.text(.summary), decisions: try response.text(.decisions),
+        tasks: try response.text(.tasks), topics: try response.topics(covering: lines))
+    }
   }
 
   /// Reunião longa: o resumo, as decisões e as tarefas saem de uma passada sobre a reunião
-  /// inteira, e as falas limpas vão em partes, uma de cada vez. A primeira recusa encerra: as
-  /// chamadas seguintes só gastariam o plano.
+  /// inteira, e as falas limpas vão em partes, uma de cada vez. Uma chamada que falha de vez
+  /// encerra: as seguintes só gastariam o plano.
   private func organizeInParts(_ transcript: NumberedTranscript, with claude: any ClaudeRunning)
     async throws -> OrganizedMeeting
   {
-    let overview = try await ask(
+    var result = try await ask(
       claude, OrganizationInstructions.overview, transcript.input(transcript.lines[...]),
-      effort: .medium, expecting: [.summary, .decisions, .tasks])
-    var result = OrganizedMeeting(
-      summary: try overview.text(.summary), decisions: try overview.text(.decisions),
-      tasks: try overview.text(.tasks), topics: [])
+      effort: .medium
+    ) { reply throws(OrganizationResponse.Refusal) in
+      let response = try OrganizationResponse(reply, expecting: [.summary, .decisions, .tasks])
+      return OrganizedMeeting(
+        summary: try response.text(.summary), decisions: try response.text(.decisions),
+        tasks: try response.text(.tasks), topics: [])
+    }
 
     let parts = transcript.parts(upTo: partCharacters)
     for (index, part) in parts.enumerated() {
+      let current = result.topics.last?.title
       var note = "Parte \(index + 1) de \(parts.count) de uma reunião longa."
-      if let current = result.topics.last?.title {
+      if let current {
         note +=
           " O assunto em andamento é: \(current). Se a conversa continua nele, use o mesmo título."
       }
-      let response = try await ask(
+      let topics = try await ask(
         claude, OrganizationInstructions.transcriptPart, transcript.input(part, notes: [note]),
-        effort: .low, expecting: [.transcript])
-      for topic in try response.topics(covering: part, continuing: result.topics.last?.title) {
+        effort: .low
+      ) { reply throws(OrganizationResponse.Refusal) in
+        try OrganizationResponse(reply, expecting: [.transcript])
+          .topics(covering: part, continuing: current)
+      }
+      for topic in topics {
         if let last = result.topics.indices.last, result.topics[last].title == topic.title {
           result.topics[last].passages += topic.passages
         } else {
@@ -94,15 +103,33 @@ public struct MeetingOrganizer: Sendable {
     return result
   }
 
-  private func ask(
+  /// Uma chamada ao Claude, conferida por `check`. A resposta recusada repete só esta chamada, com
+  /// esforço médio e a categoria da recusa; as outras falhas saem como vieram.
+  private func ask<Value>(
     _ claude: any ClaudeRunning, _ instructions: String, _ input: String,
     effort: ClaudeRequest.Effort,
-    expecting sections: [OrganizationResponse.Section]
-  ) async throws -> OrganizationResponse {
-    try Task.checkCancellation()
-    let reply = try await claude.reply(
-      to: ClaudeRequest(instructions: instructions, input: input, effort: effort))
-    try Task.checkCancellation()
-    return try OrganizationResponse(reply, expecting: sections)
+    check: @Sendable (String) throws(OrganizationResponse.Refusal) -> Value
+  ) async throws -> Value {
+    var request = ClaudeRequest(instructions: instructions, input: input, effort: effort)
+    var attempt = 1
+    while true {
+      try Task.checkCancellation()
+      let rejection: OrganizationRejection
+      do {
+        let reply = try await claude.reply(to: request)
+        try Task.checkCancellation()
+        return try check(reply)
+      } catch let refusal as OrganizationResponse.Refusal {
+        rejection = refusal.rejection
+      } catch OrganizationFailure.rejected(let reason) {
+        // Quem fala com o Claude também recusa: a resposta cortada no limite de tamanho.
+        rejection = reason
+      }
+      guard attempt <= Self.retriesPerCall else { throw OrganizationFailure.rejected(rejection) }
+      attempt += 1
+      request = ClaudeRequest(
+        instructions: OrganizationInstructions.retrying(instructions, after: rejection),
+        input: input, effort: .medium)
+    }
   }
 }

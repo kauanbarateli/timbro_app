@@ -22,6 +22,27 @@ enum OrganizationInstructions {
     transcriptSection, closing,
   ])
 
+  /// As instruções da repetição de uma chamada recusada: as mesmas, com a categoria da recusa em
+  /// texto genérico. Nada da reunião nem da resposta.
+  static func retrying(_ instructions: String, after rejection: OrganizationRejection) -> String {
+    let reason =
+      switch rejection {
+      case .empty: "ela veio vazia"
+      case .truncated: "ela veio cortada, sem a linha final pedida"
+      case .missingSections: "faltou um dos títulos pedidos, ou uma seção veio sem conteúdo"
+      case .missingUtterances:
+        "faltaram falas, ou alguma se repetiu, saiu de ordem ou veio sem texto"
+      case .mixedSpeakers: "uma linha juntou falas de pessoas diferentes"
+      case .malformed: "uma linha veio fora do formato pedido"
+      case .shortened: "as falas voltaram resumidas, e é para limpar sem resumir"
+      }
+    return join([
+      instructions,
+      "Atenção: a resposta anterior a este pedido foi recusada porque \(reason). Responda de novo, "
+        + "por inteiro, seguindo o formato à risca.",
+    ])
+  }
+
   private static func join(_ blocks: [String]) -> String { blocks.joined(separator: "\n\n") }
 
   private static let preamble = """

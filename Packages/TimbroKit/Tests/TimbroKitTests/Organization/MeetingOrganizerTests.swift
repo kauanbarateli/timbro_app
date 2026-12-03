@@ -209,8 +209,8 @@ struct MeetingOrganizerTests {
       organized.topics.flatMap(\.passages).flatMap(\.utteranceIDs) == document.utterances.map(\.id))
   }
 
-  @Test("com uma parte recusada, a reunião inteira é recusada e as seguintes nem são pedidas")
-  func stopsAtFirstBadPart() async {
+  @Test("com uma parte sempre recusada, a reunião é recusada e as seguintes nem são pedidas")
+  func stopsAtBadPart() async {
     let claude = ScriptedClaude { request, call in
       call == 1
         ? "## Resumo\nR\n\n## Decisões\nD\n\n## Tarefas\nT\n<<<FIM>>>"
@@ -221,7 +221,7 @@ struct MeetingOrganizerTests {
       try await MeetingOrganizer(claude: claude, partCharacters: 110).organize(
         SyntheticMeeting.document())
     }
-    #expect(await claude.requests.count == 2)
+    #expect(await claude.requests.count == 4)
   }
 }
 
