@@ -460,6 +460,14 @@ desenhos() {
   done
   check_file "Arquivos com o Claude Code e as três telas da API, nos dois temas" \
     "[[ \$(find '$screens' -name '*.png' | wc -l | tr -d ' ') == 8 ]]"
+  TIMBRO_FAKE_FOLDER="$work/desenho" TIMBRO_BRIDGE_SOCKET="$work/desenho.sock" TIMBRO_INCREASE_CONTRAST=1 \
+    "$app" --fake-session --preferences-suite "$suite" --render-settings "$work/contraste" 2 >/dev/null 2>&1
+  for theme in claro escuro; do
+    mkdir -p "$screens/contraste/$theme"
+    cp "$work/contraste/$theme"/02f-*.png "$screens/contraste/$theme/" 2>/dev/null
+  done
+  check_file "a seção da API com Aumentar Contraste simulado, nos dois temas" \
+    "[[ \$(find '$screens/contraste' -name '*.png' | wc -l | tr -d ' ') == 2 ]]"
 }
 
 chave_e_logs() {

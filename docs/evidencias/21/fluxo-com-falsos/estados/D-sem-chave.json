@@ -1,0 +1,205 @@
+{
+  "controls": {
+    "canRetryOrganization": true,
+    "canReview": true,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "screen": "saved",
+    "title": ""
+  },
+  "organization": {
+    "api": {
+      "calls": 15,
+      "mode": "ok",
+      "requests": [
+        {
+          "characters": 27,
+          "effort": "low",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": true,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 27,
+          "effort": "low",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": true,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 27,
+          "effort": "low",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": true,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 27,
+          "effort": "low",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": true,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 27,
+          "effort": "low",
+          "fallback": "",
+          "host": "ia.empresa-inventada.com.br",
+          "isConnectionTest": true,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 993,
+          "effort": "medium",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": false,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 968,
+          "effort": "medium",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": false,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 460,
+          "effort": "medium",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": false,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 460,
+          "effort": "medium",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": false,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 460,
+          "effort": "medium",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": false,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 460,
+          "effort": "medium",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": false,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 460,
+          "effort": "medium",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": false,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 460,
+          "effort": "medium",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": false,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 460,
+          "effort": "medium",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": false,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 460,
+          "effort": "medium",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": false,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        }
+      ]
+    },
+    "claude": {
+      "mode": "off"
+    },
+    "failure": "api.missingKey",
+    "note": "Não organizei: falta a chave da API nas Configurações. A transcrição está salva.",
+    "problem": "",
+    "status": "failed"
+  },
+  "savedNote": "Não organizei: falta a chave da API nas Configurações. A transcrição está salva.",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "3863b5d9-f6ce-4a98-847f-edc80942e04a"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "api": {
+      "baseURL": "https://api.anthropic.com",
+      "fieldWarning": "",
+      "hasKey": false,
+      "keyProblem": "",
+      "keyStatus": "Nenhuma chave guardada",
+      "model": "claude-opus-5-5",
+      "test": "idle",
+      "testText": "Manda um texto de teste, nunca o de uma reunião.",
+      "urlWarning": "",
+      "vault": "memória"
+    },
+    "organizationDetail": "Depois de salvar, o texto da reunião vai à API da Anthropic, com a sua chave, e o arquivo vira a versão organizada: resumo, decisões, tarefas e falas limpas. O áudio não sai do Mac.",
+    "organizationProvider": "api",
+    "stored": {
+      "apiBaseURL": "",
+      "apiModel": "",
+      "organizationProvider": "api",
+      "organizeWithClaude": true
+    }
+  }
+}

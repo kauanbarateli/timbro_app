@@ -1,0 +1,36 @@
+swift test --package-path Packages/TimbroKit
+➜ Suite "Diarização com o modelo real (opcional)" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+➜ Suite "Parakeet com o modelo real (opcional)" skipped: "defina TIMBRO_PARAKEET_MODELS e TIMBRO_PARAKEET_AUDIO"
+➜ Test "organiza uma reunião sintética curta" skipped.
+➜ Test "testa a conexão e organiza uma reunião sintética curta" skipped.
+➜ Test "três vozes do say geram três grupos" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+➜ Test "pela montagem, cada pessoa da verdade vira um só Participante, e nenhum é de duas" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+➜ Test "sem os pesos, o diarizador falha sem tocar na rede" skipped: "defina TIMBRO_DIARIZATION_MODELS e TIMBRO_DIARIZATION_AUDIO"
+➜ Test "com os dados reais, precisão e cobertura não ficam abaixo da referência" skipped: "defina TIMBRO_REPLAY_DIR para rodar com a gravação real"
+➜ Test "exporta as reuniões sintéticas no formato da pasta de cenário" skipped: "defina TIMBRO_REPLAY_EXPORT_SYNTHETIC"
+➜ Test "o texto do Parakeet passa pela montagem do documento com as três vozes" skipped: "defina TIMBRO_PARAKEET_MODELS e TIMBRO_PARAKEET_AUDIO"
+➜ Test "os trechos vêm em ordem, dentro da faixa, e as palavras juntas dão o texto" skipped: "defina TIMBRO_PARAKEET_MODELS e TIMBRO_PARAKEET_AUDIO"
+➜ Test "o WER do app, nas quatro faixas sintéticas, fica perto do que o spike mediu" skipped: "defina TIMBRO_PARAKEET_MODELS e TIMBRO_PARAKEET_AUDIO"
+➜ Test "sem o modelo na pasta, falha como modelo ausente e não baixa nada" skipped: "defina TIMBRO_PARAKEET_MODELS e TIMBRO_PARAKEET_AUDIO"
+✔ Suite "Claude Code de verdade (opcional)" passed after 0.374 seconds.
+✔ Suite "API de verdade (opcional)" passed after 0.374 seconds.
+✔ Suite "Conector no Claude Desktop" passed after 0.384 seconds.
+✔ Suite "Messages API: chave, URL e a escolha de quem organiza" passed after 0.384 seconds.
+✔ Suite "Exportação: a versão organizada" passed after 0.384 seconds.
+✔ Suite "Messages API: o endereço da Anthropic" passed after 0.393 seconds.
+✔ Suite "Configurações: Claude Code" passed after 0.453 seconds.
+✔ Suite "Conector no Claude Code" passed after 0.690 seconds.
+✔ Suite "Configurações: a chave da API e Testar conexão" passed after 0.736 seconds.
+✔ Suite "Configurações · o que a janela mostra e grava" passed after 0.895 seconds.
+✔ Suite "Sessão: organização pela API" passed after 1.510 seconds.
+✔ Suite "Sessão: organização pelo Claude" passed after 1.785 seconds.
+✔ Suite "Claude Code, com um claude falso" passed after 2.875 seconds.
+✔ Suite "Messages API da Anthropic" passed after 3.809 seconds.
+✔ Test run with 888 tests in 110 suites passed after 3.810 seconds.
+pnpm --dir Extension test
+ Test Files  10 passed (10)
+      Tests  310 passed (310)
+App/Scripts/test-host-scripts.sh
+host: tudo certo
+App/Scripts/test-install-scripts.sh
+install-app: tudo certo

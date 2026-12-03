@@ -1,0 +1,148 @@
+Cópia isolada do Timbro com --fake-session e a Messages API falsa, macOS 27.2.1
+
+== A · Configurações › Arquivos ==
+  ok      o padrão é o Claude Code do Mac, sem chave guardada, e o cofre é só em memória
+  ok      os dois provedores estão na árvore que o VoiceOver lê
+  ok      o botão da API escolhe a API, guarda a escolha e diz o que sai
+  ok      com os padrões: Claude Opus 5.5 na API da Anthropic
+  ok      Testar conexão sem chave diz o motivo, e nada sai
+  ok      salva, a chave vira só hasKey e Chave guardada no Keychain
+  ok      a aba mostra Remover chave e Testar conexão
+  ok      o botão testa com um texto sintético, na chave guardada, e funciona
+  ok      o pedido vai a api.anthropic.com, com o Opus 5.5, esforço baixo e o fallback de recusa
+     unauthorized: Não funcionou: a chave da API foi recusada.
+  ok      Testar conexão com unauthorized diz o motivo
+     limit: Não funcionou: o limite de gasto da API foi atingido.
+  ok      Testar conexão com limit diz o motivo
+     offline: Não funcionou: não houve conexão com a API.
+  ok      Testar conexão com offline diz o motivo
+  ok      uma URL sem https fora deste Mac é avisada na hora
+  ok      e a chave não vai para ela
+  ok      Opções avançadas abre o campo URL
+  ok      outra URL https recebe o pedido, sem o fallback que só a Anthropic tem
+  ok      uma chave colada no campo Modelo é avisada e não é guardada
+  ok      nem nas preferências em disco
+  ok      nenhum controle da janela fica sem nome para o VoiceOver
+     Button: Geral
+     Button: Aparência
+     Button: Arquivos [selecionado]
+     Button: Integrações
+     Button: Instruções
+     Button: Usar a padrão [desligado]
+     Button: Escolher…
+     CheckBox: Organizar com o Claude [valor=1]
+     Button: Claude Code do Mac
+     Button: Chave da API da Anthropic [selecionado]
+     TextField: Chave da API
+     Button: Salvar [desligado]
+     Button: Remover chave
+     TextField: Modelo
+     Button: Opções avançadas [valor=abertas]
+     TextField: URL
+     Button: Testar conexão
+     CheckBox: Manter áudio [valor=0]
+
+== B · salva e organiza pela API ==
+  ok      o painel diz que está organizando
+  ok      enquanto a API não responde, o arquivo é o da transcrição
+  ok      a pasta da sessão guarda a organização pendente
+  ok      o painel diz que o Claude organizou, na versão 2
+  ok      um pedido só, com a reunião, na chave guardada, esforço médio
+  ok      o Claude Code não foi chamado
+  ok      o mesmo arquivo foi trocado, sem cópia
+  ok      o front matter é do app, com organizado: true e versao: 2
+  ok      resumo, decisões, tarefas, transcrição e assuntos
+
+== C · salvar a revisão organiza de novo ==
+  ok      a revisão pediu uma nova organização à API
+  ok      o arquivo organizado traz o nome confirmado, no mesmo lugar
+  ok      organizada e fechada, sem Manter áudio, a pasta da sessão é apagada
+
+== D · cada jeito de falhar ==
+     unauthorized: Não organizei: a chave da API foi recusada. A transcrição está salva.
+  ok      unauthorized → api.unauthorized, com o motivo e Tentar de novo no painel
+  ok      unauthorized: 1 pedido(s)
+  ok      unauthorized: o .md segue sendo a transcrição
+     limit: Não organizei: o limite de gasto da API foi atingido. A transcrição está salva.
+  ok      limit → api.spendLimit, com o motivo e Tentar de novo no painel
+  ok      limit: 1 pedido(s)
+  ok      limit: o .md segue sendo a transcrição
+     overloaded: Não organizei: o servidor da API está ocupado. A transcrição está salva.
+  ok      overloaded → api.overloaded, com o motivo e Tentar de novo no painel
+  ok      overloaded: 3 pedido(s)
+  ok      overloaded: o .md segue sendo a transcrição
+     timeout: Não organizei: o Claude demorou demais. A transcrição está salva.
+  ok      timeout → timedOut, com o motivo e Tentar de novo no painel
+  ok      timeout: 1 pedido(s)
+  ok      timeout: o .md segue sendo a transcrição
+     offline: Não organizei: não houve conexão com a API. A transcrição está salva.
+  ok      offline → api.offline, com o motivo e Tentar de novo no painel
+  ok      offline: 1 pedido(s)
+  ok      offline: o .md segue sendo a transcrição
+     bad: Não organizei: a resposta do Claude veio incompleta. A transcrição está salva.
+  ok      bad → rejected.truncated, com o motivo e Tentar de novo no painel
+  ok      bad: 1 pedido(s)
+  ok      bad: o .md segue sendo a transcrição
+     sem chave: Não organizei: falta a chave da API nas Configurações. A transcrição está salva.
+  ok      sem chave → api.missingKey, e nenhum pedido sai
+  ok      a falha fica anotada na pasta da sessão
+  ok      o botão Tentar de novo está na árvore que o VoiceOver lê
+  ok      com a chave salva, Tentar de novo no painel organiza
+  ok      no mesmo arquivo
+
+== E · o painel fechado no meio: o aviso ==
+  ok      falhando com o painel fechado, o painel pronto abre sozinho com o aviso, sem tomar o teclado
+     aviso: Não organizei “…”: a chave da API foi recusada. A transcrição está salva.
+  ok      o aviso tem os botões Tentar de novo e Entendi
+  ok      Tentar de novo no aviso organiza, e o aviso some
+  ok      o arquivo é a versão organizada, e a pasta da sessão é apagada
+  ok      Entendi tira o aviso e fecha o painel: fica o local, e nada mais sai
+  ok      com a transcrição como ficou, e a pasta da sessão apagada
+
+== F · kill -9 no meio da organização ==
+  ok      depois do kill -9, o .md da transcrição está inteiro
+  ok      e a organização continua pendente na pasta da sessão
+  ok      sem a chave na pasta da sessão
+  ok      ao reabrir, a organização é refeita sozinha, pela API
+  ok      no mesmo arquivo, e a pasta da sessão segue guardada (nunca foi fechada)
+
+== G · desligado, e a volta para o Claude Code ==
+  ok      desligado, nada vai à API e o painel não fala no Claude
+  ok      o .md é o da transcrição
+  ok      de volta ao Claude Code, a API não recebe nada
+
+== H · o painel e Configurações desenhados pelo app ==
+  ok      o painel salvo e o aviso com uma falha da API
+  ok      Arquivos com o Claude Code e as três telas da API, nos dois temas
+  ok      a seção da API com Aumentar Contraste simulado, nos dois temas
+
+== I · onde a chave e o texto não podem estar ==
+  ok      o log do app tem as linhas da API e da organização
+  ok      a chave não está em nenhuma linha do log destes processos (nem do sistema)
+  ok      nem nos estados despejados (todos os 31)
+  ok      nem nas preferências em disco
+  ok      nem na pasta de trabalho do app (sessões, documentos e arquivos)
+  ok      nem na evidência que este roteiro grava
+  ok      o log não leva fala, nome, resumo ou título da reunião
+   3 [com.kauanbarateli.timbro:session] API: HTTP 401
+   3 [com.kauanbarateli.timbro:session] API: HTTP 429
+   3 [com.kauanbarateli.timbro:session] API: HTTP 529
+   2 [com.kauanbarateli.timbro:session] API: api.offline
+   1 [com.kauanbarateli.timbro:session] API: api.overloaded
+   3 [com.kauanbarateli.timbro:session] API: api.spendLimit
+   3 [com.kauanbarateli.timbro:session] API: api.unauthorized
+   7 [com.kauanbarateli.timbro:session] API: claude-opus-5-5: entrada 900 (+0 no cache, 0 lidos), saída 400 tokens, 1 s
+   1 [com.kauanbarateli.timbro:session] API: claude-opus-5-5: entrada 900 (+0 no cache, 0 lidos), saída 400 tokens, 4 s
+   1 [com.kauanbarateli.timbro:session] API: timedOut
+   5 [com.kauanbarateli.timbro:session] Organização concluída
+   1 [com.kauanbarateli.timbro:session] Organização falhou: api.missingKey
+   1 [com.kauanbarateli.timbro:session] Organização falhou: api.offline
+   1 [com.kauanbarateli.timbro:session] Organização falhou: api.overloaded
+   2 [com.kauanbarateli.timbro:session] Organização falhou: api.spendLimit
+   2 [com.kauanbarateli.timbro:session] Organização falhou: api.unauthorized
+   1 [com.kauanbarateli.timbro:session] Organização falhou: claudeNotFound
+   1 [com.kauanbarateli.timbro:session] Organização falhou: rejected.truncated
+   1 [com.kauanbarateli.timbro:session] Organização falhou: timedOut
+   2 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida
+
+Tudo certo.
