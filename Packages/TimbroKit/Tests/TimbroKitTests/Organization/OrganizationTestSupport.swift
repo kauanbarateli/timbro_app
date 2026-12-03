@@ -213,3 +213,124 @@ extension SyntheticMeeting {
       sourceLabel: "Google Meet · Firefox", speakers: voices, utterances: utterances)
   }
 }
+
+/// Um Claude que só responde quando o teste solta a chamada, e que conta quantas andam juntas
+/// (ticket 30).
+actor GatedClaude: ClaudeRunning {
+  private(set) var requests: [ClaudeRequest] = []
+  /// Os pedidos cancelados enquanto esperavam.
+  private(set) var cancelled: [ClaudeRequest] = []
+  private(set) var mostAtOnce = 0
+  private var waiting: Set<Int> = []
+  private var outcomes: [Int: Result<String, OrganizationFailure>] = [:]
+
+  func reply(to request: ClaudeRequest) async throws -> String {
+    let index = requests.count
+    requests.append(request)
+    waiting.insert(index)
+    mostAtOnce = max(mostAtOnce, unanswered.count)
+    defer { waiting.remove(index) }
+    do {
+      while outcomes[index] == nil { try await Task.sleep(for: .milliseconds(2)) }
+    } catch {
+      cancelled.append(request)
+      throw error
+    }
+    return try outcomes[index]!.get()
+  }
+
+  private var unanswered: [Int] { waiting.subtracting(outcomes.keys).sorted() }
+
+  /// Os nomes das chamadas que esperam, na ordem em que chegaram.
+  var pending: [String] { unanswered.map { Self.name(requests[$0]) } }
+
+  /// Solta as chamadas que esperam com estes nomes, ou todas: ecoando as falas, ou com a falha.
+  func release(_ names: [String]? = nil, failing failure: OrganizationFailure? = nil) {
+    for index in unanswered where names?.contains(Self.name(requests[index])) ?? true {
+      outcomes[index] =
+        failure.map { .failure($0) } ?? .success(EchoClaude.answer(requests[index]))
+    }
+  }
+
+  /// Que chamada um pedido é, pelas instruções e pela nota do cabeçalho: "visão geral",
+  /// "bloco 2", "junção", "parte 3" ou "reunião inteira".
+  static func name(_ request: ClaudeRequest) -> String {
+    func number(_ label: String) -> String {
+      request.input.firstMatch(of: try! Regex("\(label) ([0-9]+) de")).map {
+        String($0.output[1].substring!)
+      } ?? "?"
+    }
+    let instructions = request.instructions
+    if instructions.hasPrefix(OrganizationInstructions.wholeMeeting) { return "reunião inteira" }
+    if instructions.hasPrefix(OrganizationInstructions.mergedOverview) { return "junção" }
+    if instructions.hasPrefix(OrganizationInstructions.blockOverview) {
+      return "bloco \(number("Bloco"))"
+    }
+    if instructions.hasPrefix(OrganizationInstructions.overview) { return "visão geral" }
+    return "parte \(number("Parte"))"
+  }
+}
+
+/// Um Claude que demora um pouco a responder, para as chamadas se sobreporem, e anota quantas
+/// andavam quando cada uma começou e a ordem em que começaram e terminaram.
+actor BusyClaude: ClaudeRunning {
+  typealias Reply = @Sendable (ClaudeRequest, Int) throws -> String
+  typealias Delay = @Sendable (ClaudeRequest) -> Duration
+
+  private(set) var requests: [ClaudeRequest] = []
+  /// Quantas andavam, contando a própria, quando cada pedido de `requests` começou.
+  private(set) var atStart: [Int] = []
+  private(set) var mostAtOnce = 0
+  /// "começa bloco 1", "termina bloco 1": a ordem de verdade.
+  private(set) var timeline: [String] = []
+  private var running = 0
+  private let delay: Delay
+  private let script: Reply
+  private let usage: ClaudeUsage?
+
+  /// Sem roteiro, ecoa as falas. `script` não tem padrão, para o fecho no fim da chamada ser ele.
+  init(
+    delay: @escaping Delay = { _ in .milliseconds(10) }, usage: ClaudeUsage? = nil,
+    _ script: @escaping Reply
+  ) {
+    self.delay = delay
+    self.usage = usage
+    self.script = script
+  }
+
+  init() {
+    self.init { request, _ in EchoClaude.answer(request) }
+  }
+
+  func reply(to request: ClaudeRequest) async throws -> String {
+    requests.append(request)
+    let call = requests.count
+    running += 1
+    mostAtOnce = max(mostAtOnce, running)
+    atStart.append(running)
+    let name = GatedClaude.name(request)
+    timeline.append("começa \(name)")
+    defer {
+      running -= 1
+      timeline.append("termina \(name)")
+    }
+    try await Task.sleep(for: delay(request))
+    return try script(request, call)
+  }
+
+  func answer(to request: ClaudeRequest) async throws -> ClaudeAnswer {
+    ClaudeAnswer(text: try await reply(to: request), usage: usage)
+  }
+}
+
+/// Espera, em tempo real e por pouco, uma condição que depende de um actor.
+func eventually(
+  timeout: Duration = .seconds(3), _ condition: @Sendable () async -> Bool
+) async -> Bool {
+  let deadline = ContinuousClock.now + timeout
+  while ContinuousClock.now < deadline {
+    if await condition() { return true }
+    try? await Task.sleep(for: .milliseconds(5))
+  }
+  return await condition()
+}

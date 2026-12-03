@@ -119,6 +119,11 @@ final class OrganizationQueue {
     } catch is CancellationError {
       return
     } catch let stop as OrganizationStop {
+      // Com várias chamadas ao mesmo tempo, outra pode ter guardado a sua resposta recusada depois
+      // da que parou.
+      if current?.run == run, let reply = stop.refusedReply {
+        OrganizationRecord.writeRefusedReply(reply, in: job.folder)
+      }
       update(job, run: run) { $0.diagnosis = stop.diagnosis }
       finish(job, run: run, .failed(stop.failure))
     } catch let failure as OrganizationFailure {

@@ -13,6 +13,19 @@ public struct ClaudeUsage: Equatable, Sendable, Codable {
   public var apiEquivalentUSD: Double?
   public var durationSeconds: Double
 
+  public init(
+    models: [String], inputTokens: Int, cacheCreationTokens: Int, cacheReadTokens: Int,
+    outputTokens: Int, apiEquivalentUSD: Double?, durationSeconds: Double
+  ) {
+    self.models = models
+    self.inputTokens = inputTokens
+    self.cacheCreationTokens = cacheCreationTokens
+    self.cacheReadTokens = cacheReadTokens
+    self.outputTokens = outputTokens
+    self.apiEquivalentUSD = apiEquivalentUSD
+    self.durationSeconds = durationSeconds
+  }
+
   /// "claude-x: entrada 1200 (+300 no cache, 0 lidos), saída 800 tokens, 12 s".
   public var summary: String {
     "\(models.joined(separator: ", ")): entrada \(inputTokens) (+\(cacheCreationTokens) no cache, "
@@ -58,19 +71,25 @@ public struct ClaudeCLI: ClaudeRunning {
     self.onUsage = onUsage
   }
 
+  /// `model` é o do app; um modelo no pedido vale no lugar dele.
   static func arguments(for request: ClaudeRequest, model: String) -> [String] {
     [
       "-p", "--output-format", "json",
       // Sem ferramenta nenhuma, nem servidor MCP, hook, plugin, skill ou configuração do usuário.
       "--tools", "", "--strict-mcp-config", "--safe-mode", "--restricted",
       "--no-session-persistence", "--disable-slash-commands", "--permission-prompts", "none",
-      "--model", model, "--effort", request.effort.rawValue,
+      "--model", request.model ?? model, "--effort", request.effort.rawValue,
       "--system-prompt", request.instructions,
     ]
   }
 
   @concurrent
   public func reply(to request: ClaudeRequest) async throws -> String {
+    try await answer(to: request).text
+  }
+
+  @concurrent
+  public func answer(to request: ClaudeRequest) async throws -> ClaudeAnswer {
     guard let claude = await locator.locate() else { throw OrganizationFailure.claudeNotFound }
     let output = try await run(
       claude, Self.arguments(for: request, model: model), input: Data(request.input.utf8),
@@ -81,7 +100,7 @@ public struct ClaudeCLI: ClaudeRunning {
       Log.session.notice("Claude \(usage.summary, privacy: .public)")
       onUsage?(usage)
     }
-    return try Self.reply(from: envelope)
+    return ClaudeAnswer(text: try Self.reply(from: envelope), usage: envelope.consumption)
   }
 
   /// `claude auth status` só lê o login guardado: não chama o modelo.

@@ -96,6 +96,9 @@ app="$work/$name.app/Contents/MacOS/$name"
 defaults delete "$suite" 2>/dev/null || true
 # Desde a D20 (ticket 25), a organização vem desligada: este roteiro a liga no conjunto de teste.
 defaults write "$suite" files.organizeWithClaude -bool true
+# Desde o ticket 30 as chamadas andam juntas. Este roteiro confere a ordem delas, uma de cada vez;
+# as simultâneas são do `docs/evidencias/30/verificar-fluxo.sh`.
+defaults write "$suite" organize.concurrency -int 1
 
 tool() { "$work/gancho" "$@"; }
 launch() { # launch <modo do Claude falso>

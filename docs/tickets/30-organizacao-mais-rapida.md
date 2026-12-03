@@ -1,6 +1,6 @@
 # 30 · Organização mais rápida
 
-**Status:** a fazer
+**Status:** feito, menos a medida com o Claude de verdade, que é sua. Evidência em [docs/evidencias/30/README.md](../evidencias/30/README.md).
 
 Contexto: [especificação](../ESPECIFICACAO.md) (seção 11.1) · [ticket 24](24-organizar-com-o-claude.md) · [ticket 21](21-modo-api.md) · [ticket 26](26-organizacao-de-reunioes-longas.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -35,16 +35,24 @@ Quase todo o tempo está nas chamadas ao Claude, que andam a cerca de 140 tokens
 
 ## Critérios de aceite
 
-- [ ] Com um Claude roteirizado que demora o mesmo tempo por chamada, a reunião de 4 partes termina em cerca de 2 chamadas de tempo, e nunca há mais de 3 chamadas ao mesmo tempo. Teste com relógio controlado ou com um contador de chamadas simultâneas.
-- [ ] O documento organizado é igual, byte a byte, ao da execução em série, com o mesmo Claude roteirizado (`organize.concurrency` 1 contra 3).
-- [ ] Uma parte recusada em paralelo é repetida e, se precisar, dividida, sem atrapalhar as outras. Os testes dos tickets 24 e 26 continuam passando.
-- [ ] Um limite do plano no meio cancela as outras chamadas, guarda o progresso, e **Tentar de novo** continua de onde parou.
-- [ ] Um `kill -9` com chamadas em andamento: ao reabrir, só o que faltava é pedido.
-- [ ] A reunião de mais de três horas do modo falso (`TIMBRO_FAKE_CLAUDE=very-long`) faz os blocos da visão geral em paralelo e a junção depois deles.
-- [ ] `organize.partModel` chega ao `claude` (`--model`) e à API (`model`) só nas partes.
-- [ ] O tempo total antes e depois, com o Claude falso lento, fica registrado.
-- [ ] `make test` e `make lint` passam.
+- [x] Com um Claude roteirizado que demora o mesmo tempo por chamada, a reunião de 4 partes termina em cerca de 2 chamadas de tempo, e nunca há mais de 3 chamadas ao mesmo tempo. Teste com relógio controlado ou com um contador de chamadas simultâneas.
+- [x] O documento organizado é igual, byte a byte, ao da execução em série, com o mesmo Claude roteirizado (`organize.concurrency` 1 contra 3).
+- [x] Uma parte recusada em paralelo é repetida e, se precisar, dividida, sem atrapalhar as outras. Os testes dos tickets 24 e 26 continuam passando.
+- [x] Um limite do plano no meio cancela as outras chamadas, guarda o progresso, e **Tentar de novo** continua de onde parou.
+- [x] Um `kill -9` com chamadas em andamento: ao reabrir, só o que faltava é pedido.
+- [x] A reunião de mais de três horas do modo falso (`TIMBRO_FAKE_CLAUDE=very-long`) faz os blocos da visão geral em paralelo e a junção depois deles.
+- [x] `organize.partModel` chega ao `claude` (`--model`) e à API (`model`) só nas partes.
+- [x] O tempo total antes e depois, com o Claude falso lento, fica registrado.
+- [x] `make test` e `make lint` passam.
 - [ ] **A medida com o Claude de verdade gasta o plano e é do Kauan:** `docs/evidencias/24/verificar-real.sh --gastar-o-plano`, com a reunião inventada, `organize.concurrency` 1 e 3. Com `organize.partModel` Sonnet, se ele quiser comparar.
+
+## Como ficou
+
+- **No Claude falso**, com um décimo das demoras de 03/12: a reunião de 1 h 30 min saiu em 11,2 s em vez de 26,8 s, e a de 2 h 35 min (inventada, 6 partes) em 15,9 s em vez de 46,5 s. Em escala real, perto de 1 min 50 s e de 2 min 40 s. As estimativas do ticket eram menores: veja a conta na evidência.
+- **Sem a dica `continuing` em paralelo.** Com uma chamada de cada vez, o pedido é o de antes. O que foi guardado de um jeito é aproveitado no outro.
+- **429.** A volta a uma chamada de cada vez vale para o limite de pedidos da API. O Claude Code entrega qualquer 429 como limite do plano, que encerra.
+- **Padrão três só no app.** Um `MeetingOrganizer` montado direto vai uma chamada de cada vez; quem lê os `defaults` é o `MeetingOrganizer.chosen`.
+- **Para medir com o Claude de verdade**, a reunião do `verificar-real.sh` é curta, uma chamada só: ele ganhou `TIMBRO_FAKE_SPEECHES`, `ORGANIZE_CONCURRENCY` e `ORGANIZE_PART_MODEL`, ainda não exercitadas.
 
 ## Evidência
 

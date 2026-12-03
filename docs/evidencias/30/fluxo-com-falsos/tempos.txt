@@ -1,0 +1,11 @@
+cenário | total (relógio) | soma das chamadas | chamadas | ao mesmo tempo
+A-antes | 26.8 s | 26.8 s | 5 | 1 de 1
+A-depois | 11.2 s | 27.1 s | 5 | 3 de 3
+B-antes | 46.5 s | 46.5 s | 10 | 1 de 1
+B-depois | 15.9 s | 46.0 s | 10 | 3 de 3
+C | 41.2 s | 116.9 s | 24 | 3 de 3
+D | 0.7 s | 1.7 s | 5 | 3 de 3
+E2 | 1.6 s | 3.2 s | 2 | 2 de 3
+F | 4.1 s | 12.1 s | 5 | 3 de 3, sem terminar
+F | 8.0 s | 20.1 s | 3 | 3 de 3
+G | 0.9 s | 2.1 s | 5 | 3 de 3

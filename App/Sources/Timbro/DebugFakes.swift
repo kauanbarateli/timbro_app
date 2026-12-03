@@ -131,7 +131,9 @@
         claudeCode: {
           guard let claude = DebugClaude.shared else { throw OrganizationFailure.claudeNotFound }
           return claude
-        }, api: AppAPI.client)
+        }, api: AppAPI.client,
+        // `organize.concurrency` e `organize.partModel` vêm do conjunto de preferências do teste.
+        tuning: { OrganizationTuning.read(from: DebugPreferences.defaults ?? .standard) })
     }
 
     /// Muda o cenário. Devolve `false` se a ação não é de cenário.

@@ -1,0 +1,175 @@
+Cópia isolada do Timbro com --fake-session e o Claude falso, macOS 27.2.1
+
+== A · uma parte recusada uma vez ==
+     chamadas: visão geral 300 falas [medium] · parte 1 de 3 112 falas [low] · parte 2 de 3 111 falas RECUSADA [low] · parte 2 de 3 111 falas (repetição) [medium] · parte 3 de 3 77 falas [low]
+  ok      a reunião longa foi em pelo menos três partes
+  ok      só a parte 2 foi repetida, e as outras uma vez
+  ok      a repetição foi com esforço médio, e a primeira tentativa com baixo
+  ok      o documento tem as 300 falas, e o .md organizado também
+  ok      o registro não guarda diagnóstico nem progresso depois de pronto
+  ok      a resposta recusada ficou na pasta da sessão
+  ok      fechada, sem Manter áudio, a pasta some com a resposta recusada
+
+== B · a parte 2 nunca passa: repete, divide e só então falha; Tentar de novo continua ==
+     chamadas: visão geral 300 falas [medium] · parte 1 de 3 112 falas [low] · parte 2 de 3 111 falas RECUSADA [low] · parte 2 de 3 111 falas (repetição) RECUSADA [medium] · parte 2 de 3 111 falas (repetição) RECUSADA [medium] · parte 2 de 3 55 falas RECUSADA [low] · parte 2 de 3 55 falas (repetição) RECUSADA [medium] · parte 2 de 3 55 falas (repetição) RECUSADA [medium] · parte 2 de 3 27 falas RECUSADA [low] · parte 2 de 3 27 falas (repetição) RECUSADA [medium] · parte 2 de 3 27 falas (repetição) RECUSADA [medium] · parte 2 de 3 13 falas RECUSADA [low] · parte 2 de 3 13 falas (repetição) RECUSADA [medium] · parte 2 de 3 13 falas (repetição) RECUSADA [medium]
+  ok      visão geral, parte 1 e depois só a parte 2; nada da parte 3
+  ok      três vezes a parte inteira, três a primeira metade, e assim até o menor trecho
+  ok      o painel diz que a transcrição está salva e oferece Tentar de novo
+     organizacao.json, diagnosis: {"attempts": 3, "call": {"halves": [1, 1, 1], "kind": "part", "part": 2, "parts": 3}, "line": 4, "rejection": "missingUtterances"}
+  ok      o diagnóstico diz a parte 2, o trecho, três tentativas, a recusa e a linha
+  ok      o diagnóstico não tem texto da reunião
+  ok      o progresso guardado tem a visão geral, a parte 1 e o que foi dividido
+  ok      a linha anotada existe em resposta-recusada.txt
+  ok      o .md segue sendo a transcrição
+     chamadas depois do Tentar de novo: parte 2 de 3 13 falas · parte 2 de 3 14 falas · parte 2 de 3 28 falas · parte 2 de 3 56 falas · parte 3 de 3 77 falas
+  ok      Tentar de novo começa num trecho da parte 2: nem visão geral nem parte 1
+  ok      organizada, com as 300 falas, no mesmo arquivo
+
+== C · falhou, o app foi fechado, e Tentar de novo continua de onde parou ==
+  ok      ao reabrir, avisa a falha sem chamar o Claude
+     chamadas: parte 2 de 3 13 falas [low] · parte 2 de 3 14 falas [low] · parte 2 de 3 28 falas [low] · parte 2 de 3 56 falas [low] · parte 3 de 3 77 falas [low]
+  ok      a nova tentativa começa num trecho da parte 2
+
+== D · kill -9 no meio de uma reunião longa ==
+     no momento do kill -9: pending, 1 parte(s) guardada(s)
+  ok      a organização ficou pendente, com a visão geral e as partes prontas
+     chamadas ao reabrir: parte 2 de 3 111 falas [low] · parte 3 de 3 77 falas [low]
+  ok      ao reabrir, continua sozinho: nem visão geral nem parte 1
+  ok      e a reunião sai organizada, com as 300 falas
+
+== E · uma parte que só passa dividida ==
+     chamadas: visão geral 300 falas [medium] · parte 1 de 3 112 falas [low] · parte 2 de 3 111 falas RECUSADA [low] · parte 2 de 3 111 falas (repetição) RECUSADA [medium] · parte 2 de 3 111 falas (repetição) RECUSADA [medium] · parte 2 de 3 55 falas RECUSADA [low] · parte 2 de 3 55 falas (repetição) RECUSADA [medium] · parte 2 de 3 55 falas (repetição) RECUSADA [medium] · parte 2 de 3 27 falas [low] · parte 2 de 3 28 falas [low] · parte 2 de 3 56 falas RECUSADA [low] · parte 2 de 3 56 falas (repetição) RECUSADA [medium] · parte 2 de 3 56 falas (repetição) RECUSADA [medium] · parte 2 de 3 28 falas [low] · parte 2 de 3 28 falas [low] · parte 3 de 3 77 falas [low]
+  ok      a parte 2 só foi aceita em trechos de até 30 falas
+  ok      a parte 2 inteira e as metades foram recusadas três vezes cada
+  ok      organizada até o fim, com as 300 falas
+
+== F · mais de três horas: a visão geral sai por blocos ==
+     chamadas: 24 · visão geral, bloco 1 de 8 224 falas · visão geral, bloco 2 de 8 223 falas · visão geral, bloco 3 de 8 223 falas · visão geral, bloco 4 de 8 223 falas · visão geral, bloco 5 de 8 222 falas · visão geral, bloco 6 de 8 221 falas · visão geral, bloco 7 de 8 221 falas · visão geral, bloco 8 de 8 43 falas · junção da visão geral 0 falas
+  ok      pelo menos quatro blocos, juntados numa chamada, antes das partes
+  ok      os blocos cobrem as 1600 falas, e as partes também
+  ok      organizada, com as 1600 falas
+
+== G · Nova gravação com a anterior ainda no Claude ==
+  ok      o painel salvo oferece Nova gravação enquanto organiza
+  ok      vai aos controles, com o painel aberto
+  ok      a anterior saiu organizada, e o painel segue na gravação, sem tomar o teclado
+  ok      só a pasta da gravação em curso ficou
+  ok      o painel da nova conta que a anterior foi organizada
+  ok      as duas reuniões estão organizadas
+
+== H · Iniciar pelo menu, e a anterior falha no meio da gravação ==
+  ok      a falha da anterior fica guardada, e o painel segue na gravação, sem tomar o teclado
+  ok      o painel da nova diz que uma anterior não foi organizada
+  ok      ao fechar, o painel fica e mostra o aviso, com Tentar de novo
+  ok      a anterior sai organizada, e as pastas somem
+
+== I · falha na tela e outra gravação: a anterior não se perde ==
+  ok      a falha da anterior segue guardada durante a gravação
+  ok      e a pasta dela ficou, marcada como fechada
+  ok      fechada a nova, o aviso aparece
+  ok      entendida, a pasta some e a transcrição fica
+
+== J · Nova gravação com a falha na tela ==
+  ok      o painel salvo oferece Tentar de novo e Nova gravação
+  ok      vai aos controles, sem o aviso na frente
+  ok      ao reabrir o painel, o aviso está lá
+
+== K · o log leva categoria, chamada e tentativa, e nada da reunião ==
+  11 [com.kauanbarateli.timbro:session] Organização concluída
+   3 [com.kauanbarateli.timbro:session] Organização falhou: planLimit, reunião inteira, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização falhou: rejected.missingUtterances, parte 2 de 3, trecho 1.1.1, tentativa 3
+   2 [com.kauanbarateli.timbro:session] Organização: 1 chamada (0 repetidas) em 0.6 s, soma 0.6 s, entrada 0 (+0 no cache, 0 lidos), saída 0 tokens, modelo não informado, até 1 ao mesmo tempo (limite 1), sem terminar
+   4 [com.kauanbarateli.timbro:session] Organização: 1 chamada (0 repetidas) em 0.6 s, soma 0.6 s, entrada 115 (+0 no cache, 0 lidos), saída 103 tokens, claude-falso, até 1 ao mesmo tempo (limite 1)
+   1 [com.kauanbarateli.timbro:session] Organização: 1 chamada (0 repetidas) em 10.3 s, soma 10.3 s, entrada 115 (+0 no cache, 0 lidos), saída 103 tokens, claude-falso, até 1 ao mesmo tempo (limite 1)
+   1 [com.kauanbarateli.timbro:session] Organização: 1 chamada (0 repetidas) em 5.6 s, soma 5.6 s, entrada 0 (+0 no cache, 0 lidos), saída 0 tokens, modelo não informado, até 1 ao mesmo tempo (limite 1), sem terminar
+   2 [com.kauanbarateli.timbro:session] Organização: 14 chamadas (8 repetidas) em 8.8 s, soma 8.8 s, entrada 55919 (+0 no cache, 0 lidos), saída 34563 tokens, claude-falso, até 1 ao mesmo tempo (limite 1), sem terminar
+   1 [com.kauanbarateli.timbro:session] Organização: 16 chamadas (6 repetidas) em 10.2 s, soma 10.2 s, entrada 68688 (+0 no cache, 0 lidos), saída 46021 tokens, claude-falso, até 1 ao mesmo tempo (limite 1)
+   1 [com.kauanbarateli.timbro:session] Organização: 2 chamadas (0 repetidas) em 1.3 s, soma 1.3 s, entrada 10194 (+0 no cache, 0 lidos), saída 9024 tokens, claude-falso, até 1 ao mesmo tempo (limite 1)
+   1 [com.kauanbarateli.timbro:session] Organização: 24 chamadas (0 repetidas) em 15.2 s, soma 15.1 s, entrada 173390 (+0 no cache, 0 lidos), saída 77453 tokens, claude-falso, até 1 ao mesmo tempo (limite 1)
+   1 [com.kauanbarateli.timbro:session] Organização: 5 chamadas (0 repetidas) em 3.1 s, soma 3.1 s, entrada 10432 (+0 no cache, 0 lidos), saída 9058 tokens, claude-falso, até 1 ao mesmo tempo (limite 1)
+   1 [com.kauanbarateli.timbro:session] Organização: 5 chamadas (0 repetidas) em 3.2 s, soma 3.2 s, entrada 10432 (+0 no cache, 0 lidos), saída 9058 tokens, claude-falso, até 1 ao mesmo tempo (limite 1)
+   1 [com.kauanbarateli.timbro:session] Organização: 5 chamadas (1 repetida) em 3.2 s, soma 3.2 s, entrada 38185 (+0 no cache, 0 lidos), saída 19674 tokens, claude-falso, até 1 ao mesmo tempo (limite 1)
+   3 [com.kauanbarateli.timbro:session] Organização: chamada falhou (planLimit), reunião inteira, tentativa 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada junção da visão geral, tentativa 1: passou em 0.6 s, entrada 461 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 1 de 15, tentativa 1: passou em 0.6 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 1 de 1
+   4 [com.kauanbarateli.timbro:session] Organização: chamada parte 1 de 3, tentativa 1: passou em 0.6 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 1 de 3, tentativa 1: passou em 0.7 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 10 de 15, tentativa 1: passou em 0.6 s, entrada 6004 (+0 no cache, 0 lidos), saída 5331 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 11 de 15, tentativa 1: passou em 0.6 s, entrada 6006 (+0 no cache, 0 lidos), saída 5333 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 12 de 15, tentativa 1: passou em 0.6 s, entrada 6009 (+0 no cache, 0 lidos), saída 5336 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 13 de 15, tentativa 1: passou em 0.6 s, entrada 6005 (+0 no cache, 0 lidos), saída 5331 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 14 de 15, tentativa 1: passou em 0.6 s, entrada 6004 (+0 no cache, 0 lidos), saída 5331 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 15 de 15, tentativa 1: passou em 0.6 s, entrada 2776 (+0 no cache, 0 lidos), saída 2432 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 15, tentativa 1: passou em 0.6 s, entrada 6005 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, tentativa 1: passou em 0.7 s, entrada 6005 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 1 de 1
+   4 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, tentativa 1: rejected.missingUtterances em 0.6 s, entrada 6005 (+0 no cache, 0 lidos), saída 5283 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, tentativa 2: passou em 0.6 s, entrada 6005 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 1 de 1
+   3 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, tentativa 2: rejected.missingUtterances em 0.6 s, entrada 6005 (+0 no cache, 0 lidos), saída 5283 tokens, claude-falso, concorrência 1 de 1
+   3 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, tentativa 3: rejected.missingUtterances em 0.6 s, entrada 6005 (+0 no cache, 0 lidos), saída 5283 tokens, claude-falso, concorrência 1 de 1
+   3 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1, tentativa 1: rejected.missingUtterances em 0.6 s, entrada 3014 (+0 no cache, 0 lidos), saída 2600 tokens, claude-falso, concorrência 1 de 1
+   3 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1, tentativa 2: rejected.missingUtterances em 0.6 s, entrada 3014 (+0 no cache, 0 lidos), saída 2600 tokens, claude-falso, concorrência 1 de 1
+   3 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1, tentativa 3: rejected.missingUtterances em 0.6 s, entrada 3014 (+0 no cache, 0 lidos), saída 2600 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1.1, tentativa 1: passou em 0.6 s, entrada 1520 (+0 no cache, 0 lidos), saída 1305 tokens, claude-falso, concorrência 1 de 1
+   2 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1.1, tentativa 1: rejected.missingUtterances em 0.6 s, entrada 1520 (+0 no cache, 0 lidos), saída 1260 tokens, claude-falso, concorrência 1 de 1
+   2 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1.1, tentativa 2: rejected.missingUtterances em 0.6 s, entrada 1520 (+0 no cache, 0 lidos), saída 1260 tokens, claude-falso, concorrência 1 de 1
+   2 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1.1, tentativa 3: rejected.missingUtterances em 0.6 s, entrada 1520 (+0 no cache, 0 lidos), saída 1260 tokens, claude-falso, concorrência 1 de 1
+   2 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1.1.1, tentativa 1: passou em 0.6 s, entrada 772 (+0 no cache, 0 lidos), saída 634 tokens, claude-falso, concorrência 1 de 1
+   2 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1.1.1, tentativa 1: rejected.missingUtterances em 0.6 s, entrada 772 (+0 no cache, 0 lidos), saída 589 tokens, claude-falso, concorrência 1 de 1
+   2 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1.1.1, tentativa 2: rejected.missingUtterances em 0.6 s, entrada 772 (+0 no cache, 0 lidos), saída 589 tokens, claude-falso, concorrência 1 de 1
+   2 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1.1.1, tentativa 3: rejected.missingUtterances em 0.6 s, entrada 772 (+0 no cache, 0 lidos), saída 589 tokens, claude-falso, concorrência 1 de 1
+   2 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1.1.2, tentativa 1: passou em 0.6 s, entrada 827 (+0 no cache, 0 lidos), saída 682 tokens, claude-falso, concorrência 1 de 1
+   3 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 1.2, tentativa 1: passou em 0.6 s, entrada 1573 (+0 no cache, 0 lidos), saída 1351 tokens, claude-falso, concorrência 1 de 1
+   2 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 2, tentativa 1: passou em 0.6 s, entrada 3071 (+0 no cache, 0 lidos), saída 2695 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 2, tentativa 1: rejected.missingUtterances em 0.6 s, entrada 3071 (+0 no cache, 0 lidos), saída 2649 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 2, tentativa 2: rejected.missingUtterances em 0.6 s, entrada 3071 (+0 no cache, 0 lidos), saída 2649 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 2, tentativa 3: rejected.missingUtterances em 0.6 s, entrada 3071 (+0 no cache, 0 lidos), saída 2649 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 2.1, tentativa 1: passou em 0.6 s, entrada 1574 (+0 no cache, 0 lidos), saída 1352 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 2 de 3, trecho 2.2, tentativa 1: passou em 0.6 s, entrada 1576 (+0 no cache, 0 lidos), saída 1354 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 3 de 15, tentativa 1: passou em 0.6 s, entrada 6003 (+0 no cache, 0 lidos), saída 5323 tokens, claude-falso, concorrência 1 de 1
+   4 [com.kauanbarateli.timbro:session] Organização: chamada parte 3 de 3, tentativa 1: passou em 0.6 s, entrada 4189 (+0 no cache, 0 lidos), saída 3696 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 3 de 3, tentativa 1: passou em 0.7 s, entrada 4189 (+0 no cache, 0 lidos), saída 3696 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 4 de 15, tentativa 1: passou em 0.6 s, entrada 6003 (+0 no cache, 0 lidos), saída 5325 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 5 de 15, tentativa 1: passou em 0.6 s, entrada 6004 (+0 no cache, 0 lidos), saída 5324 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 6 de 15, tentativa 1: passou em 0.6 s, entrada 6005 (+0 no cache, 0 lidos), saída 5327 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 7 de 15, tentativa 1: passou em 0.6 s, entrada 6009 (+0 no cache, 0 lidos), saída 5329 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 8 de 15, tentativa 1: passou em 0.6 s, entrada 6003 (+0 no cache, 0 lidos), saída 5326 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada parte 9 de 15, tentativa 1: passou em 0.6 s, entrada 6006 (+0 no cache, 0 lidos), saída 5326 tokens, claude-falso, concorrência 1 de 1
+   4 [com.kauanbarateli.timbro:session] Organização: chamada reunião inteira, tentativa 1: passou em 0.6 s, entrada 115 (+0 no cache, 0 lidos), saída 103 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada reunião inteira, tentativa 1: passou em 10.3 s, entrada 115 (+0 no cache, 0 lidos), saída 103 tokens, claude-falso, concorrência 1 de 1
+   2 [com.kauanbarateli.timbro:session] Organização: chamada reunião inteira, tentativa 1: planLimit em 0.6 s, tokens não informados, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada reunião inteira, tentativa 1: planLimit em 5.6 s, tokens não informados, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada visão geral, bloco 1 de 8, tentativa 1: passou em 0.6 s, entrada 11960 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada visão geral, bloco 2 de 8, tentativa 1: passou em 0.6 s, entrada 11959 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada visão geral, bloco 3 de 8, tentativa 1: passou em 0.6 s, entrada 11960 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada visão geral, bloco 4 de 8, tentativa 1: passou em 0.6 s, entrada 11961 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada visão geral, bloco 5 de 8, tentativa 1: passou em 0.6 s, entrada 11963 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada visão geral, bloco 6 de 8, tentativa 1: passou em 0.6 s, entrada 11968 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada visão geral, bloco 7 de 8, tentativa 1: passou em 0.6 s, entrada 11959 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada visão geral, bloco 8 de 8, tentativa 1: passou em 0.6 s, entrada 2377 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   4 [com.kauanbarateli.timbro:session] Organização: chamada visão geral, tentativa 1: passou em 0.6 s, entrada 16006 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada visão geral, tentativa 1: passou em 0.7 s, entrada 16006 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+   3 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida
+   3 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3 dividida
+   3 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3, trecho 1 dividida
+   2 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3, trecho 1.1 dividida
+   1 [com.kauanbarateli.timbro:session] Organização: parte 2 de 3, trecho 2 dividida
+   4 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 1
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 2
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 3
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1, tentativa 1
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1, tentativa 2
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1, tentativa 3
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1, tentativa 2
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1, tentativa 3
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1.1, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1.1, tentativa 2
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 1.1.1, tentativa 3
+   1 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 2, tentativa 1
+   1 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 2, tentativa 2
+   1 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, trecho 2, tentativa 3
+  ok      cada recusa diz a categoria, a chamada e a tentativa
+  ok      a divisão e o trecho em que parou também
+  ok      nenhuma linha leva fala, resumo, decisão ou título da reunião
+
+Tudo certo.

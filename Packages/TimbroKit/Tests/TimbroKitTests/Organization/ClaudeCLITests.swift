@@ -125,6 +125,22 @@ struct ClaudeCLITests {
     #expect(environment.contains("DISABLE_AUTOUPDATER=1"))
   }
 
+  @Test("um modelo no pedido vai no --model, no lugar do que o app usa, e o consumo sai junto")
+  func requestModel() async throws {
+    let fake = try FakeClaude(.success)
+    var part = request
+    part.model = "claude-sonnet-5-5"
+
+    let answer = try await fake.cli().answer(to: part)
+
+    let arguments = try fake.recorded("argumentos").split(separator: "\n").map(String.init)
+    let option = try #require(arguments.firstIndex(of: "--model"))
+    #expect(arguments[option + 1] == "claude-sonnet-5-5")
+    #expect(arguments.count { $0 == "--model" } == 1)
+    #expect(answer.text.hasSuffix("<<<FIM>>>"))
+    #expect(answer.usage?.outputTokens == 20)
+  }
+
   @Test("o consumo que o Claude Code informa chega a quem pediu, sem o texto")
   func usage() async throws {
     let fake = try FakeClaude(.success)
