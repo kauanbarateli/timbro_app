@@ -334,8 +334,13 @@ struct AnthropicAPITests {
       document, timeZone: SyntheticMeeting.saoPaulo)
 
     #expect(server.requests.count > 3)
-    #expect(server.requests.first?.effort == "medium")
-    #expect(server.requests.dropFirst().allSatisfy { $0.effort == "low" })
+    // As visões gerais, com esforço médio; as partes, com pouco.
+    let parts = server.requests.filter { $0.system == OrganizationInstructions.transcriptPart }
+    let overviews = server.requests.filter { $0.system != OrganizationInstructions.transcriptPart }
+    #expect(parts.count > 1)
+    #expect(parts.allSatisfy { $0.effort == "low" })
+    #expect(!overviews.isEmpty)
+    #expect(overviews.allSatisfy { $0.effort == "medium" })
     #expect(
       organized.topics.flatMap(\.passages).flatMap(\.utteranceIDs) == document.utterances.map(\.id))
   }

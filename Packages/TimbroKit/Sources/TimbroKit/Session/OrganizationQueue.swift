@@ -138,14 +138,18 @@ final class OrganizationQueue {
     switch event {
     case .progress(let progress):
       update(job, run: run) { $0.progress = progress }
-    case .refused(let diagnosis, let reply):
+    case .attemptFailed(let diagnosis, let failure, let reply):
       // No log, só a categoria, a chamada e a tentativa: a resposta fica no arquivo da pasta.
-      let code = diagnosis.rejection.map { OrganizationFailure.rejected($0).logCode } ?? ""
+      let what = diagnosis.rejection == nil ? "chamada falhou" : "resposta recusada"
       Log.session.notice(
-        "Organização: resposta recusada (\(code, privacy: .public)), \(diagnosis.call.logName, privacy: .public), tentativa \(diagnosis.attempts, privacy: .public)"
+        "Organização: \(what, privacy: .public) (\(failure.logCode, privacy: .public)), \(diagnosis.call.logName, privacy: .public), tentativa \(diagnosis.attempts, privacy: .public)"
       )
-      if let reply { OrganizationRecord.writeRefusedReply(reply, in: job.folder) }
+      if let reply, diagnosis.rejection != nil {
+        OrganizationRecord.writeRefusedReply(reply, in: job.folder)
+      }
       update(job, run: run) { $0.diagnosis = diagnosis }
+    case .split(let call):
+      Log.session.notice("Organização: \(call.logName, privacy: .public) dividida")
     }
   }
 

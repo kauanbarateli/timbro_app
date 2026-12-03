@@ -187,6 +187,16 @@ actor EchoClaude: ClaudeRunning {
 }
 
 extension SyntheticMeeting {
+  /// `count` falas curtas inventadas, de duas pessoas alternadas.
+  static func talk(_ count: Int) -> SessionDocument {
+    let utterances = (0..<count).map { index in
+      utterance(
+        Double(index * 7), "item \(index + 1): conferir o cronograma e o orçamento antes de sexta",
+        by: index % 2 == 0 ? kauan : bernardo)
+    }
+    return document(utterances: utterances)
+  }
+
   /// Uma reunião de três horas, com três vozes se revezando.
   static func threeHours() -> SessionDocument {
     let ana = Speaker(

@@ -14,6 +14,21 @@ enum OrganizationInstructions {
     preamble, overviewSections,
     "Não devolva a transcrição: só estas três seções.", closing,
   ])
+  /// Reunião muito longa: o resumo, as decisões e as tarefas de um bloco dela.
+  static let blockOverview = join([
+    preamble,
+    "A entrada traz só um trecho de uma reunião muito longa. As seções abaixo são só do que foi "
+      + "dito neste trecho.",
+    overviewSections, "Não devolva a transcrição: só estas três seções.", closing,
+  ])
+  /// Reunião muito longa: a junção dos resumos parciais.
+  static let mergedOverview = join([
+    preamble,
+    "A entrada traz, no lugar das falas, os resumos parciais de trechos seguidos de uma mesma "
+      + "reunião muito longa, na ordem. Junte tudo numa visão geral única da reunião, sem repetir, "
+      + "sem perder decisão nem tarefa e sem inventar.",
+    overviewSections, "Não devolva a transcrição: só estas três seções.", closing,
+  ])
   /// Reunião longa, passadas seguintes: as falas limpas de uma parte.
   static let transcriptPart = join([
     preamble,

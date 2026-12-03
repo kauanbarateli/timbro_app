@@ -217,10 +217,18 @@ struct MeetingOrganizerTests {
     let requests = await claude.requests
     #expect(requests.count >= 6)
     #expect(await claude.longestReply < 40_000)
-    #expect(EchoClaude.numbers(in: requests[0].input) == Array(1...document.utterances.count))
+    // Grande demais para uma visão geral só: ela vai em blocos, juntados numa chamada, e depois vêm
+    // as partes. Tanto os blocos quanto as partes cobrem todas as falas, na ordem.
+    let all = Array(1...document.utterances.count)
+    let blocks = requests.filter {
+      $0.instructions.hasPrefix(OrganizationInstructions.blockOverview)
+    }
+    let parts = requests.filter { $0.instructions == OrganizationInstructions.transcriptPart }
+    #expect(blocks.count > 1)
+    #expect(blocks.flatMap { EchoClaude.numbers(in: $0.input) } == all)
     #expect(
-      requests.dropFirst().flatMap { EchoClaude.numbers(in: $0.input) }
-        == Array(1...document.utterances.count))
+      requests.filter { $0.instructions == OrganizationInstructions.mergedOverview }.count == 1)
+    #expect(parts.flatMap { EchoClaude.numbers(in: $0.input) } == all)
     #expect(
       organized.topics.flatMap(\.passages).flatMap(\.utteranceIDs) == document.utterances.map(\.id))
   }

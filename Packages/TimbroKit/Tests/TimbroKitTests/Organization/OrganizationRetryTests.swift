@@ -129,24 +129,6 @@ struct OrganizationRetryTests {
     #expect(await claude.requests.count == 2)
   }
 
-  @Test(
-    "o que não é recusa encerra na hora, sem repetir",
-    arguments: [
-      OrganizationFailure.planLimit, .notLoggedIn, .timedOut, .claudeNotFound, .claudeFailed,
-      .api(.rateLimit), .api(.offline),
-    ])
-  func otherFailuresStopAtOnce(_ failure: OrganizationFailure) async {
-    let claude = ScriptedClaude { request, call in
-      if call == 3 { throw failure }
-      return EchoClaude.answer(request)
-    }
-
-    await #expect(throws: failure) {
-      try await Self.organizer(claude).organize(SyntheticMeeting.document())
-    }
-    #expect(await claude.requests.count == 3)
-  }
-
   @Test("cancelada com a resposta recusada em mãos, não repete", arguments: [false, true])
   func cancellationStopsRetries(runnerRejects: Bool) async {
     let claude = ScriptedClaude { _, _ in

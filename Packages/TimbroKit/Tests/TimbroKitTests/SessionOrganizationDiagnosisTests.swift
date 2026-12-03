@@ -108,13 +108,13 @@ struct SessionOrganizationDiagnosisTests {
 
   @Test("numa reunião curta, a chamada é a reunião inteira; a nova tentativa limpa o diagnóstico")
   func recordsWholeMeetingCall() async throws {
-    let claude = HeldAfterRefusals()
+    let claude = HeldAfterFailures()
     let bench = try bench(claude: claude, partCharacters: 24_000)
     defer { bench.cleanUp() }
     let session = await record(bench)
     #expect(
       OrganizationRecord.read(in: bench.sessionFolder)?.diagnosis
-        == OrganizationDiagnosis(call: .whole, attempts: 3, rejection: .truncated))
+        == OrganizationDiagnosis(call: .whole, attempts: 3))
 
     session.retryOrganization()
 
@@ -152,13 +152,13 @@ struct SessionOrganizationDiagnosisTests {
   }
 }
 
-/// Três respostas cortadas, e daí em diante segura a resposta até ser cancelado.
-actor HeldAfterRefusals: ClaudeRunning {
+/// Três falhas do Claude Code, e daí em diante segura a resposta até ser cancelado.
+actor HeldAfterFailures: ClaudeRunning {
   private var calls = 0
 
   func reply(to request: ClaudeRequest) async throws -> String {
     calls += 1
-    if calls <= 3 { return "## Resumo\ncortada" }
+    if calls <= 3 { throw OrganizationFailure.claudeFailed }
     while true { try await Task.sleep(for: .milliseconds(5)) }
   }
 }
