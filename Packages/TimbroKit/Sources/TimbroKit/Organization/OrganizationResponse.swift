@@ -1,7 +1,8 @@
 import Foundation
 
 /// A resposta do Claude, já com as bordas tiradas: o que está entre o primeiro título e a marca do
-/// fim. A conferência recusa o que não dá para virar o `.md` sem perder nada (seção 11.1).
+/// fim. A conferência tolera o que não perde nada e recusa o que não dá para virar o `.md` sem
+/// perder fala (seção 11.1).
 struct OrganizationResponse {
   enum Section: String, CaseIterable {
     case summary = "## Resumo"
@@ -10,96 +11,155 @@ struct OrganizationResponse {
     case transcript = "## Transcrição"
   }
 
-  private let sections: [Section: [Substring]]
+  /// Por que a resposta foi recusada, e em que linha dela, a partir de 1. Nenhum texto.
+  struct Refusal: Error, Equatable, Sendable {
+    let rejection: OrganizationRejection
+    var line: Int? = nil
+  }
+
+  /// Uma linha da resposta, com a posição dela.
+  private struct Line {
+    let number: Int
+    let text: Substring
+  }
+
+  private struct Body {
+    /// A linha do título, quando há um.
+    var heading: Int?
+    var lines: [Line]
+  }
+
+  private let sections: [Section: Body]
 
   /// Separa a resposta nas seções pedidas, na ordem.
-  init(_ reply: String, expecting expected: [Section]) throws(OrganizationFailure) {
-    var lines = reply.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)[...]
+  init(_ reply: String, expecting expected: [Section]) throws(Refusal) {
+    var lines = reply.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+      .enumerated().map { Line(number: $0.offset + 1, text: $0.element) }[...]
     func trimEnd() {
       while let last = lines.last,
-        last.trimmingCharacters(in: .whitespaces).isEmpty || last.hasPrefix("```")
+        last.text.trimmingCharacters(in: .whitespaces).isEmpty || last.text.hasPrefix("```")
       {
         lines = lines.dropLast()
       }
     }
     trimEnd()
-    guard !lines.isEmpty else { throw .rejected(.empty) }
+    guard !lines.isEmpty else { throw Refusal(rejection: .empty) }
     guard
-      lines.last?.trimmingCharacters(in: .whitespaces) == OrganizationInstructions.endMarker
-    else { throw .rejected(.truncated) }
+      lines.last?.text.trimmingCharacters(in: .whitespaces) == OrganizationInstructions.endMarker
+    else { throw Refusal(rejection: .truncated) }
     lines = lines.dropLast()
     trimEnd()
+    // Uma parte de reunião longa pede só a transcrição, e o título dela pode variar.
+    sections =
+      expected == [.transcript]
+      ? [.transcript: try Self.transcriptOfPart(lines)]
+      : try Self.split(lines, into: expected)
+  }
 
+  private static func split(_ lines: ArraySlice<Line>, into expected: [Section]) throws(Refusal)
+    -> [Section: Body]
+  {
     // Um comentário antes do primeiro título é descartado.
-    var found: [Section: [Substring]] = [:]
+    var found: [Section: Body] = [:]
     var current: Section?
     var next = expected[...]
     for line in lines {
-      let heading = line.trimmingCharacters(in: .whitespaces)
-      if let wanted = next.first, heading == wanted.rawValue {
+      if let wanted = next.first,
+        line.text.trimmingCharacters(in: .whitespaces) == wanted.rawValue
+      {
         current = wanted
-        found[wanted] = []
+        found[wanted] = Body(heading: line.number, lines: [])
         next = next.dropFirst()
       } else if let current {
-        found[current]?.append(line)
+        found[current]?.lines.append(line)
       }
     }
-    guard next.isEmpty else { throw .rejected(.missingSections) }
-    sections = found
+    guard next.isEmpty else { throw Refusal(rejection: .missingSections) }
+    return found
+  }
+
+  /// A transcrição de uma parte: o que vem depois do título, que pode ter um complemento na mesma
+  /// linha. Sem título, a resposta inteira, se ela começa direto num assunto ou numa fala.
+  private static func transcriptOfPart(_ lines: ArraySlice<Line>) throws(Refusal) -> Body {
+    let first = lines.firstIndex { line in
+      let text = line.text.trimmingCharacters(in: .whitespaces)
+      return !(text.isEmpty || text.hasPrefix("```") || isRule(text) || isNote(text))
+    }
+    if let first {
+      let text = lines[first].text.trimmingCharacters(in: .whitespaces)
+      if text.hasPrefix("###") || numbered(text) != nil {
+        return Body(heading: nil, lines: Array(lines[first...]))
+      }
+    }
+    guard
+      let heading = lines.firstIndex(where: {
+        isTranscriptHeading($0.text.trimmingCharacters(in: .whitespaces))
+      })
+    else { throw Refusal(rejection: .missingSections, line: first.map { lines[$0].number }) }
+    return Body(heading: lines[heading].number, lines: Array(lines[(heading + 1)...]))
   }
 
   /// O corpo de uma seção de texto livre, sem as linhas vazias das pontas.
-  func text(_ section: Section) throws(OrganizationFailure) -> String {
-    let body = (sections[section] ?? []).joined(separator: "\n")
+  func text(_ section: Section) throws(Refusal) -> String {
+    let body = (sections[section]?.lines ?? []).map(\.text).joined(separator: "\n")
       .trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !body.isEmpty else { throw .rejected(.missingSections) }
+    guard !body.isEmpty else {
+      throw Refusal(rejection: .missingSections, line: sections[section]?.heading)
+    }
     return body
   }
 
-  /// Os assuntos e as falas limpas. Toda linha de `expected` tem de aparecer uma vez, em ordem.
-  func topics(covering expected: ArraySlice<NumberedTranscript.Line>) throws(OrganizationFailure)
-    -> [OrganizedMeeting.Topic]
+  /// Os assuntos e as falas limpas. Toda fala de `expected` tem de aparecer uma vez, em ordem.
+  /// `continuing` é o assunto em andamento de uma parte que o continua: a fala que vem antes do
+  /// primeiro `###` fica nele.
+  func topics(covering expected: ArraySlice<NumberedTranscript.Line>, continuing: String? = nil)
+    throws(Refusal) -> [OrganizedMeeting.Topic]
   {
     var drafts: [(title: String, passages: [Draft])] = []
     var next = expected.startIndex
-    for raw in sections[.transcript] ?? [] {
-      let line = raw.trimmingCharacters(in: .whitespaces)
+    for raw in sections[.transcript]?.lines ?? [] {
+      let line = raw.text.trimmingCharacters(in: .whitespaces)
       if line.isEmpty { continue }
-      if line.hasPrefix("###") {
-        let title = line.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces)
-        guard !title.isEmpty else { throw .rejected(.malformed) }
-        drafts.append((title, []))
-      } else if let (numbers, text) = Self.numbered(line) {
-        guard !drafts.isEmpty else { throw .rejected(.malformed) }
+      if let (numbers, text) = Self.numbered(line) {
+        if drafts.isEmpty {
+          guard let continuing else { throw Refusal(rejection: .malformed, line: raw.number) }
+          drafts.append((continuing, []))
+        }
         guard next < expected.endIndex, numbers.lowerBound == expected[next].number,
-          numbers.upperBound >= numbers.lowerBound,
           numbers.upperBound <= expected[expected.endIndex - 1].number
-        else { throw .rejected(.missingUtterances) }
+        else { throw Refusal(rejection: .missingUtterances, line: raw.number) }
         let count = numbers.upperBound - numbers.lowerBound + 1
         drafts[drafts.count - 1].passages.append(
-          Draft(lines: expected[next..<next + count], text: text))
+          Draft(lines: expected[next..<next + count], text: text, line: raw.number))
         next += count
+      } else if line.hasPrefix("###") {
+        let title = line.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces)
+        guard !title.isEmpty else { throw Refusal(rejection: .malformed, line: raw.number) }
+        drafts.append((title, []))
+      } else if Self.isTranscriptHeading(line) || Self.isRule(line) || Self.isNote(line) {
+        continue
       } else {
         // A continuação de uma fala que o Claude quebrou em duas linhas.
         guard let last = drafts.indices.last, !drafts[last].passages.isEmpty,
           !line.hasPrefix("#")
-        else { throw .rejected(.malformed) }
+        else { throw Refusal(rejection: .malformed, line: raw.number) }
         drafts[last].passages[drafts[last].passages.count - 1].text += " " + line
       }
     }
-    guard next == expected.endIndex else { throw .rejected(.missingUtterances) }
+    guard next == expected.endIndex else { throw Refusal(rejection: .missingUtterances) }
 
     var cleanedLength = 0
     var originalLength = 0
-    let topics = try drafts.filter { !$0.passages.isEmpty }.map {
-      draft throws(OrganizationFailure) in
+    let topics = try drafts.filter { !$0.passages.isEmpty }.map { draft throws(Refusal) in
       OrganizedMeeting.Topic(
         title: draft.title,
-        passages: try draft.passages.map { passage throws(OrganizationFailure) in
+        passages: try draft.passages.map { passage throws(Refusal) in
           let text = passage.text.trimmingCharacters(in: .whitespaces)
-          guard !text.isEmpty else { throw .rejected(.missingUtterances) }
+          guard !text.isEmpty else {
+            throw Refusal(rejection: .missingUtterances, line: passage.line)
+          }
           guard Set(passage.lines.map(\.utterance.speakerID)).count == 1 else {
-            throw .rejected(.mixedSpeakers)
+            throw Refusal(rejection: .mixedSpeakers, line: passage.line)
           }
           cleanedLength += text.count
           originalLength += passage.lines.reduce(0) { $0 + $1.utterance.text.count }
@@ -111,7 +171,7 @@ struct OrganizationResponse {
     if originalLength >= Self.shorteningCheckFloor,
       Double(cleanedLength) < Double(originalLength) * Self.minimumKeptShare
     {
-      throw .rejected(.shortened)
+      throw Refusal(rejection: .shortened)
     }
     return topics
   }
@@ -123,15 +183,69 @@ struct OrganizationResponse {
   private struct Draft {
     let lines: ArraySlice<NumberedTranscript.Line>
     var text: String
+    /// Onde a fala começa na resposta.
+    let line: Int
   }
 
-  /// "[4] texto" ou "[4-6] texto".
+  /// "[4] texto" ou "[4-6] texto", também como item de lista ou com o número em negrito.
   private static func numbered(_ line: String) -> (ClosedRange<Int>, String)? {
-    guard let match = line.wholeMatch(of: /\[\s*(\d+)\s*(?:[-–]\s*(\d+)\s*)?\]\s*(.*)/),
+    var rest = line[...]
+    if let bullet = rest.prefixMatch(of: /[-*•]\s+/) { rest = rest[bullet.range.upperBound...] }
+    let isBold = rest.hasPrefix("**")
+    if isBold { rest = rest.dropFirst(2) }
+    guard let match = rest.prefixMatch(of: /\[\s*(\d+)\s*(?:[-–—]\s*(\d+)\s*)?\]/),
       let first = Int(match.1)
     else { return nil }
     let last = match.2.flatMap { Int($0) } ?? first
+    rest = rest[match.range.upperBound...]
+    if isBold {
+      guard rest.hasPrefix("**") else { return nil }
+      rest = rest.dropFirst(2)
+    }
     guard last >= first else { return nil }
-    return (first...last, String(match.3))
+    return (first...last, rest.trimmingCharacters(in: .whitespaces))
+  }
+
+  /// `## Transcrição`, sozinho ou com um complemento: "(parte 3 de 4)", "— continuação".
+  private static func isTranscriptHeading(_ line: String) -> Bool {
+    let title = Section.transcript.rawValue
+    guard line.hasPrefix(title) else { return false }
+    guard let next = line.dropFirst(title.count).first else { return true }
+    return !next.isLetter && !next.isNumber
+  }
+
+  /// Uma régua do Markdown: `---`, `***`, `___`.
+  private static func isRule(_ line: String) -> Bool {
+    line.wholeMatch(of: /(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,}/) != nil
+  }
+
+  /// Uma nota solta, que não é fala: a linha inteira entre parênteses, como as de lacuna e de fim
+  /// de gravação que o pedido leva (`NumberedTranscript.note`), ou inteira em itálico, também como
+  /// citação.
+  private static func isNote(_ line: String) -> Bool {
+    var text = line[...]
+    if text.first == ">" { text = text.drop { $0 == ">" || $0.isWhitespace } }
+    return isParenthesized(text) || isItalic(text)
+  }
+
+  private static func isParenthesized(_ text: Substring) -> Bool {
+    guard text.first == "(", text.last == ")" else { return false }
+    var depth = 0
+    for index in text.indices {
+      if text[index] == "(" {
+        depth += 1
+      } else if text[index] == ")" {
+        depth -= 1
+        // O primeiro parêntese fecha antes do fim: são dois trechos, e a linha é fala.
+        if depth == 0 { return text.index(after: index) == text.endIndex }
+      }
+    }
+    return false
+  }
+
+  private static func isItalic(_ text: Substring) -> Bool {
+    guard let mark = text.first, mark == "*" || mark == "_", text.count > 2, text.last == mark
+    else { return false }
+    return !text.dropFirst().dropLast().contains(mark)
   }
 }

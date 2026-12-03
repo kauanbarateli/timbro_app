@@ -39,9 +39,13 @@ public struct MeetingOrganizer: Sendable {
     let claude = try resolve()
     let transcript = NumberedTranscript(
       document: document, vocabulary: vocabulary, timeZone: timeZone)
-    return transcript.length <= partCharacters
-      ? try await organizeWhole(transcript, with: claude)
-      : try await organizeInParts(transcript, with: claude)
+    do {
+      return transcript.length <= partCharacters
+        ? try await organizeWhole(transcript, with: claude)
+        : try await organizeInParts(transcript, with: claude)
+    } catch let refusal as OrganizationResponse.Refusal {
+      throw OrganizationFailure.rejected(refusal.rejection)
+    }
   }
 
   private func organizeWhole(_ transcript: NumberedTranscript, with claude: any ClaudeRunning)
@@ -79,7 +83,7 @@ public struct MeetingOrganizer: Sendable {
       let response = try await ask(
         claude, OrganizationInstructions.transcriptPart, transcript.input(part, notes: [note]),
         effort: .low, expecting: [.transcript])
-      for topic in try response.topics(covering: part) {
+      for topic in try response.topics(covering: part, continuing: result.topics.last?.title) {
         if let last = result.topics.indices.last, result.topics[last].title == topic.title {
           result.topics[last].passages += topic.passages
         } else {
