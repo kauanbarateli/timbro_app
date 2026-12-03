@@ -9,12 +9,20 @@
   /// `session claude-ok`; `limit`, `timeout`, `logged-out`, `absent` e `bad` falham como o de
   /// verdade; `session claude-<modo>` troca o modo em tempo real.
   ///
+  /// `part-once` e `part-refused` (ticket 26) fazem, com a escolha na abertura, a transcrição
+  /// falsa ser a reunião longa de `DebugLongMeeting`, que vai em partes: a parte 2 é recusada uma
+  /// vez, ou todas as vezes, com uma fala a menos.
+  ///
   /// `TIMBRO_FAKE_CLAUDE=real` usa o Claude Code do Mac, **que gasta o plano da pessoa**: serve só
   /// para conferir de ponta a ponta com a reunião inventada do modo falso (`session meet-signals`).
   nonisolated final class DebugClaude: ClaudeRunning {
     enum Mode: String, Sendable {
       case ok, slow, limit, timeout, absent, bad, real
       case loggedOut = "logged-out"
+      case partOnce = "part-once"
+      case partRefused = "part-refused"
+
+      var isLongMeeting: Bool { self == .partOnce || self == .partRefused }
     }
 
     static let shared: DebugClaude? = ProcessInfo.processInfo.environment["TIMBRO_FAKE_CLAUDE"]
@@ -28,12 +36,20 @@
     private struct State {
       var mode: Mode
       var calls = 0
+      var refusedPart = false
+      /// Cada chamada: qual, o esforço, se é repetição e como foi respondida. Sem texto.
+      var requests: [[String: any Sendable]] = []
     }
 
     private let state: Mutex<State>
     private let real = ClaudeCLI(model: "opus")
+    /// Se a transcrição falsa é a da reunião longa: vale o modo pedido na abertura.
+    let hasLongMeeting: Bool
 
-    init(mode: Mode) { state = Mutex(State(mode: mode)) }
+    init(mode: Mode) {
+      state = Mutex(State(mode: mode))
+      hasLongMeeting = mode.isLongMeeting
+    }
 
     private var mode: Mode { state.withLock { $0.mode } }
 
@@ -48,7 +64,7 @@
     }
 
     var debugInfo: [String: Any] {
-      state.withLock { ["mode": $0.mode.rawValue, "calls": $0.calls] }
+      state.withLock { ["mode": $0.mode.rawValue, "calls": $0.calls, "requests": $0.requests] }
     }
 
     func status() async -> ClaudeStatus {
@@ -56,12 +72,24 @@
       case .real: await real.status()
       case .absent: .notFound
       case .loggedOut: .loggedOut
-      case .ok, .slow, .limit, .timeout, .bad: .ready
+      case .ok, .slow, .limit, .timeout, .bad, .partOnce, .partRefused: .ready
       }
     }
 
     func reply(to request: ClaudeRequest) async throws -> String {
-      state.withLock { $0.calls += 1 }
+      let refuses = state.withLock { state -> Bool in
+        state.calls += 1
+        let refuses =
+          Self.isSecondPart(request)
+          && (state.mode == .partRefused || (state.mode == .partOnce && !state.refusedPart))
+        if refuses { state.refusedPart = true }
+        state.requests.append([
+          "call": Self.name(of: request), "effort": request.effort.rawValue,
+          "retry": request.instructions.contains("resposta anterior a este pedido foi recusada"),
+          "answer": refuses ? "refused" : "asked",
+        ])
+        return refuses
+      }
       while mode == .slow { try await Task.sleep(for: .milliseconds(100)) }
       // Um instante, como uma resposta de verdade, para o **Organizando** ser visto.
       try await Task.sleep(for: .milliseconds(600))
@@ -73,7 +101,30 @@
       case .absent: throw OrganizationFailure.claudeNotFound
       case .bad: return "## Resumo\nResposta cortada no meio"
       case .ok, .slow: return Self.answer(to: request)
+      case .partOnce, .partRefused:
+        return refuses ? Self.missingOneSpeech(Self.answer(to: request)) : Self.answer(to: request)
       }
+    }
+
+    private static func isSecondPart(_ request: ClaudeRequest) -> Bool {
+      request.input.contains("Parte 2 de ")
+    }
+
+    /// "visão geral", "parte 2 de 4" ou "reunião inteira".
+    private static func name(of request: ClaudeRequest) -> String {
+      if let part = request.input.firstMatch(of: /Parte (\d+) de (\d+)/) {
+        return "parte \(part.1) de \(part.2)"
+      }
+      return request.instructions.contains("## Transcrição") ? "reunião inteira" : "visão geral"
+    }
+
+    /// A resposta boa sem a segunda fala: a conferência a recusa.
+    private static func missingOneSpeech(_ reply: String) -> String {
+      var lines = reply.split(separator: "\n", omittingEmptySubsequences: false)
+      if let second = lines.indices.filter({ lines[$0].hasPrefix("[") }).dropFirst().first {
+        lines.remove(at: second)
+      }
+      return lines.joined(separator: "\n")
     }
 
     /// Devolve cada fala com maiúscula e ponto, num assunto só, no formato pedido. A API falsa
