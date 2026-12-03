@@ -21,6 +21,9 @@
   /// `TIMBRO_FAKE_SPEECHES` fixa quantas falas tem a reunião longa. Cada resposta informa um consumo
   /// estimado pelo tamanho, do modelo `claude-falso`.
   ///
+  /// Do ticket 29, quando as instruções pedem seções extras, a resposta traz cada uma, com um item
+  /// inventado.
+  ///
   /// `TIMBRO_FAKE_CLAUDE=real` usa o Claude Code do Mac, **que gasta o plano da pessoa**: serve só
   /// para conferir de ponta a ponta com a reunião inventada do modo falso (`session meet-signals`).
   nonisolated final class DebugClaude: ClaudeRunning {
@@ -203,8 +206,8 @@
       return lines.joined(separator: "\n")
     }
 
-    /// Devolve cada fala com maiúscula e ponto, num assunto só, no formato pedido. A API falsa
-    /// (`DebugAPI`) responde o mesmo.
+    /// Devolve cada fala com maiúscula e ponto, num assunto só, no formato pedido, com as seções
+    /// extras pedidas. A API falsa (`DebugAPI`) responde o mesmo.
     static func answer(to request: ClaudeRequest) -> String {
       var reply = ""
       if request.instructions.contains("## Resumo") {
@@ -220,6 +223,9 @@
 
 
           """
+        for title in extraSections(in: request.instructions) {
+          reply += "## \(title)\n- Item de mentira da seção \(title) para o roteiro.\n\n"
+        }
       }
       if request.instructions.contains("## Transcrição") {
         reply += "## Transcrição\n### Assunto do roteiro\n"
@@ -233,6 +239,13 @@
         }
       }
       return reply + "<<<FIM>>>"
+    }
+
+    /// Os títulos das seções extras pedidas: as linhas `##` logo depois de "nesta ordem:".
+    private static func extraSections(in instructions: String) -> [Substring] {
+      guard let list = instructions.range(of: "nesta ordem:\n") else { return [] }
+      return instructions[list.upperBound...].split(separator: "\n")
+        .prefix { $0.hasPrefix("## ") }.map { $0.dropFirst(3) }
     }
   }
 #endif
