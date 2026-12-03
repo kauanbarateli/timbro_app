@@ -1,0 +1,107 @@
+{
+  "controls": {
+    "canRetryOrganization": false,
+    "screen": "saved"
+  },
+  "organization": {
+    "api": {
+      "calls": 0,
+      "mode": "offline",
+      "requests": []
+    },
+    "claude": {
+      "calls": 10,
+      "mode": "ok",
+      "requests": [
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 1 de 3",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 224
+        },
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 2 de 3",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 223
+        },
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 3 de 3",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 193
+        },
+        {
+          "answer": "asked",
+          "call": "parte 1 de 6",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 112
+        },
+        {
+          "answer": "asked",
+          "call": "parte 2 de 6",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "junção da visão geral",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 0
+        },
+        {
+          "answer": "asked",
+          "call": "parte 3 de 6",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 4 de 6",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 5 de 6",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 6 de 6",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 84
+        }
+      ]
+    },
+    "failure": "",
+    "note": "Organizada pelo Claude.",
+    "problem": "",
+    "status": "organized"
+  },
+  "session": {
+    "savedVersion": 2,
+    "state": "saved"
+  }
+}

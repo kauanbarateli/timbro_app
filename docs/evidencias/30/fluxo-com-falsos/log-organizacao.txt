@@ -1,0 +1,110 @@
+== A-antes
+17:43:00.316 Organização: chamada visão geral, tentativa 1: passou em 4.7 s, entrada 20115 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+17:43:06.830 Organização: chamada parte 1 de 4, tentativa 1: passou em 6.5 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 1 de 1
+17:43:12.973 Organização: chamada parte 2 de 4, tentativa 1: passou em 6.1 s, entrada 6005 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 1 de 1
+17:43:19.407 Organização: chamada parte 3 de 4, tentativa 1: passou em 6.4 s, entrada 6002 (+0 no cache, 0 lidos), saída 5323 tokens, claude-falso, concorrência 1 de 1
+17:43:22.420 Organização: chamada parte 4 de 4, tentativa 1: passou em 3.0 s, entrada 2375 (+0 no cache, 0 lidos), saída 2071 tokens, claude-falso, concorrência 1 de 1
+17:43:22.422 Organização: 5 chamadas (0 repetidas) em 26.8 s, soma 26.8 s, entrada 40477 (+0 no cache, 0 lidos), saída 18089 tokens, claude-falso, até 1 ao mesmo tempo (limite 1)
+17:43:22.429 Organização concluída
+== A-depois
+17:43:46.780 Organização: chamada visão geral, tentativa 1: passou em 4.7 s, entrada 20115 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 3
+17:43:48.184 Organização: chamada parte 2 de 4, tentativa 1: passou em 6.1 s, entrada 5981 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 3 de 3
+17:43:48.792 Organização: chamada parte 1 de 4, tentativa 1: passou em 6.7 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 2 de 3
+17:43:51.205 Organização: chamada parte 4 de 4, tentativa 1: passou em 3.0 s, entrada 2351 (+0 no cache, 0 lidos), saída 2071 tokens, claude-falso, concorrência 3 de 3
+17:43:53.218 Organização: chamada parte 3 de 4, tentativa 1: passou em 6.4 s, entrada 5979 (+0 no cache, 0 lidos), saída 5323 tokens, claude-falso, concorrência 3 de 3
+17:43:53.220 Organização: 5 chamadas (0 repetidas) em 11.2 s, soma 27.1 s, entrada 40406 (+0 no cache, 0 lidos), saída 18089 tokens, claude-falso, até 3 ao mesmo tempo (limite 3)
+17:43:53.226 Organização concluída
+== B-antes
+17:44:15.761 Organização: chamada visão geral, bloco 1 de 3, tentativa 1: passou em 3.0 s, entrada 11960 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+17:44:18.781 Organização: chamada visão geral, bloco 2 de 3, tentativa 1: passou em 3.0 s, entrada 11959 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+17:44:21.867 Organização: chamada visão geral, bloco 3 de 3, tentativa 1: passou em 3.1 s, entrada 10357 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+17:44:22.684 Organização: chamada junção da visão geral, tentativa 1: passou em 0.8 s, entrada 201 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 1
+17:44:28.836 Organização: chamada parte 1 de 6, tentativa 1: passou em 6.2 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 1 de 1
+17:44:34.903 Organização: chamada parte 2 de 6, tentativa 1: passou em 6.1 s, entrada 6005 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 1 de 1
+17:44:40.933 Organização: chamada parte 3 de 6, tentativa 1: passou em 6.0 s, entrada 6002 (+0 no cache, 0 lidos), saída 5323 tokens, claude-falso, concorrência 1 de 1
+17:44:46.977 Organização: chamada parte 4 de 6, tentativa 1: passou em 6.0 s, entrada 6003 (+0 no cache, 0 lidos), saída 5325 tokens, claude-falso, concorrência 1 de 1
+17:44:53.012 Organização: chamada parte 5 de 6, tentativa 1: passou em 6.0 s, entrada 6004 (+0 no cache, 0 lidos), saída 5324 tokens, claude-falso, concorrência 1 de 1
+17:44:59.234 Organização: chamada parte 6 de 6, tentativa 1: passou em 6.2 s, entrada 4563 (+0 no cache, 0 lidos), saída 4033 tokens, claude-falso, concorrência 1 de 1
+17:44:59.240 Organização: 10 chamadas (0 repetidas) em 46.5 s, soma 46.5 s, entrada 69034 (+0 no cache, 0 lidos), saída 30844 tokens, claude-falso, até 1 ao mesmo tempo (limite 1)
+17:44:59.258 Organização concluída
+== B-depois
+17:45:21.399 Organização: chamada visão geral, bloco 1 de 3, tentativa 1: passou em 3.0 s, entrada 11960 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 3
+17:45:21.404 Organização: chamada visão geral, bloco 2 de 3, tentativa 1: passou em 3.0 s, entrada 11959 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 2 de 3
+17:45:21.406 Organização: chamada visão geral, bloco 3 de 3, tentativa 1: passou em 3.0 s, entrada 10357 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 3 de 3
+17:45:22.224 Organização: chamada junção da visão geral, tentativa 1: passou em 0.8 s, entrada 201 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 3 de 3
+17:45:27.434 Organização: chamada parte 2 de 6, tentativa 1: passou em 6.0 s, entrada 5981 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 3 de 3
+17:45:27.434 Organização: chamada parte 1 de 6, tentativa 1: passou em 6.0 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 3 de 3
+17:45:28.257 Organização: chamada parte 3 de 6, tentativa 1: passou em 6.0 s, entrada 5979 (+0 no cache, 0 lidos), saída 5323 tokens, claude-falso, concorrência 3 de 3
+17:45:33.458 Organização: chamada parte 5 de 6, tentativa 1: passou em 6.0 s, entrada 5980 (+0 no cache, 0 lidos), saída 5324 tokens, claude-falso, concorrência 3 de 3
+17:45:33.458 Organização: chamada parte 4 de 6, tentativa 1: passou em 6.0 s, entrada 5979 (+0 no cache, 0 lidos), saída 5325 tokens, claude-falso, concorrência 2 de 3
+17:45:34.287 Organização: chamada parte 6 de 6, tentativa 1: passou em 6.0 s, entrada 4540 (+0 no cache, 0 lidos), saída 4033 tokens, claude-falso, concorrência 3 de 3
+17:45:34.289 Organização: 10 chamadas (0 repetidas) em 15.9 s, soma 46.0 s, entrada 68916 (+0 no cache, 0 lidos), saída 30844 tokens, claude-falso, até 3 ao mesmo tempo (limite 3)
+17:45:34.298 Organização concluída
+== C
+17:45:56.330 Organização: chamada visão geral, bloco 1 de 8, tentativa 1: passou em 3.0 s, entrada 11960 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 3
+17:45:56.336 Organização: chamada visão geral, bloco 2 de 8, tentativa 1: passou em 3.0 s, entrada 11959 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 2 de 3
+17:45:56.341 Organização: chamada visão geral, bloco 3 de 8, tentativa 1: passou em 3.0 s, entrada 11960 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 3 de 3
+17:45:59.369 Organização: chamada visão geral, bloco 6 de 8, tentativa 1: passou em 3.0 s, entrada 11968 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 3 de 3
+17:45:59.369 Organização: chamada visão geral, bloco 5 de 8, tentativa 1: passou em 3.0 s, entrada 11963 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 3 de 3
+17:45:59.369 Organização: chamada visão geral, bloco 4 de 8, tentativa 1: passou em 3.0 s, entrada 11961 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 3 de 3
+17:46:02.489 Organização: chamada visão geral, bloco 8 de 8, tentativa 1: passou em 3.1 s, entrada 2377 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 2 de 3
+17:46:02.489 Organização: chamada visão geral, bloco 7 de 8, tentativa 1: passou em 3.1 s, entrada 11959 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 3
+17:46:03.316 Organização: chamada junção da visão geral, tentativa 1: passou em 0.8 s, entrada 461 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 3 de 3
+17:46:05.402 Organização: chamada parte 1 de 15, tentativa 1: passou em 6.0 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 3 de 3
+17:46:08.576 Organização: chamada parte 2 de 15, tentativa 1: passou em 6.1 s, entrada 5982 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 2 de 3
+17:46:09.498 Organização: chamada parte 3 de 15, tentativa 1: passou em 6.2 s, entrada 5979 (+0 no cache, 0 lidos), saída 5323 tokens, claude-falso, concorrência 3 de 3
+17:46:11.459 Organização: chamada parte 4 de 15, tentativa 1: passou em 6.1 s, entrada 5979 (+0 no cache, 0 lidos), saída 5325 tokens, claude-falso, concorrência 3 de 3
+17:46:14.783 Organização: chamada parte 5 de 15, tentativa 1: passou em 6.2 s, entrada 5980 (+0 no cache, 0 lidos), saída 5324 tokens, claude-falso, concorrência 3 de 3
+17:46:15.753 Organização: chamada parte 6 de 15, tentativa 1: passou em 6.3 s, entrada 5981 (+0 no cache, 0 lidos), saída 5327 tokens, claude-falso, concorrência 3 de 3
+17:46:17.480 Organização: chamada parte 7 de 15, tentativa 1: passou em 6.0 s, entrada 5986 (+0 no cache, 0 lidos), saída 5329 tokens, claude-falso, concorrência 3 de 3
+17:46:20.819 Organização: chamada parte 8 de 15, tentativa 1: passou em 6.0 s, entrada 5979 (+0 no cache, 0 lidos), saída 5326 tokens, claude-falso, concorrência 3 de 3
+17:46:21.901 Organização: chamada parte 9 de 15, tentativa 1: passou em 6.1 s, entrada 5982 (+0 no cache, 0 lidos), saída 5326 tokens, claude-falso, concorrência 3 de 3
+17:46:23.514 Organização: chamada parte 10 de 15, tentativa 1: passou em 6.0 s, entrada 5981 (+0 no cache, 0 lidos), saída 5331 tokens, claude-falso, concorrência 3 de 3
+17:46:26.837 Organização: chamada parte 11 de 15, tentativa 1: passou em 6.0 s, entrada 5982 (+0 no cache, 0 lidos), saída 5333 tokens, claude-falso, concorrência 3 de 3
+17:46:28.231 Organização: chamada parte 12 de 15, tentativa 1: passou em 6.3 s, entrada 5985 (+0 no cache, 0 lidos), saída 5336 tokens, claude-falso, concorrência 3 de 3
+17:46:29.629 Organização: chamada parte 13 de 15, tentativa 1: passou em 6.1 s, entrada 5981 (+0 no cache, 0 lidos), saída 5331 tokens, claude-falso, concorrência 3 de 3
+17:46:32.868 Organização: chamada parte 14 de 15, tentativa 1: passou em 6.0 s, entrada 5981 (+0 no cache, 0 lidos), saída 5331 tokens, claude-falso, concorrência 3 de 3
+17:46:34.464 Organização: chamada parte 15 de 15, tentativa 1: passou em 6.2 s, entrada 2752 (+0 no cache, 0 lidos), saída 2432 tokens, claude-falso, concorrência 3 de 3
+17:46:34.470 Organização: 24 chamadas (0 repetidas) em 41.2 s, soma 116.9 s, entrada 173058 (+0 no cache, 0 lidos), saída 77453 tokens, claude-falso, até 3 ao mesmo tempo (limite 3)
+17:46:34.493 Organização concluída
+== D
+17:46:53.632 Organização: chamada visão geral, tentativa 1: passou em 0.3 s, entrada 20115 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 3
+17:46:53.640 Organização: chamada parte 2 de 4, tentativa 1: passou em 0.3 s, entrada 5981 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 3 de 3
+17:46:53.640 Organização: chamada parte 1 de 4, tentativa 1: passou em 0.3 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 2 de 3
+17:46:53.959 Organização: chamada parte 4 de 4, tentativa 1: passou em 0.3 s, entrada 2351 (+0 no cache, 0 lidos), saída 2071 tokens, claude-falso, concorrência 2 de 3
+17:46:53.970 Organização: chamada parte 3 de 4, tentativa 1: passou em 0.3 s, entrada 5979 (+0 no cache, 0 lidos), saída 5323 tokens, claude-falso, concorrência 3 de 3
+17:46:53.973 Organização: 5 chamadas (0 repetidas) em 0.7 s, soma 1.7 s, entrada 40406 (+0 no cache, 0 lidos), saída 18089 tokens, claude-falso, até 3 ao mesmo tempo (limite 3)
+17:46:53.985 Organização concluída
+== E1
+17:47:13.958 Organização: chamada visão geral, tentativa 1: passou em 0.5 s, entrada 20115 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 3
+17:47:13.966 Organização: chamada parte 1 de 4, tentativa 1: passou em 0.5 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 2 de 3
+17:47:14.174 Organização: chamada parte 2 de 4, tentativa 1: passou em 0.7 s, entrada 5981 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 3 de 3
+== E2
+17:47:17.910 Organização: chamada parte 4 de 4, tentativa 1: passou em 1.6 s, entrada 2351 (+0 no cache, 0 lidos), saída 2071 tokens, claude-falso, concorrência 2 de 3
+17:47:17.917 Organização: chamada parte 3 de 4, tentativa 1: passou em 1.6 s, entrada 5979 (+0 no cache, 0 lidos), saída 5323 tokens, claude-falso, concorrência 1 de 3
+17:47:17.920 Organização: 2 chamadas (0 repetidas) em 1.6 s, soma 3.2 s, entrada 8330 (+0 no cache, 0 lidos), saída 7394 tokens, claude-falso, até 2 ao mesmo tempo (limite 3)
+17:47:17.930 Organização concluída
+== F
+17:47:36.507 Organização: chamada visão geral, tentativa 1: passou em 0.5 s, entrada 20115 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 3
+17:47:36.515 Organização: chamada parte 1 de 4, tentativa 1: passou em 0.5 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 2 de 3
+17:47:40.019 Organização: chamada parte 2 de 4, tentativa 1: planLimit em 4.0 s, tokens não informados, concorrência 3 de 3
+17:47:40.019 Organização: chamada falhou (planLimit), parte 2 de 4, tentativa 1
+17:47:40.020 Organização: chamada parte 3 de 4, tentativa 1: cancelada em 3.5 s, tokens não informados, concorrência 3 de 3
+17:47:40.020 Organização: chamada parte 4 de 4, tentativa 1: cancelada em 3.5 s, tokens não informados, concorrência 3 de 3
+17:47:40.020 Organização: 5 chamadas (0 repetidas) em 4.1 s, soma 12.1 s, entrada 26095 (+0 no cache, 0 lidos), saída 5367 tokens, claude-falso, até 3 ao mesmo tempo (limite 3), sem terminar
+17:47:40.021 Organização falhou: planLimit, parte 2 de 4, tentativa 1
+17:47:44.043 Organização: nova tentativa pedida
+17:47:48.069 Organização: chamada parte 2 de 4, tentativa 1: passou em 4.0 s, entrada 5981 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 1 de 3
+17:47:52.083 Organização: chamada parte 4 de 4, tentativa 1: passou em 8.0 s, entrada 2351 (+0 no cache, 0 lidos), saída 2071 tokens, claude-falso, concorrência 3 de 3
+17:47:52.088 Organização: chamada parte 3 de 4, tentativa 1: passou em 8.0 s, entrada 5979 (+0 no cache, 0 lidos), saída 5323 tokens, claude-falso, concorrência 2 de 3
+17:47:52.090 Organização: 3 chamadas (0 repetidas) em 8.0 s, soma 20.1 s, entrada 14311 (+0 no cache, 0 lidos), saída 12722 tokens, claude-falso, até 3 ao mesmo tempo (limite 3)
+17:47:52.096 Organização concluída
+== G
+17:48:11.948 Organização: chamada visão geral, tentativa 1: passou em 0.4 s, entrada 16006 (+0 no cache, 0 lidos), saída 48 tokens, claude-falso, concorrência 1 de 3
+17:48:11.952 Organização: chamada parte 2 de 3, tentativa 1: rejected.missingUtterances em 0.4 s, entrada 5981 (+0 no cache, 0 lidos), saída 5283 tokens, claude-falso, concorrência 3 de 3
+17:48:11.952 Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 1
+17:48:11.958 Organização: chamada parte 1 de 3, tentativa 1: passou em 0.4 s, entrada 5980 (+0 no cache, 0 lidos), saída 5319 tokens, claude-falso, concorrência 2 de 3
+17:48:12.376 Organização: chamada parte 3 de 3, tentativa 1: passou em 0.4 s, entrada 4165 (+0 no cache, 0 lidos), saída 3696 tokens, claude-falso, concorrência 3 de 3
+17:48:12.378 Organização: chamada parte 2 de 3, tentativa 2: passou em 0.4 s, entrada 5981 (+0 no cache, 0 lidos), saída 5328 tokens, claude-falso, concorrência 3 de 3
+17:48:12.380 Organização: 5 chamadas (1 repetida) em 0.9 s, soma 2.1 s, entrada 38113 (+0 no cache, 0 lidos), saída 19674 tokens, claude-falso, até 3 ao mesmo tempo (limite 3)
+17:48:12.386 Organização concluída

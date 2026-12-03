@@ -1,0 +1,219 @@
+{
+  "controls": {
+    "canRetryOrganization": false,
+    "screen": "saved"
+  },
+  "organization": {
+    "api": {
+      "calls": 0,
+      "mode": "offline",
+      "requests": []
+    },
+    "claude": {
+      "calls": 24,
+      "mode": "very-long",
+      "requests": [
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 1 de 8",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 224
+        },
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 2 de 8",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 223
+        },
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 3 de 8",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 223
+        },
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 4 de 8",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 223
+        },
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 5 de 8",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 222
+        },
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 6 de 8",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 221
+        },
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 7 de 8",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 221
+        },
+        {
+          "answer": "asked",
+          "call": "visão geral, bloco 8 de 8",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 43
+        },
+        {
+          "answer": "asked",
+          "call": "parte 1 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 112
+        },
+        {
+          "answer": "asked",
+          "call": "parte 2 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "junção da visão geral",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 0
+        },
+        {
+          "answer": "asked",
+          "call": "parte 3 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 4 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 5 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 6 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 7 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 8 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 9 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 10 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 110
+        },
+        {
+          "answer": "asked",
+          "call": "parte 11 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 110
+        },
+        {
+          "answer": "asked",
+          "call": "parte 12 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 110
+        },
+        {
+          "answer": "asked",
+          "call": "parte 13 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 110
+        },
+        {
+          "answer": "asked",
+          "call": "parte 14 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 110
+        },
+        {
+          "answer": "asked",
+          "call": "parte 15 de 15",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 50
+        }
+      ]
+    },
+    "failure": "",
+    "note": "Organizada pelo Claude.",
+    "problem": "",
+    "status": "organized"
+  },
+  "session": {
+    "savedVersion": 2,
+    "state": "saved"
+  }
+}

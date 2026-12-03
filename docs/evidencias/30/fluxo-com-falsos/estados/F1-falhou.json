@@ -1,0 +1,67 @@
+{
+  "controls": {
+    "canRetryOrganization": true,
+    "screen": "saved"
+  },
+  "organization": {
+    "api": {
+      "calls": 0,
+      "mode": "offline",
+      "requests": []
+    },
+    "claude": {
+      "calls": 5,
+      "mode": "limit",
+      "requests": [
+        {
+          "answer": "asked",
+          "call": "visão geral",
+          "effort": "medium",
+          "model": "",
+          "retry": false,
+          "speeches": 377
+        },
+        {
+          "answer": "asked",
+          "call": "parte 1 de 4",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 112
+        },
+        {
+          "answer": "asked",
+          "call": "parte 2 de 4",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 3 de 4",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 111
+        },
+        {
+          "answer": "asked",
+          "call": "parte 4 de 4",
+          "effort": "low",
+          "model": "",
+          "retry": false,
+          "speeches": 43
+        }
+      ]
+    },
+    "failure": "planLimit",
+    "note": "Não organizei: o limite do seu plano do Claude foi atingido. A transcrição está salva.",
+    "problem": "",
+    "status": "failed"
+  },
+  "session": {
+    "savedVersion": 1,
+    "state": "saved"
+  }
+}

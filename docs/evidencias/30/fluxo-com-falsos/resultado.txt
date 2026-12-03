@@ -1,0 +1,67 @@
+Cópia isolada do Timbro com --fake-session e o Claude falso, macOS 27.2.1
+Demoras: as dos logs de 03/12 divididas por dez.
+
+== A · 1 h 30 min: visão geral de 4,7 s e partes de 6,5, 6,1, 6,4 e 3,0 s ==
+     antes: 5 chamadas: visão geral · parte 1 de 4 · parte 2 de 4 · parte 3 de 4 · parte 4 de 4
+     depois: 5 chamadas: visão geral · parte 1 de 4 · parte 2 de 4 · parte 3 de 4 · parte 4 de 4
+  ok      o documento organizado é igual nos dois, fora o identificador, a data e o título com a hora
+  ok      e tem as 377 falas
+  ok      antes e depois pedem o mesmo: a visão geral e quatro partes
+
+== B · 2 h 35 min: blocos de 3 s, junção de 0,8 s e partes de 6 s ==
+     antes: 10 chamadas: visão geral, bloco 1 de 3 · visão geral, bloco 2 de 3 · visão geral, bloco 3 de 3 · junção da visão geral · parte 1 de 6 · parte 2 de 6 · parte 3 de 6 · parte 4 de 6 · parte 5 de 6 · parte 6 de 6
+     depois: 10 chamadas: visão geral, bloco 1 de 3 · visão geral, bloco 2 de 3 · visão geral, bloco 3 de 3 · parte 1 de 6 · parte 2 de 6 · junção da visão geral · parte 3 de 6 · parte 4 de 6 · parte 5 de 6 · parte 6 de 6
+  ok      o documento organizado é igual nos dois, fora o identificador, a data e o título com a hora
+  ok      e tem as 640 falas
+  ok      três blocos, a junção e as partes
+
+== C · mais de três horas (very-long): os blocos ao mesmo tempo, a junção depois deles ==
+     chamadas: visão geral, bloco 1 de 8 · visão geral, bloco 2 de 8 · visão geral, bloco 3 de 8 · visão geral, bloco 4 de 8 · visão geral, bloco 5 de 8 · visão geral, bloco 6 de 8 · visão geral, bloco 7 de 8 · visão geral, bloco 8 de 8 · parte 1 de 15 · parte 2 de 15 · junção da visão geral · parte 3 de 15 · parte 4 de 15 · parte 5 de 15 · parte 6 de 15 · parte 7 de 15 · parte 8 de 15 · parte 9 de 15 · parte 10 de 15 · parte 11 de 15 · parte 12 de 15 · parte 13 de 15 · parte 14 de 15 · parte 15 de 15
+  ok      os blocos saem primeiro, e a junção só depois que todos voltaram
+  ok      organizada, com as 1600 falas
+
+== D · organize.partModel ==
+     modelo por chamada: visão geral → o de sempre · parte 1 de 4 → claude-sonnet-5-5 · parte 2 de 4 → claude-sonnet-5-5 · parte 3 de 4 → claude-sonnet-5-5 · parte 4 de 4 → claude-sonnet-5-5
+  ok      o modelo vai nas quatro partes, e a visão geral fica no de sempre
+
+== E · kill -9 com chamadas em andamento ==
+     no momento do kill -9: pending, a visão geral e 2 partes guardadas, duas em andamento
+  ok      a organização ficou pendente, com a visão geral e as partes 1 e 2
+     chamadas ao reabrir: parte 3 de 4 · parte 4 de 4
+  ok      ao reabrir, só as partes 3 e 4 são pedidas
+  ok      e a reunião sai organizada, com as 377 falas
+
+== F · limite do plano no meio ==
+     chamadas: visão geral · parte 1 de 4 · parte 2 de 4 · parte 3 de 4 · parte 4 de 4
+  ok      o painel diz o limite do plano e oferece Tentar de novo
+  ok      o progresso fica: a visão geral e a parte 1
+     chamadas depois do Tentar de novo: parte 2 de 4 · parte 3 de 4 · parte 4 de 4
+  ok      Tentar de novo pede só as partes 2, 3 e 4
+  ok      organizada, com as 377 falas
+
+== G · uma parte recusada ao mesmo tempo que as outras ==
+     chamadas: visão geral · parte 1 de 3 · parte 2 de 3 RECUSADA · parte 3 de 3 · parte 2 de 3 (repetição)
+  ok      só a parte 2 foi repetida, com esforço médio
+  ok      organizada, com as 300 falas
+
+== H · o log público: cada chamada e o total, sem o texto da reunião ==
+cenário | total (relógio) | soma das chamadas | chamadas | ao mesmo tempo
+A-antes | 26.8 s | 26.8 s | 5 | 1 de 1
+A-depois | 11.2 s | 27.1 s | 5 | 3 de 3
+B-antes | 46.5 s | 46.5 s | 10 | 1 de 1
+B-depois | 15.9 s | 46.0 s | 10 | 3 de 3
+C | 41.2 s | 116.9 s | 24 | 3 de 3
+D | 0.7 s | 1.7 s | 5 | 3 de 3
+E2 | 1.6 s | 3.2 s | 2 | 2 de 3
+F | 4.1 s | 12.1 s | 5 | 3 de 3, sem terminar
+F | 8.0 s | 20.1 s | 3 | 3 de 3
+G | 0.9 s | 2.1 s | 5 | 3 de 3
+  ok      A: depois leva menos da metade de antes (cerca de 11 s contra 27 s)
+  ok      B: depois leva menos da metade de antes
+  ok      nunca mais de 3 chamadas ao mesmo tempo, e com o antes, uma
+  ok      C: os blocos andam três de cada vez
+  ok      C: a linha da junção vem depois da de todos os blocos
+  ok      F: as chamadas em andamento aparecem como canceladas
+  ok      nenhuma linha leva fala, resumo, decisão ou título da reunião
+
+Tudo certo.
