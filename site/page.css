@@ -198,6 +198,10 @@ header.nav {
 @media (min-width: 720px) and (max-width: 1279px) {
   #extensao .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #extensao .grid > .card { grid-column: auto; }
+  /* com três passos lado a lado, o rótulo vai acima do valor, para "chrome://extensions" caber */
+  #extensao .status-rows { padding: var(--s-5); }
+  #extensao .status-rows li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  #extensao .status-rows .val { overflow-wrap: anywhere; }
   #baixar .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #baixar .grid > .dl-card { grid-column: auto; padding: var(--s-5); }
   #baixar .grid > .dl-card:last-child { grid-column: 1 / -1; }
