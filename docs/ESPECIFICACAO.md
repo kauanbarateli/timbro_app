@@ -23,7 +23,7 @@ No Meet pelo Firefox, uma extensão vinculada à aba observa quem está falando 
 | Ícone **Redondo** com todos os estados de sessão. | Pílula, Quadrado, Orbe e Timbro com amplitude real (ticket 17). |
 | Configurações › Arquivos e o bloco da extensão em Integrações. | Instruções completas e modos externos (ticket 18). |
 | Build pessoal com assinatura estável e XPI não listado. | Developer ID, notarização e lojas. |
-| — | Transcrição oficial do Meet, OCR da tela, biblioteca de vozes entre sessões, transcrição ao vivo. |
+| — | Transcrição oficial do Meet, OCR da tela, biblioteca de vozes entre sessões, transcrição ao vivo na tela. (O texto passou a ser feito durante a gravação, sem aparecer na tela, no ticket 28.) |
 
 ## 3. Histórias de uso
 
@@ -187,7 +187,7 @@ enum SessionState {
 | Abertura do app | Sessão no disco em `recording`, `paused`, `processing` ou `failed` de transcrição ou exportação | `interrupted` | **Processar o que foi gravado** ou **Descartar**. Descobrir a sessão não regrava o manifesto, para não renovar o prazo de 7 dias. |
 | Abertura do app | Sessão no disco em `exportPending` | `saved` ou `exportPending` | A exportação é tentada de novo em silêncio. Se a pasta voltou, o painel mostra **Salvo**. |
 
-Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`SourceWarning?`, com `onWarningChange`), ao lado de `Session.sourceApp`: sem áudio do app, microfone sem sinal, reunião sem sinal e microfone trocado. A sessão também expõe `levels`, `pauseReason` e `stopReason`, e o manifesto guarda `pauses` e `endReason`. O `startedAt` de `recording` é o início efetivo, para o contador mostrar só o tempo gravado; o manifesto guarda o início real. Durante a gravação, o manifesto é regravado a cada 15 s com as lacunas e a duração do momento, para a recuperação saber o que houve antes de uma queda; o áudio vem sempre dos CAF. Falha de exportação (`ExportError`) leva a `exportPending`, nunca a `failed(.export)`. Uma sessão salva com **Manter áudio** fica no disco com o estado `kept`, que não vence. **Iniciar** vale em `ready`, `needsPermission` e `saved` [ticket 26]; nos outros estados é ignorado. O manifesto é gravado a cada transição. Uma ação inválida no estado atual é ignorada e registrada no log, sem encerrar o app.
+Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`SourceWarning?`, com `onWarningChange`), ao lado de `Session.sourceApp`: sem áudio do app, microfone sem sinal, reunião sem sinal e microfone trocado. A sessão também expõe `levels`, `pauseReason` e `stopReason`, e o manifesto guarda `pauses` e `endReason`. O `startedAt` de `recording` é o início efetivo, para o contador mostrar só o tempo gravado; o manifesto guarda o início real. Durante a gravação, o manifesto é regravado a cada 15 s com as lacunas e a duração do momento, para a recuperação saber o que houve antes de uma queda; o áudio vem sempre dos CAF. A transcrição feita durante a gravação (ticket 28, seção 7) não muda estados: `processing` só usa o que já está pronto e transcreve do arquivo o resto, e a recuperação faz o mesmo com a parte salva. Falha de exportação (`ExportError`) leva a `exportPending`, nunca a `failed(.export)`. Uma sessão salva com **Manter áudio** fica no disco com o estado `kept`, que não vence. **Iniciar** vale em `ready`, `needsPermission` e `saved` [ticket 26]; nos outros estados é ignorado. O manifesto é gravado a cada transição. Uma ação inválida no estado atual é ignorada e registrada no log, sem encerrar o app.
 
 ## 6. Captura e linha do tempo
 
@@ -220,6 +220,13 @@ Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`So
   - Trecho sem turno por baixo (a diarização descarta turnos de menos de 1,2 s): herda o grupo do turno mais próximo, o anterior no empate, e leva a marca `uncertainVoice`, que vai só para o `documento.json` e para a revisão.
   - Falas seguidas da mesma voz e da mesma marca, com menos de 2 s de intervalo, são unidas, também as de **Você**.
   - **Participante 1, 2, 3** pela ordem da primeira fala de cada voz. Sem turnos, toda a faixa remota é **Participante 1**.
+- **Transcrição durante a gravação (ticket 28).** Com a Apple (o motor congelado no manifesto), cada faixa tem um `LiveTranscriber`, alimentado pelo `TrackRecorder` depois do filtro de pausa e da inserção de silêncio, com as mesmas posições do arquivo. Ele usa `SpeechAnalyzer.start(inputSequence:)` e só os resultados finais, que chegam em janelas de 15 a 18 s. O `.caf` continua sendo a fonte da verdade.
+  - A fila entre a thread de captura e o motor é limitada (120 blocos de 0,5 s, 60 s de áudio), copia as amostras na fronteira e nunca bloqueia. Cheia, descarta o mais antigo, e a faixa deixa de valer ao vivo.
+  - O que já está finalizado vai para `transcricao-parcial.json` a cada 15 s de áudio e a cada pausa.
+  - Ao parar, `processing` usa as faixas prontas direto. Uma faixa que ficou para trás, que falhou ou que não terminou em 60 s sai do arquivo, como antes.
+  - Na recuperação, a parte salva é aproveitada: o app recorta a faixa a partir de 1 s antes da marca, transcreve só esse resto e junta, sem as palavras que caem antes da marca. Parte salva ausente, corrompida, de outro motor ou idioma, ou com a marca além do áudio: transcreve a faixa inteira. Falha no recorte: idem.
+  - Desliga com `defaults write com.kauanbarateli.timbro processing.liveTranscription -bool false`.
+  - A diarização continua depois de parar, na faixa inteira. O Parakeet continua só depois de parar (próximo passo no ticket 28).
 - **Modelo de vozes.** 21 MB, fora do app. Só é baixado pelo botão **Baixar (21 MB)** do painel de controles, que aparece enquanto o modelo falta. Sem o modelo, ou com falha do motor, a sessão não falha: sai com **Participante 1**, e o painel salvo diz "As vozes não foram separadas: …" com o motivo. O FluidAudio entra por ligação estática (+15 MB no app em Release). O `timbro-bridge` também leva uma cópia, porque liga o `TimbroKit` inteiro; separar os produtos do pacote é melhoria futura. O binário `NemoTextProcessing`, que o FluidAudio declara, é semeado por `App/Scripts/seed-fluidaudio-artifact.sh` com o SHA-256 conferido, porque o download do SwiftPM trava em algumas redes.
 - **Eco no microfone [prova].** Sem fones, a voz remota vaza para o microfone e apareceria duas vezes. Se a Prova A confirmar o vazamento, a montagem descarta a fala do microfone que se sobrepõe no tempo a uma fala remota com texto parecido (similaridade normalizada de pelo menos 0,6). A recomendação de uso continua sendo gravar com fones.
 - **Instruções no modo Local.** Idioma, nome próprio, nomes e termos preferidos (passados ao motor como vocabulário quando ele aceitar) e formato. A configuração efetiva fica congelada no manifesto (`instructions`) ao iniciar e vale também na recuperação. O idioma só oferece o que o motor aceita no Mac. O formato, por enquanto, só liga e desliga o horário em cada fala.
@@ -442,7 +449,7 @@ versao: 1
 
 ## 12. Armazenamento, privacidade e permissões
 
-- **Pasta da sessão:** `~/Library/Application Support/Timbro/Sessoes/<id>/` com `manifesto.json`, `microfone.caf`, `remota.caf`, `sinais.jsonl`, `transcricao-bruta.json`, `turnos-de-voz.json`, `documento.json` e `exportacoes.json`; com a organização pelo Claude (11.1), também `organizacao.json` e, depois de uma recusa, `resposta-recusada.txt`.
+- **Pasta da sessão:** `~/Library/Application Support/Timbro/Sessoes/<id>/` com `manifesto.json`, `microfone.caf`, `remota.caf`, `sinais.jsonl`, `transcricao-bruta.json`, `turnos-de-voz.json`, `documento.json` e `exportacoes.json`; com a organização pelo Claude (11.1), também `organizacao.json` e, depois de uma recusa, `resposta-recusada.txt`. Durante a gravação com a Apple e depois de uma queda, também `transcricao-parcial.json` (o texto já finalizado, ticket 28), apagado quando o `documento.json` fica pronto.
 - **Retenção [Q4].** A pasta da sessão é apagada quando a revisão é salva ou dispensada, salvo com **Manter áudio** ligado (desligado por padrão). Sessões interrompidas, com exportação pendente ou com revisão em aberto ficam até 7 dias e são limpas ao abrir o app, com aviso. A sessão fechada cuja organização falhou fica até uma nova tentativa dar certo ou até **Entendi**, no máximo esses 7 dias.
 - **Permissões.** Microfone (`NSMicrophoneUsageDescription`). Áudio do sistema: com tap, a permissão de gravação de áudio do sistema (`NSAudioCaptureUsageDescription`); com ScreenCaptureKit, a de gravação de tela e áudio do sistema. Reconhecimento de fala (`NSSpeechRecognitionUsageDescription`), se o motor exigir, e acesso à pasta Documentos na primeira exportação. Permissão negada leva a `needsPermission` com atalho para o painel certo dos Ajustes. A permissão do áudio do sistema não tem API pública de consulta: o app usa `TCCAccessPreflight` e `TCCAccessRequest` (D17). Se esses símbolos sumirem, ela fica como não decidida e a checagem de nível cobre o caso.
 - **Licenças.** Um bloco **Licenças** no fim de Configurações › Instruções, em vez de uma tela própria (ticket 23). Traz três itens:
@@ -545,7 +552,7 @@ Fixtures de áudio são sintéticas, geradas com as vozes do comando `say` do ma
 
 ## 17. Fora do escopo do piloto
 
-Chrome e Chromium, modos API e Harness, importação da transcrição oficial do Meet pela REST API, captura de imagem e OCR, notarização e lojas, biblioteca de vozes entre sessões, transcrição ao vivo, detecção automática de chamadas, várias sessões simultâneas e Macs Intel.
+Chrome e Chromium, modos API e Harness, importação da transcrição oficial do Meet pela REST API, captura de imagem e OCR, notarização e lojas, biblioteca de vozes entre sessões, transcrição ao vivo na tela (desde o ticket 28, o texto é feito durante a gravação, mas só aparece no arquivo), detecção automática de chamadas, várias sessões simultâneas e Macs Intel.
 
 ## 18. Perguntas em aberto
 

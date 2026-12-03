@@ -1,0 +1,62 @@
+Cópia isolada do Timbro com --fake-session e o motor ao vivo falso, macOS 27.2.1
+
+== A · ao vivo, com uma pausa no meio ==
+  ok      a parte salva aparece durante a gravação, com as duas faixas
+     parte salva: microphone até 8 s, 2 trecho(s), remote até 8 s, 2 trecho(s)
+  ok      pausar guarda o que já está finalizado, com a pausa no manifesto
+  ok      a sessão fica salva
+     faixas lidas do disco: []
+  ok      ao parar, nenhuma faixa é lida do disco
+  ok      a parte salva some depois do documento
+  ok      o .md tem os trechos ao vivo das duas faixas
+
+== B · kill -9 no meio: recupera com a parte salva ==
+  ok      a parte salva aparece durante a gravação
+>> kill -9 (PID 64094), com a parte salva: microphone 8, remote 8 s
+  ok      ao reabrir, a gravação interrompida é oferecida
+  ok      recuperada
+     faixas lidas do disco: [microfone-restante.caf remota-restante.caf]
+  ok      só o resto de cada faixa é lido do disco
+  ok      o .md tem os trechos salvos, uma vez cada, e o resto do arquivo
+  ok      o recorte não fica na pasta
+  ok      a parte salva some depois do documento
+
+== C · processing.liveTranscription desligado ==
+  ok      não há parte salva durante a gravação
+  ok      salva
+     faixas lidas do disco: [microfone.caf remota.caf]
+  ok      as duas faixas inteiras, como hoje
+  ok      o .md não tem trecho ao vivo
+
+== D · o motor ao vivo falha ==
+  ok      salva
+     faixas lidas do disco: [microfone.caf remota.caf]
+  ok      as duas faixas inteiras, como hoje
+
+== E · kill -9 e a parte salva corrompida ==
+  ok      a parte salva aparece durante a gravação
+  ok      ao reabrir, a gravação interrompida é oferecida
+  ok      recuperada
+     faixas lidas do disco: [microfone.caf remota.caf]
+  ok      as duas faixas inteiras, como hoje
+  ok      o .md não tem trecho ao vivo
+
+== F · kill -9 e o interruptor desligado antes de reabrir ==
+  ok      a parte salva aparece durante a gravação
+  ok      ao reabrir, a gravação interrompida é oferecida
+  ok      recuperada
+     faixas lidas do disco: [microfone.caf remota.caf]
+  ok      as duas faixas inteiras, sem usar a parte salva
+
+== G · o log não leva o texto da reunião ==
+   1 [com.kauanbarateli.timbro:session] Faixa microphone: ao vivo não serviu (failed), sai do arquivo
+   1 [com.kauanbarateli.timbro:session] Faixa microphone: parte salva até 8.000000 s, o resto do arquivo
+   1 [com.kauanbarateli.timbro:session] Faixa microphone: transcrita ao vivo, 3 trechos
+   1 [com.kauanbarateli.timbro:session] Faixa remote: ao vivo não serviu (failed), sai do arquivo
+   1 [com.kauanbarateli.timbro:session] Faixa remote: parte salva até 8.000000 s, o resto do arquivo
+   1 [com.kauanbarateli.timbro:session] Faixa remote: transcrita ao vivo, 3 trechos
+   2 [com.kauanbarateli.timbro:session] Transcrição ao vivo: <private>
+  ok      o log registra a transcrição ao vivo
+  ok      nenhuma linha leva o texto das falas
+
+falhas: 0

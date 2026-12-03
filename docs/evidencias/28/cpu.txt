@@ -1,0 +1,9 @@
+CPU do Timbro gravando duas faixas, build Debug, macOS 27.2.1, Apple M5, 10 núcleos
+(% de um núcleo; tempo de CPU numa janela de 60 s depois de 30 s; fala contínua nas duas faixas)
+
+desligado (antes), 1       app   4.7% (96 MB) | serviço de fala   0.0% (0 processo(s), 0 MB) | juntos   4.7%
+ao vivo (padrão), 1       app   5.2% (90 MB) | serviço de fala   3.2% (1 processo(s), 171 MB) | juntos   8.4%
+desligado (antes), 2       app   4.9% (85 MB) | serviço de fala   0.0% (0 processo(s), 0 MB) | juntos   4.9%
+ao vivo (padrão), 2       app   3.8% (85 MB) | serviço de fala   2.8% (1 processo(s), 93 MB) | juntos   6.6%
+
+outros clientes do serviço de fala abertos durante a medida: 1

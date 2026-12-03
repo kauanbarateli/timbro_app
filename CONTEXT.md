@@ -12,6 +12,8 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Pausa** | `Pause` | Intervalo em que nada é gravado e os sinais da extensão são descartados. |
 | **Lacuna** | `Gap` | Trecho em que uma faixa deveria ter áudio e não teve, como dispositivo desconectado ou app da chamada fechado. Vira silêncio na faixa e nota no Markdown. |
 | **Trecho** | `Segment` | Saída bruta do motor de transcrição: texto com início e fim. |
+| **Transcrição durante a gravação** | `LiveTranscriber` / `StreamingTranscriber` | Com a Apple, cada faixa é transcrita enquanto grava; ao parar, só o que faltar sai do arquivo. O texto não aparece na tela. |
+| **Parte salva** | `PartialTranscript` | Os trechos já finalizados de cada faixa, com a marca de até onde cobrem, guardados na sessão para a recuperação (`transcricao-parcial.json`). |
 | **Fala** | `Utterance` | Trecho contínuo atribuído a um falante. Vira uma linha do Markdown. |
 | **Grupo de voz** | `VoiceGroup` | Conjunto de falas da faixa remota que a diarização atribui à mesma voz. |
 | **Rótulo provisório** | `provisionalLabel` | "Participante N", dado a um grupo de voz sem nome confirmado. A numeração segue a ordem da primeira fala. |
