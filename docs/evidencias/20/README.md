@@ -37,7 +37,7 @@ O resto ele faz e confere pelo app: vínculo automático, recarga, queda da pont
 
 | O quê | Resultado | Onde |
 |---|---|---|
-| `make test` | 849 testes Swift em 105 suítes; 392 da extensão em 11 arquivos, mais 2 pulados de propósito (mensagens de erro que só o Chrome dá, no pacote do Firefox); `test-host` certo | [make-test.txt](make-test.txt) |
+| `make test` | 903 testes Swift em 111 suítes; 392 da extensão em 11 arquivos, mais 2 pulados de propósito (mensagens de erro que só o Chrome dá, no pacote do Firefox); `test-host` certo | [make-test.txt](make-test.txt) |
 | `make lint`, `make build` | verdes | [make-lint.txt](make-lint.txt), [make-build.txt](make-build.txt) |
 | `make test-release` | 94 verificações, com o zip do Chrome, o `extensaoChrome` e as recusas | [test-release.txt](test-release.txt) |
 | Pacote do Chrome empacotado, contra o contrato | `Extension/test/built-extension.test.ts` roda o `background.js`, o popup e o script de conteúdo empacotados como Firefox, Chrome e Chromium, inclusive o service worker que adormece e acorda | no `make test` |
@@ -45,7 +45,7 @@ O resto ele faz e confere pelo app: vínculo automático, recarga, queda da pont
 | Configurações › Integrações | sem ponte, instalada nos três com **Testar** certo, e manifesto de outra origem no Chrome; com **Aumentar Contraste** simulado, o cartão e os botões ganham o contorno das sobras do 19 | [abas/](abas/) |
 | Scripts de instalação | Chrome e Chromium num `HOME` descartável: registro, remoção, recusa sem copiar nada | no `make test-host` |
 
-Depois de integrar a `main` com as sobras do ticket 19, rodaram de novo, e passaram: `make test` (inteiro, de uma vez, em paralelo), `make lint`, `make build`, `make test-release`, a verificação sem navegador, o `--so-preparar` e o `--render-settings` (as capturas desta pasta só diferem nos caminhos temporários).
+A `main` foi integrada duas vezes na branch: com as sobras do ticket 19 (sem conflito) e com o ticket 21 (conflito em `AGENTS.md`, `README.md` e na assinatura das capturas em `SettingsDebug.swift`; ficaram os dois lados). Depois da segunda, rodaram de novo, e passaram: `make test` (inteiro, de uma vez, em paralelo), `make lint`, `make build`, `make test-release`, a verificação sem navegador, o `--so-preparar` e o `--render-settings` (as capturas desta pasta só diferem nos caminhos temporários).
 
 Para repetir a verificação sem navegador (precisa de `make build`; a cópia de teste mostra o ícone por alguns segundos, sem som):
 

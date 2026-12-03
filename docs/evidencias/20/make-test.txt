@@ -1,5 +1,5 @@
 swift test --package-path Packages/TimbroKit
-✔ Test run with 849 tests in 105 suites passed after 4.356 seconds.
+✔ Test run with 903 tests in 111 suites passed after 4.507 seconds.
 pnpm --dir Extension test
  Test Files  11 passed (11)
       Tests  392 passed | 2 skipped (394)
