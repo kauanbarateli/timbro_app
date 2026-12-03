@@ -17,7 +17,8 @@ RAIZ="$(cd "$AQUI/../.." && pwd)"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/timbro-release-test.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
-APP_COMPILADO="$RAIZ/build/release/DerivedData/Build/Products/Release/Timbro.app"
+APP_COMPILADO="$RAIZ/build/release.noindex/DerivedData/Build/Products/Release/Timbro.app"
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 MANIFESTO_DA_EXTENSAO="$RAIZ/Extension/manifests/firefox.json"
 VERSAO_DA_EXTENSAO="$(/usr/bin/plutil -extract version raw -o - "$MANIFESTO_DA_EXTENSAO")"
 MANIFESTO_DO_CHROME="$RAIZ/Extension/manifests/chrome.json"
@@ -88,6 +89,9 @@ if ! TIMBRO_RELEASE_EXTENSION_DIR="$TMP/sem-extensao" \
   exit 1
 fi
 
+espera "compila numa pasta que o Spotlight ignora" '[ -d "$APP_COMPILADO" ] && [[ "$APP_COMPILADO" == *.noindex/* ]]'
+espera "o app compilado não fica registrado no LaunchServices" \
+  '! "$LSREGISTER" -dump 2>/dev/null | sed -nE "s/^path: +(.*) \\(0x[0-9a-f]+\\)$/\\1/p" | grep -qxF -- "$APP_COMPILADO"'
 espera "gera Timbro.zip, Timbro-Chrome.zip e versao.json, e nenhum XPI" \
   '[ -f "$SAIDA/Timbro.zip" ] && [ -f "$SAIDA/Timbro-Chrome.zip" ] && [ -f "$SAIDA/versao.json" ] && [ ! -e "$SAIDA/Timbro-Firefox.xpi" ]'
 espera "o make release gerou o zip do Chrome antes de publicar" \

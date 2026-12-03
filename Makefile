@@ -95,29 +95,34 @@ uninstall: ## Remove o Timbro de /Applications e o registro da ponte (não apaga
 # --- Distribuição pela página (tickets 25 e 20) ------------------------------------------------
 
 # O que vai para a página (D20), sempre com os mesmos nomes. A compilação fica numa pasta à parte,
-# para a assinatura ad hoc não se misturar com a do `make install`.
+# para a assinatura ad hoc não se misturar com a do `make install`. O sufixo .noindex tira essa
+# pasta do Spotlight, e o app compilado sai do LaunchServices logo depois do xcodebuild: o Timbro
+# que o Mac mostra continua sendo só o que está em uso.
 RELEASE_OUT     ?= site/downloads
-RELEASE_DERIVED := build/release/DerivedData
+RELEASE_DIR     := build/release.noindex
+RELEASE_DERIVED := $(RELEASE_DIR)/DerivedData
 RELEASE_APP     := $(RELEASE_DERIVED)/Build/Products/Release/Timbro.app
 # Onde o zip do Chrome é gerado e o XPI assinado é procurado (o teste usa outra pasta).
 RELEASE_EXTENSION_DIR := $(or $(TIMBRO_RELEASE_EXTENSION_DIR),$(CURDIR)/build/extension)
 # Vale só no `make release`, por cima do Signing.xcconfig e do Signing.local.xcconfig.
 ADHOC_SIGNING   := CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
   PROVISIONING_PROFILE_SPECIFIER= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
+LSREGISTER      := /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 release: project $(EXT)/node_modules ## Gera em site/downloads o app (ad hoc), a extensão do Chrome, o XPI assinado, se houver, e o versao.json
 	@App/Scripts/seed-fluidaudio-artifact.sh $(DERIVED)/SourcePackages
-	@mkdir -p build/release
+	@mkdir -p $(RELEASE_DIR)
 	@echo "Empacotando a extensão…"
-	@pnpm --dir $(EXT) run package --out="$(RELEASE_EXTENSION_DIR)" > build/release/extensao.log 2>&1 \
-	  || { cat build/release/extensao.log; echo "FALHOU ao empacotar a extensão" >&2; exit 1; }
+	@pnpm --dir $(EXT) run package --out="$(RELEASE_EXTENSION_DIR)" > $(RELEASE_DIR)/extensao.log 2>&1 \
+	  || { cat $(RELEASE_DIR)/extensao.log; echo "FALHOU ao empacotar a extensão" >&2; exit 1; }
 	@echo "Compilando o Timbro para distribuição (Release, assinatura ad hoc)…"
 	@xcodebuild -project $(PROJECT) -scheme Timbro -configuration Release \
 	  -destination 'platform=macOS,arch=arm64' -derivedDataPath $(RELEASE_DERIVED) \
 	  -clonedSourcePackagesDirPath "$(CURDIR)/$(DERIVED)/SourcePackages" \
-	  build $(ADHOC_SIGNING) > build/release/xcodebuild.log 2>&1 \
-	  || { grep -E 'error:' build/release/xcodebuild.log | sort -u; \
-	       echo "FALHOU. Log completo em build/release/xcodebuild.log" >&2; exit 1; }
+	  build $(ADHOC_SIGNING) > $(RELEASE_DIR)/xcodebuild.log 2>&1 \
+	  || { grep -E 'error:' $(RELEASE_DIR)/xcodebuild.log | sort -u; \
+	       echo "FALHOU. Log completo em $(RELEASE_DIR)/xcodebuild.log" >&2; exit 1; }
+	@$(LSREGISTER) -u "$(CURDIR)/$(RELEASE_APP)" 2>/dev/null || true
 	@App/Scripts/release.sh $(RELEASE_APP) $(RELEASE_OUT)
 
 test-release: ## Roda o make release numa pasta descartável e confere o que sai (compila em Release)
