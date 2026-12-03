@@ -195,6 +195,21 @@ struct LinkTests {
     #expect(link.presence == .linked(.firefox))
   }
 
+  @Test("a extensão de outro navegador não assume o vínculo que ficou à espera")
+  func anotherBrowserDoesNotAdoptTheLink() {
+    startRecording()
+    hello(from: 1)
+    request(linkA, from: 1)
+    link.connectionClosed(1)
+
+    // Com o Chrome e o Firefox, os dois com a extensão: o Chrome não herda o vínculo do Firefox.
+    hello(from: 2, browser: "chrome")
+    #expect(link.presence == .none)
+
+    hello(from: 3)
+    #expect(link.presence == .linked(.firefox))
+  }
+
   @Test("a retomada com o mesmo linkId recebe novo ack e mantém o seq")
   func resumeKeepsSequence() {
     startRecording()
