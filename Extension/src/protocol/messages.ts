@@ -10,10 +10,8 @@ export type LinkRejectReason = "no_session" | "version";
 export type LinkCloseReason = "tab_closed" | "navigated" | "user";
 export type LinkRevokedReason = "session_ended" | "relinked_elsewhere";
 export type BridgeErrorCode = "app_closed" | "frame_too_large" | "bad_frame";
+/** O navegador da extensão, como vai no `hello` e como volta em `status.sourceBrowser`. */
 export type BrowserName = "firefox" | "chrome" | "chromium";
-
-/** O navegador desta extensão, como vai no `hello` e como volta em `status.sourceBrowser`. */
-export const BROWSER = "firefox" satisfies BrowserName;
 
 // ── da extensão para o app ──────────────────────────────────────────────────
 
@@ -28,8 +26,8 @@ export interface SignalContext {
   seq: number;
 }
 
-export const hello = (extensionVersion: string) =>
-  ({ v: PROTOCOL_VERSION, type: "hello", browser: BROWSER, extensionVersion }) as const;
+export const hello = (extensionVersion: string, browser: BrowserName) =>
+  ({ v: PROTOCOL_VERSION, type: "hello", browser, extensionVersion }) as const;
 
 export const ping = () => ({ v: PROTOCOL_VERSION, type: "ping" }) as const;
 

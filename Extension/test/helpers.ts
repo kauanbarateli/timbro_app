@@ -1,5 +1,6 @@
 // Dublês para a máquina de estados do vínculo: porta nativa, relógio, armazenamento e abas falsos.
 import type { ControllerDeps, NativePort, Persisted } from "../src/link/controller";
+import type { BrowserName } from "../src/protocol/messages";
 
 export class FakePort implements NativePort {
   posted: Record<string, unknown>[] = [];
@@ -85,7 +86,7 @@ export interface Harness {
 
 let counter = 0;
 
-export function harness(overrides: Partial<{ storage: Persisted | undefined; autoLink: boolean }> = {}): Harness {
+export function harness(overrides: Partial<{ storage: Persisted | undefined; autoLink: boolean; browser: BrowserName }> = {}): Harness {
   const clock = new FakeClock();
   const ports: FakePort[] = [];
   const storage = { value: overrides.storage as Persisted | undefined };
@@ -98,6 +99,7 @@ export function harness(overrides: Partial<{ storage: Persisted | undefined; aut
 
   const deps: ControllerDeps = {
     extensionVersion: "0.1.0",
+    browser: overrides.browser ?? "firefox",
     now: clock.now,
     setTimer: clock.setTimer,
     clearTimer: clock.clearTimer,

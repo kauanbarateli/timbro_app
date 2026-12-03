@@ -2,6 +2,7 @@
 
 import type { LinkFailure, PopupSnapshot } from "../link/types";
 import { meetingCodeFromURL } from "../meet-url";
+import type { BrowserName } from "../protocol/messages";
 
 export type PopupStateId =
   | "fora-do-meet"
@@ -77,11 +78,18 @@ export function derivePopupView(snapshot: PopupSnapshot, url: string | undefined
   return view("pronto", "info", "Pronto para vincular.", link);
 }
 
+const BROWSER_LABEL: Record<BrowserName, string> = { firefox: "Firefox", chrome: "Chrome", chromium: "Chromium" };
+
+/** O texto sob a chave **Vincular automaticamente**, com o nome do navegador em uso. */
+export const autoLinkHint = (browser: BrowserName): string => `Ao gravar o áudio do ${BROWSER_LABEL[browser]} no Timbro, vincula a aba da reunião.`;
+
 /** Texto para quando o clique em Vincular falha por um motivo que o estado do popup não explica sozinho. */
-export function failureMessage(reason: LinkFailure): string | null {
+export function failureMessage(reason: LinkFailure, browser: BrowserName): string | null {
   switch (reason) {
     case "no_permission":
-      return "Permita o acesso a meet.google.com em about:addons › Timbro › Permissões.";
+      return browser === "firefox"
+        ? "Permita o acesso a meet.google.com em about:addons › Timbro › Permissões."
+        : "Permita o acesso a meet.google.com em chrome://extensions › Timbro › Detalhes.";
     case "version":
       return "A extensão e o Timbro estão em versões diferentes. Atualize os dois.";
     case "timeout":

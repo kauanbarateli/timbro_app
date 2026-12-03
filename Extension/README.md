@@ -1,6 +1,15 @@
-# Extensão do Timbro (Firefox)
+# Extensão do Timbro (Firefox, Chrome e Chromium)
 
-MV3, id `timbro@kauanbarateli`, Firefox 140 ou mais novo. Vincula uma aba do Google Meet à gravação em curso pela ponte nativa `com.kauanbarateli.timbro` (contrato v1 em [`Protocol/`](../Protocol/)): sozinha quando o Timbro começa a gravar o áudio do Firefox (especificação, 8.5 e D8), ou pelo clique em **Vincular esta aba**. O script de conteúdo fica inerte até a aba estar vinculada; só então lê os sinais de nome (speaking, caption, participants, ticket 13).
+MV3, um código só e um manifesto por navegador ([`manifests/`](manifests/)):
+
+| Navegador | Saída do build | ID | Fundo |
+|---|---|---|---|
+| Firefox 140 ou mais novo | `dist/` | `timbro@kauanbarateli` | `background.scripts` (event page) |
+| Chrome e Chromium 110 ou mais novos | `dist-chrome/` | `iheikmjgdpnljaikoanlfnlngmmhdglk` | `background.service_worker` |
+
+O ID do Chrome e do Chromium vem da `key` em [`manifests/chrome.json`](manifests/chrome.json), a parte pública de um par RSA gerado só para isso. É o que faz a extensão carregada sem empacotar ter o mesmo ID em qualquer Mac, e é esse ID que o manifesto da ponte autoriza. A parte privada não serve para carregar sem empacotar: fica fora do git, em `~/TimbroProvas/`.
+
+Vincula uma aba do Google Meet à gravação em curso pela ponte nativa `com.kauanbarateli.timbro` (contrato v1 em [`Protocol/`](../Protocol/)): sozinha quando o Timbro começa a gravar o áudio do mesmo navegador (especificação, 8.5 e D8), ou pelo clique em **Vincular esta aba**. O script de conteúdo fica inerte até a aba estar vinculada; só então lê os sinais de nome (speaking, caption, participants, ticket 13).
 
 ## Como o código se divide
 
@@ -9,11 +18,13 @@ MV3, id `timbro@kauanbarateli`, Firefox 140 ou mais novo. Vincula uma aba do Goo
 | `src/protocol/messages.ts` | Contrato v1 do lado da extensão: monta as mensagens, normaliza nomes e valida o que chega do app. Testado contra o esquema e as fixtures de `Protocol/`. |
 | `src/link/controller.ts` | Máquina de estados do vínculo e da ponte, inclusive quando vincular sozinha. Não importa nada do navegador: porta nativa, relógio, armazenamento, abas e preferência entram por `ControllerDeps`. |
 | `src/link/auto.ts` | Função pura: das abas do Meet abertas para a aba que o vínculo automático deve pegar, ou nenhuma. |
-| `src/background.ts` | Liga o controlador às APIs do Firefox (`connectNative`, `storage.session`, abas, selo do ícone). |
+| `src/background.ts` | Liga o controlador às APIs do navegador (`connectNative`, `storage.session`, abas, selo do ícone). |
+| `src/platform.ts` | O que muda entre o Firefox e o Chrome: o objeto das APIs (`browser` ou `chrome`), a resposta de `runtime.onMessage`, o motivo da queda da porta nativa e o nome do navegador no `hello`. |
 | `src/popup/view.ts` | Função pura: do que o background sabe para o estado do popup (os onze da especificação, 8.5). |
 | `src/popup/render.ts`, `src/popup/app.ts`, `src/popup.ts` | DOM do popup, lógica dos cliques e o elo com o `browser`. `popup.html` e `popup.css` ficam na raiz. |
 | `src/content.ts`, `src/content/shell.ts` | Casca do script de conteúdo. O ticket 13 pluga o observador de nomes em `shell.ts` (`deps.observer`). |
-| `icons/` | Ícone da barra, claro e escuro (cópia de `Timbro - Documentação visual/assets/marca/`). |
+| `icons/` | Ícone da barra no Firefox, claro e escuro (cópia de `Timbro - Documentação visual/assets/marca/`). |
+| `icons-chrome/` | O ícone do Chrome e do Chromium: o balão escuro com contorno claro, que aparece em qualquer barra (o Chrome não troca o ícone pelo tema nem aceita SVG). Os PNG saem do SVG por `scripts/render-chrome-icons.swift`. |
 
 ## Comandos
 
@@ -30,6 +41,20 @@ pnpm run lint
 ```bash
 pnpm run build
 ```
+
+`pnpm run build` gera as duas saídas; `--browser=firefox` ou `--browser=chrome` gera uma só. O `web-ext lint` confere só a do Firefox: a do Chrome é conferida pelos testes (`test/built-extension.test.ts`), que rodam o `background.js` empacotado das duas, num navegador de mentira, contra o esquema de `Protocol/`.
+
+## Carregar no Chrome ou no Chromium
+
+O Chrome não instala um pacote fora da loja: a extensão se carrega sem empacotar, no modo de desenvolvedor, e continua carregada depois de reiniciar o navegador enquanto a pasta existir no mesmo lugar.
+
+1. Gere a pasta com `pnpm run build` (fica em `Extension/dist-chrome/`), ou descompacte o `Timbro-Chrome.zip` numa pasta que não vá mudar de lugar.
+2. Em `chrome://extensions`, ligue **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta.
+3. Confira que o ID é `iheikmjgdpnljaikoanlfnlngmmhdglk`.
+4. Instale a ponte em Timbro › Configurações › Integrações › **Instalar ponte** (em desenvolvimento, `make install-host`).
+5. Recarregue as abas do Meet que já estavam abertas: o Chrome só põe o script de conteúdo nas abas carregadas depois da extensão. Vale também depois de atualizar ou recarregar a extensão.
+
+O service worker adormece quando nada acontece. Com a ponte aberta ele fica acordado; sem ela, qualquer evento (uma aba do Meet, o popup, o navegador abrindo) o acorda, e ele retoma o vínculo guardado em `storage.session` sem repetir a numeração dos sinais.
 
 ## Testar sem o app: host de prova no lugar da ponte
 

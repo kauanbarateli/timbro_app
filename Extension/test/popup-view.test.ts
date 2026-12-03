@@ -118,12 +118,16 @@ describe("mensagens de falha ao vincular", () => {
     ["timeout", "O Timbro não respondeu. Tente de novo."],
     ["bridge_error", "A ponte recusou o pedido. Tente de novo."],
   ] as const)("%s", (reason, text) => {
-    expect(failureMessage(reason)).toBe(text);
+    expect(failureMessage(reason, "firefox")).toBe(text);
+  });
+
+  it.each(["chrome", "chromium"] as const)("no %s, a permissão se dá em chrome://extensions", (browser) => {
+    expect(failureMessage("no_permission", browser)).toBe("Permita o acesso a meet.google.com em chrome://extensions › Timbro › Detalhes.");
   });
 
   it("falhas que o próprio estado do popup já explica não repetem a mensagem", () => {
     for (const reason of ["not_meet", "bridge_not_ready", "app_closed", "disconnected", "no_session"] as const) {
-      expect(failureMessage(reason), reason).toBeNull();
+      expect(failureMessage(reason, "firefox"), reason).toBeNull();
     }
   });
 });

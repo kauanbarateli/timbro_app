@@ -1,10 +1,13 @@
 // Lógica do popup: lê o estado do background, desenha, e cuida dos cliques. Tudo o que toca o navegador entra por `PopupApi`.
 
 import type { LinkResult, PopupSnapshot } from "../link/types";
+import type { BrowserName } from "../protocol/messages";
 import { render } from "./render";
-import { derivePopupView, failureMessage, type PopupAction } from "./view";
+import { autoLinkHint, derivePopupView, failureMessage, type PopupAction } from "./view";
 
 export interface PopupApi {
+  /** Qual navegador é este: muda os textos que o citam. */
+  browser: BrowserName;
   /** A aba que o popup descreve: a ativa da janela (ou a de `?tab=`, para depuração e testes automáticos). */
   targetTab(): Promise<{ id: number; url?: string | undefined } | null>;
   state(tabId: number): Promise<PopupSnapshot>;
@@ -27,6 +30,7 @@ const POLL_MS = 2_000;
 export async function startPopup(doc: Document, api: PopupApi, poll: (callback: () => void, ms: number) => unknown = setInterval): Promise<PopupHandle> {
   const button = doc.getElementById("primary") as HTMLButtonElement;
   const autoLink = doc.getElementById("auto-link") as HTMLInputElement;
+  (doc.getElementById("auto-link-hint") as HTMLElement).textContent = autoLinkHint(api.browser);
   const tab = await api.targetTab();
   let note: string | null = null;
   let busy = false;
@@ -46,10 +50,10 @@ export async function startPopup(doc: Document, api: PopupApi, poll: (callback: 
     note = null;
     try {
       if (action === "link") {
-        // Primeira chamada do clique, antes de qualquer await: o Firefox só pergunta durante o gesto do usuário.
+        // Primeira chamada do clique, antes de qualquer await: o navegador só pergunta durante o gesto do usuário.
         const granted = await api.requestMeetPermission();
         const result: LinkResult = granted ? await api.link(tab.id) : { ok: false, reason: "no_permission" };
-        note = result.ok ? null : failureMessage(result.reason);
+        note = result.ok ? null : failureMessage(result.reason, api.browser);
       } else if (action === "unlink") {
         await api.unlink(tab.id);
       } else {

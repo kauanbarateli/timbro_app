@@ -145,7 +145,7 @@ $(EXT)/node_modules: $(EXT)/pnpm-lock.yaml
 
 clean: ## Apaga o build, o dist da extensão e o projeto gerado
 	rm -rf build
-	rm -rf Extension/dist
+	rm -rf Extension/dist Extension/dist-chrome
 	rm -rf App/Timbro.xcodeproj
 	rm -rf App/Generated
 	rm -rf Packages/TimbroKit/.build

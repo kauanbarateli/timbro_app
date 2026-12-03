@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { LinkResult, PopupSnapshot } from "../src/link/types";
 import { startPopup, type PopupApi } from "../src/popup/app";
+import type { BrowserName } from "../src/protocol/messages";
 import { connected, linkRecord, MEET, NOW, popupCases } from "./popup-cases";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -23,7 +24,7 @@ interface Fake {
   tab: { value: { id: number; url?: string } | null };
 }
 
-function fake(snapshot: PopupSnapshot, url: string | undefined = MEET): Fake {
+function fake(snapshot: PopupSnapshot, url: string | undefined = MEET, browser: BrowserName = "firefox"): Fake {
   const calls: string[] = [];
   const state = { value: snapshot };
   const linkResult = { value: { ok: true } as LinkResult };
@@ -31,6 +32,7 @@ function fake(snapshot: PopupSnapshot, url: string | undefined = MEET): Fake {
   let listener: () => void = () => undefined;
   const tab = { value: { id: 7, url } as { id: number; url?: string } | null };
   const api: PopupApi = {
+    browser,
     targetTab: async () => tab.value,
     state: async () => state.value,
     link: async () => {
@@ -136,6 +138,14 @@ describe("popup: botões", () => {
     expect(popup.note()).toBe("Permita o acesso a meet.google.com em about:addons › Timbro › Permissões.");
   });
 
+  it("permissão negada no Chrome: a explicação aponta para chrome://extensions", async () => {
+    const f = fake(connected(), MEET, "chrome");
+    f.permission.value = false;
+    const popup = await open(f);
+    await popup.click();
+    expect(popup.note()).toBe("Permita o acesso a meet.google.com em chrome://extensions › Timbro › Detalhes.");
+  });
+
   it("falha ao vincular que o estado não explica vira uma nota, e some no clique seguinte", async () => {
     const f = fake(connected());
     f.linkResult.value = { ok: false, reason: "timeout" };
@@ -211,6 +221,18 @@ describe("popup: preferência 'Vincular automaticamente'", () => {
     expect(input.getAttribute("role")).toBe("switch");
     expect(popup.doc.getElementById(input.getAttribute("aria-labelledby")!)!.textContent).toBe("Vincular automaticamente");
     expect(popup.doc.getElementById(input.getAttribute("aria-describedby")!)!.textContent).toBe("Ao gravar o áudio do Firefox no Timbro, vincula a aba da reunião.");
+  });
+
+  it.each([
+    ["chrome", "Chrome"],
+    ["chromium", "Chromium"],
+  ] as const)("no %s, a explicação cita o navegador em uso", async (browser, label) => {
+    const popup = await open(fake(connected(), MEET, browser));
+    expect(popup.doc.getElementById("auto-link-hint")!.textContent).toBe(`Ao gravar o áudio do ${label} no Timbro, vincula a aba da reunião.`);
+  });
+
+  it("o HTML do popup não fixa um navegador", () => {
+    expect(html).not.toMatch(/Firefox|Chrome|Chromium/u);
   });
 
   it("sem aba para descrever não há de onde ler a preferência: a chave não aparece", async () => {

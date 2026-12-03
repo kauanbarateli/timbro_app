@@ -6,15 +6,14 @@
 // Regras que esta classe sustenta:
 //  - Só se vincula depois do `status` do app: antes dele o popup mostra "Conectando à ponte…".
 //  - Um vínculo por vez. O app revoga o anterior; aqui o anterior também é apagado quando o novo recebe `link.ack`.
-//  - O vínculo é guardado por aba. Recarregar a aba, reiniciar o background ou reconectar a porta retoma o envio sem
-//    novo clique, enquanto a sessão do app for a mesma.
+//  - O vínculo é guardado por aba. Recarregar a aba, reiniciar o background (o service worker do Chrome adormece) ou
+//    reconectar a porta retoma o envio sem novo clique, enquanto a sessão do app for a mesma.
 //  - Fechar a aba ou navegar para outra reunião envia `link.close`.
-//  - Com o app gravando o áudio do Firefox, a extensão vincula sozinha a aba da reunião (D8), salvo com a preferência
+//  - Com o app gravando o áudio deste navegador, a extensão vincula sozinha a aba da reunião (D8), salvo com a preferência
 //    desligada. Quem desvincula à mão, ou vê o vínculo ir para outra extensão, não é revinculado na mesma sessão.
 
 import { meetingCodeFromURL } from "../meet-url";
 import {
-  BROWSER,
   clipCaptionText,
   hello,
   HOST_NAME,
@@ -52,10 +51,14 @@ export interface Persisted {
   seqCeiling: number;
   /** A sessão em que o vínculo automático não age mais: a pessoa desvinculou, ou outra extensão assumiu. */
   autoLinkSkipped?: string | null;
+  /** As abas cujo script de conteúdo roda o observador de nomes, que não volta a se apresentar quando o background acorda. */
+  namesObservers?: number[];
 }
 
 export interface ControllerDeps {
   extensionVersion: string;
+  /** Qual navegador é este (src/platform.ts). */
+  browser: BrowserName;
   now(): number;
   setTimer(callback: () => void, ms: number): unknown;
   clearTimer(handle: unknown): void;
@@ -79,7 +82,8 @@ export const TIMING = {
   pongTimeoutMs: 10_000,
   linkAckTimeoutMs: 8_000,
   appClosedRetryMs: 5_000,
-  reconnectBackoffMs: [1_000, 2_000, 4_000, 8_000, 15_000, 30_000],
+  // O teto fica abaixo dos 30 s sem eventos em que o Chrome adormece o service worker: cada tentativa o mantém acordado.
+  reconnectBackoffMs: [1_000, 2_000, 4_000, 8_000, 15_000, 25_000],
   seqBlock: 100,
   persistDelayMs: 3_000,
 } as const;
@@ -93,7 +97,10 @@ interface Pending {
   resolve(result: LinkResult): void;
 }
 
-const NO_BRIDGE_INSTALLED = /no such native application|not found|permission/iu;
+// A queda antes de qualquer resposta com um destes motivos quer dizer que a ponte não está instalada (ou está quebrada).
+// O Firefox diz "No such native application"; o Chrome, "Specified native messaging host not found.", "Access to the
+// specified native messaging host is forbidden." ou "Failed to start native messaging host.".
+const NO_BRIDGE_INSTALLED = /no such native application|not found|permission|forbidden|failed to start/iu;
 
 export class LinkController {
   private bridge: BridgeState = "idle";
@@ -184,7 +191,7 @@ export class LinkController {
     this.port = port;
     port.onMessage.addListener((raw) => this.onHostMessage(port, raw));
     port.onDisconnect.addListener((p) => this.onPortDisconnect(port, p.error?.message ?? null));
-    this.post(hello(this.deps.extensionVersion));
+    this.post(this.hello());
     this.helloTimer = this.deps.setTimer(() => this.giveUp(port, "hello_timeout"), TIMING.helloTimeoutMs);
     this.emit();
   }
@@ -263,7 +270,7 @@ export class LinkController {
       this.clear("appClosedTimer");
       const retry = () => {
         if (!this.port || this.bridge !== "app_closed") return;
-        this.post(hello(this.deps.extensionVersion));
+        this.post(this.hello());
         this.appClosedTimer = this.deps.setTimer(retry, TIMING.appClosedRetryMs);
       };
       this.appClosedTimer = this.deps.setTimer(retry, TIMING.appClosedRetryMs);
@@ -341,6 +348,10 @@ export class LinkController {
     this.appLinkId = null;
   }
 
+  private hello() {
+    return hello(this.deps.extensionVersion, this.deps.browser);
+  }
+
   private post(message: object): boolean {
     if (!this.port) return false;
     try {
@@ -412,7 +423,7 @@ export class LinkController {
   private async tryAutoLink(): Promise<void> {
     if (!this.mayAutoLink()) return;
     const choice = pickMeetingTab(await this.deps.meetTabs());
-    // Sem a permissão do site, quem a pede é o clique no popup: fora de um gesto o Firefox não pergunta.
+    // Sem a permissão do site, quem a pede é o clique no popup: fora de um gesto o navegador não pergunta.
     if (!choice || !(await this.deps.hasMeetPermission()) || !this.mayAutoLink()) return;
     void this.requestLink("auto", choice.tab.id, choice.meetingCode, choice.tab.title);
   }
@@ -423,7 +434,7 @@ export class LinkController {
       this.bridge === "connected" &&
       this.port !== null &&
       this.app === "recording" &&
-      this.sourceBrowser === BROWSER &&
+      this.sourceBrowser === this.deps.browser &&
       this.appSessionId !== null &&
       this.appSessionId !== this.autoLinkSkipped &&
       this.appLinkId === null &&
@@ -442,7 +453,7 @@ export class LinkController {
 
   tabRemoved(tabId: number): void {
     this.unlink(tabId, "tab_closed");
-    this.namesObserver.delete(tabId);
+    if (this.namesObserver.delete(tabId)) this.persist();
   }
 
   /** A aba mudou de endereço. Outra reunião, ou fora do Meet, encerra; recarregar a mesma reunião não. */
@@ -453,14 +464,17 @@ export class LinkController {
 
   /** O script de conteúdo da aba acordou (primeira carga ou recarga). */
   contentReady(tabId: number, info: { url: string; namesObserver: boolean }): void {
-    if (info.namesObserver) this.namesObserver.add(tabId);
-    else this.namesObserver.delete(tabId);
+    if (info.namesObserver !== this.namesObserver.has(tabId)) {
+      if (info.namesObserver) this.namesObserver.add(tabId);
+      else this.namesObserver.delete(tabId);
+      this.persist();
+    }
     const record = this.links.get(tabId);
     if (record) {
       if (meetingCodeFromURL(info.url) !== record.meetingCode) {
         this.unlink(tabId, "navigated");
       } else {
-        this.deps.setBadge(tabId, true); // o Firefox zera o selo de uma aba que carrega de novo
+        this.deps.setBadge(tabId, true); // o navegador zera o selo de uma aba que carrega de novo
         this.deps.notifyContent(tabId, { type: "observe.start", collect: record.collect, captionText: record.captionText });
       }
     }
@@ -611,6 +625,7 @@ export class LinkController {
     this.seqCeiling = saved.seqCeiling ?? 0;
     this.seq = this.seqCeiling;
     this.autoLinkSkipped = saved.autoLinkSkipped ?? null;
+    for (const tabId of saved.namesObservers ?? []) this.namesObserver.add(tabId);
     for (const record of Object.values(saved.links ?? {})) {
       const tab = await this.deps.getTab(record.tabId);
       const code = tab?.url ? meetingCodeFromURL(tab.url) : null;
@@ -660,7 +675,8 @@ export class LinkController {
     this.clear("persistTimer");
     const links: Record<string, LinkRecord> = {};
     for (const [tabId, record] of this.links) links[String(tabId)] = { ...record };
-    this.deps.storage.save({ links, seqCeiling: this.seqCeiling, autoLinkSkipped: this.autoLinkSkipped }).catch((error) => this.deps.log("falha ao guardar o vínculo", error));
+    const saved: Persisted = { links, seqCeiling: this.seqCeiling, autoLinkSkipped: this.autoLinkSkipped, namesObservers: [...this.namesObserver] };
+    this.deps.storage.save(saved).catch((error) => this.deps.log("falha ao guardar o vínculo", error));
   }
 
   private persistSoon(): void {

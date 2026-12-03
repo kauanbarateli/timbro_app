@@ -1,6 +1,8 @@
 # 20 · Chrome e Chromium
 
-**Status:** a fazer
+**Status:** em andamento
+
+> Começado em 02/12/2026 a pedido do Kauan, antes de o ticket 16 (piloto), que o bloqueia, terminar.
 
 Contexto: [especificação](../ESPECIFICACAO.md) · [provas](../PROVAS.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 

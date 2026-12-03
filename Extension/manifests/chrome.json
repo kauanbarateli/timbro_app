@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Timbro",
+  "version": "0.1.0",
+  "description": "Ajuda o Timbro a sugerir os nomes de quem fala no Google Meet. Os dados ficam no seu Mac.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkBE4EPoT+ag3WTTkCvU4ryWQg/aFmwH3OTsSmYy5GQYDnzLbR9WcJHt45ltS0nXEbwpnAhfqteeEvQNoIbxdcVzEHM04c6i9YCEsBN0TginOnoz6eUtnYhCnbC123PQQ5zsTkWEK7/6u3w/4ZLtyuaNeSOS7IjLc1KiK1qKj5dLLkWb3TgsTwQU6hS6W5Zvxdx/0qtoNCYVuwmaoeNhx2wzxCsQ9ZpJYHbjUtrX2iF3xIjpkWvWJYZ4NEMO31FFQLndlcW6pRuwTIYoVfb7C8wVQtAC+YYiKnvh2/1f+PQpfJM60v84jxMM8+bN7Kv4e/qMwlUEHZDaaml6RSBeLSwIDAQAB",
+  "minimum_chrome_version": "110",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "nativeMessaging",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://meet.google.com/*"
+  ],
+  "action": {
+    "default_title": "Timbro",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/timbro-16.png",
+      "32": "icons/timbro-32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/timbro-16.png",
+    "32": "icons/timbro-32.png",
+    "48": "icons/timbro-48.png",
+    "128": "icons/timbro-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meet.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
