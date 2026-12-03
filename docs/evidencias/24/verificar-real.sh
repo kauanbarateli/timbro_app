@@ -13,6 +13,12 @@
 # permissão do macOS. Nenhuma reunião real é lida ou enviada. Antes de gravar, confere o login com
 # `claude auth status`, que não gasta: sem login, para.
 #
+# Para medir o ticket 30, três variáveis opcionais. A reunião de sempre é curta, uma chamada só:
+# `TIMBRO_FAKE_SPEECHES=415` a troca por uma longa inventada (visão geral e quatro partes, que
+# **gastam cinco chamadas**); `ORGANIZE_CONCURRENCY=1` ou `3` fixa quantas andam juntas; e
+# `ORGANIZE_PART_MODEL=claude-sonnet-5-5` troca o modelo das partes. A saída apaga a anterior em
+# `real-no-app/`: guarde-a antes de rodar de novo.
+#
 #   docs/evidencias/24/verificar-real.sh --so-conferir | --gastar-o-plano
 set -uo pipefail
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
@@ -67,6 +73,12 @@ mkdir -p "$out"
 defaults delete "$suite" 2>/dev/null || true
 # Desde a D20 (ticket 25), a organização vem desligada: este roteiro a liga no conjunto de teste.
 defaults write "$suite" files.organizeWithClaude -bool true
+if [[ -n "${ORGANIZE_CONCURRENCY:-}" ]]; then
+  defaults write "$suite" organize.concurrency -int "$ORGANIZE_CONCURRENCY"
+fi
+if [[ -n "${ORGANIZE_PART_MODEL:-}" ]]; then
+  defaults write "$suite" organize.partModel "$ORGANIZE_PART_MODEL"
+fi
 
 tool() { "$work/gancho" "$@"; }
 dump() { tool dump-state "$work/estado.json"; sleep 0.4; }
@@ -87,7 +99,8 @@ main() {
   # O `open` passa adiante o ambiente do terminal: o PATH mínimo vai explícito.
   open -n -g -a "$copy" --env PATH=/usr/bin:/bin:/usr/sbin:/sbin \
     --env TIMBRO_FAKE_FOLDER="$fake" --env TIMBRO_BRIDGE_SOCKET="$work/ponte.sock" \
-    --env TIMBRO_FAKE_CLAUDE=real --args --fake-session --preferences-suite "$suite"
+    --env TIMBRO_FAKE_CLAUDE=real --env TIMBRO_FAKE_SPEECHES="${TIMBRO_FAKE_SPEECHES:-}" \
+    --args --fake-session --preferences-suite "$suite"
   sleep 4
   pid="$(pgrep -f "$name.app/Contents/MacOS/$name --fake-session" | head -1)"
   [[ -n "$pid" ]] || { echo "O app não abriu."; return 1; }

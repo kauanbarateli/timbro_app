@@ -15,6 +15,12 @@
   /// 30 falas (só passa dividida). `very-long` é uma reunião de mais de três horas, que responde
   /// bem: o resumo, as decisões e as tarefas saem em blocos.
   ///
+  /// Do ticket 30, para medir o tempo, e também na abertura: `TIMBRO_FAKE_CLAUDE_DELAY_MS` troca a
+  /// demora de cada resposta (600 ms) por outra, a mesma para toda chamada (`5000`) ou por chamada
+  /// (`visão geral:4700,parte 1:6500,2000`; o número solto vale para as outras), e
+  /// `TIMBRO_FAKE_SPEECHES` fixa quantas falas tem a reunião longa. Cada resposta informa um consumo
+  /// estimado pelo tamanho, do modelo `claude-falso`.
+  ///
   /// `TIMBRO_FAKE_CLAUDE=real` usa o Claude Code do Mac, **que gasta o plano da pessoa**: serve só
   /// para conferir de ponta a ponta com a reunião inventada do modo falso (`session meet-signals`).
   nonisolated final class DebugClaude: ClaudeRunning {
@@ -44,6 +50,29 @@
       await DebugClaude.shared?.status() ?? .ready
     })
 
+    /// Quanto cada resposta demora.
+    private struct Delay {
+      var other = 600
+      var calls: [(name: String, milliseconds: Int)] = []
+
+      init(_ text: String?) {
+        for item in (text ?? "").split(separator: ",") {
+          let fields = item.split(separator: ":").map { $0.trimmingCharacters(in: .whitespaces) }
+          guard let milliseconds = fields.last.flatMap({ Int($0) }) else { continue }
+          if fields.count == 1 {
+            other = milliseconds
+          } else {
+            calls.append((fields[0], milliseconds))
+          }
+        }
+      }
+
+      func duration(of call: String) -> Duration {
+        let own = calls.first { call == $0.name || call.hasPrefix("\($0.name) de ") }
+        return .milliseconds(own?.milliseconds ?? other)
+      }
+    }
+
     private struct State {
       var mode: Mode
       var calls = 0
@@ -54,13 +83,16 @@
 
     private let state: Mutex<State>
     private let real = ClaudeCLI(model: "opus")
+    private let delay = Delay(ProcessInfo.processInfo.environment["TIMBRO_FAKE_CLAUDE_DELAY_MS"])
     /// Quantas falas tem a transcrição falsa, quando é uma reunião longa: vale o modo pedido na
     /// abertura.
     let longMeetingCount: Int?
 
     init(mode: Mode) {
       state = Mutex(State(mode: mode))
-      longMeetingCount = mode.longMeetingCount
+      longMeetingCount =
+        ProcessInfo.processInfo.environment["TIMBRO_FAKE_SPEECHES"].flatMap { Int($0) }
+        ?? mode.longMeetingCount
     }
 
     private var mode: Mode { state.withLock { $0.mode } }
@@ -90,6 +122,10 @@
     }
 
     func reply(to request: ClaudeRequest) async throws -> String {
+      try await answer(to: request).text
+    }
+
+    func answer(to request: ClaudeRequest) async throws -> ClaudeAnswer {
       let refuses = state.withLock { state -> Bool in
         state.calls += 1
         let speeches = Self.speechCount(request)
@@ -101,23 +137,33 @@
         state.requests.append([
           "call": Self.name(of: request), "effort": request.effort.rawValue, "speeches": speeches,
           "retry": request.instructions.contains("resposta anterior a este pedido foi recusada"),
-          "answer": refuses ? "refused" : "asked",
+          "answer": refuses ? "refused" : "asked", "model": request.model ?? "",
         ])
         return refuses
       }
       while mode == .slow { try await Task.sleep(for: .milliseconds(100)) }
       // Um instante, como uma resposta de verdade, para o **Organizando** ser visto.
-      try await Task.sleep(for: .milliseconds(600))
+      try await Task.sleep(for: delay.duration(of: Self.name(of: request)))
+      if mode == .real { return try await real.answer(to: request) }
+      let text = try fakeReply(to: request, refused: refuses)
+      return ClaudeAnswer(
+        text: text,
+        usage: ClaudeUsage(
+          models: ["claude-falso"], inputTokens: request.input.count / 4, cacheCreationTokens: 0,
+          cacheReadTokens: 0, outputTokens: text.count / 4, apiEquivalentUSD: nil,
+          durationSeconds: 0))
+    }
+
+    private func fakeReply(to request: ClaudeRequest, refused: Bool) throws -> String {
       switch mode {
-      case .real: return try await real.reply(to: request)
       case .limit: throw OrganizationFailure.planLimit
       case .timeout: throw OrganizationFailure.timedOut
       case .loggedOut: throw OrganizationFailure.notLoggedIn
       case .absent: throw OrganizationFailure.claudeNotFound
       case .bad: return "## Resumo\nResposta cortada no meio"
-      case .ok, .slow, .veryLong: return Self.answer(to: request)
+      case .real, .ok, .slow, .veryLong: return Self.answer(to: request)
       case .partOnce, .partRefused, .partHalves:
-        return refuses ? Self.missingOneSpeech(Self.answer(to: request)) : Self.answer(to: request)
+        return refused ? Self.missingOneSpeech(Self.answer(to: request)) : Self.answer(to: request)
       }
     }
 
