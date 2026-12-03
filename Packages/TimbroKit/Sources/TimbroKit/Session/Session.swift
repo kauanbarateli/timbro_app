@@ -131,11 +131,10 @@ public final class Session {
     var microphoneSwitchedTo: String?
   }
 
-  /// O que o ponto de salvamento da transcrição ao vivo gravou por último.
+  /// O que o ponto de salvamento da transcrição ao vivo gravou por último. Até onde cada faixa está
+  /// coberta fica na própria parte salva.
   private struct SavedMark {
     var revision = 0
-    /// Segundos de áudio que a parte salva cobre.
-    var covered: TimeInterval = 0
     /// Tempo gravado quando salvou.
     var recorded: TimeInterval = 0
   }
@@ -1230,8 +1229,9 @@ public final class Session {
     for transcriber in live.values { await transcriber.cancel() }
   }
 
-  /// Leva ao disco o que o ao vivo já finalizou, quando há novidade e passou o intervalo, em áudio
-  /// coberto ou em tempo gravado, ou quando a gravação está pausada.
+  /// Leva ao disco o que o ao vivo já finalizou, quando há novidade e passou o intervalo, no áudio
+  /// coberto de alguma faixa ou no tempo gravado, ou quando a gravação está pausada. Cada faixa
+  /// conta a sua parte: a que alcança a gravação depois da outra também é salva.
   private func saveCheckpoint() async {
     guard let session = active, !session.live.isEmpty else { return }
     var points: [TrackRole: LiveTranscriber.Checkpoint] = [:]
@@ -1246,12 +1246,13 @@ public final class Session {
     }
     let mark = SavedMark(
       revision: points.values.reduce(0) { $0 + $1.revision },
-      covered: points.values.map(\.covered).max() ?? 0,
       recorded: current.timeline.recordingTime(atHost: configuration.clock.hostTime()))
     let every = configuration.liveLimits.checkpointEvery
+    let advanced = points.contains { role, point in
+      point.covered - (current.partial?.tracks[role.rawValue]?.covered ?? 0) >= every
+    }
     guard mark.revision > current.saved.revision,
-      isPaused || mark.covered - current.saved.covered >= every
-        || mark.recorded - current.saved.recorded >= every
+      isPaused || advanced || mark.recorded - current.saved.recorded >= every
     else { return }
     for (role, point) in points {
       current.partial?.tracks[role.rawValue] = PartialTranscript.Track(

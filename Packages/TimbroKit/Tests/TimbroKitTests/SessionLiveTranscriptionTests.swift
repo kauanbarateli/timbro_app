@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 
 @testable import TimbroKit
@@ -6,6 +7,28 @@ import Testing
 /// Os testes rodam juntos com a suíte inteira, em build de depuração: a espera por uma fila de
 /// fundo precisa de folga.
 private let patience = Duration.seconds(30)
+
+/// Um motor em que a faixa da reunião para no primeiro bipe dela até o teste soltar: a faixa que
+/// alcança a gravação depois da outra.
+private final class LaggingMeetingEngine: StreamingTranscriber {
+  private let released = Mutex(false)
+  private let base = BeepLiveTranscriber(holdBack: 10)
+
+  func release() { released.withLock { $0 = true } }
+
+  func transcribe(
+    live audio: LiveAudio, language: Locale, vocabulary: [String],
+    finalized: @escaping FinalizedSpeech
+  ) async throws {
+    try await base.transcribe(live: audio, language: language, vocabulary: vocabulary) {
+      segments, through in
+      if segments.contains(where: { $0.text == "bip 1700" }) {
+        while !self.released.withLock({ $0 }) { try? await Task.sleep(for: .milliseconds(5)) }
+      }
+      await finalized(segments, through)
+    }
+  }
+}
 
 private let microphoneBeeps: [(at: Double, frequency: Double)] = [
   (5, 300), (20, 500), (40, 700),
@@ -260,6 +283,27 @@ struct SessionLiveTranscriptionTests {
     await waitUntil(timeout: patience) { bench.covered(.microphone) >= 28 }
 
     #expect(bench.partial()?.tracks[TrackRole.microphone.rawValue]?.segments.count == 2)
+    await session.stop()
+  }
+
+  @Test("a faixa que alcança a gravação depois da outra também vai para o disco")
+  func aTrackThatCatchesUpLaterIsSavedToo() async throws {
+    let engine = LaggingMeetingEngine()
+    let bench = try bench(limits: quickLimits(checkpointEvery: 1))
+    defer { bench.cleanUp() }
+    bench.live = engine
+    bench.source = ScriptedSource(pieces: beepPieces([(5, 300), (60, 900)]))
+    bench.remote = ScriptedSource(pieces: beepPieces([(15, 1700), (60, 1900)]))
+    let session = bench.makeSession()
+    await session.start(sourceApp: firefox)
+    bench.clock.tick(97)
+    await waitUntil(timeout: patience) { bench.covered(.microphone) >= 86.9 }
+
+    // O relógio da gravação não anda mais: a reunião precisa ser salva pelo que ela mesma avançou.
+    engine.release()
+    await waitUntil(timeout: patience) { bench.covered(.remote) >= 86.9 }
+
+    #expect(bench.covered(.remote) >= 86.9)
     await session.stop()
   }
 
