@@ -124,6 +124,26 @@ struct SessionOrganizationDiagnosisTests {
     session.cancelOrganizations()
   }
 
+  @Test("recusa recuperada e depois só o arquivo falha: o diagnóstico não aponta uma chamada")
+  func exportFailureDoesNotBlameACall() async throws {
+    let claude = HeldAfterOneRefusal()
+    let bench = try bench(claude: claude, partCharacters: 24_000)
+    defer { bench.cleanUp() }
+    let session = bench.makeSession()
+    await session.start(sourceApp: firefox)
+    bench.clock.advance(65)
+    await session.stop()
+    await claude.waitUntilHeld()
+    // A pasta de destino some enquanto o Claude refaz a chamada.
+    try FileManager.default.moveItem(
+      at: bench.destination, to: bench.root.appending(path: "Guardada"))
+    await claude.release()
+    await waitUntil { session.organization != .organizing }
+
+    #expect(session.organization == .failed(.exportFailed))
+    #expect(OrganizationRecord.read(in: bench.sessionFolder)?.diagnosis == nil)
+  }
+
   @Test("o nome de cada chamada, como vai ao log, não diz nada da reunião")
   func callNames() {
     #expect(OrganizationCall.whole.logName == "reunião inteira")
@@ -141,4 +161,23 @@ actor HeldAfterRefusals: ClaudeRunning {
     if calls <= 3 { return "## Resumo\ncortada" }
     while true { try await Task.sleep(for: .milliseconds(5)) }
   }
+}
+
+/// Uma resposta cortada, e a repetição fica segura até `release`.
+actor HeldAfterOneRefusal: ClaudeRunning {
+  private var calls = 0
+  private var released = false
+
+  func reply(to request: ClaudeRequest) async throws -> String {
+    calls += 1
+    if calls == 1 { return "## Resumo\ncortada" }
+    while !released { try await Task.sleep(for: .milliseconds(5)) }
+    return EchoClaude.answer(request)
+  }
+
+  func waitUntilHeld() async {
+    while calls < 2 { try? await Task.sleep(for: .milliseconds(5)) }
+  }
+
+  func release() { released = true }
 }

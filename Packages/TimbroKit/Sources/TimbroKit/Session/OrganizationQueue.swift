@@ -104,9 +104,12 @@ final class OrganizationQueue {
         ) { [weak self] event in await self?.note(event, of: job, run: run) }
         // Cancelada enquanto o Claude respondia: nada é escrito.
         guard current?.run == run else { return }
+        // Todas as chamadas passaram: o que foi recusado no caminho não explica uma falha daqui
+        // em diante, como a de gravar o arquivo.
         update(job, run: run) {
           $0.result = organized
           $0.progress = nil
+          $0.diagnosis = nil
         }
       }
       let result = try exporter.exportOrganized(
