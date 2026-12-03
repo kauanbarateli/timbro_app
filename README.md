@@ -2,7 +2,7 @@
 
 App pessoal para macOS que grava reuniões a partir de um ícone flutuante, separa a sua voz do áudio remoto e salva a transcrição em Markdown no Mac. Uma extensão do Firefox, do Chrome ou do Chromium lê sinais do Google Meet para sugerir os nomes de quem falou.
 
-**Estado em 01/12/2026.** Planejamento técnico fechado para o piloto, com Q1 a Q4 decididas. Ainda não há código. O repositório remoto `kauanbarateli/timbro_app` existe e está vazio.
+**Estado em 03/12/2026.** 24 dos 25 tickets estão integrados na `main`; falta o piloto real, que depende de uma call. O que foi construído, o que falta e as melhorias mapeadas estão em [Estado do projeto](docs/ESTADO-DO-PROJETO.md). As seções de diagnóstico e handoff abaixo registram o ponto de partida, em 01/12/2026.
 
 ## Instalar em outro Mac
 
@@ -19,9 +19,10 @@ Para publicar uma versão nova: `make ext-sign` quando a extensão mudar de vers
 
 | Documento | Conteúdo |
 |---|---|
+| [Estado do projeto](docs/ESTADO-DO-PROJETO.md) | O que foi construído, situação de cada ticket, decisões, números medidos, o que é do Kauan, o que não foi verificado e melhorias mapeadas. |
 | [Especificação](docs/ESPECIFICACAO.md) | Recorte do piloto, histórias de uso, módulos, ciclo da sessão, contrato da ponte, atribuição de nomes, formato do Markdown, relação com os quadros e critérios de aceite. |
 | [Provas técnicas](docs/PROVAS.md) | Roteiros das provas de captura, de motor local e de identificação, com métricas e decisão após cada resultado. |
-| [Backlog e cronograma](docs/BACKLOG.md) | 22 tickets em fatias verticais, dependências, caminho crítico e trilhas paralelas para o Maestri. |
+| [Backlog e cronograma](docs/BACKLOG.md) | 25 tickets em fatias verticais, dependências, caminho crítico e trilhas paralelas para o Maestri. |
 | [Glossário](CONTEXT.md) | Termos do domínio e seus nomes no código. |
 | [Regras para agentes](AGENTS.md) | Como os agentes trabalham neste repositório. |
 | Planejamento original | [Plano de execução](TIMBRO-PLANEJAMENTO-DE-EXECUCAO.md) · [Documentação visual](Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) · [Pesquisa de referências](pesquisa-app-transcricao-reunioes-mac.md) |
