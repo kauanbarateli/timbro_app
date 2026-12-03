@@ -151,7 +151,7 @@ public struct Preferences: Sendable {
       return stored
     }
     nonmutating set {
-      if let data = try? JSONEncoder().encode(newValue) {
+      if let data = try? JSONEncoder().encode(newValue.storable) {
         defaults.set(data, forKey: Key.instructions)
       }
     }

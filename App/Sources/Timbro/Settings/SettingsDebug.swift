@@ -38,6 +38,11 @@
   ///   agem com o registrador falso (`--fake-session` ou `--preferences-suite`): nunca no macOS.
   ///   Do ticket 25 (distribuição): `tab` (value: como em `open`) escolhe a aba e relê o estado sem
   ///   mostrar a janela nem ativar o app, para um teste não tomar o teclado de quem usa o Mac.
+  ///   Do ticket 29 (orientações para o Claude), os campos de **Organização pelo Claude** em
+  ///   Instruções: `guidance` (value: o texto das orientações; `\n` escrito vira quebra de linha),
+  ///   `section-add` (value: o nome, como o clique numa sugestão), `section-draft` (o que se digita
+  ///   no campo), `section-submit` (Return no campo, ou **Adicionar**) e `section-remove` (value: o
+  ///   nome, o botão **Tirar**).
   /// - `--render-settings <pasta> [escala]`: desenha as abas, com dados de exemplo e uma pasta
   ///   pessoal descartável para a ponte, em `<pasta>/claro` e `<pasta>/escuro`, e encerra.
   extension SettingsWindowController {
@@ -69,6 +74,11 @@
       case "own-name": model.ownName = value
       case "terms": model.termsText = value
       case "timestamps": model.timestamps = (value == "on")
+      case "guidance": model.guidanceText = value.replacingOccurrences(of: "\\n", with: "\n")
+      case "section-add": model.addSection(value)
+      case "section-draft": model.sectionDraft = value
+      case "section-submit": model.addDraftSection()
+      case "section-remove": model.removeSection(value)
       case "bridge-install": integrations.install()
       case "bridge-test": Task { await integrations.test() }
       case "bridge-remove": integrations.remove()
@@ -86,7 +96,10 @@
       case "miniaturize": window?.miniaturize(nil)
       case "deminiaturize": window?.deminiaturize(nil)
       case "snapshot": _ = snapshot(to: URL(fileURLWithPath: value), scale: 2)
-      case "snapshot-tall": _ = snapshot(to: URL(fileURLWithPath: value), scale: 2, height: 1_150)
+      case "snapshot-tall":
+        _ = snapshot(
+          to: URL(fileURLWithPath: value), scale: 2,
+          height: navigation.tab == .instructions ? Self.instructionsHeight : 1_150)
       case "engine":
         if let engine = TranscriptionEngine(rawValue: value) { model.chooseEngine(engine) }
       case "parakeet-install": model.parakeetModel.install()
@@ -202,6 +215,9 @@
       preview.source.debugFrozen = AmplitudeSource.Frame(time: 0.6, level: level, trail: trail)
     }
 
+    /// A altura em que a aba Instruções inteira cabe, com a organização preenchida.
+    static let instructionsHeight: CGFloat = 2_350
+
     var debugInfo: [String: Any] {
       let stored = AppPreferences.shared
       let storedInstructions = stored.instructions
@@ -234,6 +250,14 @@
           "ownName": model.ownName,
           "termsText": model.termsText,
           "timestamps": model.timestamps,
+          "guidance": model.guidanceText,
+          "guidanceCount": model.guidanceCountText,
+          "guidanceWarning": model.guidanceWarning ?? "",
+          "extraSections": model.extraSections,
+          "sectionDraft": model.sectionDraft,
+          "sectionProblem": model.sectionProblem?.message ?? "",
+          "suggestedSections": model.suggestedSections,
+          "organizedPreview": model.organizedPreview,
           "languages": model.languages.map(\.identifier),
           "engine": model.engine.rawValue,
           "engineFallsBackToApple": model.engineFallsBackToApple,
@@ -263,6 +287,8 @@
           "ownName": storedInstructions.ownName,
           "terms": storedInstructions.terms,
           "timestamps": storedInstructions.format.timestamps,
+          "guidance": storedInstructions.guidance,
+          "extraSections": storedInstructions.extraSections,
           "engine": storedInstructions.engine.rawValue,
         ],
         "integrations": [
@@ -659,7 +685,7 @@
       await capture("04b-instrucoes-preenchidas", .instructions, filled)
 
       // O motor de transcrição (ticket 23), na janela alta: mostra a escolha e as Licenças.
-      let tall: CGFloat = 1_150
+      let tall = SettingsWindowController.instructionsHeight
       await capture("05-motor-sem-modelo", .instructions, make(), height: tall)
 
       // Baixando: um instalador que anda até 42% e espera. O progresso chega à janela pelo main actor.
@@ -701,6 +727,35 @@
       present.value = false
       vanished.model.parakeetModel.refresh()
       await capture("05f-motor-modelo-sumiu", .instructions, vanished, height: tall)
+
+      // Organização pelo Claude (ticket 29): a aba inteira, ainda sem nada, com orientações, duas
+      // sugestões escolhidas e a prévia, com a lista cheia e com os avisos.
+      await capture("06-organizacao-vazia", .instructions, make(), height: tall)
+
+      let guided = make()
+      guided.model.organizeWithClaude = true
+      guided.model.guidanceText = "Destaque riscos e prazos.\nResumo em tópicos curtos."
+      guided.model.addSection("Riscos")
+      guided.model.addSection("Perguntas em aberto")
+      await capture("06b-organizacao-com-orientacoes", .instructions, guided, height: tall)
+
+      let full = make()
+      full.model.organizeWithClaude = true
+      for name in [
+        "Riscos", "Perguntas em aberto", "Próximos passos por pessoa", "Objeções do cliente",
+        "Orçamento",
+      ] {
+        full.model.addSection(name)
+      }
+      await capture("06c-organizacao-lista-cheia", .instructions, full, height: tall)
+
+      let warned = make()
+      warned.model.organizeWithClaude = true
+      warned.model.guidanceText = String(
+        repeating: "Registre cada prazo citado e quem ficou com ele. ", count: 32)
+      warned.model.sectionDraft = "Resumo"
+      warned.model.addDraftSection()
+      await capture("06d-organizacao-avisos", .instructions, warned, height: tall)
     }
   }
 #endif

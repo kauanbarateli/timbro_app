@@ -44,6 +44,9 @@ struct LongMeetingPlan {
   private typealias Topic = OrganizedMeeting.Topic
 
   private let transcript: NumberedTranscript
+  /// O que a pessoa pede a mais: entra nos pedidos da visão geral, dos blocos e da junção, nunca
+  /// nos das falas.
+  private let guidance: OrganizationGuidance
   private let smallestPartCharacters: Int
   /// Com uma chamada de cada vez, cada parte diz o assunto em andamento. Com várias, a anterior
   /// ainda não voltou: nenhuma diz, e o mesmo título em seguida é juntado na montagem.
@@ -57,10 +60,12 @@ struct LongMeetingPlan {
   private var cleaned: [(path: [Int], topics: [Topic])] = []
 
   init(
-    _ transcript: NumberedTranscript, partCharacters: Int, overviewCharacters: Int,
-    smallestPartCharacters: Int, givesHint: Bool, resuming progress: OrganizationProgress
+    _ transcript: NumberedTranscript, guidance: OrganizationGuidance = .none, partCharacters: Int,
+    overviewCharacters: Int, smallestPartCharacters: Int, givesHint: Bool,
+    resuming progress: OrganizationProgress
   ) {
     self.transcript = transcript
+    self.guidance = guidance
     self.smallestPartCharacters = smallestPartCharacters
     self.givesHint = givesHint
     self.progress = progress
@@ -101,7 +106,7 @@ struct LongMeetingPlan {
         }
       case .merge:
         let input = transcript.input(merging: orderedPartials)
-        let instructions = OrganizationInstructions.mergedOverview
+        let instructions = OrganizationInstructions.mergedOverview(guidance)
         let key = OrganizationProgress.key(instructions, input)
         guard let done = progress.overviews?[key] else {
           return Pending(piece: piece, instructions: instructions, input: input, key: key)
@@ -201,7 +206,9 @@ struct LongMeetingPlan {
   private func overviewRequest(_ piece: Piece) -> Pending {
     let isWholeMeeting = piece.call == .overview
     let instructions =
-      isWholeMeeting ? OrganizationInstructions.overview : OrganizationInstructions.blockOverview
+      isWholeMeeting
+      ? OrganizationInstructions.overview(guidance)
+      : OrganizationInstructions.blockOverview(guidance)
     var notes: [String] = []
     if let block = piece.call.part, let blocks = piece.call.parts {
       notes = ["Bloco \(block) de \(blocks) de uma reunião muito longa."]
@@ -234,7 +241,7 @@ struct LongMeetingPlan {
     for piece in orderedCleaned { Self.append(piece.topics, to: &topics) }
     return OrganizedMeeting(
       summary: overview.summary, decisions: overview.decisions, tasks: overview.tasks,
-      topics: topics)
+      extras: overview.extras, topics: topics)
   }
 
   private var orderedCleaned: [(path: [Int], topics: [Topic])] {

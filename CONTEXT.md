@@ -26,6 +26,8 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Versão** | `version` | Cada Markdown salvo de uma sessão. A revisão e a organização geram novas versões. |
 | **Organização** | `Organization` / `MeetingOrganizer` | A reunião salva reescrita pelo Claude: resumo, decisões, tarefas, assuntos e falas limpas (seção 11.1). A **versão organizada** substitui a da transcrição no arquivo. |
 | **Quem organiza** | `OrganizationProvider` | **Claude Code do Mac** (padrão), logado no plano, ou **Chave da API da Anthropic**, pela Messages API. Nos dois, sai só o texto. |
+| **Orientações** | `guidance` / `OrganizationGuidance` | Texto livre, em Configurações › Instruções, que diz ao Claude o que destacar nos arquivos organizados. Vale para o conteúdo das seções, nunca para o formato. |
+| **Seção extra** | `extraSections` | Título pedido pela pessoa, além de Resumo, Decisões e Tarefas, que sai no `.md` organizado antes da Transcrição. Sem nada a dizer, traz “Nenhum item registrado.” |
 | **Ponte** | `Bridge` / `timbro-bridge` | Executável auxiliar que o navegador abre por Native Messaging e que repassa mensagens ao app por um socket local. |
 | **Conector** | `ClaudeConnector` / `timbro-mcp` | Servidor MCP local e só de leitura sobre as reuniões salvas, que o Claude Desktop ou o Claude Code abrem. É o **Harness** de Configurações › Integrações. |
 | **Modo de processamento** | `ProcessingMode` | **Local** (padrão), **API** ou **Harness**. A transcrição é sempre local: a **API** (ticket 21) só organiza o texto, e o **Harness** é o conector. |

@@ -1,8 +1,9 @@
 import SwiftUI
 import TimbroKit
 
-/// Configurações › Instruções, do modo Local: idioma, nome próprio, nomes e termos preferidos e
-/// formato. Cada gravação congela uma cópia no manifesto ao começar.
+/// Configurações › Instruções: no modo Local, motor, idioma, nome próprio, nomes e termos preferidos
+/// e formato; depois, o que se pede ao Claude que organiza. Cada gravação congela uma cópia no
+/// manifesto ao começar.
 struct InstructionsTab: View {
   @Bindable var model: SettingsModel
 
@@ -70,6 +71,13 @@ struct InstructionsTab: View {
             isOn: $model.timestamps)
         }
       }
+
+      // O que está acima é a transcrição neste Mac; daqui em diante é o texto que vai ao Claude.
+      Rectangle().fill(SettingsStyle.hairline).frame(height: 1)
+
+      GuidanceSection(model: model)
+
+      Rectangle().fill(SettingsStyle.hairline).frame(height: 1)
 
       licensesSection
     }

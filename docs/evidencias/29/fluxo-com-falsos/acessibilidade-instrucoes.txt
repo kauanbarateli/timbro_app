@@ -1,0 +1,20 @@
+Button: Geral
+Button: Aparência
+Button: Arquivos
+Button: Integrações
+Button: Instruções [selecionado]
+Button: Apple [selecionado]
+Button: Parakeet v3 [desligado]
+Button: Baixar (469 MB)
+PopUpButton: Idioma [valor=Português (Brasil)]
+TextField: Seu nome
+TextArea: Nomes e termos preferidos [desligado]
+CheckBox: Horário em cada fala [valor=1]
+TextArea: Orientações para o Claude [desligado, valor=Destaque riscos e prazos.
+Resumo em tópicos curtos.]
+Button: Tirar a seção Riscos
+Button: Tirar a seção Perguntas em aberto
+TextField: Nome da seção extra
+Button: Adicionar [desligado]
+Button: Adicionar a seção Próximos passos por pessoa
+Button: Adicionar a seção Objeções do cliente

@@ -1,0 +1,12 @@
+swift format lint --strict --recursive Packages/TimbroKit App/Sources
+pnpm --dir Extension run lint
+$ tsc --noEmit && pnpm run build && web-ext lint --source-dir dist
+$ node scripts/build.mjs
+Extensão (firefox) empacotada em <repo>/Extension/dist
+Extensão (chrome) empacotada em <repo>/Extension/dist-chrome
+Validation Summary:
+
+errors          0              
+notices         0              
+warnings        0              
+

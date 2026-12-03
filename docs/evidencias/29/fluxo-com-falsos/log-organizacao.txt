@@ -1,0 +1,14 @@
+   5 [com.kauanbarateli.timbro:session] Organização concluída
+   1 [com.kauanbarateli.timbro:session] Organização falhou: planLimit, reunião inteira, tentativa 1
+   1 [com.kauanbarateli.timbro:session] Organização: 1 chamada (0 repetidas) em 0.6 s, soma 0.6 s, entrada 0 (+0 no cache, 0 lidos), saída 0 tokens, modelo não informado, até 1 ao mesmo tempo (limite 3), sem terminar
+   1 [com.kauanbarateli.timbro:session] Organização: 1 chamada (0 repetidas) em 0.6 s, soma 0.6 s, entrada 111 (+0 no cache, 0 lidos), saída 103 tokens, claude-falso, até 1 ao mesmo tempo (limite 3)
+   1 [com.kauanbarateli.timbro:session] Organização: 1 chamada (0 repetidas) em 0.6 s, soma 0.6 s, entrada 115 (+0 no cache, 0 lidos), saída 118 tokens, claude-falso, até 1 ao mesmo tempo (limite 3)
+   2 [com.kauanbarateli.timbro:session] Organização: 1 chamada (0 repetidas) em 0.6 s, soma 0.6 s, entrada 115 (+0 no cache, 0 lidos), saída 140 tokens, claude-falso, até 1 ao mesmo tempo (limite 3)
+   1 [com.kauanbarateli.timbro:session] Organização: 1 chamada (0 repetidas) em 0.6 s, soma 0.6 s, entrada 248 (+0 no cache, 0 lidos), saída 217 tokens, claude-falso, até 1 ao mesmo tempo (limite 3)
+   1 [com.kauanbarateli.timbro:session] Organização: chamada falhou (planLimit), reunião inteira, tentativa 1
+   1 [com.kauanbarateli.timbro:session] Organização: chamada reunião inteira, tentativa 1: passou em 0.6 s, entrada 111 (+0 no cache, 0 lidos), saída 103 tokens, claude-falso, concorrência 1 de 3
+   1 [com.kauanbarateli.timbro:session] Organização: chamada reunião inteira, tentativa 1: passou em 0.6 s, entrada 115 (+0 no cache, 0 lidos), saída 118 tokens, claude-falso, concorrência 1 de 3
+   2 [com.kauanbarateli.timbro:session] Organização: chamada reunião inteira, tentativa 1: passou em 0.6 s, entrada 115 (+0 no cache, 0 lidos), saída 140 tokens, claude-falso, concorrência 1 de 3
+   1 [com.kauanbarateli.timbro:session] Organização: chamada reunião inteira, tentativa 1: passou em 0.6 s, entrada 248 (+0 no cache, 0 lidos), saída 217 tokens, claude-falso, concorrência 1 de 3
+   1 [com.kauanbarateli.timbro:session] Organização: chamada reunião inteira, tentativa 1: planLimit em 0.6 s, tokens não informados, concorrência 1 de 3
+   1 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida

@@ -97,6 +97,19 @@ public final class SettingsModel {
   public var timestamps: Bool {
     didSet { saveInstructions() }
   }
+  /// As **Orientações** para o Claude que organiza (ticket 29), como a pessoa as digita.
+  public var guidanceText: String {
+    didSet { saveInstructions() }
+  }
+  /// Os nomes das **Seções extras**, na ordem do arquivo. Só mudam por `addSection` e
+  /// `removeSection`.
+  public private(set) var extraSections: [String]
+  /// O nome digitado no campo de uma seção nova.
+  public var sectionDraft = "" {
+    didSet { if sectionDraft != oldValue { sectionProblem = nil } }
+  }
+  /// Por que a última seção não entrou.
+  public private(set) var sectionProblem: OrganizationGuidance.SectionProblem?
   /// O motor de transcrição que vale a partir da próxima gravação (ticket 23). Só muda por
   /// `chooseEngine`, que não deixa escolher o Parakeet sem o modelo.
   public private(set) var engine: TranscriptionEngine
@@ -135,6 +148,8 @@ public final class SettingsModel {
     ownName = stored.ownName
     termsText = stored.termsText
     timestamps = stored.format.timestamps
+    guidanceText = stored.guidance
+    extraSections = OrganizationGuidance.accepted(stored.extraSections)
     engine = stored.engine
     iconStyle = preferences.iconStyle
     previewStyle = preferences.iconStyle
@@ -186,7 +201,76 @@ public final class SettingsModel {
   public var instructions: LocalInstructions {
     LocalInstructions(
       language: language, ownName: ownName, terms: LocalInstructions.terms(from: termsText),
-      format: MarkdownFormat(timestamps: timestamps), engine: engine)
+      format: MarkdownFormat(timestamps: timestamps), engine: engine, guidance: guidanceText,
+      extraSections: extraSections)
+  }
+
+  // MARK: Organização pelo Claude (ticket 29)
+
+  /// As seções que entram com um clique.
+  public static let sectionSuggestions = [
+    "Riscos", "Perguntas em aberto", "Próximos passos por pessoa", "Objeções do cliente",
+  ]
+
+  public var canAddSection: Bool { extraSections.count < OrganizationGuidance.maximumSections }
+
+  /// As sugestões que ainda não entraram; nenhuma com a lista cheia.
+  public var suggestedSections: [String] {
+    guard canAddSection else { return [] }
+    return Self.sectionSuggestions.filter { suggestion in
+      !extraSections.contains { $0.lowercased() == suggestion.lowercased() }
+    }
+  }
+
+  /// Acrescenta uma seção extra. `false`, com o motivo em `sectionProblem`, se o nome não vale.
+  @discardableResult
+  public func addSection(_ name: String) -> Bool {
+    do throws(OrganizationGuidance.SectionProblem) {
+      extraSections.append(try OrganizationGuidance.sectionName(name, among: extraSections))
+      sectionProblem = nil
+      saveInstructions()
+      return true
+    } catch {
+      sectionProblem = error
+      return false
+    }
+  }
+
+  /// Return no campo, ou o botão **Adicionar**. O campo vazio não faz nada.
+  public func addDraftSection() {
+    guard !sectionDraft.allSatisfy(\.isWhitespace) else { return }
+    if addSection(sectionDraft) { sectionDraft = "" }
+  }
+
+  public func removeSection(_ name: String) {
+    extraSections.removeAll { $0 == name }
+    sectionProblem = nil
+    saveInstructions()
+  }
+
+  /// "120 de 1.500 caracteres".
+  public var guidanceCountText: String {
+    "\(Self.count(guidanceText.count)) de \(Self.count(OrganizationGuidance.maximumTextLength)) "
+      + "caracteres"
+  }
+
+  /// O que a janela diz quando nem tudo o que está no campo vai ao Claude.
+  public var guidanceWarning: String? {
+    if AnthropicAPI.looksLikeKey(guidanceText) {
+      return "Isso parece uma chave, e as orientações não são guardadas. Cole a chave no campo "
+        + "Chave, em Arquivos."
+    }
+    guard guidanceText.count > OrganizationGuidance.maximumTextLength else { return nil }
+    return
+      "Só os primeiros \(Self.count(OrganizationGuidance.maximumTextLength)) caracteres vão ao "
+      + "Claude."
+  }
+
+  /// O `.md` organizado de exemplo com as seções extras de agora.
+  public var organizedPreview: String { MarkdownPreview.organized(instructions: instructions) }
+
+  private static func count(_ value: Int) -> String {
+    value.formatted(.number.locale(Locale(identifier: "pt_BR")))
   }
 
   /// O Parakeet só fica escolhível com o modelo baixado. A Apple, sempre.

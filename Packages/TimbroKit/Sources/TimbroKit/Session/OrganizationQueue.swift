@@ -99,7 +99,8 @@ final class OrganizationQueue {
         organized = stored
       } else {
         organized = try await organizer.organize(
-          job.document, vocabulary: job.instructions.vocabulary, timeZone: timeZone,
+          job.document, vocabulary: job.instructions.vocabulary,
+          guidance: job.instructions.organizationGuidance, timeZone: timeZone,
           resuming: OrganizationRecord.read(in: job.folder)?.progress ?? OrganizationProgress()
         ) { [weak self] event in await self?.note(event, of: job, run: run) }
         // Cancelada enquanto o Claude respondia: nada é escrito.

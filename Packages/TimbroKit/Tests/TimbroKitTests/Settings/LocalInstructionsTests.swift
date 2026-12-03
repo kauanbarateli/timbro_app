@@ -13,6 +13,8 @@ struct LocalInstructionsTests {
     #expect(instructions.userName == nil)
     #expect(instructions.vocabulary.isEmpty)
     #expect(instructions.format.timestamps)
+    #expect(instructions.guidance.isEmpty)
+    #expect(instructions.extraSections.isEmpty)
   }
 
   @Test("um nome só com espaços vale como nome nenhum, e o nome sai aparado")
@@ -57,7 +59,8 @@ struct LocalInstructionsTests {
   func roundTrip() throws {
     let instructions = LocalInstructions(
       language: "en-US", ownName: "Kauan", terms: ["Timbro", "Bernardo"],
-      format: MarkdownFormat(timestamps: false))
+      format: MarkdownFormat(timestamps: false), guidance: "Destaque riscos.",
+      extraSections: ["Riscos", "Perguntas em aberto"])
     let data = try JSONEncoder().encode(instructions)
     #expect(try JSONDecoder().decode(LocalInstructions.self, from: data) == instructions)
   }

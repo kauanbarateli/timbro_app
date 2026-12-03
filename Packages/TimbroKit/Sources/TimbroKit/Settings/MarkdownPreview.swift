@@ -41,4 +41,44 @@ public enum MarkdownPreview {
     MarkdownRenderer.render(
       document(instructions: instructions), timeZone: timeZone, format: instructions.format)
   }
+
+  /// A prévia do `.md` organizado de Configurações › Instruções: a mesma reunião de exemplo, com um
+  /// resumo, uma decisão, uma tarefa e um conteúdo inventado para cada seção extra, passada pelo
+  /// mesmo `OrganizedMarkdown` que escreve os arquivos de verdade. Sem o front matter, que não muda
+  /// com elas.
+  public static func organized(instructions: LocalInstructions) -> String {
+    let document = document(instructions: instructions)
+    let you = instructions.userName ?? Speaker.you().provisionalLabel
+    let sections = instructions.organizationGuidance.sections
+    let meeting = OrganizedMeeting(
+      summary: "A equipe revisou o protótipo e combinou o envio da primeira versão.",
+      decisions: "- A primeira versão sai amanhã.",
+      tasks: "- [ ] **\(you)**: revisar a primeira versão",
+      extras: sections.isEmpty
+        ? nil : sections.map { .init(title: $0, body: sample(for: $0, you: you)) },
+      // Uma fala basta para mostrar onde a transcrição começa, e a prévia fica curta.
+      topics: [
+        .init(
+          title: "Protótipo",
+          passages: document.utterances.prefix(1).map {
+            .init(utteranceIDs: [$0.id], text: $0.text)
+          }
+        )
+      ])
+    let file = OrganizedMarkdown.render(
+      meeting, of: document, timeZone: timeZone, format: instructions.format)
+    guard let frontMatterEnd = file.range(of: "\n---\n\n") else { return file }
+    return String(file[frontMatterEnd.upperBound...])
+  }
+
+  private static func sample(for section: String, you: String) -> String {
+    switch section.lowercased() {
+    case "riscos": "- O envio da primeira versão pode atrasar."
+    case "perguntas em aberto": "- Quem testa o protótipo antes do envio?"
+    case "próximos passos por pessoa":
+      "- \(you): revisar a primeira versão.\n- Participante 1: enviar a primeira versão."
+    case "objeções do cliente": OrganizedMeeting.ExtraSection.emptyBody
+    default: "- Aqui entra o que a reunião trouxer sobre o assunto."
+    }
+  }
 }
