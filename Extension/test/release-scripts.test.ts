@@ -16,6 +16,11 @@ const manifest = JSON.parse(readFileSync(join(root, "manifests", "firefox.json")
   version: string;
   browser_specific_settings: { gecko: { id: string } };
 };
+const chromeManifest = JSON.parse(readFileSync(join(root, "manifests", "chrome.json"), "utf8")) as { version: string };
+const XPI = `timbro-${manifest.version}-sem-assinatura.xpi`;
+const CHROME_ZIP = `timbro-${chromeManifest.version}-chrome.zip`;
+
+const entriesOf = (path: string) => execFileSync("unzip", ["-Z1", path], { encoding: "utf8" }).split("\n").filter(Boolean);
 
 // Sorteados a cada execução: assim nenhuma linha de comando (nem a de quem roda o teste) pode
 // conter o valor, e o teste da lista de processos só acusa o que o script de fato expôs.
@@ -58,18 +63,15 @@ afterEach(() => {
   rmSync(outDir, { recursive: true, force: true });
 });
 
-describe("make ext-package: XPI sem assinatura", () => {
+describe("make ext-package: o XPI sem assinatura e o zip do Chrome", () => {
   it("gera build/extension/timbro-<versão>-sem-assinatura.xpi só com o que a extensão usa", async () => {
     const result = await runScript("package.mjs", [`--out=${outDir}`], cleanEnv());
     expect(result.code, result.stderr).toBe(0);
 
-    const name = `timbro-${manifest.version}-sem-assinatura.xpi`;
-    expect(readdirSync(outDir)).toEqual([name]);
-    expect(result.stdout).toContain(join(outDir, name));
+    expect(readdirSync(outDir).sort()).toEqual([CHROME_ZIP, XPI].sort());
+    expect(result.stdout).toContain(join(outDir, XPI));
 
-    const entries = execFileSync("unzip", ["-Z1", join(outDir, name)], { encoding: "utf8" })
-      .split("\n")
-      .filter(Boolean);
+    const entries = entriesOf(join(outDir, XPI));
     for (const expected of [
       "manifest.json",
       "background.js",
@@ -87,10 +89,25 @@ describe("make ext-package: XPI sem assinatura", () => {
     expect(entries.filter((entry) => entry.endsWith(".map") || entry.endsWith(".ts"))).toEqual([]);
   }, 60_000);
 
+  it("gera o zip do Chrome com o manifesto do Chrome na raiz, para carregar sem compactação", async () => {
+    const result = await runScript("package.mjs", [`--out=${outDir}`], cleanEnv());
+    expect(result.code, result.stderr).toBe(0);
+    expect(result.stdout).toContain(join(outDir, CHROME_ZIP));
+
+    const zip = join(outDir, CHROME_ZIP);
+    const entries = entriesOf(zip);
+    for (const expected of ["manifest.json", "background.js", "content.js", "popup.js", "popup.html", "popup.css", "icons/timbro-128.png"]) {
+      expect(entries).toContain(expected);
+    }
+    expect(entries.filter((entry) => /^(src|test|node_modules|META-INF)\//.test(entry))).toEqual([]);
+    expect(entries.filter((entry) => /\.(map|ts|svg|pem)$/.test(entry))).toEqual([]);
+    expect(JSON.parse(execFileSync("unzip", ["-p", zip, "manifest.json"], { encoding: "utf8" }))).toEqual(chromeManifest);
+  }, 60_000);
+
   it("leva o manifesto do Firefox: id, versão e permissões", async () => {
     const result = await runScript("package.mjs", [`--out=${outDir}`], cleanEnv());
     expect(result.code, result.stderr).toBe(0);
-    const xpi = join(outDir, `timbro-${manifest.version}-sem-assinatura.xpi`);
+    const xpi = join(outDir, XPI);
     const inside = JSON.parse(execFileSync("unzip", ["-p", xpi, "manifest.json"], { encoding: "utf8" })) as {
       version: string;
       permissions: string[];
@@ -101,12 +118,12 @@ describe("make ext-package: XPI sem assinatura", () => {
     expect(inside.permissions).toEqual(["nativeMessaging", "storage"]);
   }, 60_000);
 
-  it("repetir sobrescreve o mesmo arquivo", async () => {
+  it("repetir sobrescreve os mesmos arquivos", async () => {
     for (let round = 0; round < 2; round += 1) {
       const result = await runScript("package.mjs", [`--out=${outDir}`], cleanEnv());
       expect(result.code, result.stderr).toBe(0);
     }
-    expect(readdirSync(outDir)).toHaveLength(1);
+    expect(readdirSync(outDir)).toHaveLength(2);
   }, 90_000);
 });
 

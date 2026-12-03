@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Empacota o Timbro para a página de download (ticket 25, D20):
+# Empacota o Timbro para a página de download (tickets 25 e 20, D20):
 #
 #   App/Scripts/release.sh <Timbro.app compilado em Release> <pasta de saída>   (make release chama)
 #
 # Escreve na pasta de saída (site/downloads), sempre com os mesmos nomes:
 #   Timbro.zip          o app, sem símbolos de depuração e com assinatura ad hoc
 #   Timbro-Firefox.xpi  a cópia do XPI assinado pela AMO (make ext-sign), se ele existir
+#   Timbro-Chrome.zip   a extensão do Chrome e do Chromium, para carregar sem compactação
 #   versao.json         versão, macOS mínimo, data e, de cada arquivo, tamanho e SHA-256
 #
 # Antes de publicar, confere a assinatura do app que sai do próprio zip e procura nele o team ID, o
@@ -27,9 +28,11 @@ AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RAIZ="$(cd "$AQUI/../.." && pwd)"
 NOME_ZIP="Timbro.zip"
 NOME_XPI="Timbro-Firefox.xpi"
+NOME_CHROME="Timbro-Chrome.zip"
 ID_DO_APP="com.kauanbarateli.timbro"
 EXTENSAO="${TIMBRO_RELEASE_EXTENSION_DIR:-$RAIZ/build/extension}"
 MANIFESTO_DA_EXTENSAO="$RAIZ/Extension/manifests/firefox.json"
+MANIFESTO_DO_CHROME="$RAIZ/Extension/manifests/chrome.json"
 
 erro() { echo "erro: $1" >&2; exit 1; }
 ferramenta() { /usr/bin/python3 -I "$AQUI/release-tool.py" "$@"; }
@@ -106,12 +109,21 @@ elif [ -f "$SAIDA/$NOME_XPI" ]; then
   fi
 fi
 
+# --- o zip do Chrome e do Chromium ---------------------------------------------------------------
+VERSAO_DO_CHROME="$(/usr/bin/plutil -extract version raw -o - "$MANIFESTO_DO_CHROME")"
+PACOTE_DO_CHROME="$EXTENSAO/timbro-$VERSAO_DO_CHROME-chrome.zip"
+[ -f "$PACOTE_DO_CHROME" ] || erro "falta $PACOTE_DO_CHROME. Rode make ext-package (o make release já roda)."
+problema="$(ferramenta check-chrome "$PACOTE_DO_CHROME" "$MANIFESTO_DO_CHROME")" \
+  || erro "$PACOTE_DO_CHROME $problema. Rode make ext-package."
+CHROME="$PALCO/$NOME_CHROME"
+cp "$PACOTE_DO_CHROME" "$CHROME"
+
 # --- nada pessoal no que vai ser publicado -------------------------------------------------------
-ferramenta check-personal "$RAIZ" "$PALCO/baixado" "$PALCO/$NOME_ZIP" ${XPI:+"$XPI"}
+ferramenta check-personal "$RAIZ" "$PALCO/baixado" "$PALCO/$NOME_ZIP" "$CHROME" ${XPI:+"$XPI"}
 
 # --- publicar ------------------------------------------------------------------------------------
 ferramenta versao "$PALCO/versao.json" "$PALCO/baixado/Timbro.app/Contents/Info.plist" \
-  "$PALCO/$NOME_ZIP" ${XPI:+"$XPI"}
+  "$PALCO/$NOME_ZIP" "$CHROME" ${XPI:+"$XPI"}
 mkdir -p "$SAIDA"
 # Cada arquivo entra de uma vez, por uma cópia ao lado, e o versao.json por último.
 publica() { # publica <arquivo no palco>
@@ -122,6 +134,7 @@ publica() { # publica <arquivo no palco>
   mv -f "$SAIDA/.$nome.novo" "$SAIDA/$nome"
 }
 publica "$PALCO/$NOME_ZIP"
+publica "$CHROME"
 if [ -n "$XPI" ]; then publica "$XPI"; fi
 if [ "$DESCARTA_XPI" = 1 ]; then rm -f "$SAIDA/$NOME_XPI"; fi
 publica "$PALCO/versao.json"
@@ -133,14 +146,14 @@ echo "Assinatura do app dentro do zip (codesign -dvv):"
   | grep -E "^(Identifier|Format|CodeDirectory|Signature|TeamIdentifier|Authority)" | sed 's/^/  /'
 echo
 echo "Publicado em $SAIDA:"
-for arquivo in "$NOME_ZIP" ${XPI:+"$NOME_XPI"} versao.json; do
+for arquivo in "$NOME_ZIP" "$NOME_CHROME" ${XPI:+"$NOME_XPI"} versao.json; do
   printf '  %-20s %10s bytes\n' "$arquivo" "$(/usr/bin/stat -f %z "$SAIDA/$arquivo")"
 done
 sed 's/^/  /' "$SAIDA/versao.json"
 if [ -n "$NOTA_DO_XPI" ]; then echo; echo "$NOTA_DO_XPI"; fi
 if [ -z "$XPI" ]; then
   echo
-  echo "FALTA A EXTENSÃO: não há XPI assinado da versão $VERSAO_DA_EXTENSAO, e o versao.json saiu com"
+  echo "FALTA A EXTENSÃO DO FIREFOX: não há XPI assinado da versão $VERSAO_DA_EXTENSAO, e o versao.json saiu com"
   echo "\"extensao\": null. É do Kauan: com AMO_JWT_ISSUER e AMO_JWT_SECRET no ambiente, rode"
   echo "  make ext-sign"
   echo "  make release"

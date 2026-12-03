@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Testa o `make release` (ticket 25, D20). Fica fora do `make test` porque compila em Release.
+# Testa o `make release` (tickets 25 e 20, D20). Fica fora do `make test` porque compila em Release.
 #
 #   1. Roda o `make release` numa pasta de saída descartável, sem XPI assinado, e confere a
 #      estrutura do zip, a assinatura ad hoc do app que sai dele, os campos e o SHA-256 do
-#      versao.json e que a saída não escreve o team ID nem o e-mail do certificado.
+#      versao.json, o zip do Chrome e que a saída não escreve o team ID nem o e-mail do certificado.
 #   2. Chama o release.sh direto, com o app já compilado, para o XPI assinado (um de mentira), o
-#      XPI antigo, o XPI sem assinatura e as recusas por dado pessoal.
+#      XPI antigo, o XPI sem assinatura, o zip do Chrome que falta ou é outro e as recusas por dado
+#      pessoal.
 #
 # Não assina a extensão, não cria chave e não toca em site/downloads (o fim do teste confere).
 # Precisa do certificado desta máquina, que é com o que o pacote é comparado (`make signing`).
@@ -19,6 +20,9 @@ trap 'rm -rf "$TMP"' EXIT
 APP_COMPILADO="$RAIZ/build/release/DerivedData/Build/Products/Release/Timbro.app"
 MANIFESTO_DA_EXTENSAO="$RAIZ/Extension/manifests/firefox.json"
 VERSAO_DA_EXTENSAO="$(/usr/bin/plutil -extract version raw -o - "$MANIFESTO_DA_EXTENSAO")"
+MANIFESTO_DO_CHROME="$RAIZ/Extension/manifests/chrome.json"
+VERSAO_DO_CHROME="$(/usr/bin/plutil -extract version raw -o - "$MANIFESTO_DO_CHROME")"
+PACOTE_DO_CHROME="timbro-$VERSAO_DO_CHROME-chrome.zip"
 CASA="$(/usr/bin/python3 -I -c 'import os, pwd; print(pwd.getpwuid(os.getuid()).pw_dir)')"
 
 falhas=0
@@ -54,11 +58,13 @@ def entry(name, **extra):
         raw = file.read()
     return {"arquivo": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), **extra}
 
-check("só os campos do contrato", sorted(data) == ["app", "extensao", "gerado", "macos", "versao"])
+check("só os campos do contrato", sorted(data) == ["app", "extensao", "extensaoChrome", "gerado", "macos", "versao"])
 check("versao é a do app", data.get("versao") == info["CFBundleShortVersionString"])
 check('macos é "26"', data.get("macos") == "26")
 check("gerado é a data de hoje", data.get("gerado") == datetime.date.today().isoformat())
 check("app com o nome, o tamanho e o SHA-256 do zip", data.get("app") == entry("Timbro.zip"))
+check("extensaoChrome com o nome, o tamanho, o SHA-256 do zip e Chrome",
+      data.get("extensaoChrome") == entry("Timbro-Chrome.zip", navegador="Chrome"))
 if extension == "com-extensao":
     check("extensao com o nome, o tamanho, o SHA-256 do XPI e Firefox",
           data.get("extensao") == entry("Timbro-Firefox.xpi", navegador="Firefox"))
@@ -82,8 +88,10 @@ if ! TIMBRO_RELEASE_EXTENSION_DIR="$TMP/sem-extensao" \
   exit 1
 fi
 
-espera "gera Timbro.zip e versao.json, e nenhum XPI" \
-  '[ -f "$SAIDA/Timbro.zip" ] && [ -f "$SAIDA/versao.json" ] && [ ! -e "$SAIDA/Timbro-Firefox.xpi" ]'
+espera "gera Timbro.zip, Timbro-Chrome.zip e versao.json, e nenhum XPI" \
+  '[ -f "$SAIDA/Timbro.zip" ] && [ -f "$SAIDA/Timbro-Chrome.zip" ] && [ -f "$SAIDA/versao.json" ] && [ ! -e "$SAIDA/Timbro-Firefox.xpi" ]'
+espera "o make release gerou o zip do Chrome antes de publicar" \
+  'cmp -s "$TMP/sem-extensao/$PACOTE_DO_CHROME" "$SAIDA/Timbro-Chrome.zip"'
 espera "não sobra arquivo temporário na saída" '[ -z "$(find "$SAIDA" -name ".*")" ]'
 espera "avisa que falta a extensão e que é preciso o make ext-sign" \
   'grep -q "FALTA A EXTENSÃO" "$LOG" && grep -q "make ext-sign" "$LOG"'
@@ -117,6 +125,17 @@ for par in ":com.kauanbarateli.timbro" \
 done
 espera "o app não leva o caminho da sua pasta pessoal" '! grep -rqaF -- "$CASA" "$APP"'
 espera "o app não leva o caminho do repositório" '! grep -rqaF -- "$RAIZ" "$APP"'
+
+mkdir "$TMP/chrome"
+/usr/bin/ditto -x -k "$SAIDA/Timbro-Chrome.zip" "$TMP/chrome"
+for item in manifest.json background.js content.js popup.js popup.html popup.css icons/timbro-128.png; do
+  espera "o zip do Chrome leva $item na raiz" '[ -f "$TMP/chrome/$item" ]'
+done
+espera "o manifesto dele é o do Chrome, com a key que fixa o ID" \
+  '/usr/bin/python3 -I -c "import json,sys; a,b=(json.load(open(p, encoding=\"utf-8\")) for p in sys.argv[1:]); sys.exit(0 if a == b and a[\"key\"] else 1)" "$TMP/chrome/manifest.json" "$MANIFESTO_DO_CHROME"'
+espera "o zip do Chrome não leva fonte, teste nem mapa" '[ -z "$(find "$TMP/chrome" -name "*.ts" -o -name "*.map" -o -name "*.pem")" ]'
+espera "o zip do Chrome não leva o caminho da sua pasta nem do repositório" \
+  '! grep -rqaF -- "$CASA" "$TMP/chrome" && ! grep -rqaF -- "$RAIZ" "$TMP/chrome"'
 confere_versao "$SAIDA" "$APP/Contents/Info.plist" sem-extensao
 
 # A saída é comparada com os mesmos valores que o release-tool.py procura, sem escrevê-los.
@@ -138,6 +157,9 @@ else
 fi
 
 # --- 2. o release.sh com o app já compilado ------------------------------------------------------
+# com_chrome <pasta da extensão>: o zip do Chrome que o make release gerou, para o release.sh achar.
+com_chrome() { mkdir -p "$1" && cp "$TMP/sem-extensao/$PACOTE_DO_CHROME" "$1/"; }
+
 # publica <pasta da extensão> <saída>: o log fica em $TMP/publica.log.
 publica() {
   TIMBRO_RELEASE_EXTENSION_DIR="$1" "$AQUI/release.sh" "$APP_COMPILADO" "$2" >"$TMP/publica.log" 2>&1
@@ -162,7 +184,7 @@ PY
 echo
 echo "Com um XPI assinado (de mentira):"
 SAIDA="$TMP/com-extensao"
-mkdir "$TMP/ext-assinada"
+com_chrome "$TMP/ext-assinada"
 ASSINADO="$TMP/ext-assinada/timbro-$VERSAO_DA_EXTENSAO-assinada.xpi"
 xpi_de_mentira "$ASSINADO" "$VERSAO_DA_EXTENSAO" assinado
 espera "publica" 'publica "$TMP/ext-assinada" "$SAIDA"'
@@ -190,11 +212,43 @@ intacta() { [ "$publicado" = "$(retrato "$SAIDA")" ]; }
 
 echo
 echo "Com um XPI sem assinatura no lugar do assinado:"
-mkdir "$TMP/ext-sem-assinatura"
+com_chrome "$TMP/ext-sem-assinatura"
 xpi_de_mentira "$TMP/ext-sem-assinatura/timbro-$VERSAO_DA_EXTENSAO-assinada.xpi" \
   "$VERSAO_DA_EXTENSAO" sem-assinatura
 espera "recusa e diz que não está assinado" \
   '! publica "$TMP/ext-sem-assinatura" "$SAIDA" && grep -q "não está assinado" "$TMP/publica.log"'
+espera "a pasta de saída fica como estava" intacta
+
+echo
+echo "Sem o zip do Chrome:"
+mkdir "$TMP/sem-chrome"
+espera "recusa e diz como gerar" \
+  '! publica "$TMP/sem-chrome" "$SAIDA" && grep -q "make ext-package" "$TMP/publica.log"'
+espera "a pasta de saída fica como estava" intacta
+
+echo
+echo "Com um zip do Chrome de outra extensão no lugar:"
+mkdir "$TMP/chrome-de-outra"
+/usr/bin/python3 -I -B - "$MANIFESTO_DO_CHROME" "$TMP/chrome-de-outra/$PACOTE_DO_CHROME" <<'PY'
+import json, sys, zipfile
+
+with open(sys.argv[1], encoding="utf-8") as file:
+    manifest = json.load(file)
+manifest["key"] = "b3V0cmEga2V5"
+with zipfile.ZipFile(sys.argv[2], "w") as package:
+    package.writestr("manifest.json", json.dumps(manifest))
+PY
+espera "recusa e diz por quê" \
+  '! publica "$TMP/chrome-de-outra" "$SAIDA" && grep -q "é de outra extensão" "$TMP/publica.log"'
+espera "a pasta de saída fica como estava" intacta
+
+echo
+echo "Com um team ID que só está no zip do Chrome:"
+printf 'DEVELOPMENT_TEAM = minimum_chrome_version\n' >"$TMP/falso-chrome.xcconfig"
+espera "recusa e diz onde achou" \
+  '! (export TIMBRO_RELEASE_XCCONFIGS="$TMP/falso-chrome.xcconfig" TIMBRO_RELEASE_SECURITY=/usr/bin/false
+      publica "$TMP/sem-extensao" "$SAIDA") && grep -q "team ID em Timbro-Chrome.zip" "$TMP/publica.log"'
+espera "não escreve o valor" '! grep -qi "minimum_chrome_version" "$TMP/publica.log"'
 espera "a pasta de saída fica como estava" intacta
 
 echo
