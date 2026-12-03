@@ -18,7 +18,8 @@ final class IntegrationsModel {
   let claude: ClaudeConnectorModel
   @ObservationIgnored private let installer: BridgeInstaller
 
-  private(set) var status: BridgeInstaller.Status
+  /// A ponte em cada navegador do contrato.
+  private(set) var browsers: [BridgeInstaller.BrowserBridge]
   /// O resultado do último **Testar**, ou vazio se ainda não houve.
   private(set) var checks: [BridgeInstaller.Check] = []
   private(set) var message: Message?
@@ -31,39 +32,53 @@ final class IntegrationsModel {
     self.link = link
     self.claude = claude
     self.installer = installer
-    status = installer.status()
+    browsers = installer.browsers()
   }
 
-  /// Relê o manifesto. A janela chama ao abrir, porque o `make install-host` ou o Finder podem
-  /// ter mudado o que está no disco.
+  /// Relê os manifestos. A janela chama ao abrir, porque o `make install-host`, o Finder ou um
+  /// navegador recém-instalado podem ter mudado o que está no disco.
   func refresh() {
-    status = installer.status()
+    browsers = installer.browsers()
   }
 
   // MARK: O que a janela mostra
 
+  /// O estado no Firefox, o navegador que o Timbro sempre registra.
+  var status: BridgeInstaller.Status {
+    browsers.first { $0.browser == .firefox }?.status ?? .notInstalled
+  }
+
+  /// Os navegadores que **Instalar ponte** e **Testar** alcançam.
+  private var targets: [BridgeInstaller.BrowserBridge] { browsers.filter(\.isTarget) }
+
   /// Só há manifesto do Timbro para remover, ou algo quebrado dele.
   var canRemove: Bool {
-    switch status {
-    case .notInstalled, .foreign: false
-    default: true
+    browsers.contains {
+      switch $0.status {
+      case .notInstalled, .foreign: false
+      default: true
+      }
     }
   }
 
-  /// Instalar não pode sobrescrever um manifesto de outra origem nem uma ponte que já funciona em
-  /// outro lugar. Numa cópia isolada pelo macOS também não: o lugar some quando o app fecha.
+  /// Instalar não pode trocar uma ponte que já funciona em outro lugar, nem sobrescrever um
+  /// manifesto de outra origem: com todos os navegadores assim, não há o que instalar. Numa cópia
+  /// isolada pelo macOS também não: o lugar some quando o app fecha.
   var canInstall: Bool {
     guard installer.appPlace != .isolatedByMacOS else { return false }
-    switch status {
-    case .foreign, .installedElsewhere: return false
-    default: return true
+    let elsewhere = targets.contains {
+      if case .installedElsewhere = $0.status { true } else { false }
     }
+    let free = targets.contains {
+      if case .foreign = $0.status { false } else { true }
+    }
+    return !elsewhere && free
   }
 
   /// Com o app fora de Aplicativos, o que fazer antes de instalar a ponte; `nil` dentro dela.
   var placeAdvice: String? { installer.appPlace.advice }
 
-  var canTest: Bool { status != .notInstalled && !isTesting }
+  var canTest: Bool { browsers.contains { $0.status != .notInstalled } && !isTesting }
 
   /// A linha da extensão: se há uma conectada à ponte, e qual navegador.
   var extensionLine: String {
@@ -87,24 +102,30 @@ final class IntegrationsModel {
   }
 
   var installedPath: String? {
-    switch status {
-    case .installed(let path), .installedElsewhere(let path), .developmentCopy(let path): path
-    default: nil
-    }
+    targets.lazy.compactMap {
+      switch $0.status {
+      case .installed(let path), .installedElsewhere(let path), .developmentCopy(let path): path
+      default: nil
+      }
+    }.first
   }
 
   // MARK: Ações
 
   func install() {
     checks = []
-    let wasDevelopmentCopy = if case .developmentCopy = status { true } else { false }
+    let wasDevelopmentCopy = browsers.contains {
+      if case .developmentCopy = $0.status { true } else { false }
+    }
     do {
-      status = try installer.install()
+      browsers = try installer.install()
+      let done =
+        wasDevelopmentCopy
+        ? "Ponte instalada em /Applications. A cópia de desenvolvimento foi removida."
+        : "Ponte instalada. A extensão já pode se conectar."
+      let kept = foreignBrowsers
       message = Message(
-        text: wasDevelopmentCopy
-          ? "Ponte instalada em /Applications. A cópia de desenvolvimento foi removida."
-          : "Ponte instalada. A extensão já pode se conectar.",
-        isError: false)
+        text: kept.isEmpty ? done : "\(done) \(Self.keptNotice(kept))", isError: !kept.isEmpty)
     } catch let error as BridgeInstaller.InstallError {
       refresh()
       message = Message(text: error.message, isError: true)
@@ -119,8 +140,12 @@ final class IntegrationsModel {
     do {
       switch try installer.remove() {
       case .removed:
+        let kept = installer.browsers().filter {
+          if case .foreign = $0.status { true } else { false }
+        }.map(\.browser)
+        let done = "Ponte removida. A extensão não consegue mais se conectar."
         message = Message(
-          text: "Ponte removida. A extensão não consegue mais se conectar.", isError: false)
+          text: kept.isEmpty ? done : "\(done) \(Self.keptNotice(kept))", isError: false)
       case .nothingToRemove:
         message = Message(text: "Não havia ponte do Timbro para remover.", isError: false)
       case .keptForeign(let description):
@@ -146,9 +171,24 @@ final class IntegrationsModel {
     isTesting = false
     refresh()
     let allPassed = results.allSatisfy { $0.passed }
+    let tested = targets.map(\.browser)
+    let verb = tested.count > 1 ? "encontram" : "encontra"
     message =
       allPassed
-      ? Message(text: "Tudo certo: o Firefox encontra a ponte e o app atende nela.", isError: false)
+      ? Message(
+        text: "Tudo certo: \(tested.spoken) \(verb) a ponte e o app atende nela.", isError: false)
       : Message(text: "Há algo a corrigir na ponte.", isError: true)
+  }
+
+  private var foreignBrowsers: [BrowserKind] {
+    browsers.filter { if case .foreign = $0.status { true } else { false } }.map(\.browser)
+  }
+
+  /// "O manifesto de outra origem no Chrome foi mantido."
+  private static func keptNotice(_ browsers: [BrowserKind]) -> String {
+    let names = browsers.map { "no \($0.displayName)" }.joined(separator: " e ")
+    return browsers.count > 1
+      ? "Os manifestos de outra origem \(names) foram mantidos."
+      : "O manifesto de outra origem \(names) foi mantido."
   }
 }

@@ -360,6 +360,14 @@ describe("manifesto do Chrome e do Chromium", () => {
     expect(readFileSync(join(root, "README.md"), "utf8")).toContain(CHROME_ID);
   });
 
+  it("o app e os scripts de instalação autorizam a ponte para este mesmo ID", () => {
+    const repo = join(root, "..");
+    const paths = readFileSync(join(repo, "Packages/TimbroKit/Sources/TimbroKit/Bridge/BridgePaths.swift"), "utf8");
+    const scripts = readFileSync(join(repo, "App/Scripts/bridge-hosts.sh"), "utf8");
+    expect(paths).toContain(`chromeExtensionID = "${CHROME_ID}"`);
+    expect(scripts).toContain(`CHROME_ID="${CHROME_ID}"`);
+  });
+
   it("pede o mesmo que o do Firefox e tem a mesma versão", () => {
     for (const field of ["name", "version", "description", "permissions", "host_permissions", "content_scripts"]) {
       expect(chrome[field], field).toEqual(firefox[field]);

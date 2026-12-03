@@ -226,8 +226,15 @@
           "engine": storedInstructions.engine.rawValue,
         ],
         "integrations": [
+          // O Firefox, como antes do Chrome; `browsers` tem os três.
           "status": integrations.status.summary,
           "statusDetail": String(describing: integrations.status),
+          "browsers": integrations.browsers.map {
+            [
+              "browser": $0.browser.rawValue, "present": $0.isPresent, "target": $0.isTarget,
+              "summary": $0.summary, "statusDetail": String(describing: $0.status),
+            ] as [String: Any]
+          },
           "extension": integrations.extensionLine,
           "link": integrations.linkLine,
           "message": integrations.message?.text ?? "",
@@ -394,7 +401,7 @@
           isInstalled: { false }, installer: { _ in }),
         loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true,
         connector: ClaudeConnectorModel? = nil, claude: ClaudeStatus = .ready,
-        appBundle: URL? = nil
+        appBundle: URL? = nil, browsers: [String] = []
       ) -> SettingsWindowController {
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let preferences = Preferences(defaults: UserDefaults(suiteName: suite)!)
@@ -406,6 +413,12 @@
           at: bundled.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? Data("#!/bin/sh\nexit 0\n".utf8).write(to: bundled)
         chmod(bundled.path(percentEncoded: false), 0o755)
+        // Chrome e Chromium "neste Mac" só quando a captura pede: apps vazios na pasta pessoal.
+        for browser in browsers {
+          try? FileManager.default.createDirectory(
+            at: homeURL.appending(path: "Applications/\(browser).app"),
+            withIntermediateDirectories: true)
+        }
         let installer = BridgeInstaller(
           locations: .init(
             home: homeURL, bundledBridge: bundled, appBundle: appBundle ?? app,
@@ -513,6 +526,33 @@
           home: "home-isolada",
           appBundle: URL(
             filePath: "/private/var/folders/x/T/AppTranslocation/0/d/Timbro.app")),
+        height: integrationsHeight)
+
+      // A ponte no Chrome e no Chromium (ticket 20): os dois neste Mac, sem ponte; instalada em
+      // todos; e um manifesto de outra origem no Chrome, com os outros registrados.
+      let chromes = ["Google Chrome", "Chromium"]
+      await capture(
+        "03j-integracoes-chrome-sem-ponte", .integrations,
+        make(home: "home-chrome", browsers: chromes), height: integrationsHeight)
+      let everywhere = make(link: linkedLink(), home: "home-chrome-instalada", browsers: chromes)
+      everywhere.integrations.install()
+      // Um socket atendendo, para a captura mostrar o **Testar** que passa nos três.
+      let server = BridgeServer(socketURL: root.appending(path: "ponte.sock"))
+      try? server.start()
+      await everywhere.integrations.test()
+      server.stop()
+      await capture(
+        "03k-integracoes-chrome-instalada", .integrations, everywhere, height: integrationsHeight)
+      let foreignHome = root.appending(path: "home-chrome-alheio", directoryHint: .isDirectory)
+      let foreignFolder = foreignHome.appending(
+        path: "Library/Application Support/Google/Chrome/NativeMessagingHosts")
+      try? FileManager.default.createDirectory(at: foreignFolder, withIntermediateDirectories: true)
+      try? Data(#"{"name":"com.kauanbarateli.timbro","description":"Outra ponte"}"#.utf8).write(
+        to: foreignFolder.appending(path: "com.kauanbarateli.timbro.json"))
+      let partial = make(home: "home-chrome-alheio", browsers: ["Google Chrome"])
+      partial.integrations.install()
+      await capture(
+        "03l-integracoes-chrome-com-manifesto-alheio", .integrations, partial,
         height: integrationsHeight)
 
       // O conector (ticket 22): sem o Claude Desktop, sem o comando claude e instalado nos dois.

@@ -26,7 +26,13 @@ cleanup() {
 trap cleanup EXIT
 
 MANIFESTO_REAL="$HOME_REAL/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json"
-antes_manifesto_real="$(cksum < "$MANIFESTO_REAL" 2>/dev/null || echo ausente)"
+manifestos_reais() {
+  local pasta
+  for pasta in Mozilla Google/Chrome Chromium; do
+    cksum 2>/dev/null < "$HOME_REAL/Library/Application Support/$pasta/NativeMessagingHosts/com.kauanbarateli.timbro.json" || echo ausente
+  done
+}
+antes_manifesto_real="$(manifestos_reais)"
 antes_app_real="$(stat -f '%m %i' /Applications/Timbro.app 2>/dev/null || echo ausente)"
 
 export HOME="$TMP/home"
@@ -38,6 +44,8 @@ PONTE="$DESTINO/Contents/Helpers/timbro-bridge"
 SUPORTE="$HOME/Library/Application Support/Timbro"
 COPIA_DEV="$SUPORTE/bin/timbro-bridge"
 MANIFESTO="$HOME/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json"
+DO_CHROME="$HOME/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.kauanbarateli.timbro.json"
+DO_CHROMIUM="$HOME/Library/Application Support/Chromium/NativeMessagingHosts/com.kauanbarateli.timbro.json"
 ORIGEM="$TMP/origem/Timbro.app"
 
 falhas=0
@@ -75,7 +83,8 @@ manifesto_de_dev() {
 }
 
 limpa_tudo() {
-  rm -rf "$DESTINO" "$DESTINO.novo" "$DESTINO.antigo" "$HOME/Library"
+  rm -rf "$DESTINO" "$DESTINO.novo" "$DESTINO.antigo" "$HOME/Library" "$HOME/Applications" \
+    "$TIMBRO_APPLICATIONS_DIR/Google Chrome.app" "$TIMBRO_APPLICATIONS_DIR/Chromium.app"
 }
 
 echo "install-app em HOME e /Applications vazios"
@@ -232,10 +241,37 @@ rm -rf "$DESTINO"
 codigo=$?
 espera "mantém o manifesto que aponta para a cópia de desenvolvimento" "[ $codigo -eq 0 ] && [ \"\$(plutil -extract path raw -o - '$MANIFESTO')\" = '$COPIA_DEV' ] && grep -q 'Mantido' '$TMP/saida'"
 
+echo "com o Chrome e o Chromium no Mac"
+limpa_tudo
+novo_app "$ORIGEM" 1
+mkdir -p "$TIMBRO_APPLICATIONS_DIR/Google Chrome.app" "$TIMBRO_APPLICATIONS_DIR/Chromium.app"
+manifesto_de_dev
+espera "(antes) o make install-host registrou os três" "[ -f '$MANIFESTO' ] && [ -f '$DO_CHROME' ] && [ -f '$DO_CHROMIUM' ]"
+"$AQUI/install-app.sh" "$ORIGEM" > "$TMP/saida" 2>&1
+codigo=$?
+espera "instala sem erro" "[ $codigo -eq 0 ]"
+espera "os três passam a apontar para o app" "[ \"\$(plutil -extract path raw -o - '$MANIFESTO')\" = '$PONTE' ] && [ \"\$(plutil -extract path raw -o - '$DO_CHROME')\" = '$PONTE' ] && [ \"\$(plutil -extract path raw -o - '$DO_CHROMIUM')\" = '$PONTE' ]"
+espera "o do Chrome autoriza a origem da extensão" "grep -q '\"allowed_origins\": \[\"chrome-extension://iheikmjgdpnljaikoanlfnlngmmhdglk/\"\]' '$DO_CHROME'"
+espera "a cópia de desenvolvimento some" "[ ! -e '$COPIA_DEV' ]"
+"$AQUI/uninstall-app.sh" > "$TMP/saida" 2>&1
+codigo=$?
+espera "o uninstall remove os três" "[ $codigo -eq 0 ] && [ ! -e '$MANIFESTO' ] && [ ! -e '$DO_CHROME' ] && [ ! -e '$DO_CHROMIUM' ] && [ ! -e '$DESTINO' ]"
+
+echo "recusa um manifesto de outra origem no Chrome, sem copiar nada"
+limpa_tudo
+novo_app "$ORIGEM" 1
+mkdir -p "$TIMBRO_APPLICATIONS_DIR/Google Chrome.app" "$(dirname "$DO_CHROME")"
+echo '{ "name": "com.kauanbarateli.timbro", "description": "outra coisa", "path": "/opt/outra/ponte", "type": "stdio" }' > "$DO_CHROME"
+antes="$(cksum < "$DO_CHROME")"
+"$AQUI/install-app.sh" "$ORIGEM" > "$TMP/saida" 2>&1
+codigo=$?
+espera "sai com erro antes de copiar" "[ $codigo -ne 0 ] && grep -q 'Não vou sobrescrever' '$TMP/saida' && [ ! -e '$DESTINO' ] && [ ! -e '$MANIFESTO' ]"
+espera "o manifesto não mudou" "[ \"\$(cksum < '$DO_CHROME')\" = '$antes' ]"
+
 echo "nada tocou no /Applications nem no HOME de verdade"
-depois_manifesto_real="$(cksum < "$MANIFESTO_REAL" 2>/dev/null || echo ausente)"
+depois_manifesto_real="$(manifestos_reais)"
 depois_app_real="$(stat -f '%m %i' /Applications/Timbro.app 2>/dev/null || echo ausente)"
-espera "o manifesto de verdade é o mesmo de antes" "[ '$antes_manifesto_real' = '$depois_manifesto_real' ]"
+espera "os manifestos de verdade são os mesmos de antes" "[ '$antes_manifesto_real' = '$depois_manifesto_real' ]"
 espera "o /Applications/Timbro.app de verdade é o mesmo de antes" "[ '$antes_app_real' = '$depois_app_real' ]"
 
 echo
