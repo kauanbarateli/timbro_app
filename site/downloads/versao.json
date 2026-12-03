@@ -4,8 +4,14 @@
   "gerado": "2026-12-02",
   "app": {
     "arquivo": "Timbro.zip",
-    "bytes": 8994562,
-    "sha256": "dd0d07ba1eee749b4559391300fc2c07d1c0ffd3e7c042570b8621f17e3475bc"
+    "bytes": 9211598,
+    "sha256": "5d231f147706495ecf679453aefc99c407fc1f799125fbd9d7478d36ea52252c"
   },
-  "extensao": null
+  "extensao": null,
+  "extensaoChrome": {
+    "arquivo": "Timbro-Chrome.zip",
+    "bytes": 29342,
+    "sha256": "7105ac422a352028a7dbbe2d6328768dfa865dda2ddc3fca84b1a04f59f1f990",
+    "navegador": "Chrome"
+  }
 }
