@@ -1,7 +1,7 @@
 {
   "controls" : {
     "content" : {
-      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "class" : "FirstMouseHostingView<_ConditionalContent<ModifiedContent<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>, _EnvironmentKeyWritingModifier<Bool>>, ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>>",
       "enabled" : false,
       "focused" : false,
       "isElement" : true,
@@ -37,6 +37,15 @@
       "children" : [
         {
           "children" : [
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Geral",
+              "role" : "AXButton",
+              "selected" : false
+            },
             {
               "class" : "AccessibilityNode",
               "enabled" : true,
@@ -127,7 +136,79 @@
               "isElement" : true,
               "role" : "AXStaticText",
               "selected" : false,
-              "value" : "Harness, Encaminha o resultado para o seu harness., Em breve"
+              "value" : "Harness, O Claude lê as reuniões salvas por um conector neste Mac., Não instalado"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Harness: conector para o Claude"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "O Claude Desktop e o Claude Code listam, leem e buscam as reuniões salvas, sem poder mudá-las. Por aqui, o texto de uma reunião só vai para o Claude quando um pedido seu o lê."
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Claude Desktop, Claude Desktop não encontrado"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Claude Code, Não instalado"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Pasta lida, Documentos \/ Reuniões"
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : false,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Instalar no Claude Desktop",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Instalar no Claude Code",
+              "role" : "AXButton",
+              "selected" : false
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : false,
+              "focused" : false,
+              "isElement" : true,
+              "label" : "Remover o conector do Claude",
+              "role" : "AXButton",
+              "selected" : false
             },
             {
               "class" : "AccessibilityNode",
@@ -179,6 +260,15 @@
               "enabled" : true,
               "focused" : false,
               "isElement" : true,
+              "role" : "AXStaticText",
+              "selected" : false,
+              "value" : "Antes de instalar a ponte, mova o Timbro para Aplicativos: feche o Timbro, arraste o Timbro.app para a pasta Aplicativos e abra por lá."
+            },
+            {
+              "class" : "AccessibilityNode",
+              "enabled" : true,
+              "focused" : false,
+              "isElement" : true,
               "label" : "Instalar ponte",
               "role" : "AXButton",
               "selected" : false
@@ -219,7 +309,7 @@
       "subrole" : "AXHostingView"
     },
     "firstResponder" : "NSWindow",
-    "isKey" : false,
+    "isKey" : true,
     "isVisible" : true,
     "label" : "Ajustes do Timbro",
     "title" : "Ajustes do Timbro"

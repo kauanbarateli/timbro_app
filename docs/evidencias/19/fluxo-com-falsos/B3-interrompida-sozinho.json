@@ -9,6 +9,10 @@
   ],
   "appIsActive" : false,
   "bridge" : {
+    "fakeSignals" : {
+      "scheduled" : 0,
+      "sent" : 0
+    },
     "panelLine" : "Sem extensão",
     "presence" : "none",
     "signals" : 0
@@ -16,15 +20,21 @@
   "controls" : {
     "canBecomeKey" : false,
     "canBecomeMain" : false,
+    "canRetryOrganization" : false,
     "canReview" : false,
+    "chipMenu" : {
+
+    },
     "collectionBehavior" : [
       "canJoinAllSpaces",
       "fullScreenAuxiliary",
       "stationary",
       "ignoresCycle"
     ],
-    "contentSize" : "{317, 198}",
-    "frame" : "{{1093, 605}, {389, 270}}",
+    "contentSize" : "{317, 173}",
+    "fieldCaret" : "",
+    "fieldSelection" : "",
+    "frame" : "{{1093, 630}, {389, 245}}",
     "hidesOnDeactivate" : false,
     "isFloatingPanel" : true,
     "isKeyWindow" : false,
@@ -32,10 +42,14 @@
     "isVisible" : true,
     "level" : 3,
     "nonactivatingPanel" : true,
-    "screen" : "interrupted"
+    "screen" : "interrupted",
+    "spinner" : {
+
+    },
+    "title" : ""
   },
-  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.orifdWH0tK\/fake",
-  "frontmostApp" : "SecurityAgent",
+  "fakeWorkFolder" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/tmp.ZhFpHKVu1E\/fake",
+  "frontmostApp" : "Claude",
   "icon" : {
     "accessibilityHelp" : "Abre os controles de gravação.",
     "accessibilityLabel" : "Timbro, precisa de atenção",
@@ -75,6 +89,15 @@
   "mainMenuTitles" : [
     "Timbro"
   ],
+  "organization" : {
+    "claude" : {
+      "mode" : "off"
+    },
+    "failure" : "",
+    "note" : "",
+    "problem" : "",
+    "status" : "off"
+  },
   "review" : {
     "open" : false
   },
@@ -103,15 +126,15 @@
     ],
     "pauseReason" : "",
     "recovery" : {
-      "message" : "O Timbro fechou durante a gravação de 02\/12, às 06h24. Há menos de 1 min de áudio para processar.",
-      "recordedSeconds" : 4.4945624999999998,
-      "sessionID" : "c592281b-ff58-4629-beea-ab889f603e68",
+      "message" : "O Timbro fechou durante a gravação de 02\/12, às 20h55. Há menos de 1 min de áudio para processar.",
+      "recordedSeconds" : 4.4199374999999996,
+      "sessionID" : "e2e25ce8-ffc6-49d9-a0cc-0af023f5dc77",
       "source" : "Firefox"
     },
     "retentionNotice" : "",
     "savedVersion" : 0,
     "sessionFolders" : [
-      "c592281b-ff58-4629-beea-ab889f603e68"
+      "e2e25ce8-ffc6-49d9-a0cc-0af023f5dc77"
     ],
     "state" : "interrupted",
     "step" : "",
@@ -133,43 +156,87 @@
       "checks" : [
 
       ],
+      "claude" : {
+        "canInstallCode" : true,
+        "canInstallDesktop" : true,
+        "canRemove" : false,
+        "code" : "Não instalado",
+        "codeDetail" : "notInstalled",
+        "desktop" : "Não instalado",
+        "desktopDetail" : "notInstalled",
+        "harness" : "Não instalado",
+        "home" : "\/var\/folders\/jy\/hkns7qbn311bc14ll7_0nj280000gn\/T\/TimbroConnector-29647",
+        "isWorking" : false,
+        "manualCommand" : "",
+        "message" : "",
+        "messageIsError" : false,
+        "openedPackages" : [
+
+        ],
+        "throwaway" : true
+      },
       "extension" : "Não conectada",
       "isTesting" : false,
       "link" : "Nenhuma aba vinculada",
       "message" : "",
       "messageIsError" : false,
+      "placeAdvice" : "Antes de instalar a ponte, mova o Timbro para Aplicativos: feche o Timbro, arraste o Timbro.app para a pasta Aplicativos e abra por lá.",
       "status" : "Instalada",
       "statusDetail" : "installed(path: \"\/Users\/kauanbarateli\/Library\/Application Support\/Timbro\/bin\/timbro-bridge\")"
     },
     "isOpen" : false,
+    "loginItem" : {
+      "calls" : [
+
+      ],
+      "canChange" : true,
+      "isOn" : true,
+      "notice" : "",
+      "registrar" : "falso",
+      "status" : "enabled"
+    },
     "model" : {
+      "canChooseParakeet" : false,
+      "claudeCode" : "Procurando o Claude Code…",
       "destinationFolder" : "",
       "destinationLabel" : "Documentos \/ Reuniões",
       "effectiveDestination" : "\/Users\/kauanbarateli\/Documents\/Reuniões",
+      "engine" : "apple",
+      "engineFallsBackToApple" : false,
       "keepAudio" : false,
       "language" : "pt-BR",
       "languages" : [
         "pt-BR"
       ],
+      "organizeWithClaude" : false,
       "ownName" : "",
+      "parakeetModel" : "missing",
       "termsText" : "",
       "timestamps" : true
     },
     "stored" : {
       "destinationFolder" : "",
+      "engine" : "apple",
       "iconStyle" : "round",
       "keepAudio" : false,
       "language" : "pt-BR",
+      "openAtLogin" : true,
+      "openAtLoginApplied" : true,
+      "organizeWithClaude" : false,
       "ownName" : "",
       "terms" : [
 
       ],
       "timestamps" : true
     },
-    "tab" : "files"
+    "tab" : "files",
+    "theme" : {
+      "forced" : false,
+      "window" : ""
+    }
   },
   "statusItem" : {
-    "buttonFrame" : "{{967, 928.5}, {22, 22}}",
+    "buttonFrame" : "{{891, 928.5}, {22, 22}}",
     "hasImage" : true,
     "isVisible" : true,
     "menuItems" : [
@@ -182,9 +249,11 @@
     ]
   },
   "voices" : {
-    "controlsHeight" : 198,
+    "controlsHeight" : 173,
+    "engineNote" : "",
     "model" : "missing",
     "note" : "",
-    "otherPersonName" : ""
+    "otherPersonName" : "",
+    "savedNote" : ""
   }
 }

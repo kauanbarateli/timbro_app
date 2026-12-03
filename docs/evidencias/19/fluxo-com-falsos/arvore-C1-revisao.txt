@@ -1,4 +1,4 @@
-== review {'firstResponder': 'KeyViewProxy', 'isKey': False, 'isVisible': True, 'label': 'Revisar falantes', 'title': 'Revisar falantes'}
+== review {'firstResponder': 'KeyViewProxy', 'isKey': True, 'isVisible': True, 'label': 'Revisar falantes', 'title': 'Revisar falantes'}
   role=AXGroup | subrole=AXHostingView | focused=True
     role=AXScrollArea | label=Grupos de voz
       role=AXButton | label=Grupo 1: Participante 1, 1 fala | selected=True | enabled=True

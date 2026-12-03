@@ -18,7 +18,7 @@
           "isElement" : true,
           "role" : "AXStaticText",
           "selected" : false,
-          "value" : "Reunião de 02-12-2026 06h26.md"
+          "value" : "Reunião de 02-12-2026 20h56.md"
         },
         {
           "class" : "AccessibilityNode",
@@ -67,7 +67,7 @@
           "selected" : false
         }
       ],
-      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "class" : "FirstMouseHostingView<_ConditionalContent<ModifiedContent<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>, _EnvironmentKeyWritingModifier<Bool>>, ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>>",
       "enabled" : false,
       "focused" : false,
       "isElement" : true,
@@ -88,7 +88,7 @@
       "focused" : false,
       "help" : "Abre os controles de gravação.",
       "isElement" : true,
-      "label" : "Timbro, pronto para gravar",
+      "label" : "Timbro, arquivo salvo",
       "role" : "AXButton",
       "selected" : false
     },

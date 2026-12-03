@@ -23,8 +23,11 @@ enum Palette {
   /// Onda sonora cinza do painel **Gravando** (prancha 03).
   static let waveformGray = Color(hex: 0xADADAD)
   /// Contorno dos controles cinza com **Aumentar Contraste**: 5,3:1 sobre o painel e 4,6:1 sobre
-  /// o controle.
+  /// o controle. Nas Configurações claras, 3,5:1 sobre o branco e 3,1:1 sobre o realce.
   static let contrastBorder = Color(hex: 0x8A8A8A)
+  /// Fundo do texto selecionado nos campos de nome: o texto branco fica a 6,5:1 sobre ele, e ele
+  /// a 2,5:1 do campo.
+  static let textSelection = Color(hex: 0x5E5E5E)
   /// Anel do foco do teclado (ticket 19).
   static let focusRing = Color.white.opacity(0.9)
   /// Ícone em gravação: círculo branco com a onda grafite (prancha 03).

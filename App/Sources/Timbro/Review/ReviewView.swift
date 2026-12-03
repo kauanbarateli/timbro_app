@@ -152,6 +152,7 @@ struct ReviewView: View {
         .textFieldStyle(.plain)
         .font(.system(size: 13.5))
         .foregroundStyle(.white)
+        .darkFieldColors()
         .padding(.horizontal, 12)
         .frame(height: 34)
         .background(Palette.control, in: .rect(cornerRadius: 8))
@@ -457,6 +458,9 @@ private struct ReviewUtteranceRow: View {
       .menuStyle(.borderlessButton)
       .menuIndicator(.hidden)
       .fixedSize()
+      // O menu sem borda do sistema desenha só os três pontos, sem o fundo de `MoveGlyph`: com
+      // **Aumentar Contraste**, o contorno cerca a área em que se clica (20 × 14 pt).
+      .contrastBorder(radius: 5)
       .accessibilityLabel(moveTitle)
       .accessibilityHint("Escolhe outro falante para esta fala")
     }

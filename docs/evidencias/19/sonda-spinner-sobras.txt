@@ -1,0 +1,46 @@
+Spinner de Preparando: o ProgressSpinner do app (Core Animation) contra o repeatForever e o TimelineView.
+macOS 27.2.1, Apple M5. Programa: sonda-spinner.swift.
+CPU: tempo de processo em 16 s (ps), três rodadas. Thread principal: 7 s de sample, duas rodadas.
+
+rodada 1 · TimelineView (antes do P6)                           CPU   3.1% · corpo avaliado 615 vezes em 19.5 s
+rodada 1 · repeatForever (antes desta mudança)                 CPU   2.1% · corpo avaliado 0 vezes em 19.5 s
+rodada 1 · CABasicAnimation de referência                      CPU   0.0% · corpo avaliado 0 vezes em 19.5 s
+rodada 1 · ProgressSpinner do app                               CPU   0.0% · corpo avaliado 0 vezes em 19.5 s
+           app: giro posto=true, ângulo 170°
+           app: giro posto=true, ângulo 76°
+           app: giro posto=true, ângulo -17°
+           app: giro posto=true, ângulo -114°
+rodada 1 · ProgressSpinner do app, com a composição do painel CPU   0.0% · corpo avaliado 0 vezes em 19.5 s
+           app-painel: giro posto=true, ângulo 169°
+           app-painel: giro posto=true, ângulo 73°
+           app-painel: giro posto=true, ângulo -20°
+           app-painel: giro posto=true, ângulo -116°
+rodada 1 · ProgressSpinner do app, Reduzir Movimento            CPU   0.0% · corpo avaliado 0 vezes em 19.5 s
+           app-parado: giro posto=false, ângulo 0°
+           app-parado: giro posto=false, ângulo 0°
+           app-parado: giro posto=false, ângulo 0°
+           app-parado: giro posto=false, ângulo 0°
+rodada 2 · TimelineView (antes do P6)                           CPU   1.9% · corpo avaliado 614 vezes em 19.5 s
+rodada 2 · repeatForever (antes desta mudança)                 CPU   2.1% · corpo avaliado 0 vezes em 19.5 s
+rodada 2 · CABasicAnimation de referência                      CPU   0.0% · corpo avaliado 0 vezes em 19.5 s
+rodada 2 · ProgressSpinner do app                               CPU   0.0% · corpo avaliado 0 vezes em 19.5 s
+rodada 2 · ProgressSpinner do app, com a composição do painel CPU   0.2% · corpo avaliado 0 vezes em 19.5 s
+rodada 2 · ProgressSpinner do app, Reduzir Movimento            CPU   0.8% · corpo avaliado 0 vezes em 19.5 s
+rodada 3 · TimelineView (antes do P6)                           CPU   2.9% · corpo avaliado 614 vezes em 19.5 s
+rodada 3 · repeatForever (antes desta mudança)                 CPU   3.0% · corpo avaliado 0 vezes em 19.5 s
+rodada 3 · CABasicAnimation de referência                      CPU   0.0% · corpo avaliado 0 vezes em 19.5 s
+rodada 3 · ProgressSpinner do app                               CPU   0.1% · corpo avaliado 0 vezes em 19.5 s
+rodada 3 · ProgressSpinner do app, com a composição do painel CPU   0.0% · corpo avaliado 0 vezes em 19.5 s
+rodada 3 · ProgressSpinner do app, Reduzir Movimento            CPU   0.0% · corpo avaliado 0 vezes em 19.5 s
+amostra 1 · TimelineView (antes do P6)                           thread principal ocupada   3.8% de 7 s
+amostra 1 · repeatForever (antes desta mudança)                 thread principal ocupada   4.6% de 7 s
+amostra 1 · CABasicAnimation de referência                      thread principal ocupada   0.1% de 7 s
+amostra 1 · ProgressSpinner do app                               thread principal ocupada   0.0% de 7 s
+amostra 1 · ProgressSpinner do app, com a composição do painel thread principal ocupada   0.0% de 7 s
+amostra 1 · ProgressSpinner do app, Reduzir Movimento            thread principal ocupada   0.0% de 7 s
+amostra 2 · TimelineView (antes do P6)                           thread principal ocupada   2.5% de 7 s
+amostra 2 · repeatForever (antes desta mudança)                 thread principal ocupada   2.4% de 7 s
+amostra 2 · CABasicAnimation de referência                      thread principal ocupada   0.0% de 7 s
+amostra 2 · ProgressSpinner do app                               thread principal ocupada   0.0% de 7 s
+amostra 2 · ProgressSpinner do app, com a composição do painel thread principal ocupada   0.0% de 7 s
+amostra 2 · ProgressSpinner do app, Reduzir Movimento            thread principal ocupada   0.0% de 7 s

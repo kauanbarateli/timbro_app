@@ -1,3 +1,4 @@
+Button: Geral
 Button: Aparência [selecionado]
 Button: Arquivos
 Button: Integrações

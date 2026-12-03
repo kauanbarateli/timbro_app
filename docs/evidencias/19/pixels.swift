@@ -3,6 +3,7 @@
 //   pixels diff <a.png> <b.png> [x,y,largura,altura]   quantos pixels mudaram (na região, em pontos)
 //   pixels blue <a.png>                                quantos pixels são do azul de destaque
 //   pixels bright <a.png>                              quantos pixels são quase brancos
+//   pixels color <a.png> <RRGGBB>                      quantos pixels são dessa cor sRGB (± 3)
 //
 // As regiões são em pontos de uma captura do painel, com a margem da sombra; a escala vem da
 // largura da imagem dividida pela do painel de gravação (346 + 72 pt).
@@ -76,6 +77,17 @@ case "bright":
     count += 1
   }
   print(count)
+case "color":
+  guard arguments.count >= 3, let image = pixels(arguments[1]),
+    let value = Int(arguments[2], radix: 16)
+  else { fail("preciso de uma imagem e de uma cor RRGGBB") }
+  let wanted = [(value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF]
+  var count = 0
+  for i in stride(from: 0, to: image.rgba.count, by: 4)
+  where (0..<3).allSatisfy({ abs(Int(image.rgba[i + $0]) - wanted[$0]) <= 3 }) {
+    count += 1
+  }
+  print(count)
 default:
-  fail("uso: pixels diff <a> <b> [região] | pixels blue <a> | pixels bright <a>")
+  fail("uso: pixels diff <a> <b> [região] | blue <a> | bright <a> | color <a> <RRGGBB>")
 }
