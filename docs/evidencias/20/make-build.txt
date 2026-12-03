@@ -1,0 +1,3 @@
+Compilando o Timbro…
+Compilado: build/DerivedData/Build/Products/Debug/Timbro.app
+exit 0

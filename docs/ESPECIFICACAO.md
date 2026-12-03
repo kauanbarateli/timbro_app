@@ -18,7 +18,7 @@ No Meet pelo Firefox, uma extensão vinculada à aba observa quem está falando 
 
 | Entra no piloto | Fica para depois |
 |---|---|
-| Meet no Firefox com extensão. WhatsApp desktop sem extensão. | Chrome e Chromium (ticket 20). |
+| Meet no Firefox com extensão. WhatsApp desktop sem extensão. | Chrome e Chromium (ticket 20, adiantado em 02/12). |
 | Modo **Local**. | **API** e **Harness** (tickets 21 e 22). |
 | Ícone **Redondo** com todos os estados de sessão. | Pílula, Quadrado, Orbe e Timbro com amplitude real (ticket 17). |
 | Configurações › Arquivos e o bloco da extensão em Integrações. | Instruções completas e modos externos (ticket 18). |
@@ -67,8 +67,8 @@ Quatro partes no mesmo repositório:
 
 - **App macOS.** SwiftUI para painéis, configurações e revisão. AppKit para o `NSPanel` flutuante, a barra de menus e as janelas.
 - **TimbroKit.** Pacote Swift com o núcleo testável sem interface: sessão, captura, processamento, atribuição, exportação e protocolo da ponte.
-- **timbro-bridge.** Executável auxiliar embutido no app, aberto pelo Firefox via Native Messaging.
-- **Extensão.** WebExtension em TypeScript, Firefox primeiro. Um código comum e um manifesto por navegador.
+- **timbro-bridge.** Executável auxiliar embutido no app, aberto pelo navegador (Firefox, Chrome ou Chromium) via Native Messaging.
+- **Extensão.** WebExtension em TypeScript, Firefox primeiro; Chrome e Chromium no ticket 20. Um código comum e um manifesto por navegador.
 
 ```text
 Firefox
@@ -228,7 +228,7 @@ Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`So
 
 ### 8.1 Transporte
 
-- Firefox e `timbro-bridge` usam Native Messaging: cada mensagem é JSON UTF-8 precedido por 4 bytes de tamanho na ordem nativa. [Native Messaging no Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests)
+- O navegador e o `timbro-bridge` usam Native Messaging: cada mensagem é JSON UTF-8 precedido por 4 bytes de tamanho na ordem nativa. [Native Messaging no Firefox](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_manifests) · [no Chrome](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging). A ponte ignora os argumentos com que é chamada (o Firefox passa o manifesto e o ID; o Chrome, a origem da extensão).
 - `timbro-bridge` e o app usam o mesmo enquadramento num socket Unix em `~/Library/Application Support/Timbro/ponte.sock`, com permissão `0600`. O app recusa conexões cujo uid, obtido por `getpeereid`, seja diferente do seu.
 - Mensagens maiores que 64 KB são recusadas nos dois sentidos.
 
@@ -263,6 +263,8 @@ Gerada pela ponte: `{ "v": 1, "type": "bridge.error", "code": "app_closed" }`. O
 
 O app envia `status` em resposta a `hello` e também a cada mudança de estado da sessão, para o popup não depender de ser reaberto. `sourceBrowser` diz de qual navegador a gravação tira o áudio da reunião e só aparece com a sessão gravando ou pausada e a **origem** num navegador do contrato: Firefox (também Developer Edition e Nightly), Chrome ou Chromium. Com só o microfone, com outro app ou sem sessão o campo não vai. É com ele que a extensão decide o vínculo automático (8.5).
 
+Quando a conexão da extensão cai, o vínculo fica à espera. A extensão do mesmo navegador que se apresentar de novo (`hello`) o assume, e passa a receber o `collect` e o `link.revoked` dele; a de outro navegador não o herda (ticket 20).
+
 Os casos de borda do contrato (contagem de caracteres por ponto de código, nome inválido, lista longa, `link.request` repetido ou com sessão pausada, mensagem desconhecida) estão decididos na tabela P1 a P12 do [README do Protocol](../Protocol/README.md), que vale como parte desta especificação.
 
 Valores fechados: `app` é `idle`, `recording`, `paused` ou `processing`. `reason` de `link.reject` é `no_session` ou `version`. `reason` de `link.close` é `tab_closed`, `navigated` ou `user`. `reason` de `link.revoked` é `session_ended` ou `relinked_elsewhere`. `sourceBrowser` é `firefox`, `chrome` ou `chromium`. `kind` é `speaking`, `caption` ou `participants`. `text` só existe em `caption` e só é enviado quando `captionText` for verdadeiro **[Q3]**. O padrão é verdadeiro, com opção de desligar em Configurações › Integrações.
@@ -285,8 +287,9 @@ Extensão e app rodam no mesmo Mac e compartilham o relógio de parede. `observe
 
 ### 8.5 Extensão
 
-- Manifest V3. No Firefox, `background.scripts` e ID Gecko fixo `timbro@kauanbarateli`. No Chrome, depois do piloto, `background.service_worker` e `key` para ID estável. [Background no MV3](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background)
-- Permissões: `nativeMessaging`, `storage` e acesso de host apenas a `https://meet.google.com/*`. A leitura das abas do Meet para o vínculo automático (endereço, título e se está tocando som) usa esse mesmo acesso, sem permissão nova. Desde o Firefox 127, esse acesso é concedido na instalação para extensões MV3. A pessoa pode revogá-lo em `about:addons`, então a extensão confere a permissão antes de vincular. [host_permissions](https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions)
+- Manifest V3. No Firefox, `background.scripts` e ID Gecko fixo `timbro@kauanbarateli`. No Chrome e no Chromium (ticket 20, versão 110 ou superior), `background.service_worker`, ícones PNG e uma `key` que fixa o ID `iheikmjgdpnljaikoanlfnlngmmhdglk`; só a parte pública do par RSA vai no manifesto. O mesmo código gera os dois pacotes, e as diferenças ficam em `Extension/src/platform.ts`. [Background no MV3](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background)
+- **Service worker (Chrome).** A porta nativa aberta o mantém vivo. Se ele adormece, o que guarda por aba (vínculo, sequência e observador de nomes) e a preferência voltam do armazenamento, e ele reconecta e retoma. A espera entre reconexões vai no máximo a 25 s, abaixo dos 30 s de ociosidade, e um `runtime.onStartup` o sobe quando o navegador abre. O Chrome não põe o script de conteúdo em abas já abertas quando a extensão é instalada ou recarregada: recarregue a aba do Meet.
+- Permissões: `nativeMessaging`, `storage` e acesso de host apenas a `https://meet.google.com/*`. A leitura das abas do Meet para o vínculo automático (endereço, título e se está tocando som) usa esse mesmo acesso, sem permissão nova. Desde o Firefox 127, esse acesso é concedido na instalação para extensões MV3. A pessoa pode revogá-lo em `about:addons` (no Chrome, em `chrome://extensions`), então a extensão confere a permissão antes de vincular. [host_permissions](https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions)
 - O script de conteúdo é declarado para o Meet e fica inerte até o vínculo. Só a aba vinculada observa o DOM e envia sinais.
 - **Vínculo automático (D8).** Com o `status` em `recording` e `sourceBrowser` igual ao navegador da extensão, o background envia o `link.request` sem clique. Candidata é a aba num endereço de reunião (`meet.google.com/xxx-xxxx-xxx`) e carregada. Com uma só, é ela; com várias, só a única que estiver tocando som. Sem como decidir, não vincula, e o popup segue pedindo o clique. A extensão reavalia a cada `status` (também o que responde ao `hello`), quando uma página de reunião carrega ou muda de endereço, quando uma aba de reunião começa ou para de tocar e quando a preferência é ligada. Fechar a aba vinculada não passa o vínculo para outra na hora.
 - O automático não age com a gravação pausada (espera a retomada), com outro vínculo já ativo no app, sem a permissão do site (quem a pede é o clique) nem, até o fim da sessão, depois de **Desvincular** ou de o app passar o vínculo para outra extensão. Vincular de novo à mão o reativa. A gravação seguinte começa limpa.
@@ -303,14 +306,14 @@ Estados do popup, todos novos no design:
 | Ponte indisponível | `connectNative` falha | "Instale a ponte em Timbro › Configurações › Integrações." |
 | App fechado | Ponte responde `app_closed` | "Abra o Timbro." |
 | Sem gravação | `status.app` é `idle` | "Inicie a gravação no Timbro para vincular." |
-| Pronto para vincular | Gravação ativa e aba sem vínculo: automático desligado, origem que não é o Firefox, várias abas sem som, desvinculada à mão ou pausada | Botão **Vincular esta aba**. |
+| Pronto para vincular | Gravação ativa e aba sem vínculo: automático desligado, origem que não é este navegador, várias abas sem som, desvinculada à mão ou pausada | Botão **Vincular esta aba**. |
 | Aba vinculada | `link.ack` recebido | "Vinculada à gravação", contador e **Desvincular**. |
 | Vinculada em outra aba | Vínculo ativo noutra aba | "Vinculada em outra aba" e **Vincular esta aba**. |
 | Pausado | `collect: false` | "Gravação pausada. Sinais suspensos." |
 | Sem sinal de nomes | Vinculada e sem `speaking` ou `caption` há 60 s | "Sem sinal de nomes. Ative as legendas do Meet para melhorar as sugestões." |
 | Desconectado | Porta nativa caiu | **Reconectar**. |
 
-Em qualquer estado, o pé do popup traz a chave **Vincular automaticamente**, com o texto "Ao gravar o áudio do Firefox no Timbro, vincula a aba da reunião."
+Em qualquer estado, o pé do popup traz a chave **Vincular automaticamente**, com o texto "Ao gravar o áudio do Firefox no Timbro, vincula a aba da reunião." (no Chrome e no Chromium, o nome do navegador em uso).
 
 ### 8.6 Adaptador do Meet [prova]
 
@@ -328,7 +331,9 @@ O app registra o host por usuário com o manifesto abaixo. Em instalação está
 
 O executável da ponte nunca pode ficar em Desktop, Documentos ou Downloads. Na Prova B, com o binário em `~/Desktop`, o Firefox abriu o processo e ele ficou parado ao carregar, provavelmente pela proteção de pastas do macOS. Em desenvolvimento, `make install-host` copia o executável para `~/Library/Application Support/Timbro/bin/` e aponta o manifesto para lá; `make uninstall-host` desfaz. O `install-host` só substitui o manifesto de teste do ticket 12 e recusa sobrescrever outro. Nos testes, `TIMBRO_BRIDGE_SOCKET` troca o caminho do socket no app e na ponte. **Instalar ponte**, em Configurações › Integrações, faz o mesmo que o `make install-host`, por um arquivo temporário, e recusa sobrescrever um manifesto de outra origem ou uma ponte do Timbro que já funciona em outro lugar. **Testar** confere o manifesto, o executável e o socket; **Remover** apaga só o que é do Timbro. O manifesto da extensão exige Firefox 140 ou superior (`strict_min_version`).
 
-**Instalação estável (ticket 15).** `make install` compila em Release, copia o `Timbro.app` para `/Applications` sem sudo e grava o manifesto apontando para o executável de dentro do app. Ele troca o manifesto de desenvolvimento e apaga a cópia em `bin`, e recusa sobrescrever qualquer outro, ou instalar com o Timbro aberto em `/Applications`. `make uninstall` desfaz, sem tocar em sessões nem preferências. Depois do `make install`, o `make install-host` recusa o manifesto de `/Applications`: para voltar à ponte de desenvolvimento, rode `make uninstall` antes. Com o app em `/Applications` e o manifesto ainda na cópia de desenvolvimento, Integrações mostra **Instalada (cópia de desenvolvimento)**, e **Instalar ponte** troca o manifesto e apaga a cópia. O app não se registra para abrir no início de sessão. A extensão sai como XPI não listado: `make ext-package` empacota sem assinatura e `make ext-sign` assina na AMO, com as chaves lidas só de `AMO_JWT_ISSUER` e `AMO_JWT_SECRET`.
+**Navegadores (ticket 20).** O mesmo host `com.kauanbarateli.timbro` vai em `~/Library/Application Support/Mozilla/NativeMessagingHosts/` (com `allowed_extensions`), `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/` e `~/Library/Application Support/Chromium/NativeMessagingHosts/` (com `allowed_origins: ["chrome-extension://iheikmjgdpnljaikoanlfnlngmmhdglk/"]`). O Firefox é registrado sempre; o Chrome e o Chromium, só quando estão no Mac (o app em Aplicativos, ou o `Local State` dele) ou quando já têm a ponte do Timbro, para não criar pastas de navegador que a pessoa não usa. Quem instala um navegador depois clica em **Instalar ponte** de novo. Integrações mostra o estado de cada um. No app, um manifesto de outra origem num navegador é mantido e os outros são registrados, com aviso; uma ponte do Timbro que já funciona em outro lugar bloqueia tudo. Os scripts (`install-host`, `install`) recusam antes de copiar qualquer coisa. Remover apaga só o que é do Timbro, em todos.
+
+**Instalação estável (ticket 15).** `make install` compila em Release, copia o `Timbro.app` para `/Applications` sem sudo e grava o manifesto apontando para o executável de dentro do app. Ele troca o manifesto de desenvolvimento e apaga a cópia em `bin`, e recusa sobrescrever qualquer outro, ou instalar com o Timbro aberto em `/Applications`. `make uninstall` desfaz, sem tocar em sessões nem preferências. Depois do `make install`, o `make install-host` recusa o manifesto de `/Applications`: para voltar à ponte de desenvolvimento, rode `make uninstall` antes. Com o app em `/Applications` e o manifesto ainda na cópia de desenvolvimento, Integrações mostra **Instalada (cópia de desenvolvimento)**, e **Instalar ponte** troca o manifesto e apaga a cópia. O app não se registra para abrir no início de sessão. A extensão sai como XPI não listado: `make ext-package` empacota sem assinatura, junto com o zip do Chrome (`timbro-<versão>-chrome.zip`, para carregar sem compactação), e `make ext-sign` assina na AMO, com as chaves lidas só de `AMO_JWT_ISSUER` e `AMO_JWT_SECRET`.
 
 ```json
 {
@@ -499,7 +504,7 @@ As telas novas são implementadas direto em SwiftUI e no popup com a identidade 
 | D17 | Consultar e pedir a permissão do áudio do sistema pelo framework privado TCC (`TCCAccessPreflight`, `TCCAccessRequest`). | Descobrir só pela falha ou pelo silêncio do tap. | Não há API pública. Vale porque o app não vai para a loja (D2). Se os símbolos sumirem, a checagem de nível cobre. |
 | D18 | Parakeet v3 como segundo motor, escolhido em Configurações, com a Apple como padrão até as faixas reais da call (decisão do Kauan, 02/12). | Trocar o padrão já, ou esperar as faixas reais para mexer no motor. | A Apple reprova com 3 vozes sintéticas. O Parakeet já roda pelo FluidAudio do app, pesa 469 MB e permite transcrever a mesma gravação pelos dois motores na call. Pela regra da prova, o WhisperKit continua sendo o próximo se o Parakeet não passar em pt-BR real. |
 | D19 | Organizar cada reunião com o Claude logo depois de salvar, pelo Claude Code do Mac (`claude -p`) logado na conta do Kauan, trocando o `.md` pela versão organizada (decisão do Kauan, 02/12). | Modo API com chave (Q5), ou só o conector MCP, em que o Claude lê quando se pede. | Automático e sem custo além do plano. A transcrição segue local, e sai só o texto. Vale por ser uso pessoal (D2). |
-| D20 | Distribuir o Timbro a outras pessoas por uma página na Vercel (pasta `site/`): o app em `.zip` com assinatura ad hoc e sem notarização, com o passo **Abrir mesmo assim** explicado; a extensão como XPI assinado pela AMO sem listagem; os dois arquivos versionados em `site/downloads/`. **Organizar com o Claude** vem desligado para quem instala (decisão do Kauan, 02/12). | Developer ID e notarização; publicar na loja do Firefox; GitHub Releases. | Grátis e sem tornar o repositório público. A assinatura ad hoc não leva o nome nem o e-mail do certificado do Kauan. Desligada, a organização não manda reuniões de outras pessoas ao Claude sem elas escolherem. |
+| D20 | Distribuir o Timbro a outras pessoas por uma página na Vercel (pasta `site/`): o app em `.zip` com assinatura ad hoc e sem notarização, com o passo **Abrir mesmo assim** explicado; a extensão como XPI assinado pela AMO sem listagem, e, para o Chrome e o Chromium, um zip para carregar sem compactação (ticket 20); os arquivos versionados em `site/downloads/`. **Organizar com o Claude** vem desligado para quem instala (decisão do Kauan, 02/12). | Developer ID e notarização; publicar na loja do Firefox; GitHub Releases. | Grátis e sem tornar o repositório público. A assinatura ad hoc não leva o nome nem o e-mail do certificado do Kauan. Desligada, a organização não manda reuniões de outras pessoas ao Claude sem elas escolherem. |
 
 ## 15. Decisões de teste
 

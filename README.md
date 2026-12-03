@@ -1,18 +1,19 @@
 # Timbro
 
-App pessoal para macOS que grava reuniões a partir de um ícone flutuante, separa a sua voz do áudio remoto e salva a transcrição em Markdown no Mac. Uma extensão do Firefox lê sinais do Google Meet para sugerir os nomes de quem falou.
+App pessoal para macOS que grava reuniões a partir de um ícone flutuante, separa a sua voz do áudio remoto e salva a transcrição em Markdown no Mac. Uma extensão do Firefox, do Chrome ou do Chromium lê sinais do Google Meet para sugerir os nomes de quem falou.
 
 **Estado em 01/12/2026.** Planejamento técnico fechado para o piloto, com Q1 a Q4 decididas. Ainda não há código. O repositório remoto `kauanbarateli/timbro_app` existe e está vazio.
 
 ## Instalar em outro Mac
 
-Outra pessoa instala o Timbro pela **página de download**, a pasta [`site/`](site/) publicada na Vercel a partir deste repositório (D20). Ela entrega o app (`Timbro.zip`) e a extensão do Firefox (XPI assinado pela AMO, sem listagem), com os passos. Precisa de um Mac com Apple Silicon e macOS 26 ou mais novo.
+Outra pessoa instala o Timbro pela **página de download**, a pasta [`site/`](site/) publicada na Vercel a partir deste repositório (D20). Ela entrega o app (`Timbro.zip`) e a extensão do Firefox (XPI assinado pela AMO, sem listagem), com os passos; a do Chrome e do Chromium sai no `Timbro-Chrome.zip`. Precisa de um Mac com Apple Silicon e macOS 26 ou mais novo.
 
 - O app não é notarizado: na primeira abertura, o macOS bloqueia, e a liberação é em Ajustes do Sistema › Privacidade e Segurança › **Abrir mesmo assim**. A cada versão nova, ele pede as permissões de novo.
 - Mova o `Timbro.app` para **Aplicativos** antes de instalar a ponte em **Configurações › Integrações**.
 - **Organizar com o Claude** vem desligado: nenhum texto de reunião sai do Mac sem a pessoa ligar.
+- **No Chrome ou no Chromium:** descompacte o `Timbro-Chrome.zip` numa pasta que fique (o navegador lê dela), abra `chrome://extensions`, ligue **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta. O ID tem de ser `iheikmjgdpnljaikoanlfnlngmmhdglk`. Instale a ponte em **Configurações › Integrações** (de novo, se o navegador veio depois) e recarregue as abas do Meet. Detalhes em [Extension/README.md](Extension/README.md).
 
-Para publicar uma versão nova: `make ext-sign` quando a extensão mudar de versão (é do Kauan, com as chaves da AMO no ambiente), depois `make release`, e os arquivos de `site/downloads/` vão no commit.
+Para publicar uma versão nova: `make ext-sign` quando a extensão mudar de versão (é do Kauan, com as chaves da AMO no ambiente), depois `make release` (que também gera o zip do Chrome), e os arquivos de `site/downloads/` vão no commit.
 
 ## Documentos
 

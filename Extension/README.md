@@ -48,11 +48,13 @@ pnpm run build
 
 O Chrome não instala um pacote fora da loja: a extensão se carrega sem empacotar, no modo de desenvolvedor, e continua carregada depois de reiniciar o navegador enquanto a pasta existir no mesmo lugar.
 
-1. Gere a pasta com `pnpm run build` (fica em `Extension/dist-chrome/`), ou descompacte o `Timbro-Chrome.zip` numa pasta que não vá mudar de lugar.
+1. Gere a pasta com `pnpm run build` (fica em `Extension/dist-chrome/`), ou descompacte, numa pasta que não vá mudar de lugar, o `Timbro-Chrome.zip` (do `make release`) ou o `build/extension/timbro-<versão>-chrome.zip` (do `make ext-package`).
 2. Em `chrome://extensions`, ligue **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta.
 3. Confira que o ID é `iheikmjgdpnljaikoanlfnlngmmhdglk`.
 4. Instale a ponte em Timbro › Configurações › Integrações › **Instalar ponte** (em desenvolvimento, `make install-host`).
 5. Recarregue as abas do Meet que já estavam abertas: o Chrome só põe o script de conteúdo nas abas carregadas depois da extensão. Vale também depois de atualizar ou recarregar a extensão.
+
+O Google Chrome de marca não aceita mais `--load-extension` (desde a versão 137); o Chromium aceita, mas carrega só até fechar. O roteiro nos navegadores de verdade é [`docs/evidencias/20/verificar-navegador.mjs`](../docs/evidencias/20/verificar-navegador.mjs), e a verificação sem navegador, com o app e a ponte de verdade, é a [`sem-navegador.mjs`](../docs/evidencias/20/sem-navegador.mjs).
 
 O service worker adormece quando nada acontece. Com a ponte aberta ele fica acordado; sem ela, qualquer evento (uma aba do Meet, o popup, o navegador abrindo) o acorda, e ele retoma o vínculo guardado em `storage.session` sem repetir a numeração dos sinais.
 
