@@ -136,8 +136,9 @@ public struct MeetingOrganizer: Sendable {
     let input = transcript.input(transcript.lines[...])
     let key = OrganizationProgress.key(OrganizationInstructions.overview, input)
     if let saved, saved.request == key { return saved }
-    return try await claude.ask(.overview, OrganizationInstructions.overview, input, effort: .medium)
-    { reply throws(OrganizationResponse.Refusal) in
+    return try await claude.ask(
+      .overview, OrganizationInstructions.overview, input, effort: .medium
+    ) { reply throws(OrganizationResponse.Refusal) in
       let response = try OrganizationResponse(reply, expecting: [.summary, .decisions, .tasks])
       return OrganizationProgress.Overview(
         request: key, summary: try response.text(.summary),

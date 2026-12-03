@@ -19,7 +19,7 @@ enum OrganizationInstructions {
     preamble,
     "A entrada traz só uma parte de uma reunião longa. Devolva só a seção abaixo, com todas as "
       + "falas desta parte.",
-    transcriptSection, closing,
+    transcriptSection, partShape, closing,
   ])
 
   /// As instruções da repetição de uma chamada recusada: as mesmas, com a categoria da recusa em
@@ -86,6 +86,15 @@ enum OrganizationInstructions {
     de uma lacuna.
     Todo número da entrada aparece exatamente uma vez, em ordem. Não escreva o horário nem o nome \
     de quem fala: o aplicativo escreve.
+    """
+
+  /// Numa parte, o formato mais firme: é onde o Claude mais varia.
+  private static let partShape = """
+    A resposta começa exatamente com a linha ## Transcrição, sem nada antes e sem complemento no \
+    título. A primeira linha depois dela é um título ### de assunto: se a conversa continua no \
+    assunto em andamento informado na entrada, repita o mesmo título.
+    Não escreva notas, comentários nem linhas separadoras, e não copie as lacunas de áudio nem o \
+    fim da gravação anotados entre parênteses na entrada: o aplicativo os escreve no arquivo.
     """
 
   private static let closing =

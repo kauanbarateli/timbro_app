@@ -191,6 +191,22 @@ struct MeetingOrganizerTests {
         == document.utterances.filter { !$0.text.isEmpty }.map(\.id))
   }
 
+  @Test("as instruções das partes pedem a resposta começando no título e num assunto, sem notas")
+  func partInstructionsAreFirm() async throws {
+    let claude = EchoClaude()
+
+    _ = try await MeetingOrganizer(claude: claude, partCharacters: 110).organize(
+      SyntheticMeeting.document())
+
+    let part = try #require(await claude.requests.last?.instructions)
+    #expect(part.contains("A resposta começa exatamente com a linha ## Transcrição"))
+    #expect(part.contains("A primeira linha depois dela é um título ###"))
+    #expect(part.contains("repita o mesmo título"))
+    #expect(part.contains("Não escreva notas"))
+    #expect(part.contains("lacunas"))
+    #expect(!part.contains("## Resumo"))
+  }
+
   @Test("uma reunião de três horas é organizada em partes, sem estourar o limite de resposta")
   func threeHourMeetingFits() async throws {
     let claude = EchoClaude(replyLimit: 40_000)

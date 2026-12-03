@@ -46,10 +46,12 @@ struct OrganizationToleranceTests {
       Tolerated(
         "réguas", "## Transcrição\n---\n### Assunto 1\n[3] Amanhã.\n***\n[4] Eu reviso.\n* * *"),
       Tolerated(
-        "nota de lacuna repetida", "## Transcrição\n### Assunto 1\n[3] Amanhã.\n"
+        "nota de lacuna repetida",
+        "## Transcrição\n### Assunto 1\n[3] Amanhã.\n"
           + "\(gapNote)\n[4] Eu reviso.\n\(gapNote)"),
       Tolerated(
-        "nota de fim de gravação repetida", "## Transcrição\n### Assunto 1\n\(secondPart)\n"
+        "nota de fim de gravação repetida",
+        "## Transcrição\n### Assunto 1\n\(secondPart)\n"
           + "(gravação encerrada em 00:42:10: pouco espaço livre no disco)"),
       Tolerated(
         "título repetido no meio",
@@ -73,7 +75,8 @@ struct OrganizationToleranceTests {
   @Test(
     "numa parte, o que perderia fala ou o formato continua recusado",
     arguments: [
-      Refused("falta uma fala", "## Transcrição\n### A\n[3] Amanhã.\n<<<FIM>>>", .missingUtterances),
+      Refused(
+        "falta uma fala", "## Transcrição\n### A\n[3] Amanhã.\n<<<FIM>>>", .missingUtterances),
       Refused(
         "fala repetida", "## Transcrição\n### A\n[3] Amanhã.\n[3] Amanhã.\n<<<FIM>>>",
         .missingUtterances),
