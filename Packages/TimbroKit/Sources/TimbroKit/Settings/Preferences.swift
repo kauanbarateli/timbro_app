@@ -9,6 +9,9 @@ public struct Preferences: Sendable {
     static let destination = "files.destinationFolder"
     static let keepAudio = "files.keepAudio"
     static let organizeWithClaude = "files.organizeWithClaude"
+    static let organizationProvider = "files.organizationProvider"
+    static let apiModel = "files.apiModel"
+    static let apiBaseURL = "files.apiBaseURL"
     static let instructions = "instructions.local"
     static let iconStyle = "appearance.iconStyle"
     static let openAtLogin = "general.openAtLogin"
@@ -59,11 +62,51 @@ public struct Preferences: Sendable {
   }
 
   /// **Organizar com o Claude** (D19), em Configurações › Arquivos: o texto de cada reunião salva
-  /// vai ao Claude Code do Mac. Desligado por padrão (D20): quem instala o Timbro escolhe mandar o
-  /// texto. Quem já tem a escolha guardada continua com ela.
+  /// vai ao Claude, pelo caminho de `organizationProvider`. Desligado por padrão (D20): quem instala
+  /// o Timbro escolhe mandar o texto. Quem já tem a escolha guardada continua com ela.
   public var organizeWithClaude: Bool {
     get { defaults.bool(forKey: Key.organizeWithClaude) }
     nonmutating set { defaults.set(newValue, forKey: Key.organizeWithClaude) }
+  }
+
+  /// Quem organiza (ticket 21): o Claude Code do Mac, o padrão, ou a API com uma chave. A chave
+  /// não fica aqui, e sim no Keychain (`APIKeyVault`).
+  public var organizationProvider: OrganizationProvider {
+    get {
+      defaults.string(forKey: Key.organizationProvider)
+        .flatMap(OrganizationProvider.init(rawValue:)) ?? .claudeCode
+    }
+    nonmutating set { defaults.set(newValue.rawValue, forKey: Key.organizationProvider) }
+  }
+
+  /// O modelo da API como a pessoa o digitou; vazio, o padrão.
+  public var apiModel: String {
+    get { defaults.string(forKey: Key.apiModel) ?? "" }
+    nonmutating set { storeAPIText(newValue, forKey: Key.apiModel) }
+  }
+
+  public var effectiveAPIModel: String {
+    apiModel.isEmpty ? AnthropicAPI.defaultModel : apiModel
+  }
+
+  /// A URL da API como a pessoa a digitou; vazia, a da Anthropic.
+  public var apiBaseURL: String {
+    get { defaults.string(forKey: Key.apiBaseURL) ?? "" }
+    nonmutating set { storeAPIText(newValue, forKey: Key.apiBaseURL) }
+  }
+
+  public var effectiveAPIBaseURL: String {
+    apiBaseURL.isEmpty ? AnthropicAPI.defaultBaseURL : apiBaseURL
+  }
+
+  /// Uma chave colada num destes campos não vai para o disco.
+  private func storeAPIText(_ text: String, forKey key: String) {
+    let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    if value.isEmpty || AnthropicAPI.looksLikeKey(value) {
+      defaults.removeObject(forKey: key)
+    } else {
+      defaults.set(value, forKey: key)
+    }
   }
 
   /// **Abrir ao iniciar sessão**, em Configurações › Geral. Ligado por padrão. Quem leva a escolha

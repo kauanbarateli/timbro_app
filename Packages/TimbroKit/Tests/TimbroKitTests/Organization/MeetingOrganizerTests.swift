@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 
 @testable import TimbroKit
@@ -125,6 +126,29 @@ struct MeetingOrganizerTests {
       try await MeetingOrganizer(claude: claude).organize(SyntheticMeeting.document())
     }
     #expect(await claude.requests.count == 1)
+  }
+
+  @Test("quem organiza é escolhido uma vez por reunião: nenhuma mistura dois")
+  func resolvesOncePerMeeting() async throws {
+    let first = EchoClaude()
+    let second = EchoClaude()
+    let chosen = Mutex<[any ClaudeRunning]>([first, second])
+    let organizer = MeetingOrganizer(
+      resolving: { chosen.withLock { $0.removeFirst() } }, partCharacters: 110)
+
+    _ = try await organizer.organize(SyntheticMeeting.document())
+
+    #expect(await first.requests.count == 4)
+    #expect(await second.requests.isEmpty)
+  }
+
+  @Test("se nem dá para escolher quem organiza, a falha chega como veio")
+  func resolutionFailure() async {
+    let organizer = MeetingOrganizer(resolving: { throw OrganizationFailure.api(.missingKey) })
+
+    await #expect(throws: OrganizationFailure.api(.missingKey)) {
+      try await organizer.organize(SyntheticMeeting.document())
+    }
   }
 
   @Test("sem nenhuma fala com texto, não há o que organizar")

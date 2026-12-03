@@ -92,7 +92,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     settings = SettingsWindowController(
       preferences: AppPreferences.shared,
       integrations: IntegrationsModel(link: bridge.link, claude: .forThisRun()),
-      loginItem: loginItem, parakeetModel: Self.parakeetModel, claudeCode: Self.claudeCode)
+      loginItem: loginItem, parakeetModel: Self.parakeetModel, claudeCode: Self.claudeCode,
+      api: AppAPI.access())
     // O formato escolhido em Configurações › Aparência vale na hora, sem reabrir o app.
     settings.model.onIconStyleApplied = { [weak self] style in
       self?.iconController.apply(style: style)
@@ -460,7 +461,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       }
     }
 
-    /// Ticket 24: o andamento, o aviso e o que o Claude falso recebeu.
+    /// Tickets 24 e 21: o andamento, o aviso e o que o Claude e a API falsos receberam.
     private func organizationDebugInfo() -> [String: Any] {
       let session = recording.session
       var status = "off"
@@ -478,6 +479,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "problem": session.organizationProblem?.message ?? "",
       ]
       if DebugFakes.isEnabled { info["claude"] = DebugClaude.shared?.debugInfo ?? ["mode": "off"] }
+      if let api = DebugAPI.shared { info["api"] = api.debugInfo }
       return info
     }
 

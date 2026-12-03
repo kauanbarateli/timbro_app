@@ -1,0 +1,52 @@
+{
+  "controls": {
+    "canRetryOrganization": false,
+    "canReview": false,
+    "isKeyWindow": false,
+    "isOpen": false,
+    "screen": "controls",
+    "title": ""
+  },
+  "organization": {
+    "api": {
+      "calls": 0,
+      "mode": "ok",
+      "requests": []
+    },
+    "claude": {
+      "mode": "off"
+    },
+    "failure": "",
+    "note": "",
+    "problem": "",
+    "status": "off"
+  },
+  "savedNote": "",
+  "session": {
+    "savedVersion": 0,
+    "sessionFolders": [],
+    "state": "ready"
+  },
+  "settings": {
+    "api": {
+      "baseURL": "https://api.anthropic.com",
+      "fieldWarning": "",
+      "hasKey": false,
+      "keyProblem": "",
+      "keyStatus": "Nenhuma chave guardada",
+      "model": "claude-opus-5-5",
+      "test": "api.missingKey",
+      "testText": "Não funcionou: falta a chave da API nas Configurações.",
+      "urlWarning": "",
+      "vault": "memória"
+    },
+    "organizationDetail": "Depois de salvar, o texto da reunião vai à API da Anthropic, com a sua chave, e o arquivo vira a versão organizada: resumo, decisões, tarefas e falas limpas. O áudio não sai do Mac.",
+    "organizationProvider": "api",
+    "stored": {
+      "apiBaseURL": "",
+      "apiModel": "",
+      "organizationProvider": "api",
+      "organizeWithClaude": true
+    }
+  }
+}

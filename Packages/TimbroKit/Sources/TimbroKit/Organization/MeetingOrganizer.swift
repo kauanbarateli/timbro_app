@@ -1,18 +1,28 @@
 import Foundation
 
 /// Organiza uma reunião com o Claude (especificação, seção 11.1): monta o pedido, divide a reunião
-/// longa em partes, confere cada resposta e devolve o que vira o `.md`. Quem fala com o Claude é o
-/// `ClaudeRunning` recebido.
+/// longa em partes, confere cada resposta e devolve o que vira o `.md`. Quem fala com o Claude é um
+/// `ClaudeRunning`, o mesmo do começo ao fim de uma reunião.
 public struct MeetingOrganizer: Sendable {
   /// Quanto de transcrição uma chamada de limpeza leva. A resposta tem o tamanho das falas que
   /// entram, e este é folgado para o limite de resposta.
   public static let defaultPartCharacters = 24_000
 
-  private let claude: any ClaudeRunning
+  private let resolve: @Sendable () throws -> any ClaudeRunning
   private let partCharacters: Int
 
   public init(claude: any ClaudeRunning, partCharacters: Int = defaultPartCharacters) {
-    self.claude = claude
+    self.init(resolving: { claude }, partCharacters: partCharacters)
+  }
+
+  /// `resolve` diz quem fala com o Claude no começo de cada reunião: uma troca nas Configurações
+  /// vale na seguinte, e nenhuma reunião mistura os dois. Se não der para escolher, lança a
+  /// `OrganizationFailure` que o painel mostra.
+  public init(
+    resolving resolve: @escaping @Sendable () throws -> any ClaudeRunning,
+    partCharacters: Int = defaultPartCharacters
+  ) {
+    self.resolve = resolve
     self.partCharacters = partCharacters
   }
 
@@ -26,16 +36,20 @@ public struct MeetingOrganizer: Sendable {
   public func organize(
     _ document: SessionDocument, vocabulary: [String] = [], timeZone: TimeZone = .current
   ) async throws -> OrganizedMeeting {
+    let claude = try resolve()
     let transcript = NumberedTranscript(
       document: document, vocabulary: vocabulary, timeZone: timeZone)
     return transcript.length <= partCharacters
-      ? try await organizeWhole(transcript) : try await organizeInParts(transcript)
+      ? try await organizeWhole(transcript, with: claude)
+      : try await organizeInParts(transcript, with: claude)
   }
 
-  private func organizeWhole(_ transcript: NumberedTranscript) async throws -> OrganizedMeeting {
+  private func organizeWhole(_ transcript: NumberedTranscript, with claude: any ClaudeRunning)
+    async throws -> OrganizedMeeting
+  {
     let lines = transcript.lines[...]
     let response = try await ask(
-      OrganizationInstructions.wholeMeeting, transcript.input(lines), effort: .medium,
+      claude, OrganizationInstructions.wholeMeeting, transcript.input(lines), effort: .medium,
       expecting: OrganizationResponse.Section.allCases)
     return OrganizedMeeting(
       summary: try response.text(.summary), decisions: try response.text(.decisions),
@@ -45,10 +59,12 @@ public struct MeetingOrganizer: Sendable {
   /// Reunião longa: o resumo, as decisões e as tarefas saem de uma passada sobre a reunião
   /// inteira, e as falas limpas vão em partes, uma de cada vez. A primeira recusa encerra: as
   /// chamadas seguintes só gastariam o plano.
-  private func organizeInParts(_ transcript: NumberedTranscript) async throws -> OrganizedMeeting {
+  private func organizeInParts(_ transcript: NumberedTranscript, with claude: any ClaudeRunning)
+    async throws -> OrganizedMeeting
+  {
     let overview = try await ask(
-      OrganizationInstructions.overview, transcript.input(transcript.lines[...]), effort: .medium,
-      expecting: [.summary, .decisions, .tasks])
+      claude, OrganizationInstructions.overview, transcript.input(transcript.lines[...]),
+      effort: .medium, expecting: [.summary, .decisions, .tasks])
     var result = OrganizedMeeting(
       summary: try overview.text(.summary), decisions: try overview.text(.decisions),
       tasks: try overview.text(.tasks), topics: [])
@@ -61,7 +77,7 @@ public struct MeetingOrganizer: Sendable {
           " O assunto em andamento é: \(current). Se a conversa continua nele, use o mesmo título."
       }
       let response = try await ask(
-        OrganizationInstructions.transcriptPart, transcript.input(part, notes: [note]),
+        claude, OrganizationInstructions.transcriptPart, transcript.input(part, notes: [note]),
         effort: .low, expecting: [.transcript])
       for topic in try response.topics(covering: part) {
         if let last = result.topics.indices.last, result.topics[last].title == topic.title {
@@ -75,7 +91,8 @@ public struct MeetingOrganizer: Sendable {
   }
 
   private func ask(
-    _ instructions: String, _ input: String, effort: ClaudeRequest.Effort,
+    _ claude: any ClaudeRunning, _ instructions: String, _ input: String,
+    effort: ClaudeRequest.Effort,
     expecting sections: [OrganizationResponse.Section]
   ) async throws -> OrganizationResponse {
     try Task.checkCancellation()

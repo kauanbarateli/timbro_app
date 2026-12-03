@@ -26,7 +26,8 @@ final class RecordingController {
   static func liveConfiguration(preferences: Preferences = AppPreferences.shared)
     -> SessionConfiguration
   {
-    SessionConfiguration(
+    let claudeCodeModel = organizationModel
+    return SessionConfiguration(
       makeMicrophone: { MicrophoneSource(deviceUID: $0) },
       captureMethod: captureMethod,
       transcriber: AppleSpeechTranscriber(),
@@ -37,13 +38,17 @@ final class RecordingController {
       destination: { preferences.effectiveDestination },
       instructions: { preferences.instructions },
       keepAudioProvider: { preferences.keepAudio },
-      // **Organizar com o Claude** (ticket 24): o Claude Code do Mac, com o login da pessoa.
-      organizer: MeetingOrganizer(claude: ClaudeCLI(model: organizationModel)),
+      // **Organizar com o Claude**: o Claude Code do Mac, com o login da pessoa (ticket 24), ou a
+      // API com a chave do Keychain (ticket 21), conforme a escolha de Configurações.
+      organizer: .chosen(
+        preferences: preferences, vault: AppAPI.vault,
+        claudeCode: { ClaudeCLI(model: claudeCodeModel) }, api: AppAPI.client),
       organizesWithClaude: { preferences.organizeWithClaude })
   }
 
-  /// O modelo que organiza as reuniões. Ajustes não tem seletor para isto: a troca segue por
-  /// `defaults write com.kauanbarateli.timbro organize.model sonnet`.
+  /// O modelo que o Claude Code usa para organizar. Ajustes não tem seletor para isto: a troca
+  /// segue por `defaults write com.kauanbarateli.timbro organize.model sonnet`. O modelo da API se
+  /// escolhe em Configurações.
   static var organizationModel: String {
     UserDefaults.standard.string(forKey: "organize.model") ?? ClaudeCLI.defaultModel
   }

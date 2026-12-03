@@ -18,8 +18,9 @@ public struct ClaudeRequest: Equatable, Sendable {
   }
 }
 
-/// A costura com o Claude: o `ClaudeCLI` roda o Claude Code do Mac; os testes e o modo falso
-/// respondem eles mesmos. Falhas saem como `OrganizationFailure`.
+/// A costura com o Claude: o `ClaudeCLI` roda o Claude Code do Mac, o `AnthropicAPI` fala com a
+/// Messages API; os testes e o modo falso respondem eles mesmos. Falhas saem como
+/// `OrganizationFailure`.
 public protocol ClaudeRunning: Sendable {
   /// O texto da resposta, sem conferência.
   func reply(to request: ClaudeRequest) async throws -> String
@@ -38,6 +39,8 @@ public enum OrganizationFailure: Error, Equatable, Sendable, Codable {
   case claudeFailed
   /// A versão organizada ficou pronta, mas não deu para gravar o arquivo.
   case exportFailed
+  /// A Messages API não organizou (ticket 21).
+  case api(APIFailure)
 
   /// Completa a frase "Não organizei: …".
   public var reason: String {
@@ -49,6 +52,7 @@ public enum OrganizationFailure: Error, Equatable, Sendable, Codable {
     case .rejected: "a resposta do Claude veio incompleta"
     case .claudeFailed: "o Claude Code não concluiu"
     case .exportFailed: "não deu para gravar o arquivo organizado"
+    case .api(let failure): failure.reason
     }
   }
 
@@ -62,6 +66,56 @@ public enum OrganizationFailure: Error, Equatable, Sendable, Codable {
     case .rejected(let rejection): "rejected.\(rejection.rawValue)"
     case .claudeFailed: "claudeFailed"
     case .exportFailed: "exportFailed"
+    case .api(let failure): "api.\(failure.rawValue)"
+    }
+  }
+}
+
+/// Por que a Messages API não organizou (ticket 21). Só a categoria: a mensagem do servidor não é
+/// guardada nem registrada, porque poderia repetir a chave ou o texto.
+public enum APIFailure: String, Equatable, Sendable, Codable {
+  /// Não há chave guardada.
+  case missingKey
+  /// O macOS não entregou a chave.
+  case keychain
+  /// A URL das Configurações não serve, ou o servidor mandou para outro lugar.
+  case invalidURL
+  case unauthorized
+  case forbidden
+  /// O modelo, ou o endereço, não existe.
+  case notFound
+  case billing
+  case spendLimit
+  case rateLimit
+  case overloaded
+  case serverError
+  case badRequest
+  case tooLarge
+  case offline
+  /// O modelo recusou o pedido (`stop_reason: refusal`).
+  case refused
+  /// O que voltou não é uma resposta da API.
+  case unexpected
+
+  /// Completa a frase "Não organizei: …".
+  public var reason: String {
+    switch self {
+    case .missingKey: "falta a chave da API nas Configurações"
+    case .keychain: "o macOS não deixou ler a chave no Keychain"
+    case .invalidURL: "a URL da API não é válida"
+    case .unauthorized: "a chave da API foi recusada"
+    case .forbidden: "a chave da API não tem acesso a este pedido"
+    case .notFound: "o modelo ou a URL da API não existe"
+    case .billing: "a conta da API está sem crédito"
+    case .spendLimit: "o limite de gasto da API foi atingido"
+    case .rateLimit: "o limite de pedidos da API foi atingido"
+    case .overloaded: "o servidor da API está ocupado"
+    case .serverError: "o servidor da API falhou"
+    case .badRequest: "a API não aceitou o pedido"
+    case .tooLarge: "a reunião é grande demais para a API"
+    case .offline: "não houve conexão com a API"
+    case .refused: "o Claude recusou o pedido"
+    case .unexpected: "não deu para ler a resposta da API"
     }
   }
 }

@@ -76,8 +76,9 @@
       }
     }
 
-    /// Devolve cada fala com maiúscula e ponto, num assunto só, no formato pedido.
-    private static func answer(to request: ClaudeRequest) -> String {
+    /// Devolve cada fala com maiúscula e ponto, num assunto só, no formato pedido. A API falsa
+    /// (`DebugAPI`) responde o mesmo.
+    static func answer(to request: ClaudeRequest) -> String {
       var reply = ""
       if request.instructions.contains("## Resumo") {
         reply += """

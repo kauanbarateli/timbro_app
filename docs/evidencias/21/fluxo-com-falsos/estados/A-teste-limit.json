@@ -1,0 +1,83 @@
+{
+  "controls": {
+    "canRetryOrganization": false,
+    "canReview": false,
+    "isKeyWindow": false,
+    "isOpen": false,
+    "screen": "controls",
+    "title": ""
+  },
+  "organization": {
+    "api": {
+      "calls": 3,
+      "mode": "limit",
+      "requests": [
+        {
+          "characters": 27,
+          "effort": "low",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": true,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 27,
+          "effort": "low",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": true,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        },
+        {
+          "characters": 27,
+          "effort": "low",
+          "fallback": "default",
+          "host": "api.anthropic.com",
+          "isConnectionTest": true,
+          "model": "claude-opus-5-5",
+          "path": "/v1/messages",
+          "usedStoredKey": true
+        }
+      ]
+    },
+    "claude": {
+      "mode": "off"
+    },
+    "failure": "",
+    "note": "",
+    "problem": "",
+    "status": "off"
+  },
+  "savedNote": "",
+  "session": {
+    "savedVersion": 0,
+    "sessionFolders": [],
+    "state": "ready"
+  },
+  "settings": {
+    "api": {
+      "baseURL": "https://api.anthropic.com",
+      "fieldWarning": "",
+      "hasKey": true,
+      "keyProblem": "",
+      "keyStatus": "Chave guardada no Keychain",
+      "model": "claude-opus-5-5",
+      "test": "api.spendLimit",
+      "testText": "Não funcionou: o limite de gasto da API foi atingido.",
+      "urlWarning": "",
+      "vault": "memória"
+    },
+    "organizationDetail": "Depois de salvar, o texto da reunião vai à API da Anthropic, com a sua chave, e o arquivo vira a versão organizada: resumo, decisões, tarefas e falas limpas. O áudio não sai do Mac.",
+    "organizationProvider": "api",
+    "stored": {
+      "apiBaseURL": "",
+      "apiModel": "",
+      "organizationProvider": "api",
+      "organizeWithClaude": true
+    }
+  }
+}

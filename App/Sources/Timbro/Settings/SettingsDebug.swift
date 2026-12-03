@@ -20,6 +20,11 @@
   ///   pessoal descartável do modo falso (`DebugClaudeConnector`): nunca na configuração de verdade.
   ///   Do ticket 24 (Organizar com o Claude): `organize` (on/off, o interruptor) e `organize-refresh`
   ///   (relê o estado do Claude Code, como a abertura da janela).
+  ///   Do ticket 21 (modo API): `organize-provider` (value: claude-code ou api, a escolha de quem
+  ///   organiza), `api-key` (value: uma chave **de teste**, como **Salvar**) e `api-key-remove`,
+  ///   `api-model` e `api-url` (value: o texto do campo) e `api-test` (**Testar conexão**). Os de
+  ///   chave só agem com o cofre em memória, e o teste, só com a API falsa: nunca no Keychain nem
+  ///   na rede de quem usa o Mac. `snapshot` e `snapshot-tall` desenham a janela como está.
   ///   Do ticket 23 (motor de transcrição): `engine` (value: apple ou parakeet, age como o clique na
   ///   linha; o Parakeet é recusado sem o modelo), `parakeet-install` (**Baixar**),
   ///   `parakeet-refresh` (o que a abertura da janela faz) e `snapshot-tall` (value: arquivo.png, a
@@ -47,6 +52,19 @@
       case "keep-audio": model.keepAudio = (value == "on")
       case "organize": model.organizeWithClaude = (value == "on")
       case "organize-refresh": Task { await model.claudeCode.refresh() }
+      case "organize-provider":
+        if let provider = OrganizationProvider(rawValue: value) {
+          model.organizationProvider = provider
+        }
+      case "api-key": withMemoryVault { model.api.saveKey(value) }
+      case "api-key-remove": withMemoryVault { model.api.removeKey() }
+      case "api-model": model.apiModelText = value
+      case "api-url": model.apiBaseURLText = value
+      case "api-test":
+        guard DebugAPI.shared != nil else {
+          return Log.ui.error("API: o teste só vale com a falsa")
+        }
+        Task { await model.api.testConnection() }
       case "language": model.language = value
       case "own-name": model.ownName = value
       case "terms": model.termsText = value
@@ -79,6 +97,15 @@
       case "login-item-settings": withFakeLoginItem { _ in loginItem.openSystemSettings() }
       default: Log.ui.error("Ação de Ajustes desconhecida")
       }
+    }
+
+    /// Um teste nunca guarda nem remove uma chave no Keychain de quem usa o Mac: sem o cofre em
+    /// memória, a ação é recusada.
+    private func withMemoryVault(_ body: () -> Void) {
+      guard AppAPI.vault is MemoryAPIKeyVault else {
+        return Log.ui.error("API: a chave só muda com o cofre em memória")
+      }
+      body()
     }
 
     /// Um teste nunca registra, remove nem abre Ajustes pelo Timbro de verdade: sem o registrador
@@ -200,6 +227,8 @@
           "destinationLabel": model.destinationLabel,
           "keepAudio": model.keepAudio,
           "organizeWithClaude": model.organizeWithClaude,
+          "organizationProvider": model.organizationProvider.rawValue,
+          "organizationDetail": model.organizationDetail,
           "claudeCode": model.claudeCode.statusText,
           "language": model.language,
           "ownName": model.ownName,
@@ -211,11 +240,22 @@
           "canChooseParakeet": model.canChoose(.parakeet),
           "parakeetModel": Self.describe(model.parakeetModel.state),
         ],
+        // A API (ticket 21): o que vale e se há chave, nunca a chave nem o texto cru dos campos.
+        "api": model.api.snapshot.merging([
+          "model": AppPreferences.shared.effectiveAPIModel,
+          "baseURL": AppPreferences.shared.effectiveAPIBaseURL,
+          "urlWarning": model.apiURLWarning ?? "",
+          "fieldWarning": model.apiFieldWarning ?? "",
+          "vault": AppAPI.vault is MemoryAPIKeyVault ? "memória" : "keychain",
+        ]) { $1 },
         // Relido do `UserDefaults`: o que a próxima abertura do app vai encontrar.
         "stored": [
           "destinationFolder": stored.destinationFolder?.path ?? "",
           "keepAudio": stored.keepAudio,
           "organizeWithClaude": stored.organizeWithClaude,
+          "organizationProvider": stored.organizationProvider.rawValue,
+          "apiModel": stored.apiModel,
+          "apiBaseURL": stored.apiBaseURL,
           "iconStyle": stored.iconStyle.rawValue,
           "openAtLogin": stored.openAtLogin,
           "openAtLoginApplied": stored.openAtLoginApplied,
@@ -401,7 +441,8 @@
           isInstalled: { false }, installer: { _ in }),
         loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true,
         connector: ClaudeConnectorModel? = nil, claude: ClaudeStatus = .ready,
-        appBundle: URL? = nil, browsers: [String] = []
+        appBundle: URL? = nil, apiKey: String? = nil, apiFailure: APIFailure? = nil,
+        browsers: [String] = []
       ) -> SettingsWindowController {
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let preferences = Preferences(defaults: UserDefaults(suiteName: suite)!)
@@ -432,7 +473,12 @@
             link: link, claude: connector ?? claudeModel(home: "\(home)-claude"),
             installer: installer),
           loginItem: setting, parakeetModel: parakeetModel,
-          claudeCode: ClaudeCodeModel(check: { claude }))
+          claudeCode: ClaudeCodeModel(check: { claude }),
+          // Sem Keychain nem rede: a chave inventada fica na memória, e o teste responde o que a
+          // captura pedir.
+          api: APIAccessModel(
+            preferences: preferences, vault: MemoryAPIKeyVault(apiKey),
+            check: { _ in if let apiFailure { throw OrganizationFailure.api(apiFailure) } }))
         controller.debugAppearance = appearance
         return controller
       }
@@ -495,6 +541,24 @@
       organizeOff.model.organizeWithClaude = false
       await capture("02d-arquivos-sem-claude-desligado", .files, organizeOff)
       await capture("02e-arquivos-inteira", .files, make(), height: 840)
+
+      // O modo API (ticket 21), na janela alta: sem chave; com a chave testada; e o teste que
+      // falha, com as opções avançadas abertas por causa de uma URL própria.
+      let apiHeight: CGFloat = 1_040
+      let noKey = make()
+      noKey.model.organizationProvider = .api
+      noKey.model.organizeWithClaude = true
+      await capture("02f-arquivos-api-sem-chave", .files, noKey, height: apiHeight)
+      let tested = make(apiKey: "chave-inventada")
+      tested.model.organizationProvider = .api
+      tested.model.organizeWithClaude = true
+      await tested.model.api.testConnection()
+      await capture("02g-arquivos-api-testada", .files, tested, height: apiHeight)
+      let refused = make(apiKey: "chave-inventada", apiFailure: .unauthorized)
+      refused.model.organizationProvider = .api
+      refused.model.apiBaseURLText = "https://ia.empresa-inventada.com.br"
+      await refused.model.api.testConnection()
+      await capture("02h-arquivos-api-falha-avancadas", .files, refused, height: apiHeight)
       // Integrações, na janela alta: o conector e a ponte cabem juntos.
       let integrationsHeight: CGFloat = 1_000
       await capture(

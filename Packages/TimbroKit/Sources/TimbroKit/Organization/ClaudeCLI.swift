@@ -1,15 +1,16 @@
 import Foundation
 
-/// O consumo de uma chamada, como o Claude Code informa. Só números e nomes de modelo: pode ir para o
-/// log.
+/// O consumo de uma chamada, como o Claude Code ou a API informam. Só números e nomes de modelo:
+/// pode ir para o log.
 public struct ClaudeUsage: Equatable, Sendable, Codable {
   public var models: [String]
   public var inputTokens: Int
   public var cacheCreationTokens: Int
   public var cacheReadTokens: Int
   public var outputTokens: Int
-  /// O que a mesma chamada custaria pela API. No plano, não é cobrado à parte.
-  public var apiEquivalentUSD: Double
+  /// O que a mesma chamada custaria pela API, como o Claude Code calcula. No plano, não é cobrado à
+  /// parte. A própria API não informa preço: `nil`.
+  public var apiEquivalentUSD: Double?
   public var durationSeconds: Double
 
   /// "claude-x: entrada 1200 (+300 no cache, 0 lidos), saída 800 tokens, 12 s".

@@ -60,8 +60,29 @@ public final class SettingsModel {
   public var organizeWithClaude: Bool {
     didSet { preferences.organizeWithClaude = organizeWithClaude }
   }
+  /// Quem organiza (ticket 21): o Claude Code do Mac ou a API com uma chave.
+  public var organizationProvider: OrganizationProvider {
+    didSet { preferences.organizationProvider = organizationProvider }
+  }
   /// O Claude Code do Mac: se foi achado e se tem login.
   public let claudeCode: ClaudeCodeModel
+  /// A chave da API e o **Testar conexão**.
+  public let api: APIAccessModel
+  /// O modelo e a URL da API como a pessoa os digita; vazios, valem os padrões.
+  public var apiModelText: String {
+    didSet {
+      guard apiModelText != oldValue else { return }
+      preferences.apiModel = apiModelText
+      api.reset()
+    }
+  }
+  public var apiBaseURLText: String {
+    didSet {
+      guard apiBaseURLText != oldValue else { return }
+      preferences.apiBaseURL = apiBaseURLText
+      api.reset()
+    }
+  }
   public var language: String {
     didSet { saveInstructions() }
   }
@@ -93,13 +114,19 @@ public final class SettingsModel {
     LanguageChoice(LocalInstructions.defaultLanguage)
   ]
 
+  /// Sem `api`, a chave fica só na memória: o app passa o do Keychain.
   public init(
     preferences: Preferences = Preferences(),
-    parakeetModel: ModelInstallation = .parakeet(), claudeCode: ClaudeCodeModel = ClaudeCodeModel()
+    parakeetModel: ModelInstallation = .parakeet(), claudeCode: ClaudeCodeModel = ClaudeCodeModel(),
+    api: APIAccessModel? = nil
   ) {
     self.preferences = preferences
     self.parakeetModel = parakeetModel
     self.claudeCode = claudeCode
+    self.api = api ?? APIAccessModel(preferences: preferences, vault: MemoryAPIKeyVault())
+    organizationProvider = preferences.organizationProvider
+    apiModelText = preferences.apiModel
+    apiBaseURLText = preferences.apiBaseURL
     destinationFolder = preferences.destinationFolder
     keepAudio = preferences.keepAudio
     organizeWithClaude = preferences.organizeWithClaude
@@ -111,6 +138,37 @@ public final class SettingsModel {
     engine = stored.engine
     iconStyle = preferences.iconStyle
     previewStyle = preferences.iconStyle
+  }
+
+  /// A frase sob **Organizar com o Claude**: o que acontece e para onde o texto vai.
+  public var organizationDetail: String {
+    let destination =
+      switch organizationProvider {
+      case .claudeCode: "ao Claude Code deste Mac"
+      case .api where usesAnthropicAddress: "à API da Anthropic, com a sua chave,"
+      case .api: "ao endereço da sua URL, com a sua chave,"
+      }
+    return "Depois de salvar, o texto da reunião vai \(destination) e o arquivo vira a versão "
+      + "organizada: resumo, decisões, tarefas e falas limpas. O áudio não sai do Mac."
+  }
+
+  /// Sem URL própria que valha, o texto vai à Anthropic (uma URL que não vale não recebe nada).
+  private var usesAnthropicAddress: Bool {
+    guard let url = AnthropicAPI.baseURL(from: apiBaseURLText) else { return true }
+    return url.host() == URL(string: AnthropicAPI.defaultBaseURL)?.host()
+  }
+
+  /// Uma URL que não serve para a API, para a janela dizer na hora.
+  public var apiURLWarning: String? {
+    let text = apiBaseURLText.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !text.isEmpty, AnthropicAPI.baseURL(from: text) == nil else { return nil }
+    return "Esta URL não vale. Use um endereço https, sem usuário nem parâmetros."
+  }
+
+  /// Uma chave colada no campo do modelo ou da URL.
+  public var apiFieldWarning: String? {
+    AnthropicAPI.looksLikeKey(apiModelText) || AnthropicAPI.looksLikeKey(apiBaseURLText)
+      ? "Isso parece uma chave. Cole a chave no campo Chave." : nil
   }
 
   /// O formato marcado ainda não é o que vale.

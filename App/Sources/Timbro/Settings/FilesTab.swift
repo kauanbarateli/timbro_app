@@ -36,19 +36,7 @@ struct FilesTab: View {
         }
       }
 
-      SettingsSection(title: "Organização") {
-        SettingsCard {
-          VStack(alignment: .leading, spacing: 12) {
-            SettingsToggleRow(
-              title: "Organizar com o Claude",
-              detail:
-                "Depois de salvar, o texto da reunião vai ao Claude Code deste Mac e o arquivo vira a versão organizada: resumo, decisões, tarefas e falas limpas. O áudio não sai do Mac.",
-              isOn: $model.organizeWithClaude)
-            Rectangle().fill(SettingsStyle.hairline).frame(height: 1)
-            StatusRow(label: "Estado", value: model.claudeCode.statusText, tint: claudeTint)
-          }
-        }
-      }
+      OrganizationSection(model: model)
 
       SettingsSection(title: "Áudio") {
         SettingsCard {
@@ -86,15 +74,6 @@ struct FilesTab: View {
         }
         .settingsDarkSurface()
       }
-    }
-  }
-
-  private var claudeTint: Color {
-    switch model.claudeCode.status {
-    case .ready: SettingsStyle.good
-    case .loggedOut, .unknown: SettingsStyle.warning
-    case .notFound: SettingsStyle.bad
-    case nil: SettingsStyle.neutral
     }
   }
 
