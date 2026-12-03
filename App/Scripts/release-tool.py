@@ -12,7 +12,10 @@
   release-tool.py check-xpi <xpi> <manifests/firefox.json>
       Confere que o XPI está assinado pela AMO e é desta extensão, nesta versão.
 
-  release-tool.py versao <saída> <Info.plist> <Timbro.zip> [<Timbro-Firefox.xpi>]
+  release-tool.py check-chrome <zip> <manifests/chrome.json>
+      Confere que o zip do Chrome leva, na raiz, o manifesto de agora (versão, `key` e o resto).
+
+  release-tool.py versao <saída> <Info.plist> <Timbro.zip> <Timbro-Chrome.zip> [<Timbro-Firefox.xpi>]
       Escreve o `versao.json` que a página lê.
 
 Só para o teste do próprio comando (`test-release.sh`): `TIMBRO_RELEASE_XCCONFIGS` (caminhos
@@ -209,6 +212,26 @@ def check_xpi(xpi, firefox_manifest):
     return None
 
 
+# --- O zip do Chrome ------------------------------------------------------------------------------
+
+
+def check_chrome(package, chrome_manifest):
+    with open(chrome_manifest, encoding="utf-8") as file:
+        expected = json.load(file)
+    try:
+        with zipfile.ZipFile(package) as archive:
+            manifest = json.loads(archive.read("manifest.json"))
+    except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+        return "não é um zip com manifest.json na raiz"
+    if manifest.get("key") != expected.get("key"):
+        return "é de outra extensão (a key, que fixa o ID, não é a do Timbro)"
+    if manifest.get("version") != expected.get("version"):
+        return f"é da versão {manifest.get('version')}, e a extensão está na {expected.get('version')}"
+    if manifest != expected:
+        return "leva um manifesto diferente do de agora"
+    return None
+
+
 # --- versao.json ---------------------------------------------------------------------------------
 
 
@@ -220,7 +243,7 @@ def describe(path):
     return {"arquivo": os.path.basename(path), "bytes": os.path.getsize(path), "sha256": digest.hexdigest()}
 
 
-def write_version(output, info_plist, app_zip, xpi=None):
+def write_version(output, info_plist, app_zip, chrome_zip, xpi=None):
     with open(info_plist, "rb") as file:
         info = plistlib.load(file)
     minimum = str(info["LSMinimumSystemVersion"])
@@ -230,6 +253,7 @@ def write_version(output, info_plist, app_zip, xpi=None):
         "gerado": datetime.date.today().isoformat(),
         "app": describe(app_zip),
         "extensao": {**describe(xpi), "navegador": "Firefox"} if xpi else None,
+        "extensaoChrome": {**describe(chrome_zip), "navegador": "Chrome"},
     }
     with open(output, "w", encoding="utf-8") as file:
         json.dump(data, file, indent=2, ensure_ascii=False)
@@ -241,13 +265,14 @@ def main(argv):
     command, args = (argv[0], argv[1:]) if argv else ("", [])
     if command == "check-personal" and len(args) >= 2:
         return check_personal(args[0], args[1:])
-    if command == "check-xpi" and len(args) == 2:
-        problem = check_xpi(*args)
+    checks = {"check-xpi": check_xpi, "check-chrome": check_chrome}
+    if command in checks and len(args) == 2:
+        problem = checks[command](*args)
         if problem:
             print(problem)
             return 1
         return 0
-    if command == "versao" and len(args) in (3, 4):
+    if command == "versao" and len(args) in (4, 5):
         write_version(*args)
         return 0
     print(__doc__, file=sys.stderr)

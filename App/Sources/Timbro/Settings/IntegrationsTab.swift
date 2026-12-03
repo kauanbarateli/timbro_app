@@ -4,7 +4,7 @@ import TimbroKit
 
 /// Configurações › Integrações: os modos de processamento (só o Local transcreve no piloto), o
 /// bloco **Harness**, com o conector para o Claude, e o bloco **Extensão do navegador**, com o
-/// estado da ponte e as ações **Instalar ponte**, **Testar** e **Remover**.
+/// estado da ponte em cada navegador e as ações **Instalar ponte**, **Testar** e **Remover**.
 struct IntegrationsTab: View {
   var model: IntegrationsModel
   /// A pasta que o conector lê, como a aba **Arquivos** a mostra.
@@ -36,18 +36,30 @@ struct IntegrationsTab: View {
 
       SettingsSection(
         title: "Extensão do navegador",
-        detail: "Liga o Timbro ao Google Meet para ler nomes e legendas. Hoje só no Firefox."
+        detail:
+          "Liga o Timbro ao Google Meet, no Firefox, no Chrome e no Chromium, para ler nomes e legendas."
       ) {
         SettingsCard {
           VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 8) {
-              StatusRow(label: "Ponte", value: model.status.summary, tint: bridgeTint)
+              Text("Ponte")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(SettingsStyle.ink)
+                .accessibilityAddTraits(.isHeader)
+              ForEach(model.browsers) { bridge in
+                StatusRow(
+                  label: bridge.browser.displayName, value: bridge.summary,
+                  tint: bridgeTint(bridge.status), labelWidth: Self.labelWidth)
+              }
+              Divider().overlay(SettingsStyle.hairline)
               StatusRow(
                 label: "Extensão", value: model.extensionLine,
-                tint: model.extensionIsConnected ? SettingsStyle.good : SettingsStyle.neutral)
+                tint: model.extensionIsConnected ? SettingsStyle.good : SettingsStyle.neutral,
+                labelWidth: Self.labelWidth)
               StatusRow(
                 label: "Vínculo", value: model.linkLine,
-                tint: model.link.presence == .none ? SettingsStyle.neutral : SettingsStyle.good)
+                tint: model.link.presence == .none ? SettingsStyle.neutral : SettingsStyle.good,
+                labelWidth: Self.labelWidth)
             }
 
             if let advice = model.placeAdvice {
@@ -99,8 +111,10 @@ struct IntegrationsTab: View {
     }
   }
 
-  private var bridgeTint: Color {
-    switch model.status {
+  private static let labelWidth: CGFloat = 72
+
+  private func bridgeTint(_ status: BridgeInstaller.Status) -> Color {
+    switch status {
     case .installed: SettingsStyle.good
     case .installedElsewhere, .developmentCopy, .broken, .foreign: SettingsStyle.warning
     case .notInstalled: SettingsStyle.neutral

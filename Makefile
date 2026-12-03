@@ -92,20 +92,25 @@ install: ## Compila em Release, copia o Timbro.app para /Applications e registra
 uninstall: ## Remove o Timbro de /Applications e o registro da ponte (não apaga sessões nem preferências)
 	App/Scripts/uninstall-app.sh
 
-# --- Distribuição pela página (ticket 25) ------------------------------------------------------
+# --- Distribuição pela página (tickets 25 e 20) ------------------------------------------------
 
 # O que vai para a página (D20), sempre com os mesmos nomes. A compilação fica numa pasta à parte,
 # para a assinatura ad hoc não se misturar com a do `make install`.
 RELEASE_OUT     ?= site/downloads
 RELEASE_DERIVED := build/release/DerivedData
 RELEASE_APP     := $(RELEASE_DERIVED)/Build/Products/Release/Timbro.app
+# Onde o zip do Chrome é gerado e o XPI assinado é procurado (o teste usa outra pasta).
+RELEASE_EXTENSION_DIR := $(or $(TIMBRO_RELEASE_EXTENSION_DIR),$(CURDIR)/build/extension)
 # Vale só no `make release`, por cima do Signing.xcconfig e do Signing.local.xcconfig.
 ADHOC_SIGNING   := CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
   PROVISIONING_PROFILE_SPECIFIER= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
 
-release: project ## Gera em site/downloads o app em zip (ad hoc), o XPI assinado, se houver, e o versao.json
+release: project $(EXT)/node_modules ## Gera em site/downloads o app (ad hoc), a extensão do Chrome, o XPI assinado, se houver, e o versao.json
 	@App/Scripts/seed-fluidaudio-artifact.sh $(DERIVED)/SourcePackages
 	@mkdir -p build/release
+	@echo "Empacotando a extensão…"
+	@pnpm --dir $(EXT) run package --out="$(RELEASE_EXTENSION_DIR)" > build/release/extensao.log 2>&1 \
+	  || { cat build/release/extensao.log; echo "FALHOU ao empacotar a extensão" >&2; exit 1; }
 	@echo "Compilando o Timbro para distribuição (Release, assinatura ad hoc)…"
 	@xcodebuild -project $(PROJECT) -scheme Timbro -configuration Release \
 	  -destination 'platform=macOS,arch=arm64' -derivedDataPath $(RELEASE_DERIVED) \
@@ -122,7 +127,7 @@ test-release: ## Roda o make release numa pasta descartável e confere o que sai
 
 BRIDGE := $(APP)/Contents/Helpers/timbro-bridge
 
-install-host: build ## Copia o timbro-bridge para Application Support e registra o host do Firefox
+install-host: build ## Copia o timbro-bridge para Application Support e registra a ponte nos navegadores
 	App/Scripts/install-host.sh $(BRIDGE)
 
 uninstall-host: ## Remove o host registrado por install-host
@@ -133,7 +138,7 @@ uninstall-host: ## Remove o host registrado por install-host
 ext-run: $(EXT)/node_modules ## Abre o Firefox com a extensão carregada (web-ext run)
 	TIMBRO_FIREFOX="$${TIMBRO_FIREFOX:-/Applications/Firefox.app}" pnpm --dir $(EXT) run dev
 
-ext-package: $(EXT)/node_modules ## Empacota a extensão em build/extension/*.xpi, sem assinatura
+ext-package: $(EXT)/node_modules ## Empacota a extensão em build/extension/: o XPI sem assinatura e o zip do Chrome
 	pnpm --dir $(EXT) run package
 
 ext-sign: $(EXT)/node_modules ## Assina a extensão como não listada na AMO (chaves em AMO_JWT_ISSUER e AMO_JWT_SECRET)
@@ -145,7 +150,7 @@ $(EXT)/node_modules: $(EXT)/pnpm-lock.yaml
 
 clean: ## Apaga o build, o dist da extensão e o projeto gerado
 	rm -rf build
-	rm -rf Extension/dist
+	rm -rf Extension/dist Extension/dist-chrome
 	rm -rf App/Timbro.xcodeproj
 	rm -rf App/Generated
 	rm -rf Packages/TimbroKit/.build

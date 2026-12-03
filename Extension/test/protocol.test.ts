@@ -48,7 +48,9 @@ describe("fixtures compartilhadas de Protocol/ · o harness", () => {
 describe("mensagens da extensão seguem o contrato v1", () => {
   const time = 1764612345678;
   const cases: [string, object][] = [
-    ["hello", hello("0.1.0")],
+    ["hello do Firefox", hello("0.1.0", "firefox")],
+    ["hello do Chrome", hello("0.1.0", "chrome")],
+    ["hello do Chromium", hello("0.1.0", "chromium")],
     ["link.request com título", linkRequest({ linkId: context.linkId, tabId: 42, meetingCode: "abc-defg-hij", meetingTitle: "Revisão de produto", observedAt: time })],
     ["link.request sem título", linkRequest({ linkId: context.linkId, tabId: 42, meetingCode: "abc-defg-hij", meetingTitle: "  ", observedAt: time })],
     ["link.close tab_closed", linkClose(context.linkId, "tab_closed")],
@@ -69,7 +71,8 @@ describe("mensagens da extensão seguem o contrato v1", () => {
   it("reproduz as fixtures válidas campo a campo", () => {
     const sameAs = (id: string, built: object) => expect(built, id).toEqual(fixtureJSON(id));
     const link = fixtureJSON("link-request") as { linkId: string; tabId: number; meetingCode: string; meetingTitle: string; observedAt: number };
-    sameAs("hello-firefox", hello("0.1.0"));
+    sameAs("hello-firefox", hello("0.1.0", "firefox"));
+    sameAs("hello-chrome", hello("1.2.3", "chrome"));
     sameAs("link-request", linkRequest(link));
     sameAs("link-request-sem-titulo", linkRequest({ ...link, meetingTitle: undefined }));
     sameAs("link-close-user", linkClose(link.linkId, "user"));
@@ -93,7 +96,7 @@ describe("mensagens da extensão seguem o contrato v1", () => {
   });
 
   it("o hello leva a versão que o manifesto declara", () => {
-    expect(hello("1.2.3").extensionVersion).toBe("1.2.3");
+    expect(hello("1.2.3", "firefox").extensionVersion).toBe("1.2.3");
   });
 });
 

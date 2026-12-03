@@ -13,12 +13,13 @@
 # troca a pasta pessoal.
 set -euo pipefail
 
-NOME="com.kauanbarateli.timbro"
+AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$AQUI/bridge-hosts.sh"
+
 ID_DO_APP="com.kauanbarateli.timbro"
 APLICATIVOS="${TIMBRO_APPLICATIONS_DIR:-/Applications}"
 DESTINO="$APLICATIVOS/Timbro.app"
 PONTE="$DESTINO/Contents/Helpers/timbro-bridge"
-MANIFESTO="$HOME/Library/Application Support/Mozilla/NativeMessagingHosts/$NOME.json"
 
 if [ -d "$DESTINO" ]; then
   if [ "$(/usr/bin/plutil -extract CFBundleIdentifier raw -o - "$DESTINO/Contents/Info.plist" 2>/dev/null || true)" != "$ID_DO_APP" ]; then
@@ -31,16 +32,19 @@ if [ -d "$DESTINO" ]; then
   fi
 fi
 
-if [ -f "$MANIFESTO" ]; then
-  if [ "$(/usr/bin/plutil -extract path raw -o - "$MANIFESTO" 2>/dev/null || true)" = "$PONTE" ]; then
-    rm "$MANIFESTO"
-    echo "Removido: $MANIFESTO"
-  else
-    echo "Mantido: $MANIFESTO não aponta para $PONTE (a ponte de desenvolvimento se remove com make uninstall-host)."
+for navegador in $NAVEGADORES; do
+  manifesto="$(manifesto_do "$navegador")"
+  if [ -f "$manifesto" ]; then
+    if [ "$(campo_do_manifesto "$manifesto" path)" = "$PONTE" ]; then
+      rm "$manifesto"
+      echo "Removido: $manifesto"
+    else
+      echo "Mantido: $manifesto não aponta para $PONTE (a ponte de desenvolvimento se remove com make uninstall-host)."
+    fi
+  elif [ "$navegador" = firefox ]; then
+    echo "Nada a remover: $manifesto não existe."
   fi
-else
-  echo "Nada a remover: $MANIFESTO não existe."
-fi
+done
 
 if [ -d "$DESTINO" ]; then
   rm -r "$DESTINO"

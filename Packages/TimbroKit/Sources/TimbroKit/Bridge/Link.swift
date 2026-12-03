@@ -140,6 +140,8 @@ public final class Link {
     /// A conexão que vinculou. Fica `nil` quando ela cai: o vínculo continua, porque a extensão
     /// retoma com o mesmo `linkId` (P5).
     var owner: ConnectionID?
+    /// O navegador da extensão que vinculou: o `hello` de outro não assume o vínculo à espera.
+    var browser: BrowserKind?
   }
 
   private struct Status: Equatable {
@@ -210,8 +212,11 @@ public final class Link {
     case .message(.hello(let hello)):
       greeted.insert(connection)
       if let browser = hello.browser { browsers[connection] = browser }
-      // Uma extensão que volta a conectar assume o vínculo que a anterior deixou.
-      if current?.owner == nil { current?.owner = connection }
+      // Uma extensão que volta a conectar assume o vínculo que a anterior deixou, se for do mesmo
+      // navegador: com dois navegadores, o outro não o herda.
+      if let link = current, link.owner == nil, sameBrowser(link.browser, hello.browser) {
+        current?.owner = connection
+      }
       refreshPresence()
       return LinkOutcome(replies: [Outbound(statusMessage, to: connection)])
     case .message(.ping):
@@ -243,12 +248,15 @@ public final class Link {
     var replies: [Outbound] = []
     if let previous = current, previous.linkID != request.linkID {
       replies.append(Outbound(.linkRevoked(linkID: previous.linkID, reason: .relinkedElsewhere)))
-      current = Current(linkID: request.linkID, lastSeq: 0, owner: connection)
+      current = Current(
+        linkID: request.linkID, lastSeq: 0, owner: connection, browser: browsers[connection])
     } else if current == nil {
-      current = Current(linkID: request.linkID, lastSeq: 0, owner: connection)
+      current = Current(
+        linkID: request.linkID, lastSeq: 0, owner: connection, browser: browsers[connection])
     } else {
       // O mesmo `linkId` outra vez (a ponte reiniciou): novo `ack`, e o último `seq` fica.
       current?.owner = connection
+      if let browser = browsers[connection] { current?.browser = browser }
     }
     recent = []
     refreshPresence()
@@ -406,6 +414,11 @@ public final class Link {
   // MARK: Apoio
 
   private var isActive: Bool { phase == .recording || phase == .paused }
+
+  /// Quem não disse o navegador não é recusado.
+  private func sameBrowser(_ linked: BrowserKind?, _ greeting: BrowserKind?) -> Bool {
+    linked == nil || greeting == nil || linked == greeting
+  }
 
   private var statusMessage: AppMessage {
     let status = currentStatus

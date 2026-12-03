@@ -28,7 +28,7 @@ const work = mkdtempSync(join(tmpdir(), "timbro-popup-"));
 const bundled = await build({
   stdin: {
     contents: `export { render } from "./src/popup/render";
-               export { derivePopupView } from "./src/popup/view";
+               export { autoLinkHint, derivePopupView } from "./src/popup/view";
                export { popupCases, popupFailureCase } from "./test/popup-cases";`,
     resolveDir: root,
     loader: "ts",
@@ -41,7 +41,7 @@ const bundled = await build({
 });
 const modulePath = join(work, "popup-render.mjs");
 writeFileSync(modulePath, bundled.outputFiles[0].text);
-const { render, derivePopupView, popupCases, popupFailureCase } = await import(pathToFileURL(modulePath).href);
+const { render, autoLinkHint, derivePopupView, popupCases, popupFailureCase } = await import(pathToFileURL(modulePath).href);
 
 // 2. Uma página por estado.
 const html = readFileSync(join(root, "popup.html"), "utf8");
@@ -52,6 +52,7 @@ const pages = all.map((item, index) => {
   const doc = dom.window.document;
   const view = derivePopupView(item.snapshot, item.url);
   if (view.id !== item.id) throw new Error(`${item.name}: o estado derivado é ${view.id}, esperado ${item.id}`);
+  doc.getElementById("auto-link-hint").textContent = autoLinkHint("firefox");
   render(doc, view, item.note ?? null, item.snapshot.autoLink);
   doc.querySelectorAll("script").forEach((node) => node.remove());
   doc.querySelectorAll('link[rel="stylesheet"]').forEach((node) => {

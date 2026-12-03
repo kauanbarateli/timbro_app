@@ -36,22 +36,44 @@ private final class InstallBench: Sendable {
 
   var supportBin: URL { home.appending(path: "Library/Application Support/Timbro/bin") }
 
-  func writeForeignManifest(description: String = "Outra ponte", path: String = "/usr/bin/true")
-    throws
-  {
-    let installer = installer()
+  /// Um app de navegador de mentira na pasta `Applications` da pasta pessoal.
+  func addBrowserApp(_ name: String) throws {
     try FileManager.default.createDirectory(
-      at: installer.manifestURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-    let json = """
-      {"name":"com.kauanbarateli.timbro","description":"\(description)","path":"\(path)",\
-      "type":"stdio","allowed_extensions":["timbro@kauanbarateli"]}
-      """
-    try Data(json.utf8).write(to: installer.manifestURL)
+      at: home.appending(path: "Applications/\(name)"), withIntermediateDirectories: true)
   }
 
-  func manifestJSON() throws -> [String: Any] {
-    let data = try Data(contentsOf: installer().manifestURL)
+  func addChromeAndChromium() throws {
+    try addBrowserApp("Google Chrome.app")
+    try addBrowserApp("Chromium.app")
+  }
+
+  func writeForeignManifest(
+    description: String = "Outra ponte", path: String = "/usr/bin/true",
+    browser: BrowserKind = .firefox
+  ) throws {
+    let url = installer().manifestURL(for: browser)
+    try FileManager.default.createDirectory(
+      at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let allowed =
+      browser == .firefox
+      ? #""allowed_extensions":["timbro@kauanbarateli"]"#
+      : #""allowed_origins":["chrome-extension://iheikmjgdpnljaikoanlfnlngmmhdglk/"]"#
+    let json = """
+      {"name":"com.kauanbarateli.timbro","description":"\(description)","path":"\(path)",\
+      "type":"stdio",\(allowed)}
+      """
+    try Data(json.utf8).write(to: url)
+  }
+
+  func manifestJSON(_ browser: BrowserKind = .firefox) throws -> [String: Any] {
+    let data = try Data(contentsOf: installer().manifestURL(for: browser))
     return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+  }
+}
+
+extension [BridgeInstaller.BrowserBridge] {
+  fileprivate func status(_ browser: BrowserKind = .firefox) -> BridgeInstaller.Status? {
+    first { $0.browser == browser }?.status
   }
 }
 
@@ -73,7 +95,7 @@ struct BridgeInstallerTests {
     let installer = bench.installer()
     let copy = bench.supportBin.appending(path: "timbro-bridge")
 
-    let status = try installer.install()
+    let status = try installer.install().status()
 
     #expect(status == .installed(path: copy.path(percentEncoded: false)))
     #expect(FileManager.default.isExecutableFile(atPath: copy.path(percentEncoded: false)))
@@ -147,9 +169,9 @@ struct BridgeInstallerTests {
     }
     #expect(problem.contains("não existe"))
 
-    #expect(try installer.install() == .installed(path: copy.path(percentEncoded: false)))
+    #expect(try installer.install().status() == .installed(path: copy.path(percentEncoded: false)))
     #expect(FileManager.default.isExecutableFile(atPath: copy.path(percentEncoded: false)))
-    #expect(try installer.install().isInstalled)
+    #expect(try installer.install().status()?.isInstalled == true)
   }
 
   @Test("recusa sobrescrever um manifesto que não é do Timbro, e o deixa como está")
@@ -217,7 +239,7 @@ struct BridgeInstallerTests {
     #expect(installer.status() == .developmentCopy(path: copy))
     #expect(installer.status().isInstalled)
 
-    let status = try installer.install()
+    let status = try installer.install().status()
 
     let bundled = bench.bundledBridge.path(percentEncoded: false)
     #expect(status == .installed(path: bundled))
@@ -399,6 +421,231 @@ struct BridgeInstallerTests {
     let manifest = installer.test()[0]
     #expect(!manifest.passed)
     #expect(manifest.detail.contains("timbro@kauanbarateli"))
+  }
+}
+
+@Suite("A ponte no Chrome e no Chromium")
+struct BridgeInstallerBrowserTests {
+  private static let origin = "chrome-extension://iheikmjgdpnljaikoanlfnlngmmhdglk/"
+
+  @Test("os caminhos são os que cada navegador lê")
+  func manifestPaths() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let installer = bench.installer()
+    let support = bench.home.appending(path: "Library/Application Support")
+    let name = "NativeMessagingHosts/com.kauanbarateli.timbro.json"
+    #expect(
+      installer.manifestURL(for: .firefox).path == support.appending(path: "Mozilla/\(name)").path)
+    #expect(
+      installer.manifestURL(for: .chrome).path
+        == support.appending(path: "Google/Chrome/\(name)").path)
+    #expect(
+      installer.manifestURL(for: .chromium).path == support.appending(path: "Chromium/\(name)").path
+    )
+  }
+
+  @Test("com os três neste Mac, instalar registra cada um do seu jeito, para o mesmo executável")
+  func installsAllThree() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.addChromeAndChromium()
+    let copy = bench.supportBin.appending(path: "timbro-bridge").path(percentEncoded: false)
+
+    let bridges = try bench.installer().install()
+
+    #expect(bridges.map(\.browser) == [.firefox, .chrome, .chromium])
+    #expect(bridges.allSatisfy { $0.status == .installed(path: copy) })
+    for browser in [BrowserKind.chrome, .chromium] {
+      let manifest = try bench.manifestJSON(browser)
+      #expect(manifest["name"] as? String == "com.kauanbarateli.timbro")
+      #expect(manifest["description"] as? String == "Ponte do Timbro")
+      #expect(manifest["path"] as? String == copy)
+      #expect(manifest["type"] as? String == "stdio")
+      #expect(manifest["allowed_origins"] as? [String] == [Self.origin])
+      #expect(manifest["allowed_extensions"] == nil)
+    }
+    #expect(try bench.manifestJSON(.firefox)["allowed_origins"] == nil)
+  }
+
+  @Test("um navegador que não está no Mac não ganha pasta nem manifesto")
+  func skipsAbsentBrowsers() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+
+    let bridges = try bench.installer().install()
+
+    #expect(bridges.status(.chrome) == .notInstalled)
+    #expect(bridges.status(.chromium) == .notInstalled)
+    let support = bench.home.appending(path: "Library/Application Support")
+    #expect(!FileManager.default.fileExists(atPath: support.appending(path: "Google").path))
+    #expect(!FileManager.default.fileExists(atPath: support.appending(path: "Chromium").path))
+    #expect(bridges.first { $0.browser == .chrome }?.summary == "Não encontrado neste Mac")
+    #expect(bridges.first { $0.browser == .firefox }?.summary == "Instalada")
+  }
+
+  @Test("os dados de um Chrome já aberto bastam, mesmo com o app fora das pastas de Aplicativos")
+  func profileDataCountsAsPresent() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    let data = bench.home.appending(path: "Library/Application Support/Google/Chrome")
+    try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
+    try Data("{}".utf8).write(to: data.appending(path: "Local State"))
+    let installer = bench.installer()
+
+    #expect(installer.isPresent(.chrome))
+    #expect(!installer.isPresent(.chromium))
+    #expect(try installer.install().status(.chrome)?.isInstalled == true)
+  }
+
+  @Test("um manifesto de outra origem no Chrome é mantido, e os outros são registrados")
+  func foreignInOneBrowser() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.addChromeAndChromium()
+    try bench.writeForeignManifest(browser: .chrome)
+    let installer = bench.installer()
+    let before = try Data(contentsOf: installer.manifestURL(for: .chrome))
+
+    let bridges = try installer.install()
+
+    #expect(bridges.status(.chrome) == .foreign(description: "Outra ponte"))
+    #expect(bridges.status(.firefox)?.isInstalled == true)
+    #expect(bridges.status(.chromium)?.isInstalled == true)
+    #expect(try Data(contentsOf: installer.manifestURL(for: .chrome)) == before)
+  }
+
+  @Test("com o manifesto do Firefox alheio e o Chrome no Mac, instala só no Chrome")
+  func foreignFirefoxStillInstallsChrome() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.addBrowserApp("Google Chrome.app")
+    try bench.writeForeignManifest()
+
+    let bridges = try bench.installer().install()
+
+    #expect(bridges.status(.firefox) == .foreign(description: "Outra ponte"))
+    #expect(bridges.status(.chrome)?.isInstalled == true)
+  }
+
+  @Test("só com manifestos alheios, instalar é um erro e nada é copiado")
+  func onlyForeign() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.addBrowserApp("Google Chrome.app")
+    try bench.writeForeignManifest()
+    try bench.writeForeignManifest(description: "Outra do Chrome", browser: .chrome)
+
+    #expect(throws: BridgeInstaller.InstallError.foreignManifest(description: "Outra ponte")) {
+      try bench.installer().install()
+    }
+    #expect(!FileManager.default.fileExists(atPath: bench.supportBin.path))
+  }
+
+  @Test("uma ponte do Timbro que funciona em outro lugar, em qualquer navegador, não é trocada")
+  func installedElsewhereBlocksEverything() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.writeForeignManifest(description: "Ponte do Timbro", browser: .chrome)
+
+    #expect(throws: BridgeInstaller.InstallError.installedElsewhere(path: "/usr/bin/true")) {
+      try bench.installer().install()
+    }
+    #expect(!FileManager.default.fileExists(atPath: bench.installer().manifestURL.path))
+  }
+
+  @Test("em /Applications, instalar troca a cópia de desenvolvimento em todos e só então a apaga")
+  func replacesTheDevelopmentCopyEverywhere() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.addChromeAndChromium()
+    try bench.installer().install()
+    let installer = bench.installer(appBundle: URL(filePath: "/Applications/Timbro.app"))
+    let bundled = bench.bundledBridge.path(percentEncoded: false)
+
+    let bridges = try installer.install()
+
+    #expect(bridges.allSatisfy { $0.status == .installed(path: bundled) })
+    #expect(!FileManager.default.fileExists(atPath: bench.supportBin.path))
+  }
+
+  @Test("Remover apaga os manifestos do Timbro de todos e a cópia, e mantém o alheio")
+  func removesOursOnly() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.addChromeAndChromium()
+    try bench.writeForeignManifest(browser: .chromium)
+    let installer = bench.installer()
+    try installer.install()
+
+    #expect(try installer.remove() == .removed)
+
+    #expect(installer.status(for: .firefox) == .notInstalled)
+    #expect(installer.status(for: .chrome) == .notInstalled)
+    #expect(installer.status(for: .chromium) == .foreign(description: "Outra ponte"))
+    #expect(!FileManager.default.fileExists(atPath: bench.supportBin.path))
+    #expect(try installer.remove() == .keptForeign(description: "Outra ponte"))
+  }
+
+  @Test("Remover apaga a ponte de um navegador que já saiu do Mac")
+  func removesFromAnUninstalledBrowser() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.addBrowserApp("Chromium.app")
+    let installer = bench.installer()
+    try installer.install()
+    try FileManager.default.removeItem(at: bench.home.appending(path: "Applications/Chromium.app"))
+    #expect(installer.browsers().first { $0.browser == .chromium }?.isTarget == true)
+
+    try installer.remove()
+
+    #expect(installer.status(for: .chromium) == .notInstalled)
+  }
+
+  @Test("Testar diz de qual navegador é cada manifesto quando há mais de um")
+  func testNamesTheBrowser() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.addBrowserApp("Google Chrome.app")
+    let installer = bench.installer()
+
+    let before = installer.test()
+    #expect(
+      before.map(\.name) == ["Manifesto (Firefox)", "Manifesto (Chrome)", "Executável", "Socket"])
+    #expect(before.allSatisfy { !$0.passed })
+
+    try installer.install()
+    let after = installer.test()
+    #expect(after.prefix(3).allSatisfy { $0.passed })
+    #expect(after[1].detail.contains(Self.origin))
+  }
+
+  @Test("Testar acusa um manifesto do Chrome que não autoriza a extensão")
+  func testFlagsAWrongOrigin() throws {
+    let bench = try InstallBench()
+    defer { bench.cleanUp() }
+    try bench.addBrowserApp("Google Chrome.app")
+    let installer = bench.installer()
+    try installer.install()
+    let url = installer.manifestURL(for: .chrome)
+    let json = """
+      {"name":"com.kauanbarateli.timbro","description":"Ponte do Timbro","path":"/usr/bin/true",\
+      "type":"stdio","allowed_origins":["chrome-extension://outra/"]}
+      """
+    try Data(json.utf8).write(to: url)
+
+    let check = installer.test()[1]
+    #expect(!check.passed)
+    #expect(check.detail.contains(Self.origin))
+    #expect(
+      installer.status(for: .chrome) == .broken(problem: "não aceita a extensão \(Self.origin)"))
+  }
+
+  @Test("a lista de navegadores sai por extenso")
+  func spokenBrowsers() {
+    #expect([BrowserKind.firefox].spoken == "o Firefox")
+    #expect([BrowserKind.firefox, .chrome].spoken == "o Firefox e o Chrome")
+    #expect([BrowserKind.firefox, .chrome, .chromium].spoken == "o Firefox, o Chrome e o Chromium")
   }
 }
 

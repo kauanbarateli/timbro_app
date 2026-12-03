@@ -6,7 +6,7 @@ import Foundation
 
 // MARK: Valores fechados
 
-public enum BrowserKind: String, Equatable, Sendable {
+public enum BrowserKind: String, CaseIterable, Equatable, Sendable {
   case firefox, chrome, chromium
 
   /// O nome que o painel mostra: "Meet vinculado · Firefox".

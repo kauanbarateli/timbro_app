@@ -31,8 +31,8 @@ export function outDirFromArgs(argv) {
   return arg ? resolve(arg.slice("--out=".length)) : defaultOutDir;
 }
 
-export async function readManifest() {
-  return JSON.parse(await readFile(join(root, "manifests", "firefox.json"), "utf8"));
+export async function readManifest(browser = "firefox") {
+  return JSON.parse(await readFile(join(root, "manifests", `${browser}.json`), "utf8"));
 }
 
 /**
@@ -61,9 +61,9 @@ export function run(command, args, { env = process.env, secrets = [] } = {}) {
   });
 }
 
-/** `node scripts/build.mjs`: recria `dist/` com o manifesto do Firefox. */
-export function buildDist() {
-  return run(process.execPath, [join(root, "scripts", "build.mjs"), "--browser=firefox"]);
+/** `node scripts/build.mjs`: recria a saída de um navegador (`dist/` ou `dist-chrome/`). */
+export function buildDist(browser = "firefox") {
+  return run(process.execPath, [join(root, "scripts", "build.mjs"), `--browser=${browser}`]);
 }
 
 export function webExt(args, options) {

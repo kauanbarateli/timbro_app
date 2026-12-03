@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instala o Timbro de verdade (especificação, 8.7): copia o Timbro.app compilado em Release para
-# /Applications e registra a ponte do Firefox apontando para o executável de dentro do app. Só
+# /Applications e registra a ponte (Firefox, Chrome e Chromium) apontando para o executável de dentro do app. Só
 # para o seu usuário e sem sudo (a pasta /Applications aceita o seu usuário de administrador).
 #
 #   App/Scripts/install-app.sh <caminho do Timbro.app compilado em Release>   (make install chama)
@@ -26,17 +26,16 @@ ORIGEM="${1:-}"
 }
 ORIGEM="${ORIGEM%/}"
 
-NOME="com.kauanbarateli.timbro"
+AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$AQUI/bridge-hosts.sh"
+
 ID_DO_APP="com.kauanbarateli.timbro"
-GECKO_ID="timbro@kauanbarateli"
 APLICATIVOS="${TIMBRO_APPLICATIONS_DIR:-/Applications}"
 DESTINO="$APLICATIVOS/Timbro.app"
 PONTE="$DESTINO/Contents/Helpers/timbro-bridge"
 SUPORTE="$HOME/Library/Application Support/Timbro"
 PASTA_DEV="$SUPORTE/bin"
 COPIA_DEV="$PASTA_DEV/timbro-bridge"
-MANIFESTOS="$HOME/Library/Application Support/Mozilla/NativeMessagingHosts"
-MANIFESTO="$MANIFESTOS/$NOME.json"
 MARCA_TESTE="Timbro: host de TESTE do ticket 12"
 TESTE_PASTA="$SUPORTE/ext-test"
 
@@ -61,21 +60,27 @@ if /usr/bin/pgrep -f "$DESTINO/Contents/MacOS/Timbro" > /dev/null 2>&1; then
 fi
 
 substitui_teste=0
-if [ -e "$MANIFESTO" ]; then
-  if grep -q "$MARCA_TESTE" "$MANIFESTO"; then
-    substitui_teste=1
-  else
-    atual="$(/usr/bin/plutil -extract path raw -o - "$MANIFESTO" 2>/dev/null || true)"
-    if [ "$atual" = "$COPIA_DEV" ] || [ "$atual" = "$PONTE" ]; then
-      :  # o manifesto de desenvolvimento ou o de uma instalação anterior: trocar
+alvos=""
+for navegador in $NAVEGADORES; do
+  navegador_alvo "$navegador" || continue
+  manifesto="$(manifesto_do "$navegador")"
+  if [ -e "$manifesto" ]; then
+    if [ "$navegador" = firefox ] && grep -q "$MARCA_TESTE" "$manifesto"; then
+      substitui_teste=1
     else
-      echo "erro: $MANIFESTO já existe e não é do host de teste, do make install-host nem de uma" >&2
-      echo "      instalação anterior em $APLICATIVOS. Não vou sobrescrever." >&2
-      echo "      Se for resto de teste, remova-o à mão e rode de novo." >&2
-      exit 1
+      atual="$(campo_do_manifesto "$manifesto" path)"
+      if [ "$atual" = "$COPIA_DEV" ] || [ "$atual" = "$PONTE" ]; then
+        :  # o manifesto de desenvolvimento ou o de uma instalação anterior: trocar
+      else
+        echo "erro: $manifesto já existe e não é do host de teste, do make install-host nem de uma" >&2
+        echo "      instalação anterior em $APLICATIVOS. Não vou sobrescrever." >&2
+        echo "      Se for resto de teste, remova-o à mão e rode de novo." >&2
+        exit 1
+      fi
     fi
   fi
-fi
+  alvos="$alvos $navegador"
+done
 
 # --- copiar o app (por uma cópia ao lado, trocada de uma vez) ------------------------------
 rm -rf "$DESTINO.novo" "$DESTINO.antigo"
@@ -90,17 +95,9 @@ fi
 [ -x "$PONTE" ] || erro "a cópia em $DESTINO não tem o executável da ponte"
 
 # --- registrar a ponte ---------------------------------------------------------------------
-mkdir -p "$MANIFESTOS"
-cat > "$MANIFESTO.novo" <<JSON
-{
-  "name": "$NOME",
-  "description": "Ponte do Timbro",
-  "path": "$PONTE",
-  "type": "stdio",
-  "allowed_extensions": ["$GECKO_ID"]
-}
-JSON
-mv -f "$MANIFESTO.novo" "$MANIFESTO"
+for navegador in $alvos; do
+  grava_manifesto "$navegador" "$PONTE"
+done
 
 # --- o que ficou sem uso -------------------------------------------------------------------
 if [ "$substitui_teste" = 1 ]; then
@@ -119,9 +116,11 @@ rmdir "$PASTA_DEV" 2>/dev/null || true
 rmdir "$SUPORTE" 2>/dev/null || true
 
 echo "Timbro:     $DESTINO"
-echo "Manifesto:  $MANIFESTO"
+for navegador in $alvos; do
+  echo "Manifesto:  $(manifesto_do "$navegador") ($(nome_do "$navegador"))"
+done
 echo "Ponte:      $PONTE"
-echo "Extensão:   $GECKO_ID"
-echo "Abra o Timbro de $APLICATIVOS. Com o Firefox já aberto, feche e abra de novo (ou clique em"
+echo "Extensão:   $GECKO_ID no Firefox; $CHROME_ID no Chrome e no Chromium"
+echo "Abra o Timbro de $APLICATIVOS. Com o navegador já aberto, feche e abra de novo (ou clique em"
 echo "Reconectar no popup da extensão) para ele reler o manifesto."
 echo "Para desfazer: make uninstall"
