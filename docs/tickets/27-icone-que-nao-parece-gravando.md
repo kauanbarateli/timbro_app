@@ -1,6 +1,8 @@
 # 27 · Ícone que não parece gravando
 
-**Status:** a fazer
+**Status:** em andamento
+
+**Decisão (03/12):** a opção 1, a escala que se adapta ao ambiente, sem marca fixa (a marca fixa precisaria da aprovação visual do Kauan, que não foi dada).
 
 Contexto: [ticket 17](17-icones-flutuantes-e-aparencia.md) (ícones e amplitude) · [ticket 19](19-acessibilidade-e-acabamento.md) (monitores e Spaces) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 

@@ -18,9 +18,10 @@ public enum IconAmplitude {
     return min(max((decibels - floorDecibels) / (ceilingDecibels - floorDecibels), 0), 1)
   }
 
-  /// O que ouvir: a voz de quem fala, de qualquer lado da chamada. Fica com a faixa mais alta.
+  /// O que ouvir: a voz de quem fala, de qualquer lado da chamada. Devolve o RMS linear da faixa
+  /// mais alta; quem o leva à escala do ícone é o medidor (`IconAmplitudeMeter.advance(to:rms:)`).
   public static func level(of levels: TrackLevels) -> Float {
-    normalized(rms: max(levels.microphone, levels.remote))
+    max(levels.microphone, levels.remote)
   }
 }
 
@@ -36,6 +37,8 @@ public struct IconAmplitudeMeter: Equatable, Sendable {
   /// Intervalo entre duas entradas da trilha.
   public var trailInterval: Double
 
+  /// O alvo de 0 a 1 que o último quadro pediu, antes de suavizar.
+  public private(set) var target: Float = 0
   /// O nível suavizado, de 0 a 1.
   public private(set) var level: Float = 0
   /// Os últimos níveis, do mais novo (posição 0) ao mais velho.
@@ -56,6 +59,7 @@ public struct IconAmplitudeMeter: Equatable, Sendable {
   /// Leva o nível até `target` (de 0 a 1) no instante `time`, em segundos.
   public mutating func advance(to time: Double, target: Float) {
     let target = min(max(target, 0), 1)
+    self.target = target
     if let lastTime {
       let dt = max(time - lastTime, 0)
       if dt > 0 {
@@ -85,8 +89,14 @@ public struct IconAmplitudeMeter: Equatable, Sendable {
     lastPush = steps >= trail.count ? time : pushed + Double(steps) * trailInterval
   }
 
+  /// Leva o nível até o som `rms` (o RMS linear da captura) no instante `time`, em segundos.
+  public mutating func advance(to time: Double, rms: Float) {
+    advance(to: time, target: IconAmplitude.normalized(rms: rms))
+  }
+
   /// Volta ao repouso, sem esperar a queda: o fim da gravação.
   public mutating func reset() {
+    target = 0
     level = 0
     trail = Array(repeating: 0, count: trail.count)
     lastTime = nil
