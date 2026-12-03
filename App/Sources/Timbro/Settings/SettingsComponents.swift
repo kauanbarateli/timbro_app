@@ -166,7 +166,7 @@ struct SettingsButton: View {
   }
 }
 
-/// A pílula de estado: "Ativo", "Em breve".
+/// A pílula de estado: "Ativo", "Em Arquivos".
 struct SettingsPill: View {
   var text: String
   var tint: Color = SettingsStyle.secondaryText

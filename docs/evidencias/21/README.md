@@ -91,5 +91,5 @@ Ele lê a chave de `ANTHROPIC_API_KEY` ou do item que o Timbro salva pela janela
 
 ## Fica para outro ticket
 
-- Configurações › Integrações ainda mostra o modo **API** como "Transcreve por um serviço externo, com a sua chave" e "Em breve" (o ticket 20 estava mexendo nessa área, e transcrever por API ficou fora).
+- Configurações › Integrações mostrava o modo **API** como "Transcreve por um serviço externo, com a sua chave" e "Em breve". Corrigido na integração (02/12): a linha diz que a API organiza o texto com a chave, e aponta para **Em Arquivos**.
 - `BridgeRelayTests` é instável com a máquina ocupada: em duas execuções completas anteriores falhou um teste diferente de cada vez ("o app manda um quadro acima de 64 KB: a ponte avisa frame_too_large" e "corpo que não é um objeto JSON: bad_frame", este com o roteiro da interface rodando junto) e nas execuções seguintes passou. A ponte não mudou nesta branch.

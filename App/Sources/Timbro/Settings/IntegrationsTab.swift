@@ -13,7 +13,7 @@ struct IntegrationsTab: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 22) {
       SettingsSection(
-        title: "Modo de processamento", detail: "Onde o áudio vira texto."
+        title: "Modo de processamento", detail: "Onde a reunião é processada."
       ) {
         SettingsCard(padding: 0) {
           VStack(spacing: 0) {
@@ -22,8 +22,9 @@ struct IntegrationsTab: View {
               isActive: true)
             Divider().overlay(SettingsStyle.hairline)
             ModeRow(
-              name: "API", detail: "Transcreve por um serviço externo, com a sua chave.",
-              pill: .init(text: "Em breve"))
+              name: "API",
+              detail: "Organiza o texto com a sua chave da Anthropic. O áudio não sai do Mac.",
+              pill: .init(text: "Em Arquivos"))
             Divider().overlay(SettingsStyle.hairline)
             ModeRow(
               name: "Harness", detail: "O Claude lê as reuniões salvas por um conector neste Mac.",
