@@ -1,0 +1,34 @@
+swift format lint --strict --recursive Packages/TimbroKit App/Sources
+pnpm --dir Extension install --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 1d ago)
+Lockfile is up to date, resolution step is skipped
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: ~/Library/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Packages: +384
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 384, reused 384, downloaded 0, added 384, done
+
+devDependencies:
++ @types/firefox-webext-browser 143.0.1
++ @types/jsdom 30.0.0
++ @types/node 26.6.11
++ ajv 8.20.0
++ esbuild 0.28.2
++ jsdom 31.0.1
++ typescript 7.0.2
++ vitest 5.1.2
++ web-ext 10.8.0
+
+Done in 472ms using pnpm v12.18.0
+pnpm --dir Extension run lint
+$ tsc --noEmit && pnpm run build && web-ext lint --source-dir dist
+$ node scripts/build.mjs
+Extensão (firefox) empacotada em <repo>/Extension/dist
+Extensão (chrome) empacotada em <repo>/Extension/dist-chrome
+Validation Summary:
+
+errors          0              
+notices         0              
+warnings        0              
+

@@ -1,0 +1,50 @@
+Cópia isolada do Timbro com --fake-session e o Claude falso, macOS 27.2.1
+
+== A · uma parte recusada uma vez ==
+     chamadas: visão geral [medium] · parte 1 de 3 [low] · parte 2 de 3 RECUSADA [low] · parte 2 de 3 (repetição) [medium] · parte 3 de 3 [low]
+  ok      a reunião longa foi em pelo menos três partes
+  ok      só a parte 2 foi repetida, e as outras uma vez
+  ok      a repetição foi com esforço médio, e a primeira tentativa com baixo
+  ok      o documento tem as 300 falas, e o .md organizado também
+  ok      o registro não guarda diagnóstico nem progresso depois de pronto
+  ok      a resposta recusada ficou na pasta da sessão
+  ok      fechada, sem Manter áudio, a pasta some com a resposta recusada
+
+== B · três recusas, e Tentar de novo continua da parte 2 ==
+     chamadas: visão geral [medium] · parte 1 de 3 [low] · parte 2 de 3 RECUSADA [low] · parte 2 de 3 (repetição) RECUSADA [medium] · parte 2 de 3 (repetição) RECUSADA [medium]
+  ok      visão geral, parte 1 e três vezes a parte 2; depois nada
+  ok      o painel diz que a transcrição está salva e oferece Tentar de novo
+     organizacao.json, diagnosis: {"attempts": 3, "call": {"kind": "part", "part": 2, "parts": 3}, "line": 4, "rejection": "missingUtterances"}
+  ok      o diagnóstico diz a parte 2, três tentativas, a recusa e a linha
+  ok      o diagnóstico não tem texto da reunião
+  ok      o progresso guardado tem a visão geral e a parte 1
+  ok      a linha anotada existe em resposta-recusada.txt
+  ok      o .md segue sendo a transcrição
+     chamadas depois do Tentar de novo: parte 2 de 3 [low] · parte 3 de 3 [low]
+  ok      Tentar de novo começa na parte 2: nem visão geral nem parte 1
+  ok      organizada, com as 300 falas, no mesmo arquivo
+
+== C · falhou, o app foi fechado, e Tentar de novo continua de onde parou ==
+  ok      ao reabrir, avisa a falha sem chamar o Claude
+     chamadas: parte 2 de 3 [low] · parte 3 de 3 [low]
+  ok      a nova tentativa começa na parte 2
+
+== D · kill -9 no meio de uma reunião longa ==
+     no momento do kill -9: pending, 1 parte(s) guardada(s)
+  ok      a organização ficou pendente, com a visão geral e as partes prontas
+     chamadas ao reabrir: parte 2 de 3 [low] · parte 3 de 3 [low]
+  ok      ao reabrir, continua sozinho: nem visão geral nem parte 1
+  ok      e a reunião sai organizada, com as 300 falas
+
+== E · o log leva categoria, chamada e tentativa, e nada da reunião ==
+   4 [com.kauanbarateli.timbro:session] Organização concluída
+   2 [com.kauanbarateli.timbro:session] Organização falhou: rejected.missingUtterances, parte 2 de 3, tentativa 3
+   2 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 2
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 3
+  ok      cada recusa diz a categoria, a chamada e a tentativa
+  ok      a falha final também
+  ok      nenhuma linha leva fala, resumo, decisão ou título da reunião
+
+Tudo certo.

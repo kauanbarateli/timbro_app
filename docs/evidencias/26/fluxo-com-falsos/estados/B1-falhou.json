@@ -1,0 +1,59 @@
+{
+  "controls": {
+    "canRetryOrganization": true,
+    "isOpen": true,
+    "screen": "saved"
+  },
+  "organization": {
+    "api": {
+      "calls": 0,
+      "mode": "offline",
+      "requests": []
+    },
+    "claude": {
+      "calls": 5,
+      "mode": "part-refused",
+      "requests": [
+        {
+          "answer": "asked",
+          "call": "visão geral",
+          "effort": "medium",
+          "retry": false
+        },
+        {
+          "answer": "asked",
+          "call": "parte 1 de 3",
+          "effort": "low",
+          "retry": false
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "low",
+          "retry": false
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true
+        },
+        {
+          "answer": "refused",
+          "call": "parte 2 de 3",
+          "effort": "medium",
+          "retry": true
+        }
+      ]
+    },
+    "failure": "rejected.missingUtterances",
+    "note": "Não organizei: a resposta do Claude veio incompleta. A transcrição está salva.",
+    "problem": "",
+    "status": "failed"
+  },
+  "savedNote": "Não organizei: a resposta do Claude veio incompleta. A transcrição está salva.",
+  "session": {
+    "savedVersion": 1,
+    "state": "saved"
+  }
+}

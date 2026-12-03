@@ -1,0 +1,6 @@
+   4 [com.kauanbarateli.timbro:session] Organização concluída
+   2 [com.kauanbarateli.timbro:session] Organização falhou: rejected.missingUtterances, parte 2 de 3, tentativa 3
+   2 [com.kauanbarateli.timbro:session] Organização: nova tentativa pedida
+   3 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 1
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 2
+   2 [com.kauanbarateli.timbro:session] Organização: resposta recusada (rejected.missingUtterances), parte 2 de 3, tentativa 3
