@@ -430,6 +430,7 @@ Na ordem que destrava mais coisa. O passo a passo de cada item está no [roteiro
 
 12. O motor padrão depois da call: Apple, Parakeet, ou um ticket novo para o WhisperKit.
 13. Aprovar as telas feitas sem o Figma: painel **Pausado**, painéis de recuperação, **Revisar falantes**, abas, controles com nome e modelo, tela de permissão.
+14. A visibilidade do repositório no GitHub: hoje ele está público, contra a D20 (veja [12.3](#123-distribuição)).
 
 ## 11. O que não foi verificado
 
@@ -529,6 +530,9 @@ Consolidado das seções "não verificado" e "limites" de cada evidência.
 
 ### 12.3 Distribuição
 
+- **Repositório público.** Em 03/12, a API do GitHub responde `"visibility": "public"` para `kauanbarateli/timbro_app`, e o código abre sem login. A D20 diz o contrário: "sem tornar o repositório público". O repositório não guarda áudio, transcrições, chaves nem o team ID, mas guarda o nome do Kauan, caminhos da máquina e todo o código. A escolha é dele:
+  - voltar a privado (a Vercel publica de repositório privado no plano gratuito);
+  - ou registrar na D20 que ele é público.
 - **Sem notarização** (D2, D20):
   - o Gatekeeper bloqueia na primeira abertura;
   - as permissões voltam a cada versão;
