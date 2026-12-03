@@ -357,6 +357,20 @@
             message: "Não organizei “Planejamento trimestral do time de produto”: "
               + "\(OrganizationFailure.planLimit.reason). A transcrição está salva."), none
         ),
+        // O modo API (ticket 21), com o motivo mais comprido dele.
+        (
+          "24b-aviso-organizacao-api",
+          .organizationFailed(
+            message: "Não organizei “Planejamento trimestral do time de produto”: "
+              + "\(OrganizationFailure.api(.forbidden).reason). A transcrição está salva."), none
+        ),
+        (
+          "23d-salvo-organizacao-api-falhou",
+          .saved(
+            fileName: file, folder: folder,
+            note: OrganizationStatus.failed(.api(.missingKey)).note, canRetryOrganization: true),
+          none
+        ),
       ]
     }
 
