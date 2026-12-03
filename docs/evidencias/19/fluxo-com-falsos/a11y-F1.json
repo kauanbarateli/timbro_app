@@ -24,10 +24,11 @@
           "class" : "AccessibilityNode",
           "enabled" : true,
           "focused" : false,
+          "help" : "Abre a lista de microfones",
           "isElement" : true,
-          "role" : "AXMenuButton",
+          "label" : "Microfone",
+          "role" : "AXButton",
           "selected" : false,
-          "title" : "Microfone",
           "value" : "Padrão do sistema"
         },
         {
@@ -36,9 +37,9 @@
           "focused" : false,
           "help" : "Todo o áudio do Firefox: outras abas com som entram na gravação",
           "isElement" : true,
-          "role" : "AXMenuButton",
+          "label" : "Áudio da reunião",
+          "role" : "AXButton",
           "selected" : false,
-          "title" : "Áudio da reunião",
           "value" : "Todo o áudio do Firefox: outras abas com som entram na gravação"
         },
         {
@@ -90,7 +91,7 @@
           "selected" : false
         }
       ],
-      "class" : "FirstMouseHostingView<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>",
+      "class" : "FirstMouseHostingView<_ConditionalContent<ModifiedContent<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>, _EnvironmentKeyWritingModifier<Bool>>, ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>>",
       "enabled" : false,
       "focused" : true,
       "isElement" : true,

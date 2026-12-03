@@ -1,6 +1,7 @@
-== settings {'firstResponder': 'NSWindow', 'isKey': False, 'isVisible': True, 'label': 'Ajustes do Timbro', 'title': 'Ajustes do Timbro'}
+== settings {'firstResponder': 'NSWindow', 'isKey': True, 'isVisible': True, 'label': 'Ajustes do Timbro', 'title': 'Ajustes do Timbro'}
   role=AXGroup | subrole=AXHostingView
     role=AXGroup | label=Seções dos ajustes | enabled=True
+      role=AXButton | label=Geral | enabled=True
       role=AXButton | label=Aparência | enabled=True
       role=AXButton | label=Arquivos | enabled=True
       role=AXButton | label=Integrações | enabled=True
@@ -9,6 +10,12 @@
       role=AXStaticText | value=Modo Local | enabled=True
       role=AXStaticText | value=Ativo | enabled=True
       role=AXStaticText | value=A transcrição roda neste Mac. As instruções valem a partir da próxima gravação. | enabled=True
+      role=AXStaticText | value=Motor de transcrição | enabled=True
+      role=AXStaticText | value=Como a fala vira texto, neste Mac. A escolha vale a partir da próxima gravação. | enabled=True
+      role=AXButton | label=Apple | help=Já vem no Mac. Segue o idioma e os termos preferidos. | selected=True | enabled=True
+      role=AXStaticText | value=Em uso | enabled=True
+      role=AXButton | label=Parakeet v3 | help=Baixe o modelo para escolher o Parakeet.
+      role=AXButton | label=Baixar (469 MB) | enabled=True
       role=AXStaticText | value=Idioma | enabled=True
       role=AXStaticText | value=O idioma em que as pessoas falam nas reuniões. | enabled=True
       role=AXPopUpButton | label=Idioma | value=Português (Brasil) | enabled=True
@@ -23,3 +30,8 @@
       role=AXStaticText | value=Horário em cada fala | enabled=True
       role=AXStaticText | value=Começa cada fala com o horário da gravação, como 00:02:13 · Você. | enabled=True
       role=AXCheckBox | subrole=AXToggle | label=Horário em cada fala | value=1 | enabled=True
+      role=AXStaticText | value=Licenças | enabled=True
+      role=AXStaticText | value=Modelos e bibliotecas de terceiros usados pelo modo Local. | enabled=True
+      role=AXStaticText | value=Parakeet TDT 0.6B v3, Modelo da NVIDIA, licença CC-BY-4.0. Alterado: convertido para Core … | enabled=True
+      role=AXStaticText | value=Separação de vozes (pyannote Community-1), Segmentação do pyannote (Plaquet e Bredin, 2023… | enabled=True
+      role=AXStaticText | value=FluidAudio, Biblioteca da Fluid Inference, licença Apache-2.0. Roda o Parakeet e separa as… | enabled=True

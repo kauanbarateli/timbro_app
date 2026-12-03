@@ -45,8 +45,9 @@ private struct ContrastBorder: ViewModifier {
 
 extension View {
   /// Com **Aumentar Contraste**, contorna um controle cinza com 1 pt: o fundo dele fica a 1,15:1 do
-  /// painel, e o contorno passa dos 3:1 que o WCAG 1.4.11 pede. `isWanted` é falso quando o
-  /// controle está sem fundo.
+  /// painel, e o contorno passa dos 3:1 que o WCAG 1.4.11 pede (também na janela de Configurações,
+  /// clara ou escura). `isWanted` é falso quando o controle já se destaca sem o contorno ou, na
+  /// revisão, está sem fundo.
   func contrastBorder(radius: CGFloat, isWanted: Bool = true) -> some View {
     modifier(ContrastBorder(radius: radius, isWanted: isWanted))
   }

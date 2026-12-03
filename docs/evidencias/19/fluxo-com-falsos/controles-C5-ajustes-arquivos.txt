@@ -1,7 +1,9 @@
+Button: Geral
 Button: Aparência
 Button: Arquivos [selecionado]
 Button: Integrações
 Button: Instruções
 Button: Usar a padrão [desligado]
 Button: Escolher…
+CheckBox: Organizar com o Claude [valor=0]
 CheckBox: Manter áudio [valor=0]

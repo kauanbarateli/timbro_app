@@ -1,7 +1,11 @@
+Button: Geral
 Button: Aparência
 Button: Arquivos
 Button: Integrações
 Button: Instruções [selecionado]
+Button: Apple [selecionado]
+Button: Parakeet v3 [desligado]
+Button: Baixar (469 MB)
 PopUpButton: Idioma [valor=Português (Brasil)]
 TextField: Seu nome
 TextArea: Nomes e termos preferidos [desligado]
