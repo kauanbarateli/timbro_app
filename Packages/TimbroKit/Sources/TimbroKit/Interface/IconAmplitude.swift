@@ -2,21 +2,12 @@ import Foundation
 
 /// Do nível RMS da captura à altura das barras e ao tamanho do orbe.
 ///
-/// `Session.levels` traz o RMS de cada faixa, de 0 a 1. A fala fica entre −35 e −20 dBFS, uma faixa
-/// estreita no RMS linear, então o ícone usa uma escala em decibéis: o silêncio some e uma fala
-/// baixa já se vê.
+/// `Session.levels` traz o RMS de cada faixa, de 0 a 1. A fala é uma faixa estreita no RMS linear,
+/// então o ícone mede em decibéis, numa escala que se adapta ao ambiente (`IconAmplitudeScale`): o
+/// que se vê é o som subir acima do ruído, tanto numa sala quieta quanto numa barulhenta.
 public enum IconAmplitude {
-  /// Abaixo disto o ícone fica em repouso.
-  public static let floorDecibels: Float = -50
-  /// Daqui para cima o ícone está no máximo.
-  public static let ceilingDecibels: Float = -18
-
-  /// O nível de 0 a 1 que o ícone desenha para um RMS linear.
-  public static func normalized(rms: Float) -> Float {
-    guard rms > 0 else { return 0 }
-    let decibels = 20 * log10(rms)
-    return min(max((decibels - floorDecibels) / (ceilingDecibels - floorDecibels), 0), 1)
-  }
+  /// Daqui para baixo é silêncio de verdade: o ícone fica em repouso, qualquer que seja o ambiente.
+  public static let silenceDecibels: Float = -50
 
   /// O que ouvir: a voz de quem fala, de qualquer lado da chamada. Devolve o RMS linear da faixa
   /// mais alta; quem o leva à escala do ícone é o medidor (`IconAmplitudeMeter.advance(to:rms:)`).
@@ -46,6 +37,8 @@ public struct IconAmplitudeMeter: Equatable, Sendable {
 
   private var lastTime: Double?
   private var lastPush: Double?
+  /// O ambiente da gravação, para o som da captura.
+  private var scale = IconAmplitudeScale()
 
   public init(
     barCount: Int = 6, attack: Double = 0.05, release: Double = 0.28, trailInterval: Double = 0.07
@@ -89,18 +82,20 @@ public struct IconAmplitudeMeter: Equatable, Sendable {
     lastPush = steps >= trail.count ? time : pushed + Double(steps) * trailInterval
   }
 
-  /// Leva o nível até o som `rms` (o RMS linear da captura) no instante `time`, em segundos.
+  /// Leva o nível até o som `rms` (o RMS linear da captura) no instante `time`, em segundos, medido
+  /// na escala que se adapta ao ambiente dos últimos segundos.
   public mutating func advance(to time: Double, rms: Float) {
-    advance(to: time, target: IconAmplitude.normalized(rms: rms))
+    advance(to: time, target: scale.level(rms: rms, at: time))
   }
 
-  /// Volta ao repouso, sem esperar a queda: o fim da gravação.
+  /// Volta ao repouso, sem esperar a queda, e esquece o ambiente: o fim da gravação.
   public mutating func reset() {
     target = 0
     level = 0
     trail = Array(repeating: 0, count: trail.count)
     lastTime = nil
     lastPush = nil
+    scale = IconAmplitudeScale()
   }
 
   /// O nível que a barra `index` mostra (a barra 0 é a mais nova).

@@ -185,8 +185,10 @@ PY
     dump "B1b-$style-gravando"
     check "gravando: pose recording e relógio a 30 quadros por segundo" "B1-$style-gravando" \
       "d['session']['state']=='recording' and d['icon']['pose']=='recording' and d['icon']['clockRate']==30"
-    check "o nível da captura chega ao ícone (alvo e nível suavizado acima de zero)" "B1-$style-gravando" \
-      "d['icon']['amplitude']['target']>0.1 and d['icon']['amplitude']['level']>0.1 and d['session']['levels']['microphone']>0"
+    # Desde o ticket 27 a escala segue o ambiente: o tom constante do microfone falso vira o piso e
+    # as barras ficam embaixo. Que o nível se mexe com o som, confere `docs/evidencias/27/`.
+    check "o nível da captura chega ao ícone (RMS acima de zero)" "B1-$style-gravando" \
+      "d['icon']['amplitude']['rms']>0.1 and d['session']['levels']['microphone']>0"
     check "o ícone desenha quadros gravando (pelo menos 20 em 1 s)" "B1b-$style-gravando" \
       "d['icon']['frames']-$(field "B1-$style-gravando" "d['icon']['frames']")>=20"
     snap "icone-$style-gravando"
