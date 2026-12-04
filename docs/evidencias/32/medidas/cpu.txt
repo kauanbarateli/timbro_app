@@ -1,0 +1,14 @@
+CPU do Timbro gravando duas faixas, Debug contra Release, macOS 27.2.1, Apple M5, 10 núcleos
+(% de um núcleo; tempo de CPU numa janela de 60 s depois de 30 s; fala contínua nas duas faixas)
+
+Debug · desligado, 1          app   4.7% (81 MB) | serviço de fala   0.0% (0 processo(s), 0 MB) | juntos   4.7% | carga 5.40 10.64 9.20, 2 teste(s) ou compilação(ões) de outras sessões
+Release · desligado, 1        app   3.3% (85 MB) | serviço de fala   0.0% (0 processo(s), 0 MB) | juntos   3.3% | carga 16.40 12.10 9.88, 2 teste(s) ou compilação(ões) de outras sessões
+Debug · ao vivo, 1            app   2.7% (92 MB) | serviço de fala   2.5% (1 processo(s), 179 MB) | juntos   5.2% | carga 8.42 11.01 9.74, 3 teste(s) ou compilação(ões) de outras sessões
+  (Release · ao vivo, 1: apareceu ou sumiu serviço de fala de outro processo na janela; repetindo, tentativa 1)
+Release · ao vivo, 1          app   2.6% (87 MB) | serviço de fala   2.5% (1 processo(s), 132 MB) | juntos   5.1% | carga 2.23 6.78 8.21, 2 teste(s) ou compilação(ões) de outras sessões
+Debug · desligado, 2          app   4.2% (85 MB) | serviço de fala   0.0% (0 processo(s), 0 MB) | juntos   4.2% | carga 2.30 5.54 7.56, 2 teste(s) ou compilação(ões) de outras sessões
+Release · desligado, 2        app   4.1% (89 MB) | serviço de fala   0.0% (0 processo(s), 0 MB) | juntos   4.1% | carga 2.45 4.70 7.01, 1 teste(s) ou compilação(ões) de outras sessões
+Debug · ao vivo, 2            app   4.6% (93 MB) | serviço de fala   3.2% (1 processo(s), 181 MB) | juntos   7.8% | carga 2.42 4.01 6.48, 1 teste(s) ou compilação(ões) de outras sessões
+Release · ao vivo, 2          app   4.5% (97 MB) | serviço de fala   3.1% (1 processo(s), 175 MB) | juntos   7.7% | carga 3.28 3.93 6.18, 1 teste(s) ou compilação(ões) de outras sessões
+
+clientes do serviço de fala abertos no fim: 1

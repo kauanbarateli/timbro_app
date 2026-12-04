@@ -4,6 +4,8 @@
 # para o seu usuário e sem sudo (a pasta /Applications aceita o seu usuário de administrador).
 #
 #   App/Scripts/install-app.sh <caminho do Timbro.app compilado em Release>   (make install chama)
+#   App/Scripts/install-app.sh --conferir <caminho>   só confere o que impediria, sem copiar nada e
+#                                                     sem olhar se o Timbro está aberto (make update)
 #
 # - Troca o manifesto de desenvolvimento (o de `make install-host`, que aponta para a cópia em
 #   ~/Library/Application Support/Timbro/bin) e a cópia fica sem uso: o script a apaga.
@@ -15,10 +17,16 @@
 #
 # Para desfazer: App/Scripts/uninstall-app.sh (make uninstall).
 #
-# Só para testar (test-install-scripts.sh): TIMBRO_APPLICATIONS_DIR troca /Applications, e HOME
-# troca a pasta pessoal.
+# Só para testar (test-install-scripts.sh e os testes do make update): TIMBRO_APPLICATIONS_DIR troca
+# /Applications, HOME troca a pasta pessoal e TIMBRO_APP_ID troca o identificador esperado (para uma
+# cópia isolada do app).
 set -euo pipefail
 
+SO_CONFERIR=0
+if [ "${1:-}" = "--conferir" ]; then
+  SO_CONFERIR=1
+  shift
+fi
 ORIGEM="${1:-}"
 [ -n "$ORIGEM" ] && [ -d "$ORIGEM" ] || {
   echo "uso: $0 <caminho do Timbro.app compilado em Release>  (make install compila e chama)" >&2
@@ -29,7 +37,7 @@ ORIGEM="${ORIGEM%/}"
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$AQUI/bridge-hosts.sh"
 
-ID_DO_APP="com.kauanbarateli.timbro"
+ID_DO_APP="${TIMBRO_APP_ID:-com.kauanbarateli.timbro}"
 APLICATIVOS="${TIMBRO_APPLICATIONS_DIR:-/Applications}"
 DESTINO="$APLICATIVOS/Timbro.app"
 PONTE="$DESTINO/Contents/Helpers/timbro-bridge"
@@ -45,6 +53,7 @@ erro() { echo "erro: $1" >&2; exit 1; }
 [ -f "$ORIGEM/Contents/Info.plist" ] || erro "$ORIGEM não parece um .app (falta Contents/Info.plist)"
 [ "$(/usr/bin/plutil -extract CFBundleIdentifier raw -o - "$ORIGEM/Contents/Info.plist" 2>/dev/null)" = "$ID_DO_APP" ] \
   || erro "$ORIGEM não é o Timbro (CFBundleIdentifier diferente de $ID_DO_APP)"
+EXECUTAVEL="$(/usr/bin/plutil -extract CFBundleExecutable raw -o - "$ORIGEM/Contents/Info.plist" 2>/dev/null || echo Timbro)"
 [ -x "$ORIGEM/Contents/Helpers/timbro-bridge" ] \
   || erro "falta o executável da ponte em $ORIGEM/Contents/Helpers/timbro-bridge"
 case "$ORIGEM/" in
@@ -55,7 +64,7 @@ esac
 [ -d "$APLICATIVOS" ] || erro "$APLICATIVOS não existe"
 [ -w "$APLICATIVOS" ] || erro "sem permissão de escrita em $APLICATIVOS (o seu usuário precisa ser administrador do Mac)"
 
-if /usr/bin/pgrep -f "$DESTINO/Contents/MacOS/Timbro" > /dev/null 2>&1; then
+if [ "$SO_CONFERIR" = 0 ] && /usr/bin/pgrep -f "$DESTINO/Contents/MacOS/$EXECUTAVEL" > /dev/null 2>&1; then
   erro "o Timbro está aberto em $DESTINO. Feche-o (⌘Q) e rode de novo."
 fi
 
@@ -81,6 +90,7 @@ for navegador in $NAVEGADORES; do
   fi
   alvos="$alvos $navegador"
 done
+[ "$SO_CONFERIR" = 0 ] || exit 0
 
 # --- copiar o app (por uma cópia ao lado, trocada de uma vez) ------------------------------
 rm -rf "$DESTINO.novo" "$DESTINO.antigo"

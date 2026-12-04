@@ -23,14 +23,16 @@ Tudo roda pela raiz com `make`. O `xcode-select` desta máquina aponta para as C
 |---|---|
 | `make test` | `swift test` do `TimbroKit` e `vitest` da extensão. Rode inteiro antes de integrar. |
 | `make lint` | `swift format lint --strict`, `tsc --noEmit` e `web-ext lint`. Para formatar: `swift format format --in-place --recursive Packages App/Sources`. |
-| `make run` | Gera o projeto, compila e abre o Timbro, reiniciando se já estiver aberto. A saída do `xcodebuild` vai para `build/xcodebuild.log`. |
+| `make run` | Gera o projeto, compila e abre o Timbro Debug, reiniciando o que estiver aberto. Recusa com o Timbro instalado aberto, que o reinício fecharia. A saída do `xcodebuild` vai para `build/xcodebuild.log`. |
 | `make ext-run` | `web-ext run` no `/Applications/Firefox.app`, com a extensão como complemento temporário e perfil novo a cada vez. |
 | `make ext-package` | `web-ext build`: gera em `build/extension/` o `timbro-<versão>-sem-assinatura.xpi` e o `timbro-<versão>-chrome.zip` (Chrome e Chromium, para carregar sem compactação). Não precisa de chave. |
 | `make ext-sign` | `web-ext sign --channel=unlisted`: gera `build/extension/timbro-<versão>-assinada.xpi`. Lê as chaves só de `AMO_JWT_ISSUER` e `AMO_JWT_SECRET` do ambiente; sem elas, para com a mensagem. **É do Kauan:** agentes não assinam nem criam chave. |
 | `make signing` | Gera `App/Signing.local.xcconfig` a partir do Personal Team do Xcode. |
 | `make install-host` / `make uninstall-host` | Copia o `timbro-bridge` para `~/Library/Application Support/Timbro/bin/` e registra (ou remove) o manifesto `com.kauanbarateli.timbro` do Firefox e, quando estão no Mac, do Chrome e do Chromium (regra em `App/Scripts/bridge-hosts.sh`, a mesma do app). Recusa sobrescrever um manifesto desconhecido. |
 | `make install` / `make uninstall` | `install`: compila em Release, copia o `Timbro.app` para `/Applications` e registra a ponte apontando para o executável de dentro do app (troca o manifesto de desenvolvimento e apaga a cópia em `bin`); `uninstall` desfaz, sem tocar em sessões. **É do Kauan:** agentes não rodam isto de verdade, só nos testes. O Timbro instalado se registra para abrir ao iniciar sessão na primeira abertura (ticket 18); os builds fora de `/Applications` não se registram. |
-| `make test-host` | Testa `install-host`/`uninstall-host` e `install-app`/`uninstall-app` num `HOME` descartável (`TIMBRO_APPLICATIONS_DIR` troca `/Applications`, inclusive para achar o Chrome e o Chromium). Já faz parte do `make test`. |
+| `make update` | Atualiza o Timbro **instalado** sem cortar gravação (veja "O Timbro do dia a dia"): confere, compila em Release, confere de novo, fecha o instalado pelo PID, troca o `/Applications/Timbro.app`, deixa a ponte no executável de dentro dele e o reabre pelo LaunchServices. **É do Kauan:** agentes não rodam isto de verdade, só o script em pastas descartáveis. |
+| `make status` | Só lê, e serve no Release, que não tem o `dump-state`: o app instalado, a assinatura (sem escrever o team), os Timbros abertos, os estados das sessões, se uma atualização passaria agora e quem serve a ponte. |
+| `make test-host` | Testa `install-host`/`uninstall-host`, `install-app`/`uninstall-app`, o `make update`, o `make status` e a recusa do `make run`, num `HOME` descartável (`TIMBRO_APPLICATIONS_DIR` troca `/Applications`, inclusive para achar o Chrome e o Chromium). Já faz parte do `make test`. |
 | `make release` | Gera os downloads da página em `site/downloads/` (ticket 25, D20): compila em Release com assinatura ad hoc, tira os símbolos de depuração (guardam caminhos da sua pasta), compacta o `Timbro.app` em `Timbro.zip`, copia o XPI assinado, se houver, em `Timbro-Firefox.xpi`, gera de novo o zip do Chrome e o copia em `Timbro-Chrome.zip`, e escreve o `versao.json`. Recusa publicar se achar no pacote o team ID, o e-mail ou o nome do certificado desta máquina, ou um caminho da sua pasta, sem escrevê-los. Sem XPI assinado da versão, `extensao` sai `null`. |
 | `make test-release` | Testa o `make release` numa pasta descartável (zip, assinatura ad hoc, `versao.json`, XPI, zip do Chrome, recusas). Fica fora do `make test` porque compila em Release; precisa do certificado do `make signing`. |
 | `make project` / `make build` / `make clean` | Só gerar o `.xcodeproj`, só compilar (`CONFIG=Release` para o build de instalação), ou apagar o gerado. |
@@ -40,6 +42,33 @@ Tudo roda pela raiz com `make`. O `xcode-select` desta máquina aponta para as C
 O `make release` assina ad hoc só a compilação dele (em `build/release.noindex/`): não muda o `Signing.xcconfig` nem o `Signing.local.xcconfig`. O sufixo `.noindex` tira essa pasta do Spotlight, e o app compilado sai do LaunchServices logo depois do `xcodebuild`, para o Mac mostrar um Timbro só, o que está em uso. O contrato com a página são os nomes fixos em `site/downloads/` e o formato do `versao.json` (veja o [ticket 25](docs/tickets/25-distribuicao-para-outras-pessoas.md); o [ticket 20](docs/tickets/20-chrome-e-chromium.md) acrescentou `Timbro-Chrome.zip` e `extensaoChrome`). `TIMBRO_RELEASE_EXTENSION_DIR`, `TIMBRO_RELEASE_XCCONFIGS` e `TIMBRO_RELEASE_SECURITY` servem só ao `make test-release`.
 
 O conector do Claude (ticket 22) se instala e se remove em **Configurações › Integrações**, não pelo `make`: `make uninstall` não o tira, então use **Remover** antes. **Instalar no Claude Desktop e no Claude Code de verdade é do Kauan:** agentes só rodam isso numa pasta pessoal descartável.
+
+### O Timbro do dia a dia (ticket 32)
+
+**Qual é.** O app de uso diário é o **Release instalado em `/Applications`**: é o único otimizado e o único que **abre ao iniciar sessão**. O Debug de `build/DerivedData` serve para desenvolver e para os roteiros, e só ele tem os ganchos de depuração (`--fake-session`, `--preferences-suite`, `--render-*`, `timbro-debug.swift`, `dump-state`). A primeira instalação é o `make install`, que é do Kauan; enquanto ele não a fizer, o `make status` diz que não há instalado e o do dia a dia continua sendo o Debug.
+
+**Como atualizar.** Depois de integrar na `main`, na pasta principal (o que se instala é o que está no checkout), `make update`. Ele recusa, antes de compilar e de novo antes de fechar o app:
+
+- sem um Timbro em `/Applications` (é o caso do `make install`), ou se o que está lá não é o Timbro;
+- com uma sessão **gravando, pausada ou processando** no `manifesto.json`, um manifesto que não se lê ou uma pasta de sessão recém-criada sem ele. Com o Timbro fechado, uma sessão assim é uma gravação interrompida: abra o Timbro e escolha **Processar o que foi gravado** ou **Descartar**;
+- com o instalado aberto, também com a revisão de falantes aberta (as correções se perderiam) ou o Claude organizando (a organização recomeçaria);
+- se o app novo perderia a assinatura do instalado (falta o `make signing` no checkout, ou o team mudou), se é um build com os ganchos de depuração, ou se a ponte registrada não é a do Timbro;
+- se o app não fecha em 15 s: nada é trocado, e ele nunca leva `SIGKILL`.
+
+Ele só fecha o Timbro instalado, e só pelo PID. Com o instalado fechado e outro Timbro aberto, troca o app e não o abre. Depois de reabrir, **Revisar falantes** não volta para a reunião que estava salva na tela (o `.md` e a pasta dela não mudam). Os processos `timbro-bridge` e `timbro-mcp` que o navegador ou o Claude já tinham aberto continuam no binário antigo até serem reabertos: quando a mudança é neles, reinicie o navegador ou o Claude. O conector instalado a partir do Debug aponta para uma cópia: depois do primeiro `make install`, **Instalar** de novo em **Configurações › Integrações** o leva para o app instalado (o pacote do Claude Desktop é sempre uma cópia, que só muda ao instalar de novo).
+
+**Como conferir o estado no Release**, sem `dump-state`: `make status`. Por baixo, o estado de cada sessão está em `~/Library/Application Support/Timbro/Sessoes/<id>/manifesto.json` (`state`; a organização pelo Claude, no `organizacao.json`, `stage`), e o log, em:
+
+```bash
+log show --last 1h --info --predicate 'subsystem == "com.kauanbarateli.timbro"'
+```
+
+Nomes, textos e caminhos saem como `<private>`. Não abra o `documento.json`, a transcrição ou os sinais de uma reunião real.
+
+**Debug e Release juntos.** Os dois têm o mesmo bundle ID (`com.kauanbarateli.timbro`), então as mesmas preferências, as mesmas permissões do macOS (assinados com o mesmo team), a mesma pasta de sessões, o mesmo socket `ponte.sock` e o mesmo nome de ponte nos navegadores. **Não rode os dois ao mesmo tempo:** o primeiro a abrir serve a ponte (o segundo grava sem a extensão), e o segundo vê a gravação do primeiro como **Gravação interrompida**, em que **Descartar** a apaga. Com o instalado aberto:
+
+- teste só numa cópia isolada (`docs/evidencias/19/isolar.sh`) com `--fake-session`, sempre com `TIMBRO_BRIDGE_SOCKET` próprio;
+- o `make run` recusa, e o `make install-host` recusa o manifesto do instalado. A ponte do dia a dia é a de dentro do app, que o `make update` mantém: não há o que reinstalar.
 
 ### Assinatura
 

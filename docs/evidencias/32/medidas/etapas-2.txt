@@ -1,0 +1,37 @@
+rodada 1 debug carga 5.37 6.16 7.90, CPU em uso 176%, 2 teste(s) ou compilação(ões) no ar
+vozes debug longa total=10.260 modelos=0.185 audio=0.013 preparo=9.792 segmentacao=3.805 embeddings=9.791 agrupamento=0.064 reconstrucao=0.206 grupos=1 turnos=75
+vozes debug hora total=59.813 modelos=0.117 audio=0.054 preparo=56.662 segmentacao=22.929 embeddings=56.662 agrupamento=1.889 reconstrucao=1.091 grupos=1 turnos=459
+parakeet debug longa total=3.213 modelos=0.083 decodificacao=3.124 trechos=0.006 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet debug hora total=17.940 modelos=0.082 decodificacao=17.847 trechos=0.011 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 1 debug depois carga 2.81 5.11 7.30, CPU em uso 18%, 1 teste(s) ou compilação(ões) no ar
+rodada 1 release carga 2.81 5.11 7.30, CPU em uso 18%, 1 teste(s) ou compilação(ões) no ar
+vozes release longa total=3.754 modelos=0.142 audio=0.011 preparo=3.544 segmentacao=3.390 embeddings=3.543 agrupamento=0.026 reconstrucao=0.031 grupos=1 turnos=75
+vozes release hora total=18.676 modelos=0.111 audio=0.060 preparo=17.594 segmentacao=17.423 embeddings=17.594 agrupamento=0.786 reconstrucao=0.125 grupos=1 turnos=459
+parakeet release longa total=2.473 modelos=0.092 decodificacao=2.379 trechos=0.002 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet release hora total=14.632 modelos=0.117 decodificacao=14.510 trechos=0.005 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 1 release depois carga 4.44 5.19 7.21, CPU em uso 43%, 2 teste(s) ou compilação(ões) no ar
+rodada 2 debug carga 4.44 5.19 7.21, CPU em uso 43%, 2 teste(s) ou compilação(ões) no ar
+vozes debug longa total=10.516 modelos=0.163 audio=0.012 preparo=10.065 segmentacao=3.721 embeddings=10.064 agrupamento=0.057 reconstrucao=0.219 grupos=1 turnos=75
+vozes debug hora total=66.440 modelos=0.112 audio=0.050 preparo=63.322 segmentacao=22.727 embeddings=63.322 agrupamento=1.855 reconstrucao=1.101 grupos=1 turnos=459
+parakeet debug longa total=3.435 modelos=0.087 decodificacao=3.343 trechos=0.006 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet debug hora total=17.530 modelos=0.079 decodificacao=17.440 trechos=0.011 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 2 debug depois carga 3.26 4.60 6.75, CPU em uso 10%, 1 teste(s) ou compilação(ões) no ar
+rodada 2 release carga 3.26 4.60 6.75, CPU em uso 10%, 1 teste(s) ou compilação(ões) no ar
+vozes release longa total=3.307 modelos=0.142 audio=0.010 preparo=3.095 segmentacao=2.924 embeddings=3.095 agrupamento=0.027 reconstrucao=0.034 grupos=1 turnos=75
+vozes release hora total=19.365 modelos=0.123 audio=0.063 preparo=18.075 segmentacao=17.902 embeddings=18.075 agrupamento=0.965 reconstrucao=0.140 grupos=1 turnos=459
+parakeet release longa total=2.170 modelos=0.087 decodificacao=2.081 trechos=0.002 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet release hora total=13.315 modelos=0.121 decodificacao=13.189 trechos=0.005 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 2 release depois carga 4.32 4.65 6.66, CPU em uso 19%, 1 teste(s) ou compilação(ões) no ar
+rodada 3 debug carga 4.32 4.65 6.66, CPU em uso 19%, 1 teste(s) ou compilação(ões) no ar
+vozes debug longa total=10.337 modelos=0.166 audio=0.012 preparo=9.891 segmentacao=3.924 embeddings=9.891 agrupamento=0.065 reconstrucao=0.204 grupos=1 turnos=75
+vozes debug hora total=59.699 modelos=0.118 audio=0.049 preparo=56.414 segmentacao=22.462 embeddings=56.414 agrupamento=1.941 reconstrucao=1.176 grupos=1 turnos=459
+parakeet debug longa total=3.352 modelos=0.089 decodificacao=3.258 trechos=0.004 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet debug hora total=18.756 modelos=0.090 decodificacao=18.654 trechos=0.012 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 3 debug depois carga 3.44 4.13 6.21, CPU em uso 49%, 1 teste(s) ou compilação(ões) no ar
+rodada 3 release carga 3.44 4.13 6.21, CPU em uso 49%, 1 teste(s) ou compilação(ões) no ar
+vozes release longa total=3.951 modelos=0.152 audio=0.012 preparo=3.729 segmentacao=3.550 embeddings=3.728 agrupamento=0.027 reconstrucao=0.031 grupos=1 turnos=75
+vozes release hora total=23.794 modelos=0.126 audio=0.065 preparo=22.531 segmentacao=22.333 embeddings=22.531 agrupamento=0.929 reconstrucao=0.143 grupos=1 turnos=459
+parakeet release longa total=2.766 modelos=0.135 decodificacao=2.629 trechos=0.002 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet release hora total=15.333 modelos=0.158 decodificacao=15.168 trechos=0.007 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 3 release depois carga 4.42 4.28 6.15, CPU em uso 191%, 1 teste(s) ou compilação(ões) no ar
+fim carga 4.42 4.28 6.15

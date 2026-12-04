@@ -1,0 +1,195 @@
+App/Scripts/test-host-scripts.sh
+install-host em HOME vazio
+  ok    instala sem erro
+  ok    copia o executável para Application Support/Timbro/bin
+  ok    o executável não está em Desktop, Documentos nem Downloads
+  ok    o manifesto aponta para o executável copiado
+  ok    o manifesto aceita só a extensão do Timbro
+  ok    o manifesto é JSON válido
+  ok    o nome do host é com.kauanbarateli.timbro
+  ok    sem Chrome nem Chromium no Mac, não cria as pastas deles
+reinstalar
+  ok    reinstala o que ele mesmo instalou
+reconhece o manifesto que o Instalar ponte do app grava (JSONEncoder, outra formatação)
+  ok    reinstala sobre o manifesto do app
+  ok    uninstall-host remove o manifesto do app
+substitui o host de TESTE do ticket 12
+  ok    troca o manifesto de teste
+  ok    apaga a pasta ext-test que ficou sem uso
+recusa um manifesto desconhecido
+  ok    sai com erro
+  ok    não mexe no manifesto
+  ok    não copia o executável
+  ok    diz por que recusou
+uninstall-host
+  ok    mantém o manifesto desconhecido
+  ok    remove o manifesto e o executável que instalou
+  ok    não apaga as sessões do app
+  ok    rodar de novo não falha
+com o Chrome e o Chromium no Mac
+  ok    instala sem erro
+  ok    registra o Firefox como antes
+  ok    registra o Chrome com a origem da extensão
+  ok    registra o Chromium com a origem da extensão
+  ok    o ID é o do manifesto do Chrome
+  ok    não deixa manifesto temporário
+  ok    reinstala por cima do que instalou
+  ok    uninstall-host remove os três e o executável
+um Chrome já aberto, mesmo sem o app nas pastas de aplicativos
+  ok    registra o Chrome e não o Chromium
+recusa um manifesto desconhecido no Chrome, sem mexer em nada
+  ok    sai com erro e diz por quê
+  ok    não mexe no manifesto alheio
+  ok    não copia o executável nem registra o Firefox
+manifesto desconhecido de um navegador que não está no Mac
+  ok    instala no Firefox e deixa o outro como está
+  ok    uninstall-host também o mantém
+
+host: tudo certo
+App/Scripts/test-install-scripts.sh
+install-app em HOME e /Applications vazios
+  ok    instala sem erro
+  ok    copia o app para a pasta de aplicativos
+  ok    a cópia tem o executável da ponte, executável
+  ok    o manifesto aponta para a ponte de dentro do app
+  ok    o manifesto é JSON válido do host do Timbro
+  ok    não deixa cópia de desenvolvimento nem pasta bin
+  ok    não deixa .novo, .antigo nem manifesto temporário
+  ok    o app de origem fica intacto
+  ok    a saída diz como desfazer
+reinstalar com uma versão nova
+  ok    reinstala por cima do que ele mesmo instalou
+  ok    o app instalado é o novo
+  ok    o manifesto continua apontando para o app
+  ok    sem sobras da troca
+troca o manifesto de desenvolvimento e apaga a cópia sem uso
+  ok    (antes) o manifesto aponta para a cópia de desenvolvimento
+  ok    instala sem erro
+  ok    o manifesto passa a apontar para o app
+  ok    a cópia de desenvolvimento some
+  ok    as sessões ficam onde estavam
+troca também o manifesto em outro formato (JSONEncoder do app)
+  ok    troca o manifesto gravado pelo Instalar ponte do app
+substitui o host de TESTE do ticket 12
+  ok    troca o manifesto de teste
+  ok    apaga a pasta ext-test que ficou sem uso
+recusa sobrescrever um manifesto de outra origem, sem copiar nada
+  ok    sai com erro
+  ok    explica que não vai sobrescrever
+  ok    o manifesto não mudou
+  ok    o app não foi copiado
+recusa um app que não é o Timbro
+  ok    sai com erro e não copia nada
+  ok    sem um .app de origem, mostra o uso (código 2)
+  ok    sem argumento, mostra o uso (código 2)
+recusa quando a pasta de aplicativos não aceita escrita
+  ok    sai com erro antes de copiar e não registra a ponte
+recusa instalar com o Timbro aberto
+  ok    sai com erro pedindo para fechar o Timbro
+  ok    o app instalado não foi trocado
+  ok    o uninstall também recusa com o Timbro aberto
+uninstall-app
+  ok    desinstala sem erro
+  ok    remove o app e o manifesto
+  ok    as sessões ficam onde estavam
+  ok    desinstalar de novo não é erro
+uninstall-app não toca no manifesto de desenvolvimento nem num app que não é o Timbro
+  ok    recusa apagar um app com outro identificador
+  ok    mantém o manifesto que aponta para a cópia de desenvolvimento
+com o Chrome e o Chromium no Mac
+  ok    (antes) o make install-host registrou os três
+  ok    instala sem erro
+  ok    os três passam a apontar para o app
+  ok    o do Chrome autoriza a origem da extensão
+  ok    a cópia de desenvolvimento some
+  ok    o uninstall remove os três
+recusa um manifesto de outra origem no Chrome, sem copiar nada
+  ok    sai com erro antes de copiar
+  ok    o manifesto não mudou
+nada tocou no /Applications nem no HOME de verdade
+  ok    os manifestos de verdade são os mesmos de antes
+  ok    o /Applications/Timbro.app de verdade é o mesmo de antes
+
+install-app: tudo certo
+App/Scripts/test-update-scripts.sh
+contrato com o manifesto
+  ok    a Session grava o estado "recording"
+  ok    a Session grava o estado "paused"
+  ok    a Session grava o estado "processing"
+  ok    a Session grava o estado "reviewing"
+  ok    a Session grava o estado "saved"
+sem um Timbro instalado
+  ok    --conferir recusa e aponta o make install
+  ok    a atualização também, sem criar nada
+  ok    recusa quando o app instalado não é o Timbro, sem tocar nele
+com as duas trocas separadas, não faz nada
+  ok    TIMBRO_APPLICATIONS_DIR com a pasta pessoal de verdade é recusado
+  ok    uma pasta pessoal trocada sem TIMBRO_APPLICATIONS_DIR é recusada
+atualizar com o instalado aberto
+  ok    --conferir deixa passar sessões salvas, guardadas, com falha e esperando a pasta
+  ok    --conferir não fecha nada
+  ok    atualiza sem erro
+  ok    fecha o instalado pelo PID
+  ok    o app instalado é o novo
+  ok    reabre uma instância nova, em segundo plano, o app instalado
+  ok    o novo processo está no ar
+  ok    a ponte aponta para o executável de dentro do app
+  ok    as sessões ficaram como estavam
+  ok    sem sobras da troca
+  ok    o make install-host continua recusando o manifesto do instalado
+atualizar com o instalado fechado
+  ok    atualiza e abre
+com outro Timbro aberto
+  ok    troca o app, mas não abre um segundo
+  ok    diz qual está aberto e o que fazer
+  ok    se o instalado já estava aberto, reabre e avisa do outro
+  ok    um Timbro de teste (--fake-session) não conta como outro
+recusa com uma sessão em recording
+  ok    --conferir sai com 3 e diz o estado
+  ok    a atualização não fecha nem troca nada
+recusa com uma sessão em paused
+  ok    --conferir sai com 3 e diz o estado
+  ok    a atualização não fecha nem troca nada
+recusa com uma sessão em processing
+  ok    --conferir sai com 3 e diz o estado
+  ok    a atualização não fecha nem troca nada
+gravação interrompida, com o Timbro fechado
+  ok    recusa e diz como resolver
+manifesto que não se lê
+  ok    recusa
+  ok    uma pasta nova sem manifesto também recusa
+  ok    uma pasta antiga sem manifesto não
+revisão de falantes
+  ok    aberta no instalado: recusa
+  ok    de antes de o instalado abrir (ficou do app fechado): deixa passar
+  ok    com o instalado fechado: deixa passar
+Claude organizando
+  ok    com o instalado aberto: recusa
+  ok    uma organização que falhou não impede
+  ok    com o instalado fechado, a pendente é retomada na abertura: não impede
+reunião salva ainda na tela
+  ok    deixa passar e avisa que a revisão dela não volta
+um app que não fecha
+  ok    desiste sem trocar, sem SIGKILL
+um build com os ganchos de depuração
+  ok    recusa antes de fechar
+uma ponte de outra origem
+  ok    recusa antes de fechar
+assinatura (com um codesign de mentira, para haver um team)
+  ok    do certificado para ad hoc: recusa e manda rodar make signing
+  ok    sem escrever o team
+  ok    outro team: recusa, sem escrever nenhum dos dois
+  ok    o mesmo team: atualiza, sem aviso de ad hoc e sem escrever o team
+  ok    ad hoc sobre ad hoc: atualiza com aviso
+make status
+  ok    roda sem erro
+  ok    mostra o instalado, a assinatura, o PID, a sessão, o veredito e a ponte
+make run com o instalado aberto
+  ok    recusa, aponta o make update e não fecha nada
+  ok    com o instalado fechado, deixa passar
+nada tocou no /Applications nem no HOME de verdade
+  ok    os manifestos de verdade são os mesmos de antes
+  ok    o /Applications/Timbro.app de verdade é o mesmo de antes
+
+update-app: tudo certo
+saida=0
