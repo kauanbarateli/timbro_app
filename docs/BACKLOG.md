@@ -45,6 +45,11 @@
 | [28](tickets/28-transcricao-durante-a-gravacao.md) | Transcrição durante a gravação | 07, 08, 23 | 1 | AFK + reunião real | 2 | Ao parar uma reunião longa, a transcrição já está pronta em segundos, com a mesma qualidade. |
 | [29](tickets/29-orientacoes-para-o-claude.md) | Orientações para o Claude | 18, 24, 26, 30 | 3 | AFK + aprovação | 1,5 | Em Instruções, a pessoa orienta o Claude e pede seções extras, que saem no `.md` organizado. |
 | [30](tickets/30-organizacao-mais-rapida.md) | Organização mais rápida | 26 | 2 | AFK | 1 | As chamadas ao Claude de uma reunião rodam em paralelo: 1 h 30 min organizada em cerca de 1,5 min. |
+| [31](tickets/31-parakeet-ultra-com-termos-preferidos.md) | Parakeet Ultra com termos preferidos | 23, 28 | 2 | AFK | 1,5 | O Parakeet vira o Ultra (menos erros, mesma velocidade), sem deixar sem motor quem tem o v3, e usa os termos preferidos se a prova em pt-BR mostrar ganho. |
+| [32](tickets/32-build-release-no-uso-diario.md) | Build Release no uso diário | 25 | 1 | AFK | 1 | A medida Debug contra Release por etapa e uma atualização segura do Timbro Release em Aplicativos, com Abrir ao iniciar sessão funcionando. |
+| [33](tickets/33-separacao-de-vozes-durante-a-gravacao.md) | Separação de vozes durante a gravação | 09, 28 | 1 | AFK + reunião real | 2 | A separação de vozes anda durante a gravação: ao parar uma reunião de 30 min, a espera cai para poucos segundos, com a mesma qualidade. |
+| [34](tickets/34-motor-na-nuvem-opcional.md) | Motor na nuvem, opcional | 31, 33, 35 | 1 | AFK | 2 | Transcrever na nuvem (AssemblyAI), desligado por padrão, com o motor local de reserva e a chave no Keychain. |
+| [35](tickets/35-configuracoes-com-barra-lateral.md) | Configurações com barra lateral | 18, 19, 29 | 3 | AFK + aprovação | 2 | Configurações no padrão dos Ajustes do Sistema, com barra lateral, seções que agrupam o que se configura junto e textos revistos. |
 
 ## Dependências e caminho crítico
 
@@ -91,6 +96,16 @@ graph LR
   T26 --> T30[30 Organização rápida]
   T30 --> T29[29 Orientações]
   T18 --> T29
+  T23 --> T31[31 Parakeet Ultra]
+  T28 --> T31
+  T25 --> T32[32 Build Release]
+  T09 --> T33[33 Vozes ao vivo]
+  T28 --> T33
+  T29 --> T35[35 Barra lateral]
+  T19 --> T35
+  T31 --> T34[34 Motor na nuvem]
+  T33 --> T34
+  T35 --> T34
 ```
 
 **Caminho crítico do piloto:** 01 → 05 → 06 → 09 → 10 → 14 → 16, cerca de 9 dias úteis. As provas 02 e 04 precisam terminar antes do 06 e do 09. A cadeia da extensão (03 → 11 e 12 → 13) corre em paralelo e precisa terminar antes do 14.
@@ -161,3 +176,8 @@ Cada ticket tem o que entrega, bloqueios, trilha, áreas que toca, critérios de
 - [28 · Transcrição durante a gravação](tickets/28-transcricao-durante-a-gravacao.md)
 - [29 · Orientações para o Claude](tickets/29-orientacoes-para-o-claude.md)
 - [30 · Organização mais rápida](tickets/30-organizacao-mais-rapida.md)
+- [31 · Parakeet Ultra com termos preferidos](tickets/31-parakeet-ultra-com-termos-preferidos.md)
+- [32 · Build Release no uso diário](tickets/32-build-release-no-uso-diario.md)
+- [33 · Separação de vozes durante a gravação](tickets/33-separacao-de-vozes-durante-a-gravacao.md)
+- [34 · Motor na nuvem, opcional](tickets/34-motor-na-nuvem-opcional.md)
+- [35 · Configurações com barra lateral](tickets/35-configuracoes-com-barra-lateral.md)
