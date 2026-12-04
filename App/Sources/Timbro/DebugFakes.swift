@@ -55,21 +55,6 @@
 
     static let voiceSeparation = makeVoiceSeparation()
 
-    /// Quantas janelas de vozes cada pasta de sessão tem salvas no `vozes-parciais.json`.
-    static var savedVoiceWindows: [Int] {
-      let sessions = workFolder.appending(path: "Sessoes", directoryHint: .isDirectory)
-      let folders =
-        (try? FileManager.default.contentsOfDirectory(
-          at: sessions, includingPropertiesForKeys: nil)) ?? []
-      return folders.compactMap { folder in
-        guard let data = try? Data(contentsOf: folder.appending(path: "vozes-parciais.json")),
-          let saved = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-          let windows = saved["windows"] as? [Any]
-        else { return nil }
-        return windows.count
-      }
-    }
-
     /// O modelo do Parakeet falso (ticket 23). Sai **sem baixar**, como o de verdade antes do clique
     /// em **Baixar**. `parakeet-model-present` e `parakeet-model-missing` mudam isso em tempo real
     /// (o segundo, com o Parakeet escolhido, é o cenário do modelo que sumiu); `parakeet-download-fail`
@@ -161,6 +146,21 @@
         // `TIMBRO_FAKE_API=<modo>`.
         organizer: organizer(preferences: preferences),
         organizesWithClaude: { preferences.organizeWithClaude })
+    }
+
+    /// Quantas janelas de vozes cada pasta de sessão tem salvas no `vozes-parciais.json`.
+    static var savedVoiceWindows: [Int] {
+      let sessions = workFolder.appending(path: "Sessoes", directoryHint: .isDirectory)
+      let folders =
+        (try? FileManager.default.contentsOfDirectory(
+          at: sessions, includingPropertiesForKeys: nil)) ?? []
+      return folders.compactMap { folder in
+        guard let data = try? Data(contentsOf: folder.appending(path: "vozes-parciais.json")),
+          let saved = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let windows = saved["windows"] as? [Any]
+        else { return nil }
+        return windows.count
+      }
     }
 
     /// O separador de verdade de `TIMBRO_FAKE_VOICE_MODELS`, quando pedido.
