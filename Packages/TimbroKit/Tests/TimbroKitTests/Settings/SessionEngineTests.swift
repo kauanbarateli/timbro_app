@@ -22,6 +22,29 @@ private let parakeetText = "Texto do Parakeet, inteiro e com as três vozes."
 private let appleSegments = [Segment(start: 2, end: 6, text: appleText)]
 private let parakeetSegments = [Segment(start: 2, end: 6, text: parakeetText)]
 
+/// Um Parakeet falso que resolve o modelo como o de verdade: o congelado no manifesto da sessão.
+private final class VersionedParakeet: ParakeetTranscribing {
+  private let models: ParakeetModels
+  private let versions = Mutex<[ParakeetVersion]>([])
+  var used: [ParakeetVersion] { versions.withLock { $0 } }
+
+  init(models: ParakeetModels) { self.models = models }
+
+  var versionForNewRecording: ParakeetVersion { models.versionForNewRecording }
+
+  func transcribe(
+    track: URL, language: Locale, vocabulary: [String],
+    progress: @escaping @Sendable (Double) -> Void
+  ) async throws -> [Segment] {
+    guard let version = models.version(forTrack: track) else {
+      throw TranscriptionError.engineModelMissing(TranscriptionEngine.parakeet.name)
+    }
+    versions.withLock { $0.append(version) }
+    progress(1)
+    return parakeetSegments
+  }
+}
+
 /// A costura Configurações → Sessão do ticket 23: o motor de transcrição escolhido congela no
 /// manifesto ao iniciar, vale para **Tentar novamente** e para a recuperação, e sem o modelo do
 /// Parakeet a sessão transcreve pela Apple e avisa.
@@ -165,6 +188,96 @@ struct SessionEngineTests {
     #expect(freshApple.receivedTracks.isEmpty)
     #expect(try fresh.exportedText().contains(parakeetText))
     await crashed.stop()
+  }
+
+  // MARK: O modelo do Parakeet (ticket 31)
+
+  @Test("a versão do Parakeet congela ao iniciar: o Ultra que chega no meio não troca o modelo")
+  func parakeetVersionIsFrozen() async throws {
+    defer { bench.cleanUp() }
+    let disk = try FakeParakeetRepositories(sessions: bench.sessionsFolder)
+    defer { disk.cleanUp() }
+    try disk.put(.v3)
+    let parakeet = VersionedParakeet(models: disk.models)
+    let session = makeSession(
+      parakeet: parakeet, instructions: LiveInstructions(parakeetInstructions))
+
+    await session.start()
+    #expect(try bench.manifest().instructions?.parakeetModel == .v3)
+    try await disk.models.install()
+    #expect(disk.has(.v3))
+    bench.clock.advance(65)
+    await session.stop()
+
+    #expect(session.state.kind == "saved")
+    #expect(parakeet.used == [.v3])
+    #expect(apple.receivedTracks.isEmpty)
+    #expect(session.engineNote == nil)
+    #expect(try bench.manifest().instructions?.parakeetModel == .v3)
+
+    disk.models.removeV3IfUnused()
+    #expect(!disk.has(.v3))
+  }
+
+  @Test("depois de um kill -9 com o Ultra já instalado, a recuperação termina com o v3")
+  func recoveryKeepsTheFrozenVersion() async throws {
+    defer { bench.cleanUp() }
+    let disk = try FakeParakeetRepositories(sessions: bench.sessionsFolder)
+    defer { disk.cleanUp() }
+    try disk.put(.v3)
+    let crashed = makeSession(
+      parakeet: VersionedParakeet(models: disk.models),
+      instructions: LiveInstructions(parakeetInstructions))
+    await crashed.start()
+    bench.clock.advance(65)
+    await bench.waitForMicrophone(seconds: 65)
+
+    // Com o app morto, o download do Ultra termina (e a pasta do v3 fica, porque há uma gravação).
+    try await disk.models.install()
+    #expect(disk.has(.v3))
+
+    let fresh = try Bench.reopening(bench)
+    defer { fresh.cleanUp() }
+    let parakeet = VersionedParakeet(models: disk.models)
+    let session = makeSession(
+      in: fresh, parakeet: parakeet, instructions: LiveInstructions(parakeetInstructions))
+    session.resumePendingSessions()
+    await session.recover(fixedID)
+
+    #expect(session.state.kind == "saved")
+    #expect(parakeet.used == [.v3])
+    await crashed.stop()
+  }
+
+  @Test("uma gravação nova depois do Ultra congela o Ultra")
+  func newRecordingsUseUltra() async throws {
+    defer { bench.cleanUp() }
+    let disk = try FakeParakeetRepositories(sessions: bench.sessionsFolder)
+    defer { disk.cleanUp() }
+    try await disk.models.install()
+    let parakeet = VersionedParakeet(models: disk.models)
+    let session = makeSession(
+      parakeet: parakeet, instructions: LiveInstructions(parakeetInstructions))
+
+    await recordAndStop(session)
+
+    #expect(try bench.manifest().instructions?.parakeetModel == .ultra)
+    #expect(parakeet.used == [.ultra])
+  }
+
+  @Test("com a Apple escolhida, o manifesto não ganha modelo do Parakeet")
+  func appleHasNoParakeetModel() async throws {
+    defer { bench.cleanUp() }
+    let disk = try FakeParakeetRepositories(sessions: bench.sessionsFolder)
+    defer { disk.cleanUp() }
+    try disk.put(.v3)
+    let session = makeSession(
+      parakeet: VersionedParakeet(models: disk.models),
+      instructions: LiveInstructions(appleInstructions))
+
+    await recordAndStop(session)
+
+    #expect(try bench.manifest().instructions?.parakeetModel == nil)
   }
 
   // MARK: Sem o modelo

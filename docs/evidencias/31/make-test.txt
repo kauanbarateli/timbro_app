@@ -1,0 +1,11 @@
+make test (04/12 12:59, carga de 1 min 2,1)
+swift test --package-path Packages/TimbroKit
+✔ Test run with 1085 tests in 131 suites passed after 4.538 seconds.
+pnpm --dir Extension test
+ Test Files  11 passed (11)
+      Tests  392 passed | 2 skipped (394)
+App/Scripts/test-host-scripts.sh
+host: tudo certo
+App/Scripts/test-install-scripts.sh
+install-app: tudo certo
+saida=0

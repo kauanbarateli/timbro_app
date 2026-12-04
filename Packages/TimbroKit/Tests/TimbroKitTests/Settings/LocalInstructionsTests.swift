@@ -71,8 +71,9 @@ struct LocalInstructionsTests {
   func defaultEngineIsApple() {
     #expect(LocalInstructions().engine == .apple)
     #expect(TranscriptionEngine.default == .apple)
-    #expect(TranscriptionEngine.apple.usesLanguageAndTerms)
-    #expect(!TranscriptionEngine.parakeet.usesLanguageAndTerms)
+    #expect(TranscriptionEngine.apple.usesLanguage)
+    #expect(!TranscriptionEngine.parakeet.usesLanguage)
+    #expect(TranscriptionEngine.parakeet.name == "Parakeet Ultra")
   }
 
   @Test("o motor vai e volta pelo JSON, junto com o resto")
@@ -94,5 +95,23 @@ struct LocalInstructionsTests {
     let unknown = try JSONDecoder().decode(
       LocalInstructions.self, from: Data(#"{"engine":"whisper-do-futuro"}"#.utf8))
     #expect(unknown.engine == .apple)
+  }
+
+  // MARK: Modelo do Parakeet (ticket 31)
+
+  @Test("o modelo do Parakeet vai e volta pelo JSON; antes dele, ou desconhecido, fica em branco")
+  func parakeetModelRoundTrip() throws {
+    var instructions = LocalInstructions(engine: .parakeet)
+    #expect(instructions.parakeetModel == nil)
+    instructions.parakeetModel = .v3
+    let data = try JSONEncoder().encode(instructions)
+    #expect(try JSONDecoder().decode(LocalInstructions.self, from: data) == instructions)
+
+    let legacy = try JSONDecoder().decode(
+      LocalInstructions.self, from: Data(#"{"engine":"parakeet"}"#.utf8))
+    #expect(legacy.parakeetModel == nil)
+    let unknown = try JSONDecoder().decode(
+      LocalInstructions.self, from: Data(#"{"engine":"parakeet","parakeetModel":"v9"}"#.utf8))
+    #expect(unknown.parakeetModel == nil)
   }
 }

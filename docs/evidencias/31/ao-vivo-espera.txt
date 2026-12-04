@@ -1,0 +1,4 @@
+30 min em duas faixas (da faixa sintética de 1 h), entrega 40 vezes mais rápida que o tempo real
+separação de vozes: com o modelo real
+ao vivo (padrão): 34.1 s (separatingVoices 33.9 s, transcribing 0.1 s, writingMarkdown 0.1 s) do parar ao documento; faixas lidas do disco: 0
+só ao parar (antes): 55.8 s (separatingVoices 28.5 s, transcribing 27.2 s, writingMarkdown 0.1 s); faixas lidas do disco: 2

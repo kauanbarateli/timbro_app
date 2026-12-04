@@ -1,0 +1,36 @@
+# Tamanho do botão: soma dos arquivos no Hugging Face (leitura da API de arquivos, sem baixar)
+# 4/12/2026 · GET https://huggingface.co/api/models/<repositório>/tree/main?recursive=true
+# python3 docs/evidencias/31/tamanho-hf.py parakeet-ultra-coreml.tree.json parakeet-ctc-110m-coreml.tree.json
+
+parakeet-ultra-coreml: repositorio inteiro 632318254 B (632.3 MB), 22 arquivos; o que o app baixa 632314500 B (632.3 MB, 603.0 MiB), 20 arquivos
+   * Encoder.mlmodelc: 595214738 B (595.2 MB)
+   * Decoder.mlmodelc: 23618905 B (23.6 MB)
+   * JointDecisionv3.mlmodelc: 12655376 B (12.7 MB)
+   * Preprocessor.mlmodelc: 522823 B (0.5 MB)
+   * parakeet_v3_vocab.json: 151122 B (0.2 MB)
+   * parakeet_vocab.json: 151122 B (0.2 MB)
+     README.md: 2235 B (0.0 MB)
+     .gitattributes: 1519 B (0.0 MB)
+   * config.json: 414 B (0.0 MB)
+parakeet-ctc-110m-coreml: repositorio inteiro 105987616 B (106.0 MB), 30 arquivos; o que o app baixa 102803869 B (102.8 MB, 98.0 MiB), 16 arquivos
+   * AudioEncoder.mlmodelc: 101843432 B (101.8 MB)
+     CtcHead.mlmodelc: 1058043 B (1.1 MB)
+     CtcHead.mlpackage: 1055936 B (1.1 MB)
+     uv.lock: 1020232 B (1.0 MB)
+   * MelSpectrogram.mlmodelc: 582831 B (0.6 MB)
+   * tokenizer.json: 360106 B (0.4 MB)
+     convert: 36327 B (0.0 MB)
+   * vocab.json: 16086 B (0.0 MB)
+     README.md: 7419 B (0.0 MB)
+     .gitattributes: 4095 B (0.0 MB)
+     pyproject.toml: 1695 B (0.0 MB)
+   * tokenizer_config.json: 632 B (0.0 MB)
+   * ctc_head_metadata.json: 382 B (0.0 MB)
+   * special_tokens_map.json: 279 B (0.0 MB)
+   * config.json: 121 B (0.0 MB)
+soma do que o app baixa (os dois): 735118369 B (735.1 MB, 701.1 MiB)
+
+# O que o download pela API do FluidAudio deixou no cache do spike (~/Library/Application Support/FluidAudio/Models):
+parakeet-ultra: 632314500 B (632.3 MB)
+parakeet-ctc-110m-coreml: 102803869 B (102.8 MB)
+parakeet-tdt-0.6b-v3: 483257242 B (483.3 MB)

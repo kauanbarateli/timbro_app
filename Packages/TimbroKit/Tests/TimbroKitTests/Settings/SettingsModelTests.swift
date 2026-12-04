@@ -8,10 +8,11 @@ import Testing
 struct SettingsModelTests {
   private let store = TestDefaults()
 
-  private func model(parakeetInstalled: Bool = false) -> SettingsModel {
+  private func model(parakeetInstalled: Bool = false, parakeetV3: Bool = false) -> SettingsModel {
     SettingsModel(
       preferences: Preferences(defaults: store.defaults),
-      parakeetModel: ModelInstallation(isInstalled: { parakeetInstalled }, installer: { _ in }))
+      parakeetModel: ModelInstallation(
+        isInstalled: { parakeetInstalled }, installer: { _ in }, hasPrevious: { parakeetV3 }))
   }
 
   @Test("cada mudança vai para as preferências na hora, e um modelo novo a encontra")
@@ -207,5 +208,28 @@ struct SettingsModelTests {
     let reopened = model(parakeetInstalled: false)
     #expect(reopened.engine == .parakeet)
     #expect(reopened.engineFallsBackToApple)
+  }
+
+  @Test(
+    "com só o v3, o Parakeet segue escolhível e sem aviso de Apple, e os termos não chegam a ele")
+  func previousParakeetStaysChoosable() {
+    defer { store.cleanUp() }
+    let settings = model(parakeetV3: true)
+    #expect(settings.canChoose(.parakeet))
+    #expect(settings.chooseEngine(.parakeet))
+    #expect(!settings.engineFallsBackToApple)
+    #expect(!settings.termsReachEngine)
+    settings.chooseEngine(.apple)
+    #expect(settings.termsReachEngine)
+  }
+
+  @Test(
+    "com o Ultra, os termos preferidos chegam ao Parakeet; sem modelo, chegam à Apple que assume")
+  func termsReachUltra() {
+    defer { store.cleanUp() }
+    let settings = model(parakeetInstalled: true)
+    settings.chooseEngine(.parakeet)
+    #expect(settings.termsReachEngine)
+    #expect(model(parakeetInstalled: false).termsReachEngine)
   }
 }

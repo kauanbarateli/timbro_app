@@ -1,0 +1,6 @@
+faixa | WER ao vivo | WER por arquivo | palavras diferentes | maior desvio de tempo | palavras comparadas | arquivo contra arquivo: palavras, desvio
+1voz | 7.69% | 7.69% | 0 | 0 ms | 166 | 0, 0 ms
+1voz-ruido | 10.06% | 10.06% | 0 | 0 ms | 161 | 0, 0 ms
+3vozes | 17.16% | 17.16% | 0 | 0 ms | 150 | 0, 0 ms
+3vozes-ruido | 20.12% | 20.12% | 0 | 0 ms | 158 | 0, 0 ms
+longa | 7.10% | 7.10% | 0 | 0 ms | 1340 | 0, 0 ms
