@@ -6,15 +6,16 @@
   /// Ganchos de desenvolvimento da janela de Configurações (ticket 18). Não existem no Release.
   ///
   /// - Notificação `com.kauanbarateli.timbro.debug.settings` (userInfo `action` e `value`):
-  ///   `open` (value: geral, aparencia, arquivos, integracoes ou instrucoes), `close`,
+  ///   `open` (value: geral, icone, transcricao, arquivos, organizacao, integracoes ou sobre; os
+  ///   nomes das abas antigas, `aparencia` e `instrucoes`, continuam valendo), `close`,
   ///   `set-destination` (value: caminho, sem o NSOpenPanel), `reset-destination`, `keep-audio`
   ///   (on/off), `language`, `own-name`, `terms`, `timestamps` (on/off), `bridge-install`,
   ///   `bridge-test`, `bridge-remove` e `snapshot` (value: arquivo.png, a janela de verdade).
-  ///   Do ticket 17 (Aparência): `preview-style` (value: round, pill, square, orb ou timbro, o
-  ///   cartão marcado), `apply-style` (**Usar este formato**), `simulate` (on/off, **Simular
-  ///   gravação**) e `freeze-preview` (value: nível de 0 a 1, ou vazio para soltar; fixa um quadro
-  ///   da prévia para o PNG sair igual), `miniaturize` e `deminiaturize` (a janela vai ao Dock e
-  ///   volta; a prévia para e retoma).
+  ///   Do ticket 17 (Ícone): `preview-style` (value: round, pill, square, orb ou timbro, o cartão
+  ///   marcado), `apply-style` (**Usar este formato**), `simulate` (on/off, **Simular gravação**) e
+  ///   `freeze-preview` (value: nível de 0 a 1, ou vazio para soltar; fixa um quadro da prévia para
+  ///   o PNG sair igual), `miniaturize` e `deminiaturize` (a janela vai ao Dock e volta; a prévia
+  ///   para e retoma).
   ///   Do ticket 22 (conector para o Claude): `claude-refresh` (o que a janela faz ao aparecer),
   ///   `claude-desktop-install`, `claude-code-install` e `claude-remove`. Só agem com a pasta
   ///   pessoal descartável do modo falso (`DebugClaudeConnector`): nunca na configuração de verdade.
@@ -28,28 +29,39 @@
   ///   Do ticket 23 (motor de transcrição): `engine` (value: apple ou parakeet, age como o clique na
   ///   linha; o Parakeet é recusado sem o modelo), `parakeet-install` (**Baixar**),
   ///   `parakeet-refresh` (o que a abertura da janela faz) e `snapshot-tall` (value: arquivo.png, a
-  ///   aba inteira numa janela alta, para mostrar também **Licenças**). Com `--fake-session`,
+  ///   seção inteira numa janela alta, fora da tela, para mostrar o que a rolagem esconde). Com
+  ///   `--fake-session`,
   ///   `timbro-debug.swift session parakeet-model-present|parakeet-model-missing|parakeet-download-fail|
   ///   parakeet-download-ok` mexem no modelo falso.
   ///   Tema e início de sessão: `appearance` (value: claro, escuro ou sistema, força a aparência da
   ///   janela), `open-at-login` (on/off, o interruptor **Abrir ao iniciar sessão**),
   ///   `login-item` (value: approval, allow, removed ou fail, muda o registrador falso como o macOS
-  ///   mudaria o de verdade) e `login-item-settings` (**Abrir Ajustes do Mac**). Os três últimos só
-  ///   agem com o registrador falso (`--fake-session` ou `--preferences-suite`): nunca no macOS.
-  ///   Do ticket 25 (distribuição): `tab` (value: como em `open`) escolhe a aba e relê o estado sem
-  ///   mostrar a janela nem ativar o app, para um teste não tomar o teclado de quem usa o Mac.
-  ///   Do ticket 29 (orientações para o Claude), os campos de **Organização pelo Claude** em
-  ///   Instruções: `guidance` (value: o texto das orientações; `\n` escrito vira quebra de linha),
-  ///   `section-add` (value: o nome, como o clique numa sugestão), `section-draft` (o que se digita
-  ///   no campo), `section-submit` (Return no campo, ou **Adicionar**) e `section-remove` (value: o
-  ///   nome, o botão **Tirar**).
-  /// - `--render-settings <pasta> [escala]`: desenha as abas, com dados de exemplo e uma pasta
-  ///   pessoal descartável para a ponte, em `<pasta>/claro` e `<pasta>/escuro`, e encerra.
+  ///   mudaria o de verdade) e `login-item-settings` (**Abrir Ajustes do Sistema**). Os três
+  ///   últimos só agem com o registrador falso (`--fake-session` ou `--preferences-suite`): nunca no
+  ///   macOS.
+  ///   Do ticket 25 (distribuição): `tab` (value: como em `open`) escolhe a seção e relê o estado
+  ///   sem mostrar a janela nem ativar o app, para um teste não tomar o teclado de quem usa o Mac.
+  ///   Do ticket 29 (orientações para o Claude), os campos de **Organização**: `guidance` (value: o
+  ///   texto das orientações; `\n` escrito vira quebra de linha), `section-add` (value: o nome, como
+  ///   o clique numa sugestão), `section-draft` (o que se digita no campo), `section-submit` (Return
+  ///   no campo, ou **Adicionar**) e `section-remove` (value: o nome, o botão **Tirar**).
+  ///   Do ticket 35 (barra lateral): `offscreen` (value: como em `open`; a janela vai para fora da
+  ///   tela, desenhada como a ativa, com o teclado na barra, antes de qualquer outra a criar),
+  ///   `preview` (value: transcricao ou organizado, o exemplo de Arquivos), `focus` (value: barra
+  ///   ou conteudo, onde está o teclado) e `resize` (value: LARGURAxALTURA, a janela pede esse
+  ///   tamanho e o mínimo vale). Depois de `open instrucoes` ou
+  ///   `tab instrucoes`, as ações de transcrição, de horário e de organização levam à seção em que
+  ///   o controle delas está agora. O `dump-state` diz a seção em `settings.section`.
+  /// - `--render-settings <pasta> [escala]`: desenha as seções, com dados de exemplo e uma pasta
+  ///   pessoal descartável para a ponte, em `<pasta>/claro` e `<pasta>/escuro`, e encerra. Com
+  ///   `TIMBRO_INCREASE_CONTRAST=1`, as aparências de alto contraste do macOS.
   extension SettingsWindowController {
     func debugAction(_ action: String, value: String) {
+      followControl(of: action)
       switch action {
-      case "open": show(tab: SettingsTab.named(value))
-      case "tab": prepare(tab: SettingsTab.named(value))
+      case "open": show(pane: pane(named: value))
+      case "tab": prepare(pane: pane(named: value))
+      case "offscreen": showOffscreen(pane(named: value))
       case "close": close()
       case "set-destination":
         model.destinationFolder = URL(fileURLWithPath: value, isDirectory: true)
@@ -95,11 +107,11 @@
       case "freeze-preview": freezePreview(level: Float(value))
       case "miniaturize": window?.miniaturize(nil)
       case "deminiaturize": window?.deminiaturize(nil)
-      case "snapshot": _ = snapshot(to: URL(fileURLWithPath: value), scale: 2)
-      case "snapshot-tall":
-        _ = snapshot(
-          to: URL(fileURLWithPath: value), scale: 2,
-          height: navigation.tab == .instructions ? Self.instructionsHeight : 1_150)
+      case "snapshot": snapshot(to: URL(fileURLWithPath: value), scale: 2)
+      case "snapshot-tall": snapshot(to: URL(fileURLWithPath: value), scale: 2, fullHeight: true)
+      case "preview": navigation.filePreview = value == "organizado" ? .organized : .transcript
+      case "focus": focus(value)
+      case "resize": resize(value)
       case "engine":
         if let engine = TranscriptionEngine(rawValue: value) { model.chooseEngine(engine) }
       case "parakeet-install": model.parakeetModel.install()
@@ -110,6 +122,76 @@
       case "login-item-settings": withFakeLoginItem { _ in loginItem.openSystemSettings() }
       default: Log.ui.error("Ação de Ajustes desconhecida")
       }
+    }
+
+    /// A seção de um nome dos ganchos. `instrucoes` abre Transcrição e deixa as ações seguintes
+    /// escolherem a seção do controle.
+    private func pane(named value: String) -> SettingsPane? {
+      debugFollowsControls = (value == "instrucoes" || value == "instructions")
+      return SettingsPane.named(value)
+    }
+
+    private func followControl(of action: String) {
+      guard debugFollowsControls else { return }
+      switch action {
+      case "guidance", "section-add", "section-draft", "section-submit", "section-remove":
+        navigation.pane = .organization
+      case "engine", "language", "own-name", "terms", "parakeet-install", "parakeet-refresh":
+        navigation.pane = .transcription
+      case "timestamps": navigation.pane = .files
+      default: break
+      }
+    }
+
+    /// A janela à mostra fora da tela, desenhada como a ativa, com o teclado na barra lateral: as
+    /// ações `a11y key` chegam a ela sem tomar o teclado de quem usa o Mac.
+    private func showOffscreen(_ pane: SettingsPane?) {
+      if window == nil { debugRendersOffscreen = true }
+      guard let window = prepare(pane: pane) as? SettingsRenderWindow else {
+        return Log.ui.error("Ajustes: fora da tela só vale se a janela ainda não existe")
+      }
+      window.showOffscreen()
+      SettingsSnapshot.settle(0.4)
+      split?.focusSidebar()
+    }
+
+    private func focus(_ place: String) {
+      let window = makeWindowIfNeeded()
+      switch place {
+      case "barra", "sidebar": split?.focusSidebar()
+      case "conteudo", "content":
+        split?.focusSidebar()
+        window.selectNextKeyView(nil)
+      default: Log.ui.error("Foco de Ajustes desconhecido")
+      }
+    }
+
+    private func resize(_ value: String) {
+      let sides = value.split(separator: "x").compactMap { Double($0) }
+      guard sides.count == 2 else { return Log.ui.error("Tamanho de Ajustes desconhecido") }
+      makeWindowIfNeeded().setContentSize(NSSize(width: sides[0], height: sides[1]))
+    }
+
+    /// Onde está o teclado: na barra lateral, no conteúdo ou na própria janela.
+    private var focusInfo: String {
+      guard let window, let split, window.firstResponder is NSView else { return "janela" }
+      return split.isInSidebar(window.firstResponder) ? "barra" : "conteudo"
+    }
+
+    private var windowInfo: [String: Any] {
+      guard let window, let split, let sidebar = split.splitViewItems.first else { return [:] }
+      let size = window.contentView?.bounds.size ?? .zero
+      return [
+        "title": window.title,
+        "width": Int(size.width.rounded()),
+        "height": Int(size.height.rounded()),
+        "minWidth": Int(window.contentMinSize.width),
+        "minHeight": Int(window.contentMinSize.height),
+        "resizable": window.styleMask.contains(.resizable),
+        "sidebarWidth": Int(sidebar.viewController.view.frame.width.rounded()),
+        "sidebarCollapsed": sidebar.isCollapsed,
+        "sidebarCanCollapse": sidebar.canCollapse,
+      ]
     }
 
     /// Um teste nunca guarda nem remove uma chave no Keychain de quem usa o Mac: sem o cofre em
@@ -215,15 +297,19 @@
       preview.source.debugFrozen = AmplitudeSource.Frame(time: 0.6, level: level, trail: trail)
     }
 
-    /// A altura em que a aba Instruções inteira cabe, com a organização preenchida.
-    static let instructionsHeight: CGFloat = 2_350
-
     var debugInfo: [String: Any] {
       let stored = AppPreferences.shared
       let storedInstructions = stored.instructions
       return [
         "isOpen": isOpen,
-        "tab": navigation.tab.rawValue,
+        // `tab` ficou com o valor de `section`, para quem ainda lê o nome antigo do campo.
+        "tab": navigation.pane.rawValue,
+        "section": navigation.pane.rawValue,
+        "sectionTitle": navigation.pane.title,
+        "sections": SettingsPane.allCases.map(\.title),
+        "window": windowInfo,
+        "focus": focusInfo,
+        "filePreview": navigation.filePreview?.rawValue ?? "",
         "loginItem": loginItemInfo,
         "theme": [
           "window": windowAppearanceName,
@@ -327,61 +413,54 @@
     }
 
     /// A janela de verdade, desenhada como está agora, sem a permissão de gravação de tela. Com
-    /// `height`, a mesma janela numa altura maior, fora da tela: mostra o que a rolagem esconde.
+    /// `fullHeight`, uma cópia dela fora da tela, numa altura em que a seção cabe sem rolar.
     @discardableResult
-    func snapshot(to url: URL, scale: Double, height: CGFloat? = nil) -> Bool {
-      let tall: NSWindow?
-      if let height {
-        let window = NSWindow(
-          contentRect: NSRect(x: 0, y: 0, width: SettingsStyle.windowSize.width, height: height),
-          styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
-        window.appearance = self.window?.appearance ?? debugAppearance
-        window.backgroundColor = NSColor(SettingsStyle.background)
-        window.isReleasedWhenClosed = false
-        let hosting = NSHostingView(
-          rootView: SettingsView(
-            navigation: navigation, model: model, integrations: integrations, preview: preview,
-            loginItem: loginItem, chooseFolder: {}))
-        hosting.sizingOptions = []
-        window.contentView = hosting
-        window.setFrame(
-          NSRect(x: 0, y: 0, width: SettingsStyle.windowSize.width, height: height), display: false)
-        tall = window
-      } else {
-        tall = nil
+    func snapshot(to url: URL, scale: Double, fullHeight: Bool = false) -> Bool {
+      let target = fullHeight ? tallCopy() : makeWindowIfNeeded()
+      defer {
+        if fullHeight {
+          target.orderOut(nil)
+          target.contentViewController = nil
+        }
       }
-      guard let view = (tall ?? makeWindowIfNeeded()).contentView else { return false }
-      view.layoutSubtreeIfNeeded()
-      let bounds = view.bounds
-      guard
-        let rep = NSBitmapImageRep(
-          bitmapDataPlanes: nil, pixelsWide: Int(bounds.width * scale),
-          pixelsHigh: Int(bounds.height * scale), bitsPerSample: 8, samplesPerPixel: 4,
-          hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0,
-          bitsPerPixel: 0)
-      else { return false }
-      rep.size = bounds.size
-      view.cacheDisplay(in: bounds, to: rep)
-      guard let data = rep.representation(using: .png, properties: [:]) else { return false }
-      do {
-        try data.write(to: url)
-        Log.ui.info("Janela de Ajustes desenhada em arquivo")
-        return true
-      } catch {
-        Log.ui.error("Falha ao gravar o PNG: \(error.localizedDescription, privacy: .private)")
-        return false
+      guard let image = SettingsSnapshot.image(of: target, scale: scale) else { return false }
+      return SettingsSnapshot.write(image, to: url)
+    }
+
+    private func tallCopy() -> NSWindow {
+      let source = makeWindowIfNeeded()
+      let size = source.contentView?.bounds.size ?? SettingsStyle.defaultSize
+      let copy = makeOffscreenCopy(size: size)
+      copy.appearance = source.appearance ?? debugAppearance ?? source.effectiveAppearance
+      copy.showOffscreen()
+      SettingsSnapshot.settle(0.4)
+      var height = size.height
+      // O conteúdo preguiçoso do SwiftUI só dá a altura certa depois de caber mais dele.
+      for _ in 0..<4 {
+        guard let split = copy.contentViewController as? SettingsSplitViewController,
+          let needed = SettingsSnapshot.contentHeight(of: split), needed > height + 1
+        else { break }
+        height = needed
+        copy.setContentSize(NSSize(width: size.width, height: height))
+        copy.showOffscreen()
+        SettingsSnapshot.settle(0.4)
       }
+      return copy
     }
   }
 
-  extension SettingsTab {
-    static func named(_ value: String) -> SettingsTab? {
+  extension SettingsPane {
+    /// O nome de uma seção nos ganchos: em português, o do código e, para os roteiros antigos,
+    /// `aparencia` e `instrucoes`.
+    static func named(_ value: String) -> SettingsPane? {
       switch value {
-      case "geral": .general
-      case "aparencia": .appearance
-      case "arquivos": .files
-      case "integracoes": .integrations
-      case "instrucoes": .instructions
+      case "geral", "general": .general
+      case "icone", "icon", "aparencia", "appearance": .icon
+      case "transcricao", "transcription", "instrucoes", "instructions": .transcription
+      case "arquivos", "files": .files
+      case "organizacao", "organization": .organization
+      case "integracoes", "integrations": .integrations
+      case "sobre", "about": .about
       default: nil
       }
     }
@@ -398,16 +477,22 @@
     }
   }
 
-  /// `--render-settings`: cada aba da janela, desenhada fora da tela, nos dois temas.
+  /// `--render-settings`: cada seção da janela, desenhada fora da tela, nos dois temas.
   @MainActor
   enum DebugSettingsRender {
     static func run(into directory: String, scale: Double, linkedLink: () -> TimbroKit.Link) async {
+      let highContrast = IncreaseContrast.shared.isOn
       for theme in ["claro", "escuro"] {
         let folder = URL(fileURLWithPath: directory, isDirectory: true)
           .appending(path: theme, directoryHint: .isDirectory)
-        await run(
-          into: folder, appearance: SettingsWindowController.appearance(named: theme),
-          scale: scale, linkedLink: linkedLink)
+        // **Aumentar Contraste** simulado também pede as aparências de alto contraste do macOS.
+        let appearance: NSAppearance? =
+          switch (theme, highContrast) {
+          case ("claro", true): NSAppearance(named: .accessibilityHighContrastAqua)
+          case (_, true): NSAppearance(named: .accessibilityHighContrastDarkAqua)
+          default: SettingsWindowController.appearance(named: theme)
+          }
+        await run(into: folder, appearance: appearance, scale: scale, linkedLink: linkedLink)
       }
     }
 
@@ -506,95 +591,175 @@
             preferences: preferences, vault: MemoryAPIKeyVault(apiKey),
             check: { _ in if let apiFailure { throw OrganizationFailure.api(apiFailure) } }))
         controller.debugAppearance = appearance
+        controller.debugRendersOffscreen = true
         return controller
       }
 
+      /// A seção desenhada: na janela padrão ou, com `whole`, numa altura em que cabe inteira.
       func capture(
-        _ name: String, _ tab: SettingsTab, _ controller: SettingsWindowController,
-        height: CGFloat? = nil
+        _ name: String, _ pane: SettingsPane, _ controller: SettingsWindowController,
+        whole: Bool = true
       ) async {
-        controller.navigation.tab = tab
+        controller.navigation.pane = pane
         await controller.model.loadLanguages()
         await controller.model.claudeCode.refresh()
-        controller.snapshot(to: folder.appending(path: "\(name).png"), scale: scale, height: height)
-        controller.window?.orderOut(nil)
+        let window = controller.makeWindowIfNeeded() as? SettingsRenderWindow
+        window?.showOffscreen()
+        SettingsSnapshot.settle(0.4)
+        controller.snapshot(
+          to: folder.appending(path: "\(name).png"), scale: scale, fullHeight: whole)
+        window?.orderOut(nil)
       }
 
       // Geral: o interruptor no primeiro uso, desligado, bloqueado, recusado e num build de
       // desenvolvimento. Registrador falso em todos.
-      await capture("00-geral", .general, make())
+      await capture("00-geral", .general, make(), whole: false)
       let off = make()
       off.loginItem.setOpenAtLogin(false)
-      await capture("00b-geral-desligado", .general, off)
+      await capture("00b-geral-desligado", .general, off, whole: false)
       await capture(
         "00c-geral-bloqueado-pelo-macos", .general,
-        make(loginItem: FakeLoginItem(status: .requiresApproval)))
+        make(loginItem: FakeLoginItem(status: .requiresApproval)), whole: false)
       let refusing = FakeLoginItem()
       refusing.failsNextRegister = true
-      await capture("00d-geral-recusado", .general, make(loginItem: refusing))
-      await capture("00e-geral-build-de-desenvolvimento", .general, make(isInstalled: false))
+      await capture("00d-geral-recusado", .general, make(loginItem: refusing), whole: false)
+      await capture(
+        "00e-geral-build-de-desenvolvimento", .general, make(isInstalled: false), whole: false)
 
-      // Uma captura por formato, em repouso e gravando com um quadro fixo da amplitude simulada.
+      // Ícone: um formato marcado por captura, em repouso, e gravando com um quadro fixo da
+      // amplitude simulada.
       for style in IconStyle.allCases {
         let controller = make()
         controller.model.previewStyle = style
-        await capture("01-aparencia-\(style.rawValue)", .appearance, controller)
+        await capture("01-icone-\(style.rawValue)", .icon, controller)
       }
       let simulated = make()
       simulated.model.previewStyle = .orb
       simulated.preview.setSimulating(true)
       simulated.freezePreview(level: 0.85)
-      await capture("01b-aparencia-orbe-gravando", .appearance, simulated)
+      await capture("01b-icone-orbe-gravando", .icon, simulated)
       let applied = make()
       applied.model.previewStyle = .timbro
       applied.model.applyPreviewStyle()
       applied.model.previewStyle = .pill
-      await capture("01c-aparencia-timbro-em-uso-pilula-marcada", .appearance, applied)
-      await capture("02-arquivos", .files, make())
+      await capture("01c-icone-timbro-em-uso-pilula-marcada", .icon, applied)
 
+      // Transcrição: o motor, o idioma, o nome e os termos.
+      await capture("02-transcricao", .transcription, make())
+      let filled = make()
+      filled.model.ownName = "Marina"
+      filled.model.termsText = "Bernardo Almeida\nTimbro\nAcme Ltda"
+      await capture("02b-transcricao-preenchida", .transcription, filled)
+
+      // Baixando: um instalador que anda até 42% e espera. O progresso chega pelo main actor.
+      let downloading = make(
+        parakeetModel: ModelInstallation(
+          isInstalled: { false },
+          installer: { progress in
+            progress(0.42)
+            try await Task.sleep(for: .seconds(120))
+          }))
+      let download = downloading.model.parakeetModel.install()
+      for _ in 0..<200 where downloading.model.parakeetModel.state != .installing(progress: 0.42) {
+        try? await Task.sleep(for: .milliseconds(10))
+      }
+      await capture("02c-motor-baixando", .transcription, downloading)
+      download?.cancel()
+
+      struct RenderFailure: Error {}
+      let failing = make(
+        parakeetModel: ModelInstallation(
+          isInstalled: { false }, installer: { _ in throw RenderFailure() }))
+      await failing.model.parakeetModel.install()?.value
+      await capture("02d-motor-falha-no-download", .transcription, failing)
+
+      let installed = make(
+        parakeetModel: ModelInstallation(isInstalled: { true }, installer: { _ in }))
+      await capture("02e-motor-baixado-apple-em-uso", .transcription, installed)
+
+      let parakeetChosen = make(
+        parakeetModel: ModelInstallation(isInstalled: { true }, installer: { _ in }))
+      parakeetChosen.model.chooseEngine(.parakeet)
+      await capture("02f-motor-parakeet-escolhido", .transcription, parakeetChosen)
+
+      // O Parakeet foi escolhido e o modelo sumiu do disco.
+      let present = RenderFlag(true)
+      let vanished = make(
+        parakeetModel: ModelInstallation(isInstalled: { present.value }, installer: { _ in }))
+      vanished.model.chooseEngine(.parakeet)
+      present.value = false
+      vanished.model.parakeetModel.refresh()
+      await capture("02g-motor-modelo-sumiu", .transcription, vanished)
+
+      // Arquivos: a pasta, o horário, **Manter áudio** e o exemplo.
+      await capture("03-arquivos", .files, make())
       let chosen = make()
       chosen.model.destinationFolder = FileManager.default.homeDirectoryForCurrentUser
         .appending(path: "Documents/Projetos/Reuniões", directoryHint: .isDirectory)
       chosen.model.keepAudio = true
-      await capture("02b-arquivos-pasta-escolhida", .files, chosen)
+      chosen.model.timestamps = false
+      await capture("03b-arquivos-pasta-escolhida", .files, chosen)
+      let organizedExample = make()
+      organizedExample.model.organizeWithClaude = true
+      organizedExample.model.addSection("Riscos")
+      organizedExample.navigation.filePreview = .organized
+      await capture("03c-arquivos-exemplo-organizado", .files, organizedExample)
 
-      // **Organizar com o Claude** (ticket 24): sem login, sem o Claude Code, e desligado (o
-      // padrão desde a D20, que as outras capturas de Arquivos mostram).
-      let organizeOn = make(claude: .loggedOut)
-      organizeOn.model.organizeWithClaude = true
-      await capture("02c-arquivos-claude-sem-login", .files, organizeOn)
-      let organizeOff = make(claude: .notFound)
-      organizeOff.model.organizeWithClaude = false
-      await capture("02d-arquivos-sem-claude-desligado", .files, organizeOff)
-      await capture("02e-arquivos-inteira", .files, make(), height: 840)
-
-      // O modo API (ticket 21), na janela alta: sem chave; com a chave testada; e o teste que
-      // falha, com as opções avançadas abertas por causa de uma URL própria.
-      let apiHeight: CGFloat = 1_040
+      // Organização (tickets 24, 21 e 29): desligada (o padrão desde a D20), ligada sem login, sem
+      // o Claude Code, no modo API e com as orientações.
+      await capture("04-organizacao", .organization, make())
+      let loggedOut = make(claude: .loggedOut)
+      loggedOut.model.organizeWithClaude = true
+      await capture("04b-organizacao-claude-sem-login", .organization, loggedOut)
+      let notFound = make(claude: .notFound)
+      notFound.model.organizeWithClaude = false
+      await capture("04c-organizacao-sem-claude-desligada", .organization, notFound)
       let noKey = make()
       noKey.model.organizationProvider = .api
       noKey.model.organizeWithClaude = true
-      await capture("02f-arquivos-api-sem-chave", .files, noKey, height: apiHeight)
+      await capture("04d-organizacao-api-sem-chave", .organization, noKey)
       let tested = make(apiKey: "chave-inventada")
       tested.model.organizationProvider = .api
       tested.model.organizeWithClaude = true
       await tested.model.api.testConnection()
-      await capture("02g-arquivos-api-testada", .files, tested, height: apiHeight)
+      await capture("04e-organizacao-api-testada", .organization, tested)
       let refused = make(apiKey: "chave-inventada", apiFailure: .unauthorized)
       refused.model.organizationProvider = .api
       refused.model.apiBaseURLText = "https://ia.empresa-inventada.com.br"
       await refused.model.api.testConnection()
-      await capture("02h-arquivos-api-falha-avancadas", .files, refused, height: apiHeight)
-      // Integrações, na janela alta: o conector e a ponte cabem juntos.
-      let integrationsHeight: CGFloat = 1_000
-      await capture(
-        "03-integracoes-sem-ponte", .integrations, make(), height: integrationsHeight)
+      await capture("04f-organizacao-api-falha-avancadas", .organization, refused)
+
+      let guided = make()
+      guided.model.organizeWithClaude = true
+      guided.model.guidanceText = "Destaque riscos e prazos.\nResumo em tópicos curtos."
+      guided.model.addSection("Riscos")
+      guided.model.addSection("Perguntas em aberto")
+      await capture("04g-organizacao-com-orientacoes", .organization, guided)
+
+      let full = make()
+      full.model.organizeWithClaude = true
+      for name in [
+        "Riscos", "Perguntas em aberto", "Próximos passos por pessoa", "Objeções do cliente",
+        "Orçamento",
+      ] {
+        full.model.addSection(name)
+      }
+      await capture("04h-organizacao-lista-cheia", .organization, full)
+
+      let warned = make()
+      warned.model.organizeWithClaude = true
+      warned.model.guidanceText = String(
+        repeating: "Registre cada prazo citado e quem ficou com ele. ", count: 32)
+      warned.model.sectionDraft = "Resumo"
+      warned.model.addDraftSection()
+      await capture("04i-organizacao-avisos", .organization, warned)
+
+      // Integrações: a ponte e o conector.
+      await capture("05-integracoes-sem-ponte", .integrations, make())
 
       let linked = make(link: linkedLink(), home: "home-instalada")
       linked.integrations.install()
-      await capture(
-        "03b-integracoes-instalada-e-vinculada", .integrations, linked,
-        height: integrationsHeight)
+      await capture("05b-integracoes-instalada-e-vinculada", .integrations, linked)
 
       let broken = make(link: linkedLink(), home: "home-quebrada")
       broken.integrations.install()
@@ -602,59 +767,15 @@
         try? FileManager.default.removeItem(atPath: path)
       }
       await broken.integrations.test()
-      await capture(
-        "03c-integracoes-com-falha", .integrations, broken, height: integrationsHeight)
-
-      // De onde o app foi aberto (ticket 25): as capturas acima são de um app fora de /Applications.
-      await capture(
-        "03h-integracoes-em-aplicativos", .integrations,
-        make(home: "home-aplicativos", appBundle: URL(filePath: "/Applications/Timbro.app")),
-        height: integrationsHeight)
-      await capture(
-        "03i-integracoes-copia-isolada", .integrations,
-        make(
-          home: "home-isolada",
-          appBundle: URL(
-            filePath: "/private/var/folders/x/T/AppTranslocation/0/d/Timbro.app")),
-        height: integrationsHeight)
-
-      // A ponte no Chrome e no Chromium (ticket 20): os dois neste Mac, sem ponte; instalada em
-      // todos; e um manifesto de outra origem no Chrome, com os outros registrados.
-      let chromes = ["Google Chrome", "Chromium"]
-      await capture(
-        "03j-integracoes-chrome-sem-ponte", .integrations,
-        make(home: "home-chrome", browsers: chromes), height: integrationsHeight)
-      let everywhere = make(link: linkedLink(), home: "home-chrome-instalada", browsers: chromes)
-      everywhere.integrations.install()
-      // Um socket atendendo, para a captura mostrar o **Testar** que passa nos três.
-      let server = BridgeServer(socketURL: root.appending(path: "ponte.sock"))
-      try? server.start()
-      await everywhere.integrations.test()
-      server.stop()
-      await capture(
-        "03k-integracoes-chrome-instalada", .integrations, everywhere, height: integrationsHeight)
-      let foreignHome = root.appending(path: "home-chrome-alheio", directoryHint: .isDirectory)
-      let foreignFolder = foreignHome.appending(
-        path: "Library/Application Support/Google/Chrome/NativeMessagingHosts")
-      try? FileManager.default.createDirectory(at: foreignFolder, withIntermediateDirectories: true)
-      try? Data(#"{"name":"com.kauanbarateli.timbro","description":"Outra ponte"}"#.utf8).write(
-        to: foreignFolder.appending(path: "com.kauanbarateli.timbro.json"))
-      let partial = make(home: "home-chrome-alheio", browsers: ["Google Chrome"])
-      partial.integrations.install()
-      await capture(
-        "03l-integracoes-chrome-com-manifesto-alheio", .integrations, partial,
-        height: integrationsHeight)
+      await capture("05c-integracoes-com-falha", .integrations, broken)
 
       // O conector (ticket 22): sem o Claude Desktop, sem o comando claude e instalado nos dois.
       await capture(
-        "03d-conector-sem-claude-desktop", .integrations,
-        make(connector: claudeModel(home: "conector-sem-desktop", desktop: false)),
-        height: integrationsHeight)
+        "05d-conector-sem-claude-desktop", .integrations,
+        make(connector: claudeModel(home: "conector-sem-desktop", desktop: false)))
       let noCommand = claudeModel(home: "conector-sem-comando", command: false)
       await noCommand.installInCode()
-      await capture(
-        "03e-conector-sem-comando-claude", .integrations, make(connector: noCommand),
-        height: integrationsHeight)
+      await capture("05e-conector-sem-comando-claude", .integrations, make(connector: noCommand))
       let connected = claudeModel(home: "conector-instalado")
       await connected.installInCode()
       await connected.installInDesktop()
@@ -668,94 +789,54 @@
         ditto?.waitUntilExit()
       }
       connected.refresh()
-      await capture(
-        "03f-conector-instalado", .integrations, make(connector: connected),
-        height: integrationsHeight)
+      await capture("05f-conector-instalado", .integrations, make(connector: connected))
       await connected.remove()
+      await capture("05g-conector-removido", .integrations, make(connector: connected))
+
+      // De onde o app foi aberto (ticket 25): as capturas acima são de um app fora de /Applications.
       await capture(
-        "03g-conector-removido", .integrations, make(connector: connected),
-        height: integrationsHeight)
+        "05h-integracoes-em-aplicativos", .integrations,
+        make(home: "home-aplicativos", appBundle: URL(filePath: "/Applications/Timbro.app")))
+      await capture(
+        "05i-integracoes-copia-isolada", .integrations,
+        make(
+          home: "home-isolada",
+          appBundle: URL(filePath: "/private/var/folders/x/T/AppTranslocation/0/d/Timbro.app")))
 
-      await capture("04-instrucoes", .instructions, make())
+      // A ponte no Chrome e no Chromium (ticket 20): os dois neste Mac, sem ponte; instalada em
+      // todos; e um manifesto de outra origem no Chrome, com os outros registrados.
+      let chromes = ["Google Chrome", "Chromium"]
+      await capture(
+        "05j-integracoes-chrome-sem-ponte", .integrations,
+        make(home: "home-chrome", browsers: chromes))
+      let everywhere = make(link: linkedLink(), home: "home-chrome-instalada", browsers: chromes)
+      everywhere.integrations.install()
+      // Um socket atendendo, para a captura mostrar o **Testar** que passa nos três.
+      let server = BridgeServer(socketURL: root.appending(path: "ponte.sock"))
+      try? server.start()
+      await everywhere.integrations.test()
+      server.stop()
+      await capture("05k-integracoes-chrome-instalada", .integrations, everywhere)
+      let foreignHome = root.appending(path: "home-chrome-alheio", directoryHint: .isDirectory)
+      let foreignFolder = foreignHome.appending(
+        path: "Library/Application Support/Google/Chrome/NativeMessagingHosts")
+      try? FileManager.default.createDirectory(at: foreignFolder, withIntermediateDirectories: true)
+      try? Data(#"{"name":"com.kauanbarateli.timbro","description":"Outra ponte"}"#.utf8).write(
+        to: foreignFolder.appending(path: "com.kauanbarateli.timbro.json"))
+      let partial = make(home: "home-chrome-alheio", browsers: ["Google Chrome"])
+      partial.integrations.install()
+      await capture("05l-integracoes-chrome-com-manifesto-alheio", .integrations, partial)
 
-      let filled = make()
-      filled.model.ownName = "Kauan"
-      filled.model.termsText = "Bernardo Almeida\nTimbro\nAcme Ltda"
-      filled.model.timestamps = false
-      await capture("04b-instrucoes-preenchidas", .instructions, filled)
+      await capture("06-sobre", .about, make())
 
-      // O motor de transcrição (ticket 23), na janela alta: mostra a escolha e as Licenças.
-      let tall = SettingsWindowController.instructionsHeight
-      await capture("05-motor-sem-modelo", .instructions, make(), height: tall)
-
-      // Baixando: um instalador que anda até 42% e espera. O progresso chega à janela pelo main actor.
-      let downloading = make(
-        parakeetModel: ModelInstallation(
-          isInstalled: { false },
-          installer: { progress in
-            progress(0.42)
-            try await Task.sleep(for: .seconds(120))
-          }))
-      let download = downloading.model.parakeetModel.install()
-      for _ in 0..<200 where downloading.model.parakeetModel.state != .installing(progress: 0.42) {
-        try? await Task.sleep(for: .milliseconds(10))
-      }
-      await capture("05b-motor-baixando", .instructions, downloading, height: tall)
-      download?.cancel()
-
-      struct RenderFailure: Error {}
-      let failing = make(
-        parakeetModel: ModelInstallation(
-          isInstalled: { false }, installer: { _ in throw RenderFailure() }))
-      await failing.model.parakeetModel.install()?.value
-      await capture("05c-motor-falha-no-download", .instructions, failing, height: tall)
-
-      let installed = make(
-        parakeetModel: ModelInstallation(isInstalled: { true }, installer: { _ in }))
-      await capture("05d-motor-baixado-apple-em-uso", .instructions, installed, height: tall)
-
-      let parakeetChosen = make(
-        parakeetModel: ModelInstallation(isInstalled: { true }, installer: { _ in }))
-      parakeetChosen.model.chooseEngine(.parakeet)
-      await capture("05e-motor-parakeet-escolhido", .instructions, parakeetChosen, height: tall)
-
-      // O Parakeet foi escolhido e o modelo sumiu do disco.
-      let present = RenderFlag(true)
-      let vanished = make(
-        parakeetModel: ModelInstallation(isInstalled: { present.value }, installer: { _ in }))
-      vanished.model.chooseEngine(.parakeet)
-      present.value = false
-      vanished.model.parakeetModel.refresh()
-      await capture("05f-motor-modelo-sumiu", .instructions, vanished, height: tall)
-
-      // Organização pelo Claude (ticket 29): a aba inteira, ainda sem nada, com orientações, duas
-      // sugestões escolhidas e a prévia, com a lista cheia e com os avisos.
-      await capture("06-organizacao-vazia", .instructions, make(), height: tall)
-
-      let guided = make()
-      guided.model.organizeWithClaude = true
-      guided.model.guidanceText = "Destaque riscos e prazos.\nResumo em tópicos curtos."
-      guided.model.addSection("Riscos")
-      guided.model.addSection("Perguntas em aberto")
-      await capture("06b-organizacao-com-orientacoes", .instructions, guided, height: tall)
-
-      let full = make()
-      full.model.organizeWithClaude = true
-      for name in [
-        "Riscos", "Perguntas em aberto", "Próximos passos por pessoa", "Objeções do cliente",
-        "Orçamento",
-      ] {
-        full.model.addSection(name)
-      }
-      await capture("06c-organizacao-lista-cheia", .instructions, full, height: tall)
-
-      let warned = make()
-      warned.model.organizeWithClaude = true
-      warned.model.guidanceText = String(
-        repeating: "Registre cada prazo citado e quem ficou com ele. ", count: 32)
-      warned.model.sectionDraft = "Resumo"
-      warned.model.addDraftSection()
-      await capture("06d-organizacao-avisos", .instructions, warned, height: tall)
+      // A janela no tamanho padrão e no mínimo: a barra lateral continua.
+      let standard = make()
+      standard.model.organizeWithClaude = true
+      await capture("07-janela-padrao", .organization, standard, whole: false)
+      let small = make()
+      small.makeWindowIfNeeded().setContentSize(NSSize(width: 300, height: 200))
+      SettingsSnapshot.settle(0.2)
+      await capture("07b-janela-minima", .integrations, small, whole: false)
     }
   }
 #endif

@@ -17,8 +17,8 @@
   ///   em PNGs, e encerra (ticket 10). `07-alternativa` é o grupo com uma alternativa (ticket 14).
   ///   Com `--review-session <pasta da sessão>`, desenha também cada grupo do `documento.json` dessa
   ///   pasta, com os participantes do `sinais.jsonl`: a revisão do que o fluxo falso gravou.
-  /// - `--render-settings <pasta> [escala]`: desenha as abas da janela de Configurações (ticket 18)
-  ///   em PNGs fora da tela e encerra.
+  /// - `--render-settings <pasta> [escala]`: desenha cada seção da janela de Configurações
+  ///   (tickets 18 e 35) em PNGs fora da tela, em claro e escuro, e encerra.
   /// - `--preferences-suite <nome>`: guarda as preferências num `UserDefaults(suiteName:)`, para o
   ///   teste não tocar nas de verdade e para reabrir o app encontrando o que ficou.
   /// - `--render-controls <arquivo.png> [escala]`: desenha o painel fora da tela num PNG e encerra,

@@ -16,7 +16,8 @@
   ///   onde um menu aberto a lê. `press` com `value` `<janela>:<rótulo>` aciona o elemento com esse
   ///   rótulo, como o VoiceOver faria. `field` com `value` `<janela>` põe o teclado no campo de texto
   ///   dela, como um clique nele: numa janela comum sem o app ativo o Tab não chega lá. `snapshot`
-  ///   com `value` `<janela>:<arquivo.png>` salva a janela como está, com o anel de foco.
+  ///   com `value` `<janela>:<arquivo.png>` salva a janela como está, com o anel de foco (a de
+  ///   Ajustes, com a moldura e a barra lateral).
   ///   `announcements` não existe aqui: os anúncios saem no `dump-state`.
   @MainActor
   enum AccessibilityDebug {
@@ -65,7 +66,16 @@
       guard let separator = value.firstIndex(of: ":") else { return }
       let name = String(value[..<separator])
       let path = String(value[value.index(after: separator)...])
-      guard let view = windows.first(where: { $0.name == name })?.window.contentView,
+      guard let window = windows.first(where: { $0.name == name })?.window else { return }
+      // A janela de Ajustes tem a barra lateral de vidro, que o `cacheDisplay` não desenha: ela sai
+      // inteira pelo desenho dela.
+      if window.contentViewController is SettingsSplitViewController {
+        if let image = SettingsSnapshot.image(of: window, scale: 2) {
+          _ = SettingsSnapshot.write(image, to: URL(fileURLWithPath: path))
+        }
+        return
+      }
+      guard let view = window.contentView,
         let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)
       else { return }
       view.cacheDisplay(in: view.bounds, to: rep)
@@ -252,13 +262,29 @@
     /// Swift enxergue, então a leitura é dinâmica, só quando o objeto responde ao seletor.
     private static func read(_ object: NSObject, _ selector: String) -> Any? {
       let sel = NSSelectorFromString(selector)
-      guard object.responds(to: sel) else { return nil }
+      guard object.responds(to: sel) else { return legacyRead(object, selector) }
       return object.perform(sel)?.takeUnretainedValue()
+    }
+
+    /// As linhas de uma tabela do AppKit (a barra lateral de Ajustes) só respondem à API antiga.
+    private static let legacyAttributes = [
+      "accessibilityRole": "AXRole", "accessibilitySubrole": "AXSubrole",
+      "accessibilityChildren": "AXChildren", "isAccessibilitySelected": "AXSelected",
+    ]
+
+    private static func legacyRead(_ object: NSObject, _ selector: String) -> Any? {
+      let attribute = NSSelectorFromString("accessibilityAttributeValue:")
+      guard let name = legacyAttributes[selector], object.responds(to: attribute) else {
+        return nil
+      }
+      return object.perform(attribute, with: name)?.takeUnretainedValue()
     }
 
     private static func readBool(_ object: NSObject, _ selector: String) -> Bool? {
       let sel = NSSelectorFromString(selector)
-      guard object.responds(to: sel), let method = object.method(for: sel) else { return nil }
+      guard object.responds(to: sel), let method = object.method(for: sel) else {
+        return (legacyRead(object, selector) as? NSNumber)?.boolValue
+      }
       typealias Getter = @convention(c) (AnyObject, Selector) -> Bool
       return unsafeBitCast(method, to: Getter.self)(object, sel)
     }
