@@ -61,7 +61,7 @@ cleanup() {
 }
 trap cleanup EXIT
 sleep 4
-DBG settings open instrucoes; sleep 0.8
+DBG settings open transcricao; sleep 0.8
 DBG settings parakeet-refresh; sleep 0.5
 DBG settings engine "$ENGINE"; sleep 0.5
 snap

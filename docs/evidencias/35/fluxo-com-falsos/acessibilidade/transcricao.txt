@@ -1,0 +1,55 @@
+== settings {'firstResponder': 'SwiftUIOutlineListView', 'isKey': True, 'isVisible': False, 'label': 'Transcrição', 'title': 'Transcrição'}
+  role=AXUnknown
+    role=AXSplitGroup
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea
+          role=AXOutline | label=Seções dos ajustes | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Geral | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Ícone | enabled=True
+            role=AXRow | subrole=AXOutlineRow | selected=True
+              role=AXCell | selected=True
+                role=AXStaticText | value=Transcrição | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Arquivos | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Organização | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Integrações | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Sobre | enabled=True
+            role=AXColumn
+      role=AXSplitter | value=199.5
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea | label=Transcrição
+          role=AXGroup | enabled=True
+            role=AXHeading | label=Transcrição | enabled=True
+            role=AXStaticText | value=Como o áudio vira texto neste Mac. | enabled=True
+            role=AXHeading | label=Motor de transcrição | enabled=True
+            role=AXButton | label=Apple | help=Já vem no Mac. Segue o idioma e os termos preferidos. | selected=True | enabled=True
+            role=AXButton | label=Parakeet Ultra | help=Baixe o modelo para escolher o Parakeet.
+            role=AXButton | label=Baixar (735 MB) | enabled=True
+            role=AXStaticText | value=A transcrição roda neste Mac, e o áudio não sai dele. As mudanças valem a partir da próxim… | enabled=True
+            role=AXHeading | label=Idioma | enabled=True
+            role=AXPopUpButton | label=Idioma | value=Português (Brasil) | enabled=True
+            role=AXStaticText | value=O idioma falado nas reuniões. | enabled=True
+            role=AXHeading | label=Seu nome | enabled=True
+            role=AXTextField | label=Seu nome | value=Marina | enabled=True
+            role=AXStaticText | value=Como você aparece no arquivo. Vazio usa Você. | enabled=True
+            role=AXHeading | label=Nomes e termos preferidos | enabled=True
+            role=AXScrollArea
+              role=AXTextArea | label=Nomes e termos preferidos | value=Acme Ltda
+            role=AXStaticText | value=Um por linha: pessoas, empresas e termos que o motor deve preferir ao reconhecer. | enabled=True
+          role=AXScrollBar | value=0 | enabled=True
+            role=AXValueIndicator | value=0
+            role=AXButton | subrole=AXIncrementArrow
+            role=AXButton | subrole=AXDecrementArrow
+            role=AXButton | subrole=AXIncrementPage
+            role=AXButton | subrole=AXDecrementPage

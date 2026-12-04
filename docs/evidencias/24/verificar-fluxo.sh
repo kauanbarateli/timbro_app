@@ -20,7 +20,7 @@
 #      falhar, o painel pronto avisa, com os botões **Tentar de novo** e **Entendi**
 #   F  o arquivo editado por fora não é sobrescrito
 #   G  `kill -9` no meio da organização: o arquivo fica inteiro e a organização é refeita ao reabrir
-#   H  o interruptor desligado e o estado do Claude Code em Configurações › Arquivos
+#   H  o interruptor desligado e o estado do Claude Code em Configurações › Organização
 #   I  os logs do app não levam o texto da reunião
 #   J  **Tentar de novo** pelo teclado (Shift-Tab, Tab, Return). O painel de teste toma o teclado,
 #      então esta parte só roda se o Mac ficar 60 s sem tecla nem clique (espera até
@@ -482,7 +482,7 @@ main() {
   clear_documents
 
   echo
-  echo "== H · o interruptor e Configurações › Arquivos =="
+  echo "== H · o interruptor e Configurações › Organização =="
   tool settings organize off; sleep 0.8
   before="$(calls)"
   record
@@ -494,18 +494,18 @@ main() {
   check_file "nenhuma chamada a mais, e o .md é o da transcrição" "[[ $after == $before ]] && ! grep -q '^organizado:' '$(markdown)'"
   tool session dismiss; sleep 1
   tool settings organize on; sleep 0.5
-  tool settings open arquivos; sleep 1.5
+  tool settings open organizacao; sleep 1.5
   dump H2-ajustes
-  check "a aba Arquivos mostra o interruptor ligado e o Claude achado" H2-ajustes \
+  check "a seção Organização mostra o interruptor ligado e o Claude achado" H2-ajustes \
     "d['settings']['stored']['organizeWithClaude']==True and d['settings']['model']['claudeCode']=='Claude Code encontrado e com login'"
   tool session claude-logged-out; sleep 0.8
   dump H3-sem-login
-  check "sem login, a aba diz o que fazer" H3-sem-login \
+  check "sem login, a seção diz o que fazer" H3-sem-login \
     "d['settings']['model']['claudeCode']=='Claude Code encontrado, sem login. No Terminal: claude auth login'"
   tool session claude-absent; sleep 0.8
   tool settings organize-refresh; sleep 0.8
   dump H4-sem-claude
-  check "sem o Claude Code, a aba diz que não achou" H4-sem-claude \
+  check "sem o Claude Code, a seção diz que não achou" H4-sem-claude \
     "d['settings']['model']['claudeCode']=='Claude Code não encontrado neste Mac'"
   tool settings close; sleep 0.5
   quit_app

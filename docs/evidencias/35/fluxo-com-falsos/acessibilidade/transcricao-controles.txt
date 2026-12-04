@@ -1,0 +1,6 @@
+Button: Apple [selecionado]
+Button: Parakeet Ultra [desligado]
+Button: Baixar (735 MB)
+PopUpButton: Idioma [valor=Português (Brasil)]
+TextField: Seu nome
+TextArea: Nomes e termos preferidos [desligado, valor=Acme Ltda]

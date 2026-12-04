@@ -98,7 +98,7 @@ main() {
     "d['settings']['stored']['destinationFolder']=='' and d['settings']['stored']['keepAudio']==False and d['settings']['stored']['ownName']=='' and d['settings']['stored']['timestamps']==True"
   tool settings open arquivos; sleep 0.8
   dump A0b-aberta
-  check "abrir Ajustes mostra a janela, na aba Arquivos" A0b-aberta "d['settings']['isOpen'] and d['settings']['tab']=='files'"
+  check "abrir Ajustes mostra a janela, na seção Arquivos" A0b-aberta "d['settings']['isOpen'] and d['settings']['section']=='files'"
   tool settings set-destination "$work/Destino"
   tool settings keep-audio on
   tool settings own-name "Kauan"
@@ -106,15 +106,15 @@ main() {
   tool settings timestamps off
   sleep 0.6
   dump A1-mudado
-  check "a janela está aberta na aba Arquivos" A1-mudado "d['settings']['isOpen'] and d['settings']['tab']=='files'"
+  check "a janela está aberta na seção Arquivos" A1-mudado "d['settings']['isOpen'] and d['settings']['section']=='files'"
   check "o que o UserDefaults guardou" A1-mudado \
     "d['settings']['stored']['destinationFolder']=='$work/Destino' and d['settings']['stored']['keepAudio']==True and d['settings']['stored']['ownName']=='Kauan' and d['settings']['stored']['terms']==['Bernardo Almeida','Timbro'] and d['settings']['stored']['timestamps']==False"
-  for tab in aparencia arquivos integracoes instrucoes; do
+  for tab in icone transcricao arquivos organizacao integracoes; do
     tool settings open "$tab"; sleep 0.7
     tool settings snapshot "$out/janela-real/$tab.png"; sleep 0.5
   done
-  check_file "as quatro abas da janela de verdade foram desenhadas" \
-    "[[ -s '$out/janela-real/aparencia.png' && -s '$out/janela-real/arquivos.png' && -s '$out/janela-real/integracoes.png' && -s '$out/janela-real/instrucoes.png' ]]"
+  check_file "as cinco seções da janela de verdade foram desenhadas" \
+    "[[ -s '$out/janela-real/icone.png' && -s '$out/janela-real/transcricao.png' && -s '$out/janela-real/arquivos.png' && -s '$out/janela-real/organizacao.png' && -s '$out/janela-real/integracoes.png' ]]"
   quit_app
   launch
   dump A2-reaberto

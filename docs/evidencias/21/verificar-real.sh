@@ -6,7 +6,7 @@
 #   --gastar-a-api   **cobra na conta da API**: o pedido de Testar conexão e uma organização
 #
 # A chave vem de `ANTHROPIC_API_KEY`, se estiver no ambiente, ou do item que o Timbro guarda no
-# Keychain quando a chave é salva em Configurações › Arquivos. Ela nunca é impressa nem gravada.
+# Keychain quando a chave é salva em Configurações › Organização. Ela nunca é impressa nem gravada.
 # Lendo do Keychain, o macOS pede permissão para o executável de teste do Swift: use **Permitir**
 # (não **Permitir Sempre**, que daria o acesso a qualquer teste Swift deste Mac).
 #
@@ -40,7 +40,7 @@ if [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then
 elif security find-generic-password -s "$service" -a api-key >/dev/null 2>&1; then
   source="o item do Keychain salvo pela janela do Timbro"
 else
-  echo "Nenhuma chave. Salve uma em Configurações › Arquivos › Organizar com o Claude › Chave da"
+  echo "Nenhuma chave. Salve uma em Configurações › Organização › Organizar com o Claude › Chave da"
   echo "API da Anthropic (no Timbro de verdade), ou defina ANTHROPIC_API_KEY neste terminal."
   exit 1
 fi

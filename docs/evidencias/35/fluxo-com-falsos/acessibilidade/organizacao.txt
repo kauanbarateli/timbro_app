@@ -1,0 +1,73 @@
+== settings {'firstResponder': 'SwiftUIOutlineListView', 'isKey': True, 'isVisible': False, 'label': 'Organização', 'title': 'Organização'}
+  role=AXUnknown
+    role=AXSplitGroup
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea
+          role=AXOutline | label=Seções dos ajustes | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Geral | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Ícone | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Transcrição | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Arquivos | enabled=True
+            role=AXRow | subrole=AXOutlineRow | selected=True
+              role=AXCell | selected=True
+                role=AXStaticText | value=Organização | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Integrações | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Sobre | enabled=True
+            role=AXColumn
+      role=AXSplitter | value=199.5
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea | label=Organização
+          role=AXGroup | enabled=True
+            role=AXHeading | label=Organização | enabled=True
+            role=AXStaticText | value=Diga se o Claude organiza suas reuniões e o que ele destaca. | enabled=True
+            role=AXCheckBox | subrole=AXToggle | label=Organizar com o Claude | value=1 | help=Depois de salvar, o texto da reunião vai à API da Anthropic, com a sua chave, e o arquivo … | enabled=True
+            role=AXHeading | label=Quem organiza | enabled=True
+            role=AXGroup | label=Quem organiza | enabled=True
+              role=AXButton | label=Claude Code do Mac | enabled=True
+              role=AXButton | label=Chave da API da Anthropic | selected=True | enabled=True
+            role=AXStaticText | value=Para quem não usa o Claude Code. O uso é cobrado na conta da API. | enabled=True
+            role=AXTextField | subrole=AXSecureTextField | label=Chave da API | enabled=True
+            role=AXButton | label=Salvar
+            role=AXStaticText | value=Nenhuma chave guardada | enabled=True
+            role=AXTextField | label=Modelo | enabled=True
+            role=AXStaticText | value=Vazio usa o Claude Opus 5.5. | enabled=True
+            role=AXButton | label=Opções avançadas | value=fechadas | enabled=True
+            role=AXStaticText | value=Teste: Manda um texto de teste, nunca o de uma reunião. | enabled=True
+            role=AXButton | label=Testar conexão | enabled=True
+            role=AXStaticText | value=Sai só o texto da reunião; o áudio fica no Mac. O teste também é cobrado na conta da API, … | enabled=True
+            role=AXHeading | label=Orientações | enabled=True
+            role=AXStaticText | value=O que o Claude deve destacar no arquivo organizado. | enabled=True
+            role=AXScrollArea
+              role=AXTextArea | label=Orientações para o Claude | value=Destaque riscos. | help=Por exemplo: destaque riscos e prazos. Resumo em tópicos curtos.
+              role=AXScrollBar | value=0
+            role=AXStaticText | value=16 de 1.500 caracteres | enabled=True
+            role=AXStaticText | value=Vale a partir da próxima gravação. | enabled=True
+            role=AXHeading | label=Seções extras | enabled=True
+            role=AXStaticText | value=Até 5, no arquivo entre Tarefas e Transcrição. Sem nada a dizer, a seção traz “Nenhum item… | enabled=True
+            role=AXStaticText | value=Riscos | enabled=True
+            role=AXButton | label=Tirar a seção Riscos | enabled=True
+            role=AXTextField | label=Nome da seção extra | enabled=True
+            role=AXButton | label=Adicionar
+            role=AXButton | label=Adicionar a seção Perguntas em aberto | enabled=True
+            role=AXButton | label=Adicionar a seção Próximos passos por pessoa | enabled=True
+            role=AXButton | label=Adicionar a seção Objeções do cliente | enabled=True
+            role=AXStaticText | value=Veja o arquivo organizado, com as suas seções. | enabled=True
+            role=AXButton | label=Ver exemplo do arquivo | enabled=True
+          role=AXScrollBar | value=0 | enabled=True
+            role=AXValueIndicator | value=0
+            role=AXButton | subrole=AXIncrementArrow
+            role=AXButton | subrole=AXDecrementArrow
+            role=AXButton | subrole=AXIncrementPage
+            role=AXButton | subrole=AXDecrementPage

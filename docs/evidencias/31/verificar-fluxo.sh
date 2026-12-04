@@ -21,7 +21,7 @@
 #   E  `kill -9` com o v3 congelado e o Ultra já baixado: ao reabrir, a pasta do v3 fica; a
 #      recuperação usa o v3; na abertura seguinte, a pasta sai
 #   F  nenhum modelo: o Parakeet é recusado e a sessão sai pela Apple, como no ticket 23
-#   G  as capturas do bloco do motor, em claro e escuro
+#   G  as capturas da seção Transcrição (o motor, `02` a `02i`), em claro e escuro
 #
 # Só encerra os processos que ele mesmo iniciou, pelo PID, e apaga as pastas, as preferências e a
 # cópia do app que usou.
@@ -101,7 +101,7 @@ launch() { # launch [keep]: com keep, os modelos falsos ficam como a abertura an
     "$app" --fake-session --preferences-suite "$suite" >/dev/null 2>&1 &
   pid=$!
   sleep 2.5
-  tool settings tab instrucoes
+  tool settings tab transcricao
   sleep 0.5
 }
 quit_app() {
@@ -312,10 +312,10 @@ main() {
   local theme
   for theme in claro escuro; do
     mkdir -p "$screens/$theme"
-    cp "$work/telas/$theme"/05*.png "$screens/$theme/" 2>/dev/null
+    cp "$work/telas/$theme"/02*.png "$screens/$theme/" 2>/dev/null
   done
   check_file "as capturas do motor, com o v3 em uso e baixando o Ultra, em claro e escuro" \
-    "[[ -f '$screens/claro/05g-motor-v3-em-uso.png' && -f '$screens/escuro/05h-motor-v3-baixando-ultra.png' ]]"
+    "[[ -f '$screens/claro/02h-motor-v3-em-uso.png' && -f '$screens/escuro/02i-motor-v3-baixando-ultra.png' ]]"
 
   echo
   if [[ $failures -eq 0 ]]; then echo "Tudo certo."; else echo "$failures verificação(ões) falharam."; fi

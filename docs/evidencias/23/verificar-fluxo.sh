@@ -153,7 +153,7 @@ main() {
 
   echo "== A · a escolha na janela =="
   launch
-  tool settings open instrucoes; sleep 0.8
+  tool settings open transcricao; sleep 0.8
   dump A0-inicial
   check "o padrão é a Apple, e o Parakeet não é escolhível sem o modelo" A0-inicial \
     "d['settings']['model']['engine']=='apple' and d['settings']['model']['canChooseParakeet']==False and d['settings']['model']['parakeetModel']=='missing' and d['settings']['stored']['engine']=='apple'"
@@ -245,7 +245,7 @@ main() {
   echo
   echo "== D · o modelo some com o Parakeet escolhido =="
   tool session parakeet-model-missing; sleep 0.5
-  tool settings open instrucoes; sleep 0.6
+  tool settings open transcricao; sleep 0.6
   dump D0-sumiu
   check "a janela avisa: Parakeet escolhido, modelo ausente, a Apple vai transcrever" D0-sumiu \
     "d['settings']['model']['engine']=='parakeet' and d['settings']['model']['engineFallsBackToApple']==True and d['settings']['model']['parakeetModel']=='missing'"

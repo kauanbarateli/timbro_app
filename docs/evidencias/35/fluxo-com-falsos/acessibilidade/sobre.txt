@@ -1,0 +1,48 @@
+== settings {'firstResponder': 'SwiftUIOutlineListView', 'isKey': True, 'isVisible': False, 'label': 'Sobre', 'title': 'Sobre'}
+  role=AXUnknown
+    role=AXSplitGroup
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea
+          role=AXOutline | label=Seções dos ajustes | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Geral | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Ícone | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Transcrição | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Arquivos | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Organização | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Integrações | enabled=True
+            role=AXRow | subrole=AXOutlineRow | selected=True
+              role=AXCell | selected=True
+                role=AXStaticText | value=Sobre | enabled=True
+            role=AXColumn
+      role=AXSplitter | value=199.5
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea | label=Sobre
+          role=AXGroup | enabled=True
+            role=AXHeading | label=Sobre | enabled=True
+            role=AXStaticText | value=A versão e as licenças do que o Timbro usa. | enabled=True
+            role=AXStaticText | value=Timbro, Versão 0.1.0 (1) | enabled=True
+            role=AXHeading | label=Licenças | enabled=True
+            role=AXStaticText | value=Modelos e bibliotecas de terceiros usados na transcrição. | enabled=True
+            role=AXStaticText | value=Parakeet Ultra, Modelo da Moondream, um novo treino do Parakeet TDT 0.6B v3 da NVIDIA, lic… | enabled=True
+            role=AXStaticText | value=Parakeet CTC 110M, Modelo da NVIDIA, licença CC-BY-4.0. Alterado: convertido para Core ML … | enabled=True
+            role=AXStaticText | value=Parakeet TDT 0.6B v3, Modelo da NVIDIA, licença CC-BY-4.0. Alterado: convertido para Core … | enabled=True
+            role=AXStaticText | value=Separação de vozes (pyannote Community-1), Segmentação do pyannote (Plaquet e Bredin, 2023… | enabled=True
+            role=AXStaticText | value=FluidAudio, Biblioteca da Fluid Inference, licença Apache-2.0. Roda o Parakeet e separa as… | enabled=True
+          role=AXScrollBar | value=0 | enabled=True
+            role=AXValueIndicator | value=0
+            role=AXButton | subrole=AXIncrementArrow
+            role=AXButton | subrole=AXDecrementArrow
+            role=AXButton | subrole=AXIncrementPage
+            role=AXButton | subrole=AXDecrementPage

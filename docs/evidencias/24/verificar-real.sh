@@ -3,7 +3,7 @@
 # `TIMBRO_FAKE_CLAUDE=real`), aberto pelo LaunchServices e com o PATH mínimo do sistema, como quando
 # o app é aberto pelo Finder.
 #
-#   --so-conferir      não gasta: só abre Configurações › Arquivos e confere que o app achou o
+#   --so-conferir      não gasta: só abre Configurações › Organização e confere que o app achou o
 #                      Claude Code e que há login (`claude auth status`)
 #   --gastar-o-plano   **faz uma chamada de verdade**: grava a reunião inventada do modo falso, com
 #                      uma queda do microfone no meio, e organiza o arquivo
@@ -106,13 +106,13 @@ main() {
   [[ -n "$pid" ]] || { echo "O app não abriu."; return 1; }
   echo "No ambiente do app: $(ps eww -o command= -p "$pid" | tr ' ' '\n' | grep -m1 '^PATH=' | sed "s|$HOME|~|g")"
 
-  tool settings open arquivos; sleep 1
+  tool settings open organizacao; sleep 1
   if ! wait_until "d['settings']['model']['claudeCode']=='Claude Code encontrado e com login'" 30; then
     echo "Estado: $(field "d['settings']['model']['claudeCode']")"
     echo "Sem Claude Code pronto: nada foi gravado nem enviado."
     return 1
   fi
-  echo "Configurações › Arquivos: $(field "d['settings']['model']['claudeCode']")"
+  echo "Configurações › Organização: $(field "d['settings']['model']['claudeCode']")"
   tool settings close; sleep 0.5
   [[ "$mode" == "--so-conferir" ]] && { echo "Só conferência: nada foi gravado nem enviado."; return 0; }
 
