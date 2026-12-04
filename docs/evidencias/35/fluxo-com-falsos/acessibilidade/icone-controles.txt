@@ -1,0 +1,7 @@
+Button: Redondo
+Button: Pílula
+Button: Quadrado
+Button: Orbe [selecionado, valor=Em uso]
+Button: Timbro
+Button: Usar este formato [desligado]
+Button: Simular gravação

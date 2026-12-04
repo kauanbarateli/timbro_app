@@ -1,0 +1,35 @@
+== settings {'firstResponder': 'SwiftUIOutlineListView', 'isKey': True, 'isVisible': False, 'label': 'Geral', 'title': 'Geral'}
+  role=AXUnknown
+    role=AXSplitGroup
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea
+          role=AXOutline | label=Seções dos ajustes | enabled=True
+            role=AXRow | subrole=AXOutlineRow | selected=True
+              role=AXCell | selected=True
+                role=AXStaticText | value=Geral | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Ícone | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Transcrição | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Arquivos | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Organização | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Integrações | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Sobre | enabled=True
+            role=AXColumn
+      role=AXSplitter | value=199.5
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea | label=Geral
+          role=AXGroup | enabled=True
+            role=AXHeading | label=Geral | enabled=True
+            role=AXStaticText | value=Como o Timbro se comporta no seu Mac. | enabled=True
+            role=AXCheckBox | subrole=AXToggle | label=Abrir ao iniciar sessão | value=1 | help=O Timbro abre quando você entra na sua conta do Mac. | enabled=True

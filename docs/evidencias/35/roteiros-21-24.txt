@@ -1,0 +1,47 @@
+Roteiros 21 e 24 em 04/12: o build da main sem o 35 (8ff55ec) contra a branch do 35 (f743ef6).
+Os dois logs têm o mesmo número de linhas (204 e 171) e as mesmas reprovações, nas mesmas linhas.
+A seção J do 24 (teclado) foi pulada nas duas rodadas.
+
+== 21-fluxo, main sem o 35 ==
+72:  FALHOU  overloaded: 3 pedido(s)
+76:  FALHOU  timeout: 1 pedido(s)
+84:  FALHOU  bad: 1 pedido(s)
+98:  FALHOU  Tentar de novo no aviso organiza, e o aviso some
+99:  FALHOU  o arquivo é a versão organizada, e a pasta da sessão é apagada
+100:  FALHOU  Entendi tira o aviso e fecha o painel: fica o local, e nada mais sai
+101:  FALHOU  com a transcrição como ficou, e a pasta da sessão apagada
+204:7 verificação(ões) falharam.
+
+== 21-fluxo, branch do 35 ==
+72:  FALHOU  overloaded: 3 pedido(s)
+76:  FALHOU  timeout: 1 pedido(s)
+84:  FALHOU  bad: 1 pedido(s)
+98:  FALHOU  Tentar de novo no aviso organiza, e o aviso some
+99:  FALHOU  o arquivo é a versão organizada, e a pasta da sessão é apagada
+100:  FALHOU  Entendi tira o aviso e fecha o painel: fica o local, e nada mais sai
+101:  FALHOU  com a transcrição como ficou, e a pasta da sessão apagada
+204:7 verificação(ões) falharam.
+(reprovações idênticas)
+
+== 24-fluxo, main sem o 35 ==
+51:  FALHOU  o painel volta ao pronto, sem aviso pendente, e o Claude segue trabalhando
+59:  FALHOU  falhando de novo, o aviso volta sozinho, com o motivo novo
+60:  FALHOU  Tentar de novo no aviso fecha o painel, como o Entendi, e o VoiceOver ouve que está organizando
+63:  FALHOU  organizado em segundo plano, o painel segue fechado e sem aviso
+64:  FALHOU  e a pasta da sessão é apagada
+65:  FALHOU  o botão Entendi tira o aviso e fecha o painel
+66:  FALHOU  com a transcrição como ficou, e a pasta da sessão apagada
+90:  FALHOU  salvo organizando, salvo com a falha, com revisão e vozes, e o aviso
+171:8 verificação(ões) falharam.
+
+== 24-fluxo, branch do 35 ==
+51:  FALHOU  o painel volta ao pronto, sem aviso pendente, e o Claude segue trabalhando
+59:  FALHOU  falhando de novo, o aviso volta sozinho, com o motivo novo
+60:  FALHOU  Tentar de novo no aviso fecha o painel, como o Entendi, e o VoiceOver ouve que está organizando
+63:  FALHOU  organizado em segundo plano, o painel segue fechado e sem aviso
+64:  FALHOU  e a pasta da sessão é apagada
+65:  FALHOU  o botão Entendi tira o aviso e fecha o painel
+66:  FALHOU  com a transcrição como ficou, e a pasta da sessão apagada
+90:  FALHOU  salvo organizando, salvo com a falha, com revisão e vozes, e o aviso
+171:8 verificação(ões) falharam.
+(reprovações idênticas)

@@ -1,0 +1,6 @@
+Button: Escolher pasta…
+Button: Usar a padrão [desligado]
+CheckBox: Horário em cada fala [valor=0]
+CheckBox: Manter áudio [valor=1]
+RadioButton: Transcrição [valor=0]
+RadioButton: Organizado [valor=1]

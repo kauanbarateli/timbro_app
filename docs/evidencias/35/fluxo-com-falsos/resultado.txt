@@ -1,0 +1,72 @@
+A. A barra lateral
+   ok   sete seções, com Geral escolhida, no título e no conteúdo
+   ok   a lista de seções
+   ok   o teclado começa na barra
+   ok   redimensionável, mínimo 780×500
+   ok   barra de 200, que não recolhe
+B. Teclado
+   ok   seta para baixo → Ícone
+   ok   seta para baixo → Transcrição
+   ok   seta para baixo → Arquivos
+   ok   seta para baixo → Organização
+   ok   seta para baixo → Integrações
+   ok   seta para baixo → Sobre
+   ok   na última, a seta para baixo fica em Sobre
+   ok   seta para cima → Integrações
+   ok   Tab: da barra ao conteúdo (Seu nome)
+   ok   Tab: ao campo de termos
+   ok   Tab: do campo de termos de volta à barra
+   ok   Shift-Tab: da barra ao último campo
+   ok   Shift-Tab: de volta à barra
+   ok   o Tab não escreveu tabulação nos termos
+C. A seção continua
+   ok   fechar e reabrir sem pedir seção mantém Organização
+D. Nomes novos e antigos
+   ok   tab geral
+   ok   tab icone
+   ok   tab transcricao
+   ok   tab arquivos
+   ok   tab organizacao
+   ok   tab integracoes
+   ok   tab sobre
+   ok   tab aparencia
+   ok   tab instrucoes
+   ok   tab general
+   ok   tab icon
+   ok   tab about
+   ok   depois de instrucoes, guidance leva a Organização
+   ok   engine leva a Transcrição
+   ok   section-add leva a Organização
+   ok   timestamps leva a Arquivos
+   ok   fora de instrucoes, a ação não troca de seção
+E. As preferências continuam as mesmas
+   ok   o que ficou guardado
+   ok   o exemplo de Arquivos
+F. Acessibilidade de cada seção
+   ok   Geral: barra, título e conteúdo coerentes
+   ok   Geral: nenhum controle sem rótulo
+   ok   Ícone: barra, título e conteúdo coerentes
+   ok   Ícone: nenhum controle sem rótulo
+   ok   Transcrição: barra, título e conteúdo coerentes
+   ok   Transcrição: nenhum controle sem rótulo
+   ok   Arquivos: barra, título e conteúdo coerentes
+   ok   Arquivos: nenhum controle sem rótulo
+   ok   Organização: barra, título e conteúdo coerentes
+   ok   Organização: nenhum controle sem rótulo
+   ok   Integrações: barra, título e conteúdo coerentes
+   ok   Integrações: nenhum controle sem rótulo
+   ok   Sobre: barra, título e conteúdo coerentes
+   ok   Sobre: nenhum controle sem rótulo
+   ok   o menu de idioma diz o nome e o valor
+   ok   o seletor do exemplo do arquivo tem nome
+   ok   sem 'Modo de processamento', 'Modo Local' nem 'Harness' em nenhuma seção
+   ok   o segmentado de Quem organiza diz as opções e qual está escolhida
+   ok   o VoiceOver lê o formulário inteiro antes do cartão de prévia
+   ok   trocar a pasta confirma ao lado do botão
+G. Tamanho
+   ok   pedir 300×200 para no mínimo, com a barra inteira
+   ok   a largura para em 1040
+H. Aumentar Contraste
+   ok   capturas com Aumentar Contraste nos dois temas
+   ok   o anel de foco salvo na barra e no campo
+Tudo certo.

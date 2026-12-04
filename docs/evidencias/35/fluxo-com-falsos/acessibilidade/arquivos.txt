@@ -1,0 +1,56 @@
+== settings {'firstResponder': 'SwiftUIOutlineListView', 'isKey': True, 'isVisible': False, 'label': 'Arquivos', 'title': 'Arquivos'}
+  role=AXUnknown
+    role=AXSplitGroup
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea
+          role=AXOutline | label=Seções dos ajustes | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Geral | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Ícone | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Transcrição | enabled=True
+            role=AXRow | subrole=AXOutlineRow | selected=True
+              role=AXCell | selected=True
+                role=AXStaticText | value=Arquivos | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Organização | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Integrações | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Sobre | enabled=True
+            role=AXColumn
+      role=AXSplitter | value=199.5
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea | label=Arquivos
+          role=AXGroup | enabled=True
+            role=AXHeading | label=Arquivos | enabled=True
+            role=AXStaticText | value=Escolha onde suas transcrições serão salvas neste Mac. | enabled=True
+            role=AXHeading | label=Pasta de destino | enabled=True
+            role=AXStaticText | value=Documentos / Reuniões, ~/Documents/Reuniões | enabled=True
+            role=AXButton | label=Escolher pasta… | enabled=True
+            role=AXButton | label=Usar a padrão
+            role=AXCheckBox | subrole=AXToggle | label=Horário em cada fala | value=0 | help=Começa cada fala com o horário da gravação, como 00:02:13 · Você. | enabled=True
+            role=AXCheckBox | subrole=AXToggle | label=Manter áudio | value=1 | help=Guarda o áudio na pasta da sessão. Desligado, o áudio é apagado depois de salvar. | enabled=True
+            role=AXStaticText | value=Markdown (.md), Um arquivo por reunião, com a transcrição completa. | enabled=True
+          role=AXGroup | enabled=True
+            role=AXHeading | label=Exemplo do arquivo | enabled=True
+            role=AXRadioGroup | label=Mostrar | value=<NSAccessibilitySegment: 0x7607e9b5a0> | enabled=True
+              role=AXRadioButton | subrole=AXSegment | label=Transcrição | value=0 | enabled=True
+              role=AXRadioButton | subrole=AXSegment | label=Organizado | value=1 | enabled=True
+            role=AXStaticText | value=Reunião de 01-12-2026 14h03.md | enabled=True
+            role=AXStaticText | value=# Reunião de 01-12-2026 14h03 ⏎  ⏎ ## Resumo ⏎  ⏎ A equipe revisou o protótipo e combinou …
+              role=AXStaticText | value=# Reunião de 01-12-2026 14h03 ⏎  ⏎ ## Resumo ⏎  ⏎ A equipe revisou o protótipo e combinou … | enabled=True
+            role=AXStaticText | value=Depois que o Claude organiza. O cabeçalho de dados não aparece. | enabled=True
+          role=AXScrollBar | value=0 | enabled=True
+            role=AXValueIndicator | value=0
+            role=AXButton | subrole=AXIncrementArrow
+            role=AXButton | subrole=AXDecrementArrow
+            role=AXButton | subrole=AXIncrementPage
+            role=AXButton | subrole=AXDecrementPage

@@ -1,0 +1,6 @@
+Button: Instalar ponte
+Button: Testar
+Button: Remover
+Button: Instalar no Claude Desktop [desligado]
+Button: Instalar no Claude Code
+Button: Remover o conector do Claude [desligado]

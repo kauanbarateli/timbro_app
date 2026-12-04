@@ -1,0 +1,16 @@
+CheckBox: Organizar com o Claude [valor=1]
+Button: Claude Code do Mac
+Button: Chave da API da Anthropic [selecionado]
+TextField: Chave da API
+Button: Salvar [desligado]
+TextField: Modelo
+Button: Opções avançadas [valor=fechadas]
+Button: Testar conexão
+TextArea: Orientações para o Claude [desligado, valor=Destaque riscos.]
+Button: Tirar a seção Riscos
+TextField: Nome da seção extra
+Button: Adicionar [desligado]
+Button: Adicionar a seção Perguntas em aberto
+Button: Adicionar a seção Próximos passos por pessoa
+Button: Adicionar a seção Objeções do cliente
+Button: Ver exemplo do arquivo

@@ -1,0 +1,58 @@
+== settings {'firstResponder': 'SwiftUIOutlineListView', 'isKey': True, 'isVisible': False, 'label': 'Integrações', 'title': 'Integrações'}
+  role=AXUnknown
+    role=AXSplitGroup
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea
+          role=AXOutline | label=Seções dos ajustes | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Geral | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Ícone | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Transcrição | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Arquivos | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Organização | enabled=True
+            role=AXRow | subrole=AXOutlineRow | selected=True
+              role=AXCell | selected=True
+                role=AXStaticText | value=Integrações | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Sobre | enabled=True
+            role=AXColumn
+      role=AXSplitter | value=199.5
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea | label=Integrações
+          role=AXGroup | enabled=True
+            role=AXHeading | label=Integrações | enabled=True
+            role=AXStaticText | value=Ligue o Timbro ao navegador e ao Claude. | enabled=True
+            role=AXHeading | label=Extensão do navegador | enabled=True
+            role=AXStaticText | value=Liga o Timbro ao Google Meet, no Firefox, no Chrome e no Chromium, para ler nomes e legend… | enabled=True
+            role=AXStaticText | value=Ponte no Firefox, Instalada | enabled=True
+            role=AXStaticText | value=Ponte no Chrome, Não encontrado neste Mac | enabled=True
+            role=AXStaticText | value=Ponte no Chromium, Não encontrado neste Mac | enabled=True
+            role=AXStaticText | value=Extensão, Não conectada | enabled=True
+            role=AXStaticText | value=Vínculo, Nenhuma aba vinculada | enabled=True
+            role=AXStaticText | value=Antes de instalar a ponte, mova o Timbro para Aplicativos: feche o Timbro, arraste o Timbr… | enabled=True
+            role=AXButton | label=Instalar ponte | enabled=True
+            role=AXButton | label=Testar | enabled=True
+            role=AXButton | label=Remover | enabled=True
+            role=AXHeading | label=Conector do Claude | enabled=True
+            role=AXStaticText | value=O Claude Desktop e o Claude Code listam, leem e buscam as reuniões da pasta dos arquivos, … | enabled=True
+            role=AXStaticText | value=Claude Desktop, Claude Desktop não encontrado | enabled=True
+            role=AXStaticText | value=Claude Code, Não instalado | enabled=True
+            role=AXButton | label=Instalar no Claude Desktop
+            role=AXButton | label=Instalar no Claude Code | enabled=True
+            role=AXButton | label=Remover o conector do Claude
+          role=AXScrollBar | value=0 | enabled=True
+            role=AXValueIndicator | value=0
+            role=AXButton | subrole=AXIncrementArrow
+            role=AXButton | subrole=AXDecrementArrow
+            role=AXButton | subrole=AXIncrementPage
+            role=AXButton | subrole=AXDecrementPage
