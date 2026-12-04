@@ -3,77 +3,78 @@ import TimbroKit
 
 /// Configurações › Ícone: o formato do ícone flutuante (pranchas 04 e 05).
 ///
-/// Em cima, a prévia na tela; embaixo, os cinco formatos em dois grupos. Tocar num cartão só o
-/// marca e muda a prévia; **Usar este formato** é que troca o ícone da tela e guarda a escolha.
-/// **Simular gravação** mostra o formato gravando com áudio simulado. Só a prévia usa áudio
-/// simulado, e o relógio dela para quando a seção sai de vista.
+/// À esquerda, os cinco formatos em dois grupos; à direita, o cartão escuro com a prévia na tela.
+/// Tocar num cartão só o marca e muda a prévia; **Usar este formato** é que troca o ícone da tela e
+/// guarda a escolha. **Simular gravação** mostra o formato gravando com áudio simulado. Só a prévia
+/// usa áudio simulado, e o relógio dela para quando a seção sai de vista.
 struct IconPane: View {
   @Bindable var model: SettingsModel
   var preview: AppearancePreview
 
   var body: some View {
-    Form {
-      Section {
-        PreviewScreen(style: model.previewStyle, preview: preview)
-          .frame(maxWidth: 380)
-          .frame(maxWidth: .infinity)
-        HStack(spacing: 12) {
-          SettingsNote(text: caption)
-          Button(preview.isSimulating ? "Parar simulação" : "Simular gravação") {
-            preview.toggleSimulation()
-          }
-          .fixedSize()
-        }
-      } header: {
-        Text("Prévia na tela")
+    SettingsPage(.icon, subtitle: "Escolha o formato do ícone flutuante.") {
+      styleGroup("Formas clássicas", styles: IconStyle.classics)
+      styleGroup("Ícones animados", styles: IconStyle.animated)
+      HStack {
+        Spacer(minLength: 0)
+        Button("Usar este formato") { model.applyPreviewStyle() }
+          .buttonStyle(.settingsPrimary)
+          .disabled(!model.canApplyPreviewStyle)
       }
-      Section {
-        styleGroup("Formas clássicas", styles: IconStyle.classics)
-        styleGroup("Ícones animados", styles: IconStyle.animated)
-        HStack {
-          Spacer(minLength: 0)
-          Button("Usar este formato") { model.applyPreviewStyle() }
-            .buttonStyle(.borderedProminent)
-            .disabled(!model.canApplyPreviewStyle)
+    } card: {
+      PreviewCard(symbol: "display", title: "Prévia na tela") {
+        PreviewScreen(style: model.previewStyle, preview: preview)
+        VStack(alignment: .leading, spacing: 2) {
+          Text(preview.isSimulating ? "Gravando · áudio simulado" : "Em repouso")
+            .font(.system(size: 11))
+            .foregroundStyle(SettingsStyle.cardSecondaryText)
+          Text(model.previewStyle.title)
+            .font(.system(size: 12.5, weight: .medium))
         }
-      } header: {
-        Text("Formato do ícone flutuante")
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        Button(preview.isSimulating ? "Parar simulação" : "Simular gravação") {
+          preview.toggleSimulation()
+        }
+        .buttonStyle(SettingsButtonStyle(kind: .onCard, fillsWidth: true))
       }
     }
-    .formStyle(.grouped)
-  }
-
-  private var caption: String {
-    preview.isSimulating
-      ? "\(model.previewStyle.title), gravando com áudio simulado"
-      : "\(model.previewStyle.title), em repouso"
   }
 
   private func styleGroup(_ title: String, styles: [IconStyle]) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       Text(title)
-        .font(.callout)
-        .foregroundStyle(.secondary)
-      HStack(spacing: 8) {
-        ForEach(styles) { style in
-          StyleCard(
-            style: style, isSelected: model.previewStyle == style,
-            isApplied: model.iconStyle == style
-          ) {
-            model.previewStyle = style
+        .font(.system(size: 12, weight: .medium))
+        .accessibilityAddTraits(.isHeader)
+      // Três colunas iguais nos dois grupos, para os cartões terem a mesma largura.
+      Grid(horizontalSpacing: 8) {
+        GridRow {
+          ForEach(0..<3, id: \.self) { column in
+            if column < styles.count {
+              card(styles[column])
+            } else {
+              Color.clear.gridCellUnsizedAxes(.vertical)
+            }
           }
         }
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private func card(_ style: IconStyle) -> some View {
+    StyleCard(
+      style: style, isSelected: model.previewStyle == style, isApplied: model.iconStyle == style
+    ) {
+      model.previewStyle = style
+    }
   }
 }
 
 // MARK: Formatos
 
 /// Um formato: o ícone parado, o nome, a marca de escolhido e, embaixo, **Em uso** no que está na
-/// tela, com um ponto verde (não só a cor). No tema escuro o ícone fica sobre um pedaço de tela
-/// clara, porque é grafite e sumiria no fundo escuro.
+/// tela. No tema escuro o ícone fica sobre um pedaço de tela clara, porque é grafite e sumiria no
+/// fundo escuro.
 private struct StyleCard: View {
   var style: IconStyle
   var isSelected: Bool
@@ -85,7 +86,7 @@ private struct StyleCard: View {
 
   var body: some View {
     Button(action: action) {
-      VStack(spacing: 5) {
+      VStack(spacing: 4) {
         ZStack {
           RoundedRectangle(cornerRadius: 7, style: .continuous)
             .fill(colorScheme == .dark ? PreviewStage.screen : Color.clear)
@@ -93,52 +94,44 @@ private struct StyleCard: View {
             StaticGlyph(style: style, input: IconMotionInput(pose: .idle))
           }
         }
-        .frame(height: 56)
+        .frame(height: 54)
         HStack(spacing: 4) {
           Text(style.title)
-            .font(.callout)
+            .font(.system(size: 12))
             .lineLimit(1)
           Spacer(minLength: 0)
           if isSelected {
             Image(systemName: "checkmark")
-              .font(.caption.weight(.bold))
-              .foregroundStyle(Color.accentColor)
+              .font(.system(size: 10, weight: .semibold))
               .accessibilityHidden(true)
           }
         }
-        .padding(.horizontal, 2)
-        HStack(spacing: 4) {
-          if isApplied {
-            Circle()
-              .fill(SettingsStyle.good)
-              .frame(width: 6, height: 6)
-            Text("Em uso")
-              .font(.caption2)
-              .foregroundStyle(.secondary)
-          }
-          Spacer(minLength: 0)
-        }
+        .padding(.horizontal, 3)
         // A linha existe em todos os cartões, para eles terem a mesma altura.
-        .frame(height: 12)
-        .padding(.horizontal, 2)
-        .accessibilityHidden(true)
+        Text(isApplied ? "Em uso" : " ")
+          .font(.system(size: 10.5))
+          .foregroundStyle(SettingsStyle.secondaryText)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.horizontal, 3)
+          .accessibilityHidden(true)
       }
-      .padding(6)
-      .frame(width: 100)
+      .padding(7)
+      .frame(maxWidth: .infinity)
       .background(
-        Color.primary.opacity(isSelected || isHovering ? 0.07 : 0),
-        in: .rect(cornerRadius: 10)
+        isSelected || isHovering ? SettingsStyle.selected : SettingsStyle.field,
+        in: .rect(cornerRadius: SettingsStyle.choiceRadius)
       )
       .overlay {
-        RoundedRectangle(cornerRadius: 10)
+        RoundedRectangle(cornerRadius: SettingsStyle.choiceRadius)
           .strokeBorder(
-            isSelected ? Color.accentColor : Color(nsColor: .separatorColor),
+            isSelected ? SettingsStyle.selectionStroke : SettingsStyle.stroke,
             lineWidth: selectionWidth)
       }
-      .contrastBorder(radius: 10, isWanted: !isSelected)
-      .contentShape(.rect)
+      .contrastBorder(radius: SettingsStyle.choiceRadius, isWanted: !isSelected)
+      .contentShape(.rect(cornerRadius: SettingsStyle.choiceRadius))
+      .contentShape(.focusEffect, .rect(cornerRadius: SettingsStyle.choiceRadius))
     }
-    .buttonStyle(.plain)
+    .buttonStyle(RowButtonStyle())
     .onHover { isHovering = $0 }
     .accessibilityLabel(style.title)
     .accessibilityValue(isApplied ? "Em uso" : "")
@@ -149,7 +142,7 @@ private struct StyleCard: View {
   /// continuar se destacando deles.
   private var selectionWidth: CGFloat {
     guard isSelected else { return 1 }
-    return IncreaseContrast.shared.isOn ? 3 : 2
+    return IncreaseContrast.shared.isOn ? 2.5 : 1.5
   }
 }
 
@@ -159,7 +152,7 @@ private struct StyleCard: View {
 enum PreviewStage {
   /// O cinza da tela do quadro (prancha 04).
   static let screen = Color(hex: 0xD9D9D9)
-  static let screenHeight: CGFloat = 200
+  static let screenHeight: CGFloat = 214
 }
 
 /// A tela em miniatura: uma janela de reunião e o ícone no canto, como ele fica na tela.

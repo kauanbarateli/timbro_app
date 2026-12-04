@@ -4,8 +4,9 @@ import TimbroKit
 
 /// A janela de Configurações: **Ajustes…** do menu (⌘,), o item da barra de menus e o botão de
 /// ajustes do painel abrem esta mesma janela. Como nos Ajustes do Sistema, as seções ficam numa
-/// barra lateral e o título da janela é o da seção aberta (ticket 35). Cada mudança vai direto para
-/// as preferências (`SettingsModel`), então não há botão **Salvar**.
+/// barra lateral e o título da janela é o da seção aberta; o conteúdo leva a identidade das pranchas
+/// (ticket 35). Cada mudança vai direto para as preferências (`SettingsModel`), então não há botão
+/// **Salvar**.
 @MainActor
 final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
   let model: SettingsModel
@@ -177,6 +178,9 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
     toolbar.allowsUserCustomization = false
     window.toolbar = toolbar
     window.toolbarStyle = .unified
+    // O título grande de cada seção está no conteúdo (pranchas); o da janela fica para o menu
+    // Janela e o VoiceOver.
+    window.titleVisibility = .hidden
     window.title = navigation.pane.title
     window.contentMinSize = SettingsStyle.minimumSize
     window.contentMaxSize = NSSize(

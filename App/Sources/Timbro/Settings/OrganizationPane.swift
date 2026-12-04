@@ -8,60 +8,63 @@ struct OrganizationPane: View {
   var navigation: SettingsNavigation
 
   var body: some View {
-    Form {
-      Section {
-        SettingsToggle(
-          title: "Organizar com o Claude", detail: model.organizationDetail,
-          isOn: $model.organizeWithClaude)
-      }
-      providerSection
+    SettingsPage(
+      .organization, subtitle: "Diga se o Claude organiza suas reuniões e o que ele destaca."
+    ) {
+      SettingsToggle(
+        title: "Organizar com o Claude", detail: model.organizationDetail,
+        isOn: $model.organizeWithClaude)
+      SettingsDivider()
+      providerGroup
+      SettingsDivider()
       GuidanceSections(model: model)
-      Section {
-        HStack(spacing: 12) {
-          SettingsNote(text: "Veja o arquivo organizado, com as suas seções.")
-          Button("Ver exemplo do arquivo") { navigation.showOrganizedExample() }
-            .fixedSize()
-        }
+      SettingsDivider()
+      HStack(spacing: 12) {
+        SettingsNote(text: "Veja o arquivo organizado, com as suas seções.")
+        Button("Ver exemplo do arquivo") { navigation.showOrganizedExample() }
+          .buttonStyle(.settings)
+          .fixedSize()
       }
     }
-    .formStyle(.grouped)
   }
 
-  private var providerSection: some View {
-    Section {
-      ChoiceRow(
-        title: "Claude Code do Mac",
-        detail: "Usa o login do seu plano do Claude, sem chave.",
-        isSelected: model.organizationProvider == .claudeCode,
-        choose: { model.organizationProvider = .claudeCode })
-      ChoiceRow(
-        title: "Chave da API da Anthropic",
-        detail: "Para quem não usa o Claude Code. O uso é cobrado na conta da API.",
-        isSelected: model.organizationProvider == .api,
-        choose: { model.organizationProvider = .api })
+  private var providerGroup: some View {
+    SettingsGroup(title: "Quem organiza") {
+      SettingsSegments(
+        label: "Quem organiza",
+        options: [(.claudeCode, "Claude Code do Mac"), (.api, "Chave da API da Anthropic")],
+        selection: $model.organizationProvider)
+      SettingsNote(text: providerDetail)
       switch model.organizationProvider {
       case .claudeCode:
-        StatusValue(label: "Estado", value: model.claudeCode.statusText, tint: claudeTint)
+        StatusRow(label: "Estado", value: model.claudeCode.statusText, tone: claudeTone)
       case .api:
         APIFields(model: model, access: model.api)
+          .padding(.top, 6)
       }
-    } header: {
-      Text("Quem organiza")
     }
   }
 
-  private var claudeTint: Color {
+  /// O que a escolha marcada precisa.
+  private var providerDetail: String {
+    switch model.organizationProvider {
+    case .claudeCode: "Usa o login do seu plano do Claude, sem chave."
+    case .api: "Para quem não usa o Claude Code. O uso é cobrado na conta da API."
+    }
+  }
+
+  private var claudeTone: StatusTone {
     switch model.claudeCode.status {
-    case .ready: SettingsStyle.good
-    case .loggedOut, .unknown: SettingsStyle.warning
-    case .notFound: SettingsStyle.bad
-    case nil: SettingsStyle.neutral
+    case .ready: .good
+    case .loggedOut, .unknown: .warning
+    case .notFound: .bad
+    case nil: .neutral
     }
   }
 }
 
-/// O que o modo API pede: a chave, guardada no Keychain, o modelo, a URL nas opções avançadas e
-/// **Testar conexão**. Cada pedaço é uma linha do grupo.
+/// O que o modo API pede (prancha 07): a chave, guardada no Keychain, o modelo, a URL nas opções
+/// avançadas e **Testar conexão**, com o ✓ ao lado.
 private struct APIFields: View {
   @Bindable var model: SettingsModel
   var access: APIAccessModel
@@ -77,72 +80,57 @@ private struct APIFields: View {
   }
 
   var body: some View {
-    LabeledContent("Chave") {
+    VStack(alignment: .leading, spacing: 16) {
+      keyField
+      modelField
+      advanced
+      if let warning = model.apiFieldWarning {
+        SettingsNote(text: SettingsCopy.relocated(warning), kind: .warning)
+      }
+      test
+      SettingsNote(
+        text:
+          "Sai só o texto da reunião; o áudio fica no Mac. O teste também é cobrado na conta da API, uma fração de centavo."
+      )
+    }
+  }
+
+  private var keyField: some View {
+    LabeledField(label: "Chave") {
       HStack(spacing: 8) {
-        SecureField(
-          "Chave", text: $draft,
-          prompt: SettingsPrompt.text(access.hasKey ? "Cole outra chave para trocar" : "sk-ant-…")
-        )
-        .labelsHidden()
-        .textFieldStyle(.roundedBorder)
-        .multilineTextAlignment(.leading)
-        .accessibilityLabel("Chave da API")
-        .onSubmit(save)
+        SettingsTextField(
+          label: "Chave da API",
+          prompt: access.hasKey ? "Cole outra chave para trocar" : "sk-ant-…", text: $draft,
+          isSecure: true, onSubmit: save)
         Button("Salvar", action: save)
+          .buttonStyle(.settings)
           .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
           .fixedSize()
       }
-    }
-    HStack(spacing: 12) {
-      HStack(alignment: .firstTextBaseline, spacing: 6) {
-        Circle()
-          .fill(access.hasKey ? SettingsStyle.good : SettingsStyle.warning)
-          .frame(width: 7, height: 7)
-          .accessibilityHidden(true)
-        SettingsNote(text: access.keyStatusText)
-      }
-      .accessibilityElement(children: .combine)
-      if access.hasKey {
-        Button("Remover chave") { access.removeKey() }
-          .fixedSize()
-      }
-    }
-    if let problem = access.keyProblem {
-      SettingsNote(text: problem, kind: .warning)
-    }
-    LabeledContent {
-      TextField(
-        "Modelo", text: $model.apiModelText, prompt: SettingsPrompt.text(AnthropicAPI.defaultModel)
-      )
-      .settingsField(width: 200)
-      .accessibilityLabel("Modelo")
-    } label: {
-      Text("Modelo")
-      Text("Vazio usa o Claude Opus 5.5.")
-    }
-    advanced
-    if let warning = model.apiFieldWarning {
-      SettingsNote(text: SettingsCopy.relocated(warning), kind: .warning)
-    }
-    HStack(spacing: 12) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text("Teste")
+      HStack(spacing: 12) {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-          Circle().fill(testTint).frame(width: 7, height: 7).accessibilityHidden(true)
-          SettingsNote(text: access.testText)
+          StatusMark(tone: access.hasKey ? .good : .warning)
+          SettingsNote(text: access.keyStatusText)
+        }
+        .accessibilityElement(children: .combine)
+        if access.hasKey {
+          Button("Remover chave") { access.removeKey() }
+            .buttonStyle(.settingsSmall)
+            .fixedSize()
         }
       }
-      .accessibilityElement(children: .combine)
-      Button("Testar conexão") {
-        Task { await access.testConnection() }
+      if let problem = access.keyProblem {
+        SettingsNote(text: problem, kind: .warning)
       }
-      .disabled(access.test == .running)
-      .fixedSize()
     }
-    SettingsNote(
-      text:
-        "Sai só o texto da reunião; o áudio fica no Mac. O teste também é cobrado na conta da API, uma fração de centavo."
-    )
+  }
+
+  private var modelField: some View {
+    LabeledField(label: "Modelo") {
+      SettingsTextField(
+        label: "Modelo", prompt: AnthropicAPI.defaultModel, text: $model.apiModelText)
+      SettingsNote(text: "Vazio usa o Claude Opus 5.5.")
+    }
   }
 
   @ViewBuilder
@@ -152,12 +140,11 @@ private struct APIFields: View {
     } label: {
       HStack(spacing: 6) {
         Image(systemName: showsAdvanced ? "chevron.down" : "chevron.right")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(.secondary)
+          .font(.system(size: 10, weight: .semibold))
+          .foregroundStyle(SettingsStyle.secondaryText)
           .frame(width: 10)
           .accessibilityHidden(true)
-        Text("Opções avançadas")
-        Spacer(minLength: 0)
+        Text("Opções avançadas").font(.system(size: 12, weight: .medium))
       }
       .contentShape(.rect)
     }
@@ -165,20 +152,32 @@ private struct APIFields: View {
     .accessibilityLabel("Opções avançadas")
     .accessibilityValue(showsAdvanced ? "abertas" : "fechadas")
     if showsAdvanced {
-      LabeledContent {
-        TextField(
-          "URL", text: $model.apiBaseURLText,
-          prompt: SettingsPrompt.text(AnthropicAPI.defaultBaseURL)
-        )
-        .settingsField(width: 250)
-        .accessibilityLabel("URL")
-      } label: {
-        Text("URL")
-        Text("Vazia usa a da Anthropic. A chave vai para este endereço.")
+      LabeledField(label: "URL") {
+        SettingsTextField(
+          label: "URL", prompt: AnthropicAPI.defaultBaseURL, text: $model.apiBaseURLText)
+        SettingsNote(text: "Vazia usa a da Anthropic. A chave vai para este endereço.")
+        if let warning = model.apiURLWarning {
+          SettingsNote(text: warning, kind: .warning)
+        }
       }
-      if let warning = model.apiURLWarning {
-        SettingsNote(text: warning, kind: .warning)
+    }
+  }
+
+  /// O resultado do teste à esquerda e o botão principal à direita, como na prancha.
+  private var test: some View {
+    HStack(spacing: 12) {
+      HStack(alignment: .firstTextBaseline, spacing: 6) {
+        StatusMark(tone: testTone)
+        SettingsNote(text: access.testText)
       }
+      .accessibilityElement(children: .combine)
+      .accessibilityLabel("Teste: \(access.testText)")
+      Button("Testar conexão") {
+        Task { await access.testConnection() }
+      }
+      .buttonStyle(.settingsPrimary)
+      .disabled(access.test == .running)
+      .fixedSize()
     }
   }
 
@@ -186,12 +185,29 @@ private struct APIFields: View {
     if access.saveKey(draft) { draft = "" }
   }
 
-  private var testTint: Color {
+  private var testTone: StatusTone {
     switch access.test {
-    case .idle, .running: SettingsStyle.neutral
-    case .succeeded: SettingsStyle.good
-    case .failed: SettingsStyle.bad
+    case .idle, .running: .neutral
+    case .succeeded: .good
+    case .failed: .bad
     }
+  }
+}
+
+/// Um campo com o nome acima.
+private struct LabeledField<Content: View>: View {
+  var label: String
+  @ViewBuilder var content: Content
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(label)
+        .font(.system(size: 12, weight: .medium))
+        // O campo diz o próprio nome ao VoiceOver.
+        .accessibilityHidden(true)
+      content
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 

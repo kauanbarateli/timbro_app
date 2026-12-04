@@ -7,8 +7,8 @@ struct GeneralPane: View {
   var loginItem: LoginItemSetting
 
   var body: some View {
-    Form {
-      Section {
+    SettingsPage(.general, subtitle: "Como o Timbro se comporta no seu Mac.") {
+      VStack(alignment: .leading, spacing: 14) {
         SettingsToggle(
           title: "Abrir ao iniciar sessão",
           detail: "O Timbro abre quando você entra na sua conta do Mac.",
@@ -20,7 +20,6 @@ struct GeneralPane: View {
         }
       }
     }
-    .formStyle(.grouped)
     .onAppear { loginItem.refresh() }
   }
 }
@@ -31,33 +30,25 @@ private struct LoginItemNotice: View {
   var openSystemSettings: () -> Void
 
   var body: some View {
-    HStack(alignment: .center, spacing: 12) {
+    VStack(alignment: .leading, spacing: 10) {
       HStack(alignment: .firstTextBaseline, spacing: 8) {
-        Image(systemName: symbol)
-          .foregroundStyle(tint)
-          .accessibilityHidden(true)
+        StatusMark(tone: tone)
         SettingsNote(text: text)
       }
+      .accessibilityElement(children: .combine)
       if notice == .requiresApproval {
         Button("Abrir Ajustes do Sistema", action: openSystemSettings)
-          .fixedSize()
+          .buttonStyle(.settings)
+          .padding(.leading, 21)
       }
     }
   }
 
-  private var symbol: String {
+  private var tone: StatusTone {
     switch notice {
-    case .developmentBuild: "info.circle"
-    case .requiresApproval: "exclamationmark.triangle.fill"
-    case .failed: "xmark.circle.fill"
-    }
-  }
-
-  private var tint: Color {
-    switch notice {
-    case .developmentBuild: .secondary
-    case .requiresApproval: SettingsStyle.warning
-    case .failed: SettingsStyle.bad
+    case .developmentBuild: .neutral
+    case .requiresApproval: .warning
+    case .failed: .bad
     }
   }
 

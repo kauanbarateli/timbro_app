@@ -26,14 +26,14 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Versão** | `version` | Cada Markdown salvo de uma sessão. A revisão e a organização geram novas versões. |
 | **Organização** | `Organization` / `MeetingOrganizer` | A reunião salva reescrita pelo Claude: resumo, decisões, tarefas, assuntos e falas limpas (seção 11.1). A **versão organizada** substitui a da transcrição no arquivo. |
 | **Quem organiza** | `OrganizationProvider` | **Claude Code do Mac** (padrão), logado no plano, ou **Chave da API da Anthropic**, pela Messages API. Nos dois, sai só o texto. |
-| **Orientações** | `guidance` / `OrganizationGuidance` | Texto livre, em Configurações › Instruções, que diz ao Claude o que destacar nos arquivos organizados. Vale para o conteúdo das seções, nunca para o formato. |
+| **Orientações** | `guidance` / `OrganizationGuidance` | Texto livre, em Configurações › Organização, que diz ao Claude o que destacar nos arquivos organizados. Vale para o conteúdo das seções, nunca para o formato. |
 | **Seção extra** | `extraSections` | Título pedido pela pessoa, além de Resumo, Decisões e Tarefas, que sai no `.md` organizado antes da Transcrição. Sem nada a dizer, traz “Nenhum item registrado.” |
 | **Ponte** | `Bridge` / `timbro-bridge` | Executável auxiliar que o navegador abre por Native Messaging e que repassa mensagens ao app por um socket local. |
-| **Conector** | `ClaudeConnector` / `timbro-mcp` | Servidor MCP local e só de leitura sobre as reuniões salvas, que o Claude Desktop ou o Claude Code abrem. É o **Harness** de Configurações › Integrações. |
-| **Modo de processamento** | `ProcessingMode` | **Local** (padrão), **API** ou **Harness**. A transcrição é sempre local: a **API** (ticket 21) só organiza o texto, e o **Harness** é o conector. |
-| **Formato do ícone** | `IconStyle` | A forma do ícone flutuante, escolhida em Configurações › Aparência: **Redondo** (padrão), **Pílula**, **Quadrado**, **Orbe** ou **Timbro**. Os três primeiros são as formas clássicas; os outros dois são os ícones animados. |
+| **Conector** | `ClaudeConnector` / `timbro-mcp` | Servidor MCP local e só de leitura sobre as reuniões salvas, que o Claude Desktop ou o Claude Code abrem. Em Configurações › Integrações ele é o **Conector do Claude**. |
+| **Modo de processamento** | `ProcessingMode` | **Local** (padrão), **API** ou **Harness**. A transcrição é sempre local: a **API** (ticket 21) só organiza o texto, e o **Harness** é o conector. Configurações não mostra o modo (ticket 35): a escolha da API fica em Organização, e o conector, em Integrações. |
+| **Formato do ícone** | `IconStyle` | A forma do ícone flutuante, escolhida em Configurações › Ícone: **Redondo** (padrão), **Pílula**, **Quadrado**, **Orbe** ou **Timbro**. Os três primeiros são as formas clássicas; os outros dois são os ícones animados. |
 | **Pose** | `IconPose` | O que o ícone flutuante mostra, uma por estado da sessão: repouso, gravando, pausado, processando, escrevendo, salvo e falha. Com **Reduzir Movimento**, cada pose é uma imagem fixa. |
-| **Amplitude** | `IconAmplitude` | O nível de áudio da captura (`Session.levels`), em decibéis, medido numa escala que se adapta ao ambiente (o ruído e os picos dos últimos segundos, `IconAmplitudeScale`) e suavizado por um medidor (`IconAmplitudeMeter`) para mexer as barras, o orbe e o balão. Só a prévia de Aparência usa amplitude simulada (`SimulatedAmplitude`). |
+| **Amplitude** | `IconAmplitude` | O nível de áudio da captura (`Session.levels`), em decibéis, medido numa escala que se adapta ao ambiente (o ruído e os picos dos últimos segundos, `IconAmplitudeScale`) e suavizado por um medidor (`IconAmplitudeMeter`) para mexer as barras, o orbe e o balão. Só a prévia da seção Ícone usa amplitude simulada (`SimulatedAmplitude`). |
 
 ## Termos a evitar
 

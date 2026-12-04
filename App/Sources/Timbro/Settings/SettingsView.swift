@@ -102,6 +102,8 @@ struct SettingsDetail: View {
       // Cada seção começa do alto, e o que se digita numa chave não sobrevive à troca.
       .id(navigation.pane)
       .frame(maxWidth: .infinity, maxHeight: .infinity)
+      // O fundo das pranchas, também por baixo da barra de título.
+      .background { SettingsStyle.page.ignoresSafeArea() }
       .accessibilityElement(children: .contain)
       .accessibilityLabel(navigation.pane.title)
       .reduceMotionOverride()
