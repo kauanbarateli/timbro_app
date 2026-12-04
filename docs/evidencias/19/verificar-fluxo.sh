@@ -290,19 +290,19 @@ short() { python3 -c "import sys; print(sys.argv[1] if len(sys.argv[1]) < 60 els
   tool session review-leave-confirm; sleep 1
   tool session dismiss; sleep 0.6
 
-  for tab in aparencia arquivos integracoes instrucoes; do
+  for tab in icone transcricao arquivos organizacao integracoes; do
     tool settings open "$tab"; sleep 1.6
     snap "C5-ajustes-$tab"
     python3 "$py" tree "$out/a11y-C5-ajustes-$tab.json" settings > "$out/arvore-C5-ajustes-$tab.txt"
     python3 "$py" controls "$out/a11y-C5-ajustes-$tab.json" settings > "$out/controles-C5-ajustes-$tab.txt"
   done
   tool settings close; sleep 0.3
-  check "Configurações: as cinco abas são botões com nome, e a faixa tem rótulo" \
-    equals "$(python3 "$py" settings-tabs "$out/a11y-C5-ajustes-arquivos.json")" "True"
-  check "Configurações › Aparência: a aba marcada diz que está selecionada e o formato em uso diz Em uso" \
-    equals "$(grep -c 'Redondo \[selecionado, valor=Em uso\]' "$out/controles-C5-ajustes-aparencia.txt")" "1"
-  check "Configurações › Instruções: o campo Seu nome tem rótulo e o idioma tem valor" \
-    equals "$(grep -c -E 'TextField: Seu nome|PopUpButton: Idioma \[valor=Português' "$out/controles-C5-ajustes-instrucoes.txt")" "2"
+  check "Configurações: a barra lateral tem as sete seções, com a escolhida marcada" \
+    equals "$(python3 "$py" settings-sidebar "$out/a11y-C5-ajustes-arquivos.json" Arquivos)" "True"
+  check "Configurações › Ícone: o formato marcado diz que está selecionado e o formato em uso diz Em uso" \
+    equals "$(grep -c 'Redondo \[selecionado, valor=Em uso\]' "$out/controles-C5-ajustes-icone.txt")" "1"
+  check "Configurações › Transcrição: o campo Seu nome tem rótulo e o idioma tem valor" \
+    equals "$(grep -c -E 'TextField: Seu nome|PopUpButton: Idioma \[valor=Português' "$out/controles-C5-ajustes-transcricao.txt")" "2"
   quit
 
   # ---------------------------------------------------------------------------------------------

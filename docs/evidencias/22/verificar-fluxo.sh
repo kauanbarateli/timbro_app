@@ -135,13 +135,13 @@ act() { # act <ação> <nome do estado>: dispara e espera terminar.
   done
 }
 
-render() { # A aba Integrações desenhada fora da tela, nos dois temas, também com o conector instalado.
+render() { # A seção Integrações desenhada fora da tela, nos dois temas, também com o conector instalado.
   "$copy/Contents/MacOS/TimbroT22" --render-settings "$work/render" 1 \
     --fake-session --preferences-suite "$suite-render" >"$work/render.log" 2>&1 || return 1
   defaults delete "$suite-render" 2>/dev/null || true
   for theme in claro escuro; do
     mkdir -p "$out/render/$theme"
-    cp "$work/render/$theme/"03*.png "$out/render/$theme/" || return 1
+    cp "$work/render/$theme/"05*.png "$out/render/$theme/" || return 1
   done
 }
 

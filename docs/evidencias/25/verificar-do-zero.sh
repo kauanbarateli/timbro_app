@@ -205,6 +205,8 @@ main() {
   shot 1-integracoes-de-downloads
   tab arquivos
   shot 1-arquivos-do-zero
+  tab organizacao
+  shot 1-organizacao-do-zero
 
   tool settings bridge-install
   sleep 1
@@ -226,7 +228,7 @@ main() {
     "[[ \"\$(defaults read '$suite' files.organizeWithClaude)\" == 1 ]]"
   stop_app
   start_app "$from_downloads" --preferences-suite "$suite"
-  tab arquivos
+  tab organizacao
   dump 4-reaberto-ligado
   check "ligada pela pessoa, continua ligada ao reabrir" 4-reaberto-ligado \
     "m['organizeWithClaude'] and s['organizeWithClaude']"
@@ -234,7 +236,7 @@ main() {
   sleep 1
   stop_app
   start_app "$from_downloads" --preferences-suite "$suite"
-  tab arquivos
+  tab organizacao
   dump 5-reaberto-desligado
   check "e desligada continua desligada" 5-reaberto-desligado \
     "not m['organizeWithClaude'] and not s['organizeWithClaude']"

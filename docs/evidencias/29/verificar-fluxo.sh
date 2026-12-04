@@ -9,14 +9,14 @@
 # Roda numa cópia isolada do Timbro (`docs/evidencias/19/isolar.sh`, com um prefixo de depuração
 # só deste roteiro): os comandos daqui não chegam ao Timbro de quem usa a máquina.
 #
-#   A  as orientações e duas seções extras, preenchidas em Configurações › Instruções e mudadas
+#   A  as orientações e duas seções extras, preenchidas em Configurações › Organização e mudadas
 #      durante a gravação: a reunião sai organizada com as de quando começou
 #   B  a reunião seguinte já sai com as novas
 #   C  **Tentar de novo** depois de uma falha usa as da gravação
 #   D  `kill -9` no meio da organização: ao reabrir, ela é refeita com as da gravação
 #   E  reabrir o app mantém o que foi escrito; sem orientações nem seções, o arquivo é o de sempre
 #   F  limites: a sexta seção, um título fixo e uma chave colada nas orientações
-#   G  a aba Instruções desenhada pela cópia (PNG) e os controles como o VoiceOver os lê
+#   G  a seção Organização desenhada pela cópia (PNG) e os controles como o VoiceOver os lê
 #   H  o log do app não leva as orientações, os nomes das seções nem o texto da reunião
 #
 # Com `TIMBRO_CLICK_THROUGH=1`, os cliques de quem usa o Mac atravessam a cópia. A janela de
@@ -178,7 +178,7 @@ main() {
 
   launch ok
   tool session install-model; sleep 1.5
-  tool settings tab instrucoes; sleep 1
+  tool settings tab organizacao; sleep 1
 
   echo "== A · mudadas durante a gravação, valem as de quando ela começou =="
   use_old
@@ -255,7 +255,7 @@ main() {
 
   echo
   echo "== E · reabrir mantém o escrito; sem nada, o arquivo é o de sempre =="
-  tool settings tab instrucoes; sleep 1
+  tool settings tab organizacao; sleep 1
   dump E1-reaberto
   check "o app reaberto mostra as orientações e a seção escritas antes" E1-reaberto \
     "d['settings']['model']['guidance']=='Fale só de custos.' and d['settings']['model']['extraSections']==['Custos']"
@@ -294,12 +294,12 @@ main() {
   check_file "nem fica nas preferências do conjunto de teste" "! defaults read '$suite' | grep -q 'sk-ant-'"
 
   echo
-  echo "== G · a aba Instruções na cópia =="
+  echo "== G · a seção Organização na cópia =="
   setting section-remove "Próximos passos por pessoa"
   setting section-remove "Objeções do cliente"
   setting section-draft ""
   setting guidance "$old_guidance"
-  tool settings tab instrucoes; sleep 1
+  tool settings tab organizacao; sleep 1
   tool settings snapshot-tall "$out/instrucoes-na-copia.png"; sleep 1.5
   check_file "a janela é desenhada sem aparecer" "[[ -s '$out/instrucoes-na-copia.png' ]]"
   a11y

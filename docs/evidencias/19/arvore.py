@@ -9,7 +9,9 @@
   arvore.py tree <json> <janela>           a árvore compacta, para ler
   arvore.py scrub <arquivo...>             troca a pasta pessoal por ~ e pastas temporárias por <tmp>
   arvore.py review-names <json>            a revisão tem a lista "Grupos de voz" e o "Detalhes do grupo N"
-  arvore.py settings-tabs <json>           a faixa "Seções dos ajustes" tem as quatro abas, na ordem
+  arvore.py settings-sidebar <json> [seção]  a barra "Seções dos ajustes" tem as sete seções, na ordem;
+                                           com a seção, ela está escolhida, no título e no conteúdo
+                                           (tickets 19 e 35)
   arvore.py announcements <estado.json>    os anúncios, um por linha, "(alto)" nos urgentes
   arvore.py announcements-in-order <txt> <linha...>   cada linha esperada aparece, na ordem
   arvore.py icon-screen <estado.json>      o número do monitor simulado que cobre o centro do ícone
@@ -140,11 +142,28 @@ def review_names(path):
     print("Grupos de voz" in names and any(n.startswith("Detalhes do grupo") for n in names))
 
 
-def settings_tabs(path):
-    children = window(path, "settings")["content"].get("children", [])
-    strip = [n for n in children if n.get("label") == "Seções dos ajustes"]
-    tabs = [c.get("label") for c in strip[0].get("children", [])] if strip else []
-    print(tabs == ["Geral", "Aparência", "Arquivos", "Integrações", "Instruções"])
+SETTINGS_SECTIONS = [
+    "Geral", "Ícone", "Transcrição", "Arquivos", "Organização", "Integrações", "Sobre"
+]
+
+
+def settings_sidebar(path, section=None):
+    win = window(path, "settings")
+    nodes = list(walk(win["content"]))
+    outline = next(
+        (n for n in nodes if n.get("role") == "AXOutline" and n.get("label") == "Seções dos ajustes"),
+        {},
+    )
+    rows = [r for r in outline.get("children", []) if r.get("role") == "AXRow"]
+    names = [
+        next((n.get("value") for n in walk(r) if n.get("role") == "AXStaticText"), "") for r in rows
+    ]
+    ok = names == SETTINGS_SECTIONS
+    if section:
+        selected = [name for name, row in zip(names, rows) if row.get("selected")]
+        content = any(n.get("role") == "AXScrollArea" and n.get("label") == section for n in nodes)
+        ok = ok and selected == [section] and content and win.get("title") == section
+    print(ok)
 
 
 def announcements(path):
@@ -206,8 +225,8 @@ def main(argv):
         scrub(rest)
     elif command == "review-names":
         review_names(*rest)
-    elif command == "settings-tabs":
-        settings_tabs(*rest)
+    elif command == "settings-sidebar":
+        settings_sidebar(*rest)
     elif command == "announcements":
         announcements(*rest)
     elif command == "announcements-in-order":

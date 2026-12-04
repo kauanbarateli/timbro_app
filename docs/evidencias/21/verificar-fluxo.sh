@@ -3,7 +3,7 @@
 # API falsa (`TIMBRO_FAKE_API`) e uma chave de teste inventada na hora: nenhum pedido sai do Mac,
 # nada vai ao Keychain, sem microfone, sem som, sem permissão do macOS e sem tocar nas preferências
 # nem nas pastas de quem usa a máquina. As falas e as vozes vêm do modo falso (a reunião inventada
-# de `DebugMeetScript`); o resto é o código real: Configurações › Arquivos, `APIAccessModel`,
+# de `DebugMeetScript`); o resto é o código real: Configurações › Organização, `APIAccessModel`,
 # `AnthropicAPI` (pedido, streaming, erros e novas tentativas), `Session`, fila da organização,
 # `MeetingOrganizer`, conferência da resposta, exportador, `organizacao.json`, painel e revisão.
 #
@@ -11,7 +11,7 @@
 # de depuração, do mesmo tamanho): as notificações de depuração chegam a todo build Debug aberto, e
 # assim os comandos daqui não chegam ao Timbro de quem usa a máquina, nem os dele chegam à cópia.
 #
-#   A  Configurações › Arquivos: a escolha do provedor, a chave (só `hasKey`), **Testar conexão**,
+#   A  Configurações › Organização: a escolha do provedor, a chave (só `hasKey`), **Testar conexão**,
 #      URL recusada, chave colada no campo errado e os botões acionados como o VoiceOver aciona
 #   B  salva → organiza pela API: a transcrição fica enquanto a API responde e depois é trocada pela
 #      versão organizada, no mesmo arquivo
@@ -174,8 +174,8 @@ record() { # uma gravação curta, até o arquivo salvo
 window_png() { tool settings snapshot-tall "$out/janela/$1.png"; sleep 0.8; }
 
 configuracoes() {
-  echo "== A · Configurações › Arquivos =="
-  tool settings tab arquivos; sleep 1
+  echo "== A · Configurações › Organização =="
+  tool settings tab organizacao; sleep 1
   dump A1-inicio
   check "o padrão é o Claude Code do Mac, sem chave guardada, e o cofre é só em memória" A1-inicio \
     "d['settings']['stored']['organizationProvider']=='claude-code' and not d['settings']['api']['hasKey'] and d['settings']['api']['vault']=='memória'"
@@ -197,7 +197,7 @@ configuracoes() {
   dump A4-com-chave
   check "salva, a chave vira só hasKey e Chave guardada no Keychain" A4-com-chave \
     "d['settings']['api']['hasKey'] and d['settings']['api']['keyStatus']=='Chave guardada no Keychain' and d['settings']['api']['keyProblem']=='' and d['settings']['api']['test']=='idle'"
-  check_file "a aba mostra Remover chave e Testar conexão" \
+  check_file "a seção mostra Remover chave e Testar conexão" \
     "buttons settings | grep -q 'Remover chave' && buttons settings | grep -q 'Testar conexão'"
   press "Testar conexão" settings
   wait_test succeeded
@@ -432,7 +432,7 @@ desligado() {
   tool session dismiss; sleep 1
   clear_documents
   tool settings organize on; sleep 0.3
-  tool settings tab arquivos; sleep 0.8
+  tool settings tab organizacao; sleep 0.8
   press "Claude Code do Mac" settings
   before="$(calls)"
   record
@@ -456,15 +456,15 @@ desenhos() {
     "$app" --fake-session --preferences-suite "$suite" --render-settings "$work/telas" 2 >/dev/null 2>&1
   for theme in claro escuro; do
     mkdir -p "$screens/$theme"
-    cp "$work/telas/$theme"/02-arquivos.png "$work/telas/$theme"/02[fgh]-*.png "$screens/$theme/" 2>/dev/null
+    cp "$work/telas/$theme"/04-organizacao.png "$work/telas/$theme"/04[def]-*.png "$screens/$theme/" 2>/dev/null
   done
-  check_file "Arquivos com o Claude Code e as três telas da API, nos dois temas" \
+  check_file "Organização com o Claude Code e as três telas da API, nos dois temas" \
     "[[ \$(find '$screens' -name '*.png' | wc -l | tr -d ' ') == 8 ]]"
   TIMBRO_FAKE_FOLDER="$work/desenho" TIMBRO_BRIDGE_SOCKET="$work/desenho.sock" TIMBRO_INCREASE_CONTRAST=1 \
     "$app" --fake-session --preferences-suite "$suite" --render-settings "$work/contraste" 2 >/dev/null 2>&1
   for theme in claro escuro; do
     mkdir -p "$screens/contraste/$theme"
-    cp "$work/contraste/$theme"/02f-*.png "$screens/contraste/$theme/" 2>/dev/null
+    cp "$work/contraste/$theme"/04d-*.png "$screens/contraste/$theme/" 2>/dev/null
   done
   check_file "a seção da API com Aumentar Contraste simulado, nos dois temas" \
     "[[ \$(find '$screens/contraste' -name '*.png' | wc -l | tr -d ' ') == 2 ]]"

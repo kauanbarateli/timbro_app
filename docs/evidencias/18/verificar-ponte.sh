@@ -73,7 +73,7 @@ main() {
   sleep 2.5
   tool settings open integracoes; sleep 0.8
   dump 0-aberta
-  check "a janela abre na aba Integrações e lê o disco" 0-aberta "d['settings']['tab']=='integrations' and d['settings']['isOpen']"
+  check "a janela abre na seção Integrações e lê o disco" 0-aberta "d['settings']['section']=='integrations' and d['settings']['isOpen']"
 
   echo
   echo "== Remover =="

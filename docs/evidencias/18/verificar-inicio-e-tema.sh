@@ -9,7 +9,7 @@
 #   C  tirado "em Ajustes do Sistema": o app respeita, mostra desligado e não registra de novo
 #   D  bloqueado e recusado pelo macOS: os avisos, **Abrir Ajustes do Mac** e a volta ao normal
 #   E  tema: a janela segue a aparência do macOS; forçada para claro e escuro, muda junto
-#   F  acessibilidade: a aba Geral, as cinco abas e o interruptor com nome e valor
+#   F  acessibilidade: a seção Geral, a barra lateral e o interruptor com nome e valor
 #
 # Só encerra os processos que ele mesmo iniciou, pelo PID, e apaga as pastas e as preferências que
 # usou. Para com outro Timbro aberto: as notificações de depuração chegam a todos.
@@ -124,7 +124,7 @@ main() {
   settings open geral; sleep 0.5
   settings open-at-login off
   dump B1-desligado
-  check "a janela está na aba Geral" B1-desligado "d['settings']['isOpen'] and d['settings']['tab']=='general'"
+  check "a janela está na seção Geral" B1-desligado "d['settings']['isOpen'] and d['settings']['section']=='general'"
   check "desligado: removeu o registro" B1-desligado "not $login['isOn'] and $login['calls'][-1]=='unregister' and not $stored['openAtLogin']"
   settings snapshot "$out/janela-real/geral-desligado.png"
   quit_app
@@ -179,7 +179,7 @@ main() {
     settings appearance "$theme"; sleep 0.4
     dump "E1-$theme"
     check "forçada para $theme, a janela muda sem reabrir" "E1-$theme" "d['settings']['theme']=={'window':'$theme','forced':True}"
-    for tab in geral aparencia arquivos integracoes instrucoes; do
+    for tab in geral icone transcricao arquivos organizacao integracoes; do
       settings open "$tab"; sleep 0.5
       settings snapshot "$out/janela-real/$theme-$tab.png"
     done
@@ -194,8 +194,8 @@ main() {
   tool dump-accessibility "$out/F-acessibilidade.json"; sleep 0.8
   scrub "$out/F-acessibilidade.json"
   python3 "$tree" controls "$out/F-acessibilidade.json" settings > "$out/F-controles.txt"
-  check_file "as cinco abas são botões com nome, Geral selecionada" \
-    "grep -q 'Geral \\[selecionado' '$out/F-controles.txt' && python3 '$tree' settings-tabs '$out/F-acessibilidade.json' | grep -qx True"
+  check_file "a barra lateral tem as sete seções, com Geral escolhida" \
+    "python3 '$tree' settings-sidebar '$out/F-acessibilidade.json' Geral | grep -qx True"
   check_file "o interruptor tem o nome Abrir ao iniciar sessão" "grep -q 'Abrir ao iniciar sessão' '$out/F-controles.txt'"
   settings close
   quit_app

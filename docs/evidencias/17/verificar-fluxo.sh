@@ -9,7 +9,7 @@
 #      ela sobrevive a fechar e abrir o app; a área que responde ao mouse acompanha a forma
 #   B  poses ao vivo no Orbe e no Redondo: repouso, gravando (amplitude real, 30 quadros por
 #      segundo), pausado (relógio parado), processando e salvo (volta ao repouso), e a falha
-#   C  a prévia de Aparência para quando sai de vista: janela fechada, minimizada, outra aba
+#   C  a prévia da seção Ícone para quando sai de vista: janela fechada, minimizada, outra seção
 #   D  com Reduzir Movimento (`TIMBRO_REDUCE_MOTION=1`): poses fixas, sem relógio, qualquer nível
 #
 # Só encerra os processos que ele mesmo iniciou, pelo PID, e apaga as pastas e as preferências que
@@ -119,10 +119,10 @@ main() {
   sleep 1.5; dump A0b-parado
   check "parado, o Redondo não desenha quadros" A0b-parado \
     "d['icon']['frames']==$(field A0-inicial "d['icon']['frames']")"
-  tool settings open aparencia; sleep 0.8
+  tool settings open icone; sleep 0.8
   dump A1-aberta
-  check "Aparência abre com o formato em uso marcado e nada a aplicar" A1-aberta \
-    "d['settings']['tab']=='appearance' and d['settings']['appearance']['previewStyle']=='round' and d['settings']['appearance']['canApply']==False"
+  check "a seção Ícone abre com o formato em uso marcado e nada a aplicar" A1-aberta \
+    "d['settings']['section']=='icon' and d['settings']['appearance']['previewStyle']=='round' and d['settings']['appearance']['canApply']==False"
   tool settings preview-style orb; sleep 0.4
   dump A2-marcado
   check "marcar o Orbe só muda a prévia: o ícone e a preferência continuam Redondo" A2-marcado \
@@ -236,10 +236,10 @@ PY
   done
 
   echo
-  echo "== C · a prévia de Aparência para quando sai de vista =="
+  echo "== C · a prévia da seção Ícone para quando sai de vista =="
   defaults write "$suite" appearance.iconStyle -string round
   launch
-  tool settings open aparencia; sleep 0.8
+  tool settings open icone; sleep 0.8
   tool settings preview-style orb; sleep 0.3
   tool settings simulate on; sleep 1.5
   dump C1-simulando
@@ -255,7 +255,7 @@ PY
   dump C2b-fechada
   check "janela fechada: a prévia sai de vista e para" C2b-fechada \
     "d['settings']['appearance']['previewVisible']==False and d['settings']['appearance']['previewFrames']==$(field C2-fechada "d['settings']['appearance']['previewFrames']")"
-  tool settings open aparencia; sleep 1.2
+  tool settings open icone; sleep 1.2
   dump C3-reaberta
   sleep 1
   dump C3b-reaberta
@@ -274,9 +274,9 @@ PY
   dump C6-outra-aba
   sleep 1.5
   dump C6b-outra-aba
-  check "em outra aba, a prévia não desenha" C6b-outra-aba \
-    "d['settings']['tab']=='files' and d['settings']['appearance']['previewFrames']==$(field C6-outra-aba "d['settings']['appearance']['previewFrames']")"
-  tool settings open aparencia; tool settings simulate off; sleep 1
+  check "em outra seção, a prévia não desenha" C6b-outra-aba \
+    "d['settings']['section']=='files' and d['settings']['appearance']['previewFrames']==$(field C6-outra-aba "d['settings']['appearance']['previewFrames']")"
+  tool settings open icone; tool settings simulate off; sleep 1
   tool settings preview-style orb; sleep 0.4
   dump C7-repouso-orbe
   sleep 1.5
