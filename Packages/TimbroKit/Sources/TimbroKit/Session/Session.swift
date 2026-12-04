@@ -116,7 +116,7 @@ public final class Session {
   /// Pausas e retomadas das fontes, uma depois da outra, na ordem em que a pessoa pediu.
   @ObservationIgnored private var sourceControl: Task<Void, Never>?
   @ObservationIgnored private var warningFlags = WarningFlags()
-  /// As gravações da parte salva da transcrição ao vivo, uma depois da outra.
+  /// As gravações das partes salvas ao vivo (transcrição e vozes), uma depois da outra.
   @ObservationIgnored private var partialWrites: Task<Void, Never>?
   /// Sessões que o app encontrou ao abrir e ainda não ofereceu, a seguinte primeiro.
   @ObservationIgnored private var pendingSessions: [StoredSession] = []
@@ -168,6 +168,11 @@ public final class Session {
     /// aproveita, também na recuperação.
     var partial: PartialTranscript?
     var saved = SavedMark()
+    /// O separador de vozes ao vivo da faixa remota, enquanto grava e até ele terminar (ticket 33).
+    var liveVoices: LiveDiarizer?
+    /// As janelas que ele já ouviu: vão ao `vozes-parciais.json` e são o que o processamento
+    /// aproveita, também na recuperação.
+    var voices: PartialVoices?
 
     // O que uma sessão recuperada do disco traz no lugar das fontes e do relógio da gravação.
     var recoveredFiles: [TrackFile] = []
@@ -248,6 +253,7 @@ public final class Session {
     for role in sourceApp == nil ? [TrackRole.microphone] : [.microphone, .remote] {
       live[role] = await makeLiveTranscriber(for: frozenInstructions)
     }
+    let voices = sourceApp == nil ? nil : await makeLiveDiarizer()
     let clock = configuration.clock
     let startedAt = clock.now()
     // A origem da linha do tempo, igual para as duas faixas: o segundo N de cada arquivo é o
@@ -275,13 +281,13 @@ public final class Session {
             recorder: try TrackRecorder(
               url: folder.appending(path: TrackRole.remote.fileName), origin: startHost,
               onLevel: LevelPublisher(role: .remote, clock: clock, continuation: continuation)
-                .publish, onAudio: Self.tap(of: live[.remote]))))
+                .publish, onAudio: Self.tap(of: live[.remote], voices))))
       }
     } catch {
       continuation.finish()
       for track in tracks { track.recorder.close(atHost: startHost) }
       for track in tracks { _ = track.recorder.finish() }
-      await Self.abandon(live)
+      await Self.abandon(live, voices)
       try? FileManager.default.removeItem(at: folder)
       Log.session.error("Pasta da sessão: \(error.localizedDescription, privacy: .private)")
       transition(
@@ -314,7 +320,7 @@ public final class Session {
         for track in started { await track.source.stop() }
         for track in tracks { track.recorder.close(atHost: startHost) }
         for track in tracks { _ = track.recorder.finish() }
-        await Self.abandon(live)
+        await Self.abandon(live, voices)
         try? FileManager.default.removeItem(at: folder)
         Log.session.error("Fonte não abriu: \(error.localizedDescription, privacy: .private)")
         transition(
@@ -330,6 +336,7 @@ public final class Session {
       sourceApp: sourceApp, instructions: frozenInstructions, tracks: tracks,
       timeline: Timeline(startHost: startHost, startWallClock: startedAt))
     session.live = live
+    session.liveVoices = voices
     if !live.isEmpty {
       session.partial = PartialTranscript(
         engine: .apple, language: frozenInstructions.locale.identifier(.bcp47))
@@ -724,6 +731,14 @@ public final class Session {
         durations: Dictionary(
           uniqueKeysWithValues: reports.map { ($0.key.rawValue, $0.value.duration) }))
     }
+    // As janelas de vozes já ouvidas, só com o recurso ligado. O motor de transcrição não importa.
+    if configuration.windowDiarizer != nil, configuration.transcribesLive(),
+      let remote = reports[.remote]
+    {
+      session.voices = PartialVoices.read(
+        in: stored.folder, shape: configuration.diarizationLimits.windows,
+        duration: remote.duration)
+    }
     return session
   }
 
@@ -964,6 +979,8 @@ public final class Session {
 
     if session.document == nil {
       transition(to: .processing(step: .transcribing, progress: 0))
+      // A separação ao vivo termina a última janela enquanto o texto é fechado.
+      let settlingVoices = Task { await settleVoices() }
       await settleLive()
       guard let settled = active else { return }
       session = settled
@@ -975,7 +992,11 @@ public final class Session {
         transition(to: .failed(reason: .transcription(Self.describe(error)), recoverable: true))
         return
       }
-      let turns = await separateVoices(of: session, transcript: transcripts[.remote])
+      let turns = await separateVoices(
+        of: session, transcript: transcripts[.remote], settling: settlingVoices)
+      await settlingVoices.value
+      guard let heard = active, heard.id == session.id else { return }
+      session = heard
       transition(to: .processing(step: .writingMarkdown, progress: 0))
 
       let duration = session.duration ?? 0
@@ -1001,15 +1022,18 @@ public final class Session {
         as: "transcricao-bruta.json", in: session.folder)
       if let turns { persist(turns, as: "turnos-de-voz.json", in: session.folder) }
       persist(document, as: "documento.json", in: session.folder)
-      // Com o documento no disco, a parte salva não serve mais.
-      if session.partial != nil {
-        session.partial = nil
-        active = session
-        store(nil, in: session.folder)
-        await partialWrites?.value
-      }
+      // Com o documento no disco, as partes salvas não servem mais. A das vozes guarda as
+      // impressões delas, então sai mesmo que não tenha sido aproveitada.
+      session.partial = nil
+      session.voices = nil
+      active = session
+      store(nil, in: session.folder)
+      storeVoices(nil, in: session.folder)
+      await partialWrites?.value
     } else {
       transition(to: .processing(step: .writingMarkdown, progress: 0))
+      // Uma queda logo depois de o documento ser gravado pode ter deixado as vozes salvas.
+      storeVoices(nil, in: session.folder)
     }
 
     guard let document = session.document else { return }
@@ -1174,9 +1198,9 @@ public final class Session {
   /// ou sem diarizador). Se a separação não acontece (modelo não baixado, falha do diarizador), a
   /// sessão **não falha**: o texto sai com a faixa inteira como **Participante 1**, como antes do
   /// ticket 09, e `voiceSeparationNote` diz por quê.
-  private func separateVoices(of session: ActiveSession, transcript: [Segment]?) async
-    -> [VoiceTurn]?
-  {
+  private func separateVoices(
+    of session: ActiveSession, transcript: [Segment]?, settling: Task<Void, Never>
+  ) async -> [VoiceTurn]? {
     voiceSeparationNote = nil
     // Uma faixa remota sem nenhuma fala transcrita não tem vozes para separar.
     guard let diarizer = configuration.diarizer, !(transcript ?? []).isEmpty,
@@ -1184,6 +1208,12 @@ public final class Session {
     else { return nil }
 
     transition(to: .processing(step: .separatingVoices, progress: 0))
+    await settling.value
+    if let heard = active, heard.id == session.id,
+      let turns = await turnsFromWindows(of: heard, track: remote.url)
+    {
+      return turns
+    }
     do {
       return try await diarizer.diarize(track: remote.url)
     } catch {
@@ -1191,6 +1221,32 @@ public final class Session {
       voiceSeparationNote = Self.describeSeparationFailure(error)
       return nil
     }
+  }
+
+  /// Os turnos a partir das janelas ouvidas durante a gravação: prontas, ou, depois de uma queda,
+  /// com o que falta separado do arquivo. `nil` quando não há o que aproveitar, ou o resto não sai:
+  /// aí vale a faixa inteira.
+  private func turnsFromWindows(of session: ActiveSession, track: URL) async -> [VoiceTurn]? {
+    guard let saved = session.voices else { return nil }
+    let limits = configuration.diarizationLimits
+    var windows = saved.windows
+    if !saved.isComplete {
+      guard let engine = configuration.windowDiarizer else { return nil }
+      do {
+        windows = try await LiveDiarizer.complete(
+          windows, track: track, windows: limits.windows, engine: engine)
+      } catch {
+        Log.session.error("Resto das vozes: \(error.localizedDescription, privacy: .private)")
+        return nil
+      }
+      Log.session.notice(
+        "Vozes: \(saved.windows.count, privacy: .public) janelas salvas, o resto do arquivo")
+    }
+    let turns = VoiceLinker.turns(from: windows, rules: limits.linking)
+    Log.session.notice(
+      "Vozes ligadas em \(windows.count, privacy: .public) janelas: \(Set(turns.map(\.group)).count, privacy: .public) grupos"
+    )
+    return turns
   }
 
   private static func describeSeparationFailure(_ error: any Error) -> String {
@@ -1219,14 +1275,21 @@ public final class Session {
       limits: configuration.liveLimits)
   }
 
-  /// O que o gravador de uma faixa entrega ao transcritor ao vivo dela.
-  private static func tap(of live: LiveTranscriber?) -> (@Sendable (TrackAudio) -> Void)? {
-    guard let live else { return nil }
-    return { (audio: TrackAudio) in live.receive(audio) }
+  /// O que o gravador de uma faixa entrega a quem a ouve ao vivo: o transcritor e, na faixa remota,
+  /// o separador de vozes.
+  private static func tap(of live: LiveTranscriber?, _ voices: LiveDiarizer? = nil)
+    -> (@Sendable (TrackAudio) -> Void)?
+  {
+    guard live != nil || voices != nil else { return nil }
+    return { (audio: TrackAudio) in
+      live?.receive(audio)
+      voices?.receive(audio)
+    }
   }
 
-  private static func abandon(_ live: [TrackRole: LiveTranscriber]) async {
+  private static func abandon(_ live: [TrackRole: LiveTranscriber], _ voices: LiveDiarizer?) async {
     for transcriber in live.values { await transcriber.cancel() }
+    await voices?.cancel()
   }
 
   /// Leva ao disco o que o ao vivo já finalizou, quando há novidade e passou o intervalo, no áudio
@@ -1301,6 +1364,67 @@ public final class Session {
     }
   }
 
+  // MARK: Vozes durante a gravação (ticket 33)
+
+  /// O separador de vozes ao vivo, ou `nil` quando esta gravação só separa ao parar: não há
+  /// separador em janelas ou `processing.liveTranscription` está desligado.
+  private func makeLiveDiarizer() async -> LiveDiarizer? {
+    guard configuration.diarizer != nil, let engine = configuration.windowDiarizer,
+      configuration.transcribesLive()
+    else { return nil }
+    return await LiveDiarizer(engine: engine, limits: configuration.diarizationLimits)
+  }
+
+  /// Leva ao disco cada janela nova que o separador ao vivo terminou.
+  private func saveVoices() async {
+    guard let session = active, let live = session.liveVoices,
+      let windows = await live.progress()
+    else { return }
+    // O estado pode ter mudado enquanto esperava.
+    guard var current = active, current.id == session.id, current.liveVoices != nil,
+      windows.count > (current.voices?.windows.count ?? 0)
+    else { return }
+    current.voices = PartialVoices(
+      shape: configuration.diarizationLimits.windows, isComplete: false, windows: windows)
+    active = current
+    storeVoices(current.voices, in: current.folder)
+  }
+
+  /// A gravação acabou: espera o separador ao vivo terminar a última janela. O que ele ouviu inteiro
+  /// fica pronto para o documento; se atrasou, falhou ou não terminou no prazo, o arquivo é separado.
+  private func settleVoices() async {
+    guard let session = active, let live = session.liveVoices else { return }
+    let outcome = await live.finish()
+    guard var current = active, current.id == session.id, current.liveVoices === live else {
+      return
+    }
+    current.liveVoices = nil
+    if case .complete(let windows) = outcome {
+      Log.session.notice("Vozes: \(windows.count, privacy: .public) janelas ouvidas ao vivo")
+      current.voices =
+        windows.isEmpty
+        ? nil
+        : PartialVoices(
+          shape: configuration.diarizationLimits.windows, isComplete: true, windows: windows)
+    } else {
+      Log.session.notice(
+        "Vozes: ao vivo não serviu (\(String(describing: outcome), privacy: .public)), sai do arquivo"
+      )
+      current.voices = nil
+    }
+    active = current
+    storeVoices(current.voices, in: current.folder)
+  }
+
+  /// Como `store(_:in:)`, na mesma fila de gravações.
+  private func storeVoices(_ voices: PartialVoices?, in folder: URL) {
+    let previous = partialWrites
+    partialWrites = Task {
+      await previous?.value
+      await PartialVoices.store(voices, in: folder)
+    }
+  }
+
   // MARK: Vigílias da gravação
 
   private func startMonitors() {
@@ -1349,8 +1473,8 @@ public final class Session {
         }
       },
     ]
-    // Transcrição ao vivo: o que já é final vai ao disco aos poucos.
-    if active?.live.isEmpty == false {
+    // Transcrição e vozes ao vivo: o que já é final vai ao disco aos poucos.
+    if active?.live.isEmpty == false || active?.liveVoices != nil {
       let poll = configuration.liveLimits.checkpointPoll
       monitorTasks.append(
         Task { [weak self] in
@@ -1358,6 +1482,7 @@ public final class Session {
             try? await Task.sleep(for: poll)
             guard !Task.isCancelled, let self else { return }
             await self.saveCheckpoint()
+            await self.saveVoices()
           }
         })
     }

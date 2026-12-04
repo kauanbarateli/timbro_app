@@ -74,35 +74,76 @@ public struct FluidAudioDiarizer: Diarizer {
 
   @concurrent
   public func diarize(track: URL) async throws -> [VoiceTurn] {
+    try prepareToRun()
+    // Um gerenciador por faixa: os modelos (e o pico de memória) saem junto com ele.
+    let manager = OfflineDiarizerManager(config: .default)
+    do {
+      try await manager.prepareModels(directory: models.directory)
+      return Self.turns(of: try await manager.process(track))
+    } catch OfflineDiarizationError.noSpeechDetected {
+      // Faixa muda ou curta demais: não há vozes a separar, e isso não é uma falha.
+      return []
+    } catch {
+      throw Self.failure(error)
+    }
+  }
+
+  private func prepareToRun() throws {
     guard models.isInstalled else { throw DiarizationError.modelMissing }
     // Nem o conserto automático de um modelo corrompido pode abrir a rede aqui. Com o modo sem
     // rede, o FluidAudio descarta a pasta que não carrega e a falha vira `modelMissing`: o painel
     // volta a oferecer **Baixar**, em vez de dizer "instalado" e falhar a cada sessão.
     ModelHub.offlineMode = true
+  }
 
-    // Um gerenciador por faixa: os modelos (e o pico de memória) saem junto com ele.
-    let manager = OfflineDiarizerManager(config: .default)
+  private static func turns(of result: DiarizationResult) -> [VoiceTurn] {
+    result.segments
+      .map {
+        VoiceTurn(
+          group: $0.speakerId, start: Double($0.startTimeSeconds), end: Double($0.endTimeSeconds))
+      }
+      .filter { $0.end > $0.start }
+      .sorted { ($0.start, $0.group) < ($1.start, $1.group) }
+  }
+
+  private static func failure(_ error: any Error) -> DiarizationError {
+    switch error {
+    case DownloadError.modelMissing, DownloadError.networkDisabled: .modelMissing
+    default: .failed(error.localizedDescription)
+    }
+  }
+}
+
+// MARK: Em janelas (ticket 33)
+
+extension FluidAudioDiarizer: WindowDiarizer {
+  /// As janelas correm durante a reunião, com lotes menores que os do arquivo: o pico de memória de
+  /// uma janela cai de cerca de 830 para 560 MB, com os mesmos turnos e no mesmo tempo.
+  private static var windowConfig: OfflineDiarizerConfig {
+    var config = OfflineDiarizerConfig.default
+    config.segmentation.batchSize = 8
+    config.embedding.batchSize = 8
+    return config
+  }
+
+  /// O mesmo separador do arquivo, num pedaço da faixa, com a impressão de cada voz (o centro do
+  /// grupo dela) para ligar as janelas. As impressões nunca vão para o log.
+  @concurrent
+  public func diarize(window samples: [Float]) async throws -> WindowVoices {
+    try prepareToRun()
+    // Um gerenciador por janela: os modelos saem da memória entre uma janela e outra.
+    let manager = OfflineDiarizerManager(config: Self.windowConfig)
     do {
       try await manager.prepareModels(directory: models.directory)
-      let result = try await manager.process(track)
-      return result.segments
-        .map {
-          VoiceTurn(
-            group: $0.speakerId, start: Double($0.startTimeSeconds),
-            end: Double($0.endTimeSeconds))
-        }
-        .filter { $0.end > $0.start }
-        .sorted { ($0.start, $0.group) < ($1.start, $1.group) }
+      let result = try await manager.process(audio: samples)
+      let voices = (result.speakerDatabase ?? [:])
+        .map { LocalVoice(group: $0.key, embedding: $0.value) }
+        .sorted { $0.group < $1.group }
+      return WindowVoices(turns: Self.turns(of: result), voices: voices)
     } catch OfflineDiarizationError.noSpeechDetected {
-      // Faixa muda ou curta demais: não há vozes a separar, e isso não é uma falha.
-      return []
-    } catch let error as DownloadError {
-      switch error {
-      case .modelMissing, .networkDisabled: throw DiarizationError.modelMissing
-      default: throw DiarizationError.failed(error.localizedDescription)
-      }
+      return WindowVoices()
     } catch {
-      throw DiarizationError.failed(error.localizedDescription)
+      throw Self.failure(error)
     }
   }
 }
