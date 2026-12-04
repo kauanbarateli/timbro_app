@@ -127,7 +127,7 @@
         </div>
         <div class="ly-collage__set" aria-hidden="true">
           <div class="ly-piece" style="left: 4%; top: 0%; width: 92%; height: 43%"><img src="img/icones.webp" alt="" width="1648" height="878"></div>
-          <div class="ly-piece" style="left: 30%; top: 40%; width: 66%; height: 56%"><img src="img/cfg-transcricao-claro.webp" alt="" width="1280" height="1500" style="object-position: 0 0"></div>
+          <div class="ly-piece" style="left: 30%; top: 40%; width: 66%; height: 56%"><img src="img/cfg-transcricao-claro.webp" alt="" width="1280" height="1240" style="object-position: 0 0"></div>
         </div>
       </div>
     </div></div>
@@ -329,7 +329,7 @@
         <div class="tabpanels" style="margin-top: var(--s-6); min-height: 84px">
           <div role="tabpanel" id="tab-geral" aria-labelledby="t-geral"><p class="t-lead">Abrir ao iniciar sessão. O claro e o escuro seguem o macOS.</p></div>
           <div role="tabpanel" id="tab-icone" aria-labelledby="t-icone" hidden><p class="t-lead">Cinco formatos para o ícone flutuante, com prévia e gravação simulada.</p></div>
-          <div role="tabpanel" id="tab-transcricao" aria-labelledby="t-transcricao" hidden><p class="t-lead">O motor, Apple ou Parakeet Ultra, o idioma e o seu nome. Os nomes e termos preferidos valem nos dois.</p></div>
+          <div role="tabpanel" id="tab-transcricao" aria-labelledby="t-transcricao" hidden><p class="t-lead">Apple ou Parakeet Ultra, idioma, seu nome e termos preferidos. A transcrição na nuvem, pela AssemblyAI, vem desligada.</p></div>
           <div role="tabpanel" id="tab-arquivos" aria-labelledby="t-arquivos" hidden><p class="t-lead">A pasta de destino, o horário em cada fala, Manter áudio e um exemplo do arquivo.</p></div>
           <div role="tabpanel" id="tab-organizacao" aria-labelledby="t-organizacao" hidden><p class="t-lead">Organizar com o Claude, desligado ao instalar: Claude Code ou chave da API, com orientações e seções extras.</p></div>
           <div role="tabpanel" id="tab-integracoes" aria-labelledby="t-integracoes" hidden><p class="t-lead">A ponte de cada navegador e o conector do Claude: Instalar, Testar e Remover.</p></div>
@@ -339,7 +339,7 @@
       <div class="frame frame--shot frame--split span-6 start-7" style="--ratio: 96.9%">
         <picture id="screen-geral"><source media="(prefers-color-scheme: dark)" srcset="img/cfg-geral-escuro.webp"><img src="img/cfg-geral-claro.webp" alt="Configurações, seção Geral: a barra lateral e Abrir ao iniciar sessão" width="1280" height="1240"></picture>
         <picture id="screen-icone" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-icone-escuro.webp"><img src="img/cfg-icone-claro.webp" alt="Configurações, seção Ícone: os cinco formatos do ícone flutuante e a prévia na tela" width="1280" height="1240" loading="lazy"></picture>
-        <picture id="screen-transcricao" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-transcricao-escuro.webp"><img src="img/cfg-transcricao-claro.webp" alt="Configurações, seção Transcrição: o motor, Apple ou Parakeet Ultra com Baixar (735 MB), o idioma, o seu nome e os nomes e termos preferidos" width="1280" height="1500" loading="lazy"></picture>
+        <picture id="screen-transcricao" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-transcricao-escuro.webp"><img src="img/cfg-transcricao-claro.webp" alt="Configurações, seção Transcrição: o motor, Apple ou Parakeet Ultra com Baixar (735 MB), o idioma, o seu nome, os nomes e termos preferidos e Transcrever na nuvem, desligado, com o aviso de que o áudio sai do Mac quando ligado" width="1280" height="1240" loading="lazy"></picture>
         <picture id="screen-arquivos" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-arquivos-escuro.webp"><img src="img/cfg-arquivos-claro.webp" alt="Configurações, seção Arquivos: a pasta de destino, o horário em cada fala, Manter áudio e o exemplo do arquivo" width="1280" height="1240" loading="lazy"></picture>
         <picture id="screen-organizacao" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-organizacao-escuro.webp"><img src="img/cfg-organizacao-claro.webp" alt="Configurações, seção Organização: Organizar com o Claude, quem organiza, as orientações e as seções extras" width="1280" height="1240" loading="lazy"></picture>
         <picture id="screen-integracoes" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-integracoes-escuro.webp"><img src="img/cfg-integracoes-claro.webp" alt="Configurações, seção Integrações: a ponte do Firefox, do Chrome e do Chromium, com Instalar ponte, Testar e Remover" width="1280" height="1240" loading="lazy"></picture>
@@ -378,9 +378,9 @@
       <div class="grid grid--top">
         <div class="span-6">
           <div data-moment="liquid-type">
-            <h2 id="declaracao-h" class="statement-big mo-lt__type">O áudio não sai do seu Mac.</h2>
+            <h2 id="declaracao-h" class="statement-big mo-lt__type">Por padrão, tudo fica no seu Mac.</h2>
           </div>
-          <p class="statement-lead">O texto só vai à Anthropic se você ligar Organizar com o Claude, e conta no seu plano ou na sua conta da API.</p>
+          <p class="statement-lead">O áudio só sai se você ligar a transcrição na nuvem. O texto só vai à Anthropic se você ligar Organizar com o Claude ou pedir pelo conector. Nada disso vem ligado.</p>
         </div>
         <div class="frame frame--shot span-6 start-7" style="--ratio: 96%">
           <picture><source media="(prefers-color-scheme: dark)" srcset="img/cfg-organizacao-escuro.webp"><img src="img/cfg-organizacao-claro.webp" alt="Configurações, seção Organização: Organizar com o Claude desligado, com a escolha entre o Claude Code do Mac e a chave da API" width="1280" height="1240" loading="lazy" style="object-position: 0 0"></picture>
@@ -400,7 +400,7 @@
         <p class="t-lead">O Claude Code do seu Mac ou a sua chave da API resumem, listam decisões e separam tarefas.</p>
         <div class="notice">
           <strong>O que sai do Mac</strong>
-          <p>Vem desligado. Ligado, só o texto vai à Anthropic e conta no seu plano ou na sua conta da API. O áudio fica no Mac.</p>
+          <p>Vem desligado. Ligado, só o texto vai à Anthropic e conta no seu plano ou na sua conta da API. A organização não envia o áudio.</p>
         </div>
         <p class="ic-row"><img class="ic ic-40" src="assets/icons/claude.svg" alt="Claude" width="40" height="40"><span class="t-small">Claude Code com login, ou uma chave da API no Keychain. Testar conexão confere a chave.</span></p>
       </div>
@@ -436,7 +436,7 @@
       <div class="span-5">
         <div class="section-head">
           <h2 id="conector-h">Deixe o Claude ler as reuniões.</h2>
-          <p>O conector do Claude Desktop e do Claude Code só lê a sua pasta.</p>
+          <p>O conector do Claude Desktop e do Claude Code só lê a sua pasta. O texto vai ao Claude quando você pede.</p>
         </div>
         <ul class="rows rows--plain">
           <li><span class="rows__name">Listar</span><p>As reuniões salvas.</p></li>
@@ -450,20 +450,26 @@
     </div>
   </section>
 
-  <!-- #privacidade · o que fica, quanto tempo e o que só sai com a organização · counter-rolls · 1 tela -->
+  <!-- #privacidade · o que fica, quanto tempo e o que só sai se a pessoa ligar · counter-rolls · 1 tela -->
   <section class="section" id="privacidade" aria-labelledby="privacidade-h">
     <div class="wrap">
       <div class="grid grid--top">
         <div class="span-5">
           <div class="section-head"><h2 id="privacidade-h">Seus arquivos ficam com você.</h2></div>
           <ul class="rows rows--plain">
-            <li><span class="rows__name">No seu Mac</span><p>Gravação, transcrição, vozes e Markdown. O diagnóstico não guarda nomes nem falas.</p></li>
+            <li><span class="rows__name">Por padrão, no seu Mac</span><p>Gravação, transcrição, vozes e Markdown. O diagnóstico não guarda nomes nem falas.</p></li>
             <li><span class="rows__name">Áudio</span><p>Apagado ao salvar. Com Manter áudio, fica na pasta.</p></li>
-            <li><span class="rows__name">O que pode sair</span><p>O texto, só com a organização ligada. Nunca o áudio.</p></li>
+            <li><span class="rows__name">O que pode sair</span><p>O áudio, com a transcrição na nuvem ligada. O texto, com Organizar com o Claude ligado ou quando você pede pelo conector.</p></li>
           </ul>
         </div>
-        <div class="frame frame--lit span-6 start-7" style="--ratio: 62%">
-          <div class="stack-shots stack-shots--one"><img class="shot" src="img/p-salvo.webp" alt="Painel do Timbro: Transcrição salva em Documentos/Reuniões" width="686" height="358" loading="lazy"></div>
+        <div class="span-6 start-7 stack-5">
+          <div class="frame frame--lit" style="--ratio: 52%">
+            <div class="stack-shots stack-shots--one"><img class="shot" src="img/p-salvo.webp" alt="Painel do Timbro: Transcrição salva em Documentos/Reuniões" width="686" height="358" loading="lazy"></div>
+          </div>
+          <div class="notice">
+            <strong>Transcrição na nuvem, se você quiser</strong>
+            <p>Vem desligada. Ligada, a AssemblyAI, na União Europeia, recebe o áudio e os termos preferidos com a sua chave, e o Timbro pede a exclusão depois de baixar o texto. Na sua conta, cerca de US$&nbsp;0,32 por hora de reunião, ou US$&nbsp;0,42 com termos.</p>
+          </div>
         </div>
       </div>
       <div class="grid figs" data-moment="counter-rolls">
