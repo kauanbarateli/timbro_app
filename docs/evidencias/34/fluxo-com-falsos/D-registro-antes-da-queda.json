@@ -1,0 +1,1 @@
+{"schema":1,"settings":{"model":"universal-2","region":"eu","service":"assemblyai"},"tracks":{"microphone":{"request":"pedido-3","upload":"https:\/\/cdn.assemblyai.test\/upload\/1"},"remote":{"request":"pedido-4","upload":"https:\/\/cdn.assemblyai.test\/upload\/2"}}}

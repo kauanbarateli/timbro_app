@@ -1,0 +1,14 @@
+swift format lint --strict --recursive Packages/TimbroKit App/Sources
+pnpm --dir Extension install --frozen-lockfile
+✓ Lockfile passes supply-chain policies (verified 2d ago)
+Lockfile is up to date, resolution step is skipped
+pnpm --dir Extension run lint
+$ tsc --noEmit && pnpm run build && web-ext lint --source-dir dist
+$ node scripts/build.mjs
+Extensão (firefox) empacotada em <repo>/Extension/dist
+Extensão (chrome) empacotada em <repo>/Extension/dist-chrome
+Validation Summary:
+errors          0              
+notices         0              
+warnings        0              
+saida=0

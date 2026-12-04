@@ -1,6 +1,6 @@
 # 34 · Motor na nuvem, opcional
 
-**Status:** a fazer.
+**Status:** feito (falta só a primeira chamada de verdade, que é do Kauan).
 
 Contexto: [especificação](../ESPECIFICACAO.md) (seções 4.1 e 11) · [ticket 21](21-modo-api.md) (o mesmo jeito de guardar chave e de testar sem rede) · [ticket 28](28-transcricao-durante-a-gravacao.md) · [ticket 31](31-parakeet-ultra-com-termos-preferidos.md) · [ticket 33](33-separacao-de-vozes-durante-a-gravacao.md) · [ticket 35](35-configuracoes-com-barra-lateral.md) · [backlog](../BACKLOG.md) · [regras para agentes](../../AGENTS.md)
 
@@ -58,16 +58,27 @@ O Kauan quer o motor pronto e configurado, mas **não vai usá-lo agora**. Ele v
 
 ## Critérios de aceite
 
-- [ ] Desligado por padrão. Com ele desligado, nada muda, e os testes dos tickets 28, 31 e 33 continuam passando.
-- [ ] Com o serviço falso em `ok`, a reunião sai com as falas e os grupos da nuvem. O microfone é **Você** e a faixa remota tem **Participante N**, com as sugestões de nome do ticket 14.
-- [ ] Em `unauthorized`, `limit`, `timeout`, `bad` e `offline`, a reunião sai do motor local, com o aviso e o motivo, sem perder fala.
-- [ ] `kill -9` com o pedido em andamento: ao reabrir, a recuperação consulta o mesmo pedido, sem novo envio.
-- [ ] A transcrição é apagada no serviço depois do resultado: o falso registra o pedido de exclusão.
-- [ ] A chave vive no Keychain (o cofre em memória no modo falso), nunca vai para o `dump-state`, o log ou um arquivo, e **Remover** a apaga.
-- [ ] O aviso de privacidade aparece junto do interruptor e na primeira vez que ele é ligado.
-- [ ] O tamanho do áudio enviado de uma reunião sintética de 30 min fica registrado.
-- [ ] `make test` e `make lint` passam.
+- [x] Desligado por padrão. Com ele desligado, nada muda, e os testes dos tickets 28, 31 e 33 continuam passando.
+- [x] Com o serviço falso em `ok`, a reunião sai com as falas e os grupos da nuvem. O microfone é **Você** e a faixa remota tem **Participante N**, com as sugestões de nome do ticket 14.
+- [x] Em `unauthorized`, `limit`, `timeout`, `bad` e `offline`, a reunião sai do motor local, com o aviso e o motivo, sem perder fala.
+- [x] `kill -9` com o pedido em andamento: ao reabrir, a recuperação consulta o mesmo pedido, sem novo envio.
+- [x] A transcrição é apagada no serviço depois do resultado: o falso registra o pedido de exclusão.
+- [x] A chave vive no Keychain (o cofre em memória no modo falso), nunca vai para o `dump-state`, o log ou um arquivo, e **Remover** a apaga.
+- [x] O aviso de privacidade aparece junto do interruptor e na primeira vez que ele é ligado.
+- [x] O tamanho do áudio enviado de uma reunião sintética de 30 min fica registrado.
+- [x] `make test` e `make lint` passam.
 - [ ] **A primeira chamada de verdade gasta dinheiro do Kauan e é dele.**
+
+## Resultado (04/12)
+
+- **Serviço:** a AssemblyAI atrás de `CloudTranscriber`, com a União Europeia e o `universal-2` por padrão (`processing.cloudRegion` e `processing.cloudModel` trocam por `defaults write`). O pedido leva `pt`, os **Nomes e termos preferidos** e, só na faixa remota, a separação de vozes.
+- **Custo:** são duas faixas por reunião, cobradas por hora de áudio: cerca de **US$ 0,32 por hora de reunião, ou US$ 0,42 com termos**, o dobro do "cerca de US$ 0,17", que vale para uma faixa. A janela diz isso.
+- **Envio:** uma reunião sintética de 30 min sobe **11,3 MB** (duas faixas em AAC de 5,6 MB cada), contra 115,5 MB das faixas originais; compactar leva cerca de 1 s por faixa.
+- **Reserva:** o motor local continua rodando durante a gravação; sem resposta da nuvem, o arquivo sai dele, com "A nuvem não respondeu; a transcrição saiu do motor local." e o motivo. Vale o resultado inteiro de um ou de outro.
+- **Queda e exclusão:** o envio, o pedido e o resultado de cada faixa ficam em `transcricao-na-nuvem.json`, e a recuperação consulta o mesmo pedido sem subir o áudio. Cada pedido aceito é anotado em `nuvem-exclusoes.json` até ser apagado no serviço.
+- **Nada foi conferido no serviço de verdade:** o cliente segue a documentação de 04/12/2026. `docs/evidencias/34/verificar-real.sh --gastar-a-nuvem` e o `RealCloudTests` são do Kauan.
+- **Quem instala pela página** tem o mesmo recurso, desligado, com a chave da própria conta; nada depende deste Mac. Como o app baixado é assinado ad hoc, é de esperar que o macOS pergunte pela chave uma vez depois de cada atualização (não verificado instalando).
+- **Fora daqui:** a página de download diz "O áudio não sai do seu Mac" e "Nunca o áudio" e pede uma ressalva antes de publicar um app com a nuvem.
 
 ## Evidência
 

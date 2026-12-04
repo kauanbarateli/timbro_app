@@ -1,0 +1,123 @@
+{
+  "confirmed": false,
+  "enabled": true,
+  "fake": {
+    "calls": 12,
+    "deleted": 2,
+    "kept": 0,
+    "mode": "ok",
+    "requests": [
+      {
+        "bytes": 123202,
+        "host": "api.eu.assemblyai.com",
+        "method": "POST",
+        "path": "/v2/upload",
+        "status": 200,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 125870,
+        "host": "api.eu.assemblyai.com",
+        "method": "POST",
+        "path": "/v2/upload",
+        "status": 200,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 228,
+        "host": "api.eu.assemblyai.com",
+        "language": "pt",
+        "method": "POST",
+        "models": [
+          "universal-2"
+        ],
+        "path": "/v2/transcript",
+        "speakerLabels": true,
+        "status": 200,
+        "terms": 3,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 229,
+        "host": "api.eu.assemblyai.com",
+        "language": "pt",
+        "method": "POST",
+        "models": [
+          "universal-2"
+        ],
+        "path": "/v2/transcript",
+        "speakerLabels": false,
+        "status": 200,
+        "terms": 3,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 0,
+        "host": "api.eu.assemblyai.com",
+        "method": "GET",
+        "path": "/v2/transcript/pedido-4",
+        "status": 200,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 0,
+        "host": "api.eu.assemblyai.com",
+        "method": "GET",
+        "path": "/v2/transcript/pedido-3",
+        "status": 200,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 0,
+        "host": "api.eu.assemblyai.com",
+        "method": "GET",
+        "path": "/v2/transcript/pedido-3",
+        "status": 200,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 0,
+        "host": "api.eu.assemblyai.com",
+        "method": "GET",
+        "path": "/v2/transcript/pedido-4",
+        "status": 200,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 0,
+        "host": "api.eu.assemblyai.com",
+        "method": "GET",
+        "path": "/v2/transcript/pedido-4",
+        "status": 200,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 0,
+        "host": "api.eu.assemblyai.com",
+        "method": "GET",
+        "path": "/v2/transcript/pedido-3",
+        "status": 200,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 0,
+        "host": "api.eu.assemblyai.com",
+        "method": "DELETE",
+        "path": "/v2/transcript/pedido-4",
+        "status": 200,
+        "usedStoredKey": true
+      },
+      {
+        "bytes": 0,
+        "host": "api.eu.assemblyai.com",
+        "method": "DELETE",
+        "path": "/v2/transcript/pedido-3",
+        "status": 200,
+        "usedStoredKey": true
+      }
+    ],
+    "transcripts": 2
+  },
+  "hasKey": true,
+  "note": ""
+}

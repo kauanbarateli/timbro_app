@@ -1,0 +1,132 @@
+Cópia isolada do Timbro com --fake-session e a AssemblyAI falsa, macOS 27.2.1
+Carga da máquina:  1.71 1.70 1.83
+
+== A · desligado por padrão ==
+  ok      salva
+  ok      a nuvem vem desligada
+  ok      nenhum pedido foi ao serviço
+  ok      o arquivo é o do motor local
+  ok      sem aviso no painel
+  ok      nada da nuvem na pasta
+
+== B · a reunião sai da nuvem, com os sinais do Meet ==
+  ok      salva
+  ok      o microfone é Você e vem da nuvem
+  ok      o nome sugerido entra na faixa remota (Bruno Lima)
+  ok      as outras vozes são Participante N
+  ok      o motor local não foi usado
+  ok      sem aviso da nuvem
+  ok      dois envios e dois pedidos
+  ok      o microfone vai sem separação de vozes e a remota com ela, em pt
+  ok      os termos preferidos vão no pedido
+  ok      a chave guardada vai em todos os pedidos, e a região é a UE
+     tamanho dos envios: [123202, 125870] bytes (gravação de ~45 s)
+  ok      as duas transcrições são apagadas no serviço
+  ok      nada da nuvem fica na pasta
+
+== C · cada falha, e o motor local assume ==
+-- unauthorized
+  ok      unauthorized: salva
+     painel: A nuvem não respondeu; a transcrição saiu do motor local. A AssemblyAI recusou a chave.
+  ok      unauthorized: aviso com o motivo
+  ok      unauthorized: nenhuma fala se perde: o arquivo é o do motor local
+  ok      unauthorized: nada da nuvem fica na pasta
+-- limit
+  ok      limit: salva
+     painel: A nuvem não respondeu; a transcrição saiu do motor local. A AssemblyAI limitou os pedidos.
+  ok      limit: aviso com o motivo
+  ok      limit: nenhuma fala se perde: o arquivo é o do motor local
+  ok      limit: nada da nuvem fica na pasta
+-- timeout
+  ok      timeout: salva
+     painel: A nuvem não respondeu; a transcrição saiu do motor local. O tempo esgotou.
+  ok      timeout: aviso com o motivo
+  ok      timeout: nenhuma fala se perde: o arquivo é o do motor local
+  ok      timeout: nada da nuvem fica na pasta
+  ok      timeout: o que o serviço aceitou é apagado
+-- bad
+  ok      bad: salva
+     painel: A nuvem não respondeu; a transcrição saiu do motor local. A resposta veio ruim.
+  ok      bad: aviso com o motivo
+  ok      bad: nenhuma fala se perde: o arquivo é o do motor local
+  ok      bad: nada da nuvem fica na pasta
+  ok      bad: o que o serviço aceitou é apagado
+-- offline
+  ok      offline: salva
+     painel: A nuvem não respondeu; a transcrição saiu do motor local. Sem conexão com a AssemblyAI.
+  ok      offline: aviso com o motivo
+  ok      offline: nenhuma fala se perde: o arquivo é o do motor local
+  ok      offline: nada da nuvem fica na pasta
+-- sem chave
+  ok      sem chave: salva
+     painel: A nuvem não respondeu; a transcrição saiu do motor local. Falta a chave da AssemblyAI.
+  ok      sem chave: aviso com o motivo
+  ok      sem chave: nenhuma fala se perde: o arquivo é o do motor local
+  ok      sem chave: nada da nuvem fica na pasta
+-- sem rede, com a transcrição ao vivo
+  ok      salva
+  ok      a reserva é o que foi ouvido ao vivo
+  ok      aviso com o motivo
+
+== D · kill -9 com o pedido em andamento ==
+  ok      os dois pedidos chegam ao serviço
+  ok      o painel está transcrevendo na nuvem
+  ok      o registro da pasta guarda os dois pedidos
+>> kill -9 (PID 19880)
+  ok      ao reabrir, a gravação interrompida é oferecida
+  ok      recuperada
+  ok      nenhum envio nem pedido novo
+  ok      o arquivo veio da nuvem
+  ok      os dois pedidos antigos são apagados
+  ok      nada da nuvem fica na pasta
+
+== E · kill -9 e Descartar ==
+  ok      os dois pedidos chegam ao serviço
+  ok      ao reabrir, a gravação interrompida é oferecida
+  ok      enquanto a pessoa não decide, nada é apagado
+  ok      os dois pedidos são apagados no serviço
+  ok      a pasta e a nota somem
+
+== F · a exclusão que falha é tentada de novo ==
+  ok      os dois pedidos chegam ao serviço
+  ok      ao reabrir, a gravação interrompida é oferecida
+  ok      sem rede, sai do motor local
+  ok      os pedidos que não deu para apagar ficam anotados
+  ok      ao reabrir com rede, são apagados
+  ok      a nota some
+
+== G · Transcrever na nuvem fica congelado na gravação ==
+  ok      ligada ao iniciar e desligada no meio: sai da nuvem
+  ok      a escolha nova vale para a próxima
+  ok      desligada ao iniciar e ligada no meio: sai do motor local
+  ok      nada foi ao serviço na segunda
+
+== H · nem o log, nem o dump-state, nem os arquivos levam a chave ou o texto ==
+   1 [com.kauanbarateli.timbro:session] Nuvem: HTTP 401
+   5 [com.kauanbarateli.timbro:session] Nuvem: HTTP 429
+   2 [com.kauanbarateli.timbro:session] Nuvem: exclusão falhou (offline)
+  11 [com.kauanbarateli.timbro:session] Nuvem: faixa microphone, N s em N KB, compactada em N s
+   7 [com.kauanbarateli.timbro:session] Nuvem: faixa microphone, enviada em N s
+   7 [com.kauanbarateli.timbro:session] Nuvem: faixa microphone, pedido criado em N s
+   3 [com.kauanbarateli.timbro:session] Nuvem: faixa microphone, pronta N s depois
+   2 [com.kauanbarateli.timbro:session] Nuvem: faixa microphone, retoma o pedido sem novo envio
+  11 [com.kauanbarateli.timbro:session] Nuvem: faixa remote, N s em N KB, compactada em N s
+   7 [com.kauanbarateli.timbro:session] Nuvem: faixa remote, enviada em N s
+   7 [com.kauanbarateli.timbro:session] Nuvem: faixa remote, pedido criado em N s
+   3 [com.kauanbarateli.timbro:session] Nuvem: faixa remote, pronta N s depois
+   2 [com.kauanbarateli.timbro:session] Nuvem: faixa remote, retoma o pedido sem novo envio
+   1 [com.kauanbarateli.timbro:session] Nuvem: falhou (badResponse) depois de N s
+   1 [com.kauanbarateli.timbro:session] Nuvem: falhou (missingKey) depois de N s
+   3 [com.kauanbarateli.timbro:session] Nuvem: falhou (offline) depois de N s
+   1 [com.kauanbarateli.timbro:session] Nuvem: falhou (rateLimited) depois de N s
+   1 [com.kauanbarateli.timbro:session] Nuvem: falhou (timedOut) depois de N s
+   1 [com.kauanbarateli.timbro:session] Nuvem: falhou (unauthorized) depois de N s
+   3 [com.kauanbarateli.timbro:session] Nuvem: reunião de N s pronta em N s
+  14 [com.kauanbarateli.timbro:session] Nuvem: transcrição apagada no serviço
+  ok      o log registra a nuvem
+  ok      nenhuma linha leva a chave
+  ok      nenhuma linha leva o texto das falas
+  ok      nenhum dump-state leva a chave
+  ok      nenhum arquivo nem preferência leva a chave
+
+falhas: 0

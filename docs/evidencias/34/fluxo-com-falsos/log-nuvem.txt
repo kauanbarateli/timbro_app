@@ -1,0 +1,21 @@
+   1 [com.kauanbarateli.timbro:session] Nuvem: HTTP 401
+   5 [com.kauanbarateli.timbro:session] Nuvem: HTTP 429
+   2 [com.kauanbarateli.timbro:session] Nuvem: exclusão falhou (offline)
+  11 [com.kauanbarateli.timbro:session] Nuvem: faixa microphone, N s em N KB, compactada em N s
+   7 [com.kauanbarateli.timbro:session] Nuvem: faixa microphone, enviada em N s
+   7 [com.kauanbarateli.timbro:session] Nuvem: faixa microphone, pedido criado em N s
+   3 [com.kauanbarateli.timbro:session] Nuvem: faixa microphone, pronta N s depois
+   2 [com.kauanbarateli.timbro:session] Nuvem: faixa microphone, retoma o pedido sem novo envio
+  11 [com.kauanbarateli.timbro:session] Nuvem: faixa remote, N s em N KB, compactada em N s
+   7 [com.kauanbarateli.timbro:session] Nuvem: faixa remote, enviada em N s
+   7 [com.kauanbarateli.timbro:session] Nuvem: faixa remote, pedido criado em N s
+   3 [com.kauanbarateli.timbro:session] Nuvem: faixa remote, pronta N s depois
+   2 [com.kauanbarateli.timbro:session] Nuvem: faixa remote, retoma o pedido sem novo envio
+   1 [com.kauanbarateli.timbro:session] Nuvem: falhou (badResponse) depois de N s
+   1 [com.kauanbarateli.timbro:session] Nuvem: falhou (missingKey) depois de N s
+   3 [com.kauanbarateli.timbro:session] Nuvem: falhou (offline) depois de N s
+   1 [com.kauanbarateli.timbro:session] Nuvem: falhou (rateLimited) depois de N s
+   1 [com.kauanbarateli.timbro:session] Nuvem: falhou (timedOut) depois de N s
+   1 [com.kauanbarateli.timbro:session] Nuvem: falhou (unauthorized) depois de N s
+   3 [com.kauanbarateli.timbro:session] Nuvem: reunião de N s pronta em N s
+  14 [com.kauanbarateli.timbro:session] Nuvem: transcrição apagada no serviço
