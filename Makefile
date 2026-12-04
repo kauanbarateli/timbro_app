@@ -19,7 +19,7 @@ SIGNING   := App/Signing.local.xcconfig
 SWIFT_SRC := $(KIT) App/Sources
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-swift test-ext test-host test-release lint lint-swift lint-ext project build run ext-run ext-package ext-sign signing seed-kit seed-app install uninstall release install-host uninstall-host clean
+.PHONY: help test test-swift test-ext test-host test-release lint lint-swift lint-ext project build run check-installed-closed ext-run ext-package ext-sign signing seed-kit seed-app install uninstall update status release install-host uninstall-host clean
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -34,9 +34,10 @@ test-swift: seed-kit ## Testes do pacote TimbroKit
 test-ext: $(EXT)/node_modules ## Testes da extensão (vitest)
 	pnpm --dir $(EXT) test
 
-test-host: ## Testes do install-host, uninstall-host, install-app e uninstall-app, num HOME descartável
+test-host: ## Testes do install-host, install-app, update e status, num HOME descartável
 	App/Scripts/test-host-scripts.sh
 	App/Scripts/test-install-scripts.sh
+	App/Scripts/test-update-scripts.sh
 
 lint: lint-swift lint-ext ## swift-format, tsc e web-ext lint
 
@@ -67,7 +68,24 @@ build: project seed-app ## Compila o app em build/DerivedData
 	@grep -E 'warning:' build/xcodebuild.log | grep -v appintentsmetadataprocessor | sort -u || true
 	@echo "Compilado: $(APP)"
 
-run: build ## Compila e abre o Timbro (reinicia se já estiver aberto)
+# O Timbro do dia a dia é o instalado (ticket 32), e o `pkill -x Timbro` do make run o fecharia,
+# talvez no meio de uma gravação. Com ele aberto, o make run recusa: antes de compilar e de novo
+# antes de fechar qualquer coisa.
+INSTALLED_EXE := $(or $(TIMBRO_APPLICATIONS_DIR),/Applications)/Timbro.app/Contents/MacOS/Timbro
+define require_installed_closed
+@pids="$$(/usr/bin/python3 -I App/Scripts/app-state.py pids "$(INSTALLED_EXE)")" || exit 1; \
+if [ -n "$$pids" ]; then \
+  echo "O Timbro instalado está aberto, e o make run o fecharia, talvez no meio de uma gravação." >&2; \
+  echo "Saia dele antes (ícone na barra de menus › Sair). Para atualizar o instalado, é o make update." >&2; \
+  exit 1; \
+fi
+endef
+
+check-installed-closed:
+	$(require_installed_closed)
+
+run: check-installed-closed build ## Compila e abre o Timbro Debug (reinicia o que estiver aberto; recusa com o instalado aberto)
+	$(require_installed_closed)
 	@pkill -x Timbro || true
 	open $(APP)
 
@@ -91,6 +109,20 @@ install: ## Compila em Release, copia o Timbro.app para /Applications e registra
 
 uninstall: ## Remove o Timbro de /Applications e o registro da ponte (não apaga sessões nem preferências)
 	App/Scripts/uninstall-app.sh
+
+# --- Atualização do Timbro instalado (ticket 32) -----------------------------------------------
+
+# O primeiro --conferir recusa uma gravação em andamento antes de gastar a compilação. O
+# update-app.sh confere tudo de novo antes de fechar o app. A compilação sai do LaunchServices logo
+# depois, para o Mac abrir só o Timbro instalado.
+update: ## Atualiza o Timbro instalado sem cortar gravação: compila em Release, fecha, troca e reabre
+	App/Scripts/update-app.sh --conferir
+	$(MAKE) build CONFIG=Release
+	@$(LSREGISTER) -u "$(CURDIR)/$(APP_RELEASE)" 2>/dev/null || true
+	App/Scripts/update-app.sh $(APP_RELEASE)
+
+status: ## Diz o que o Timbro instalado está fazendo: app, processos, sessões e ponte (só lê)
+	@App/Scripts/app-status.sh
 
 # --- Distribuição pela página (tickets 25 e 20) ------------------------------------------------
 
