@@ -673,6 +673,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           "savedNote": recording.session.savedNote ?? "",
           "engineNote": recording.session.engineNote ?? "",
           "controlsHeight": controlsController.screen.size.height,
+          // As vozes durante a gravação (ticket 33), só com o separador falso.
+          "fake": [
+            "windowRequests": DebugFakes.voiceModel.windowRequests,
+            "wholeTrackRequests": DebugFakes.voiceModel.wholeTrackRequests,
+            "savedWindows": DebugFakes.isEnabled ? DebugFakes.savedVoiceWindows : [],
+          ] as [String: Any],
         ],
         "settings": settings.debugInfo,
         "organization": organizationDebugInfo(),

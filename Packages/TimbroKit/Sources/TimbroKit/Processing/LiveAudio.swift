@@ -45,9 +45,9 @@ public struct LiveAudio: AsyncSequence, Sendable {
   }
 }
 
-/// A fila entre o gravador e o transcritor ao vivo (ticket 28). É limitada e **nunca bloqueia** quem
-/// entrega: cheia, descarta o bloco mais antigo, e dali em diante a faixa está atrasada
-/// (`hasLost`) e o arquivo é a fonte da verdade.
+/// A fila entre o gravador e quem ouve a faixa ao vivo: o transcritor (ticket 28) ou o separador de
+/// vozes (ticket 33). É limitada e **nunca bloqueia** quem entrega: cheia, descarta o bloco mais
+/// antigo, e dali em diante a faixa está atrasada (`hasLost`) e o arquivo é a fonte da verdade.
 public final class LiveAudioFeed: Sendable {
   fileprivate struct Block: Sendable {
     var frame: Int64
@@ -94,16 +94,19 @@ public final class LiveAudioFeed: Sendable {
   public let audio: LiveAudio
   private let continuation: AsyncStream<Block>.Continuation
   private let blockFrames: Int
+  /// Quem consome a fila, para o log.
+  private let name: String
   private let state = Mutex(State())
 
   /// `queueBlocks` é quantos blocos esperam o consumidor; cada um junta ao menos `blockFrames`
   /// quadros (meio segundo).
-  public init(queueBlocks: Int, blockFrames: Int = 8_000) {
+  public init(queueBlocks: Int, blockFrames: Int = 8_000, name: String = "Transcrição ao vivo") {
     let (stream, continuation) = AsyncStream<Block>.makeStream(
       bufferingPolicy: .bufferingNewest(max(1, queueBlocks)))
     audio = LiveAudio(blocks: stream)
     self.continuation = continuation
     self.blockFrames = blockFrames
+    self.name = name
   }
 
   /// Algum trecho se perdeu: o consumidor não acompanhou.
@@ -157,7 +160,8 @@ public final class LiveAudioFeed: Sendable {
     state.hasLost = true
     state.pending = []
     let seconds = Double(state.next) / TrackFormat.sampleRate
-    Log.session.notice("Transcrição ao vivo: a fila encheu em \(seconds, privacy: .public) s")
+    Log.session.notice(
+      "\(self.name, privacy: .public): a fila encheu em \(seconds, privacy: .public) s")
     continuation.finish()
   }
 }

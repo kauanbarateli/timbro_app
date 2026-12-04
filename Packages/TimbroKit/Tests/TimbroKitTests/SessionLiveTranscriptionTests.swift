@@ -150,7 +150,8 @@ struct SessionLiveTranscriptionTests {
   func laggingTranscriberFallsBackToTheFile() async throws {
     let file = BeepFileTranscriber()
     let bench = try bench(
-      live: BeepLiveTranscriber(.stalls), file: file, limits: quickLimits(queueBlocks: 4))
+      live: BeepLiveTranscriber(.stalls), file: file,
+      limits: quickLimits(queueBlocks: 4, finishTimeout: .seconds(60)))
     defer { bench.cleanUp() }
     let session = bench.makeSession()
     let started = ContinuousClock.now
@@ -160,7 +161,9 @@ struct SessionLiveTranscriptionTests {
     await session.stop()
 
     #expect(session.state.kind == "saved")
-    #expect(ContinuousClock.now - started < .seconds(4))
+    // Com a fila cheia, parar não espera o motor travado: fica longe do prazo dele. A folga é para
+    // a suíte inteira rodando junto.
+    #expect(ContinuousClock.now - started < .seconds(30))
     #expect(file.requests.map(\.name) == ["microfone.caf", "remota.caf"])
     for request in file.requests { #expect(abs(request.duration - 45) < 0.01) }
     #expect(try bench.rawTranscript().microphone.map(\.text) == ["bip 300", "bip 500", "bip 700"])

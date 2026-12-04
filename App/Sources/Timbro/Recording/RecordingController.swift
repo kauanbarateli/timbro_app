@@ -37,6 +37,8 @@ final class RecordingController {
       liveTranscriber: AppleSpeechTranscriber(),
       transcribesLive: { preferences.liveTranscription },
       diarizer: FluidAudioDiarizer(models: VoiceSeparation.shared.models),
+      // E durante a gravação, em janelas (ticket 33), com o mesmo interruptor da transcrição ao vivo.
+      windowDiarizer: FluidAudioDiarizer(models: VoiceSeparation.shared.models),
       otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
       storageRoot: sessionsFolder,
       destination: { preferences.effectiveDestination },

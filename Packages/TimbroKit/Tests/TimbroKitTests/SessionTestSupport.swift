@@ -340,6 +340,9 @@ final class Bench {
   var engine = TranscriptionEngine.apple
   var parakeet: (any Transcriber)?
   var diarizer: ScriptedDiarizer?
+  /// O separador de vozes ao vivo (ticket 33). Sem ele, a sessão separa só ao parar.
+  var windowDiarizer: (any WindowDiarizer)?
+  var diarizationLimits = LiveDiarizationLimits()
   var otherPersonName: String?
   var attributionRules = AttributionRules()
   var userName: String?
@@ -428,6 +431,8 @@ final class Bench {
         transcribesLive: { [transcribesLive] in transcribesLive },
         liveLimits: liveLimits,
         diarizer: diarizer,
+        windowDiarizer: windowDiarizer,
+        diarizationLimits: diarizationLimits,
         otherPersonName: { [otherPersonName] in otherPersonName },
         attributionRules: attributionRules,
         storageRoot: sessionsFolder,

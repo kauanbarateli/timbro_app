@@ -499,7 +499,8 @@ struct SessionPauseTests {
     await session.start()
     bench.clock.advance(30)
     bench.disk.set(megabytes: 150)
-    await waitUntil { session.state.kind == "saved" }
+    // A folga é para a suíte inteira rodando junto: o prazo só importa se a sessão não encerrar.
+    await waitUntil(timeout: .seconds(30)) { session.state.kind == "saved" }
 
     #expect(log.kinds == ["recording", "processing", "saved"])
     #expect(try bench.exportedText() == (try golden("disco-cheio")))

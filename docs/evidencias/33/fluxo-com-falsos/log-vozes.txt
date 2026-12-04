@@ -1,0 +1,6 @@
+   1 [com.kauanbarateli.timbro:session] Separação de vozes ao vivo: <private>
+   2 [com.kauanbarateli.timbro:session] Vozes ligadas em 3 janelas: 2 grupos
+   1 [com.kauanbarateli.timbro:session] Vozes salvas ignoradas
+   1 [com.kauanbarateli.timbro:session] Vozes: 2 janelas salvas, o resto do arquivo
+   1 [com.kauanbarateli.timbro:session] Vozes: 3 janelas ouvidas ao vivo
+   1 [com.kauanbarateli.timbro:session] Vozes: ao vivo não serviu (failed), sai do arquivo
