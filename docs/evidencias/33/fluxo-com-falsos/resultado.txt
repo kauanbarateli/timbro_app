@@ -1,0 +1,62 @@
+Cópia isolada do Timbro com --fake-session e o separador de vozes falso, macOS 27.2.1
+Carga da máquina:  12.01 9.68 9.66
+
+== A · as vozes são separadas durante a gravação ==
+  ok      duas janelas aparecem salvas durante a gravação
+     pedidos até parar: [janela:12 janela:12]
+  ok      a sessão fica salva
+     pedidos ao separador: [janela:12 janela:12 janela:6]
+  ok      ao parar, só a janela do fim: a faixa inteira não é separada
+  ok      os turnos ligam as janelas em duas vozes
+  ok      o vozes-parciais.json some depois do documento
+  ok      o dump-state mostra os pedidos
+
+== B · kill -9 com janelas salvas ==
+  ok      duas janelas aparecem salvas durante a gravação
+>> kill -9 (PID 49853), com 2 janelas salvas
+  ok      ao reabrir, a gravação interrompida é oferecida
+  ok      recuperada
+     pedidos depois de reabrir: [janela:6]
+  ok      só o resto da faixa é separado: uma janela, e nunca a faixa inteira
+  ok      os turnos ligam as janelas em duas vozes
+  ok      o vozes-parciais.json some depois do documento
+
+== C · kill -9 antes da primeira janela ==
+  ok      não havia janela salva
+  ok      ao reabrir, a gravação interrompida é oferecida
+  ok      recuperada
+     pedidos: [faixa]
+  ok      a faixa inteira é separada
+
+== D · uma janela falha durante a gravação ==
+  ok      salva
+     pedidos: [janela:12 faixa]
+  ok      ao parar, a faixa inteira é separada
+  ok      não sobra vozes-parciais.json
+
+== E · processing.liveTranscription desligado ==
+  ok      não há janela salva durante a gravação
+  ok      salva
+     pedidos: [faixa]
+  ok      só a faixa inteira, como antes
+
+== F · kill -9 e o vozes-parciais.json corrompido ==
+  ok      uma janela aparece salva
+  ok      ao reabrir, a gravação interrompida é oferecida
+  ok      recuperada
+     pedidos depois de reabrir: [faixa]
+  ok      a faixa inteira é separada
+  ok      o arquivo corrompido some depois do documento
+
+== G · o log não leva o texto da reunião ==
+   1 [com.kauanbarateli.timbro:session] Separação de vozes ao vivo: <private>
+   2 [com.kauanbarateli.timbro:session] Vozes ligadas em 3 janelas: 2 grupos
+   1 [com.kauanbarateli.timbro:session] Vozes salvas ignoradas
+   1 [com.kauanbarateli.timbro:session] Vozes: 2 janelas salvas, o resto do arquivo
+   1 [com.kauanbarateli.timbro:session] Vozes: 3 janelas ouvidas ao vivo
+   1 [com.kauanbarateli.timbro:session] Vozes: ao vivo não serviu (failed), sai do arquivo
+  ok      o log registra as vozes ao vivo
+  ok      nenhuma linha leva o texto das falas
+  ok      nenhuma linha leva impressões de voz
+
+falhas: 0
