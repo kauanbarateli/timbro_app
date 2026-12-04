@@ -352,6 +352,8 @@ final class Bench {
   /// Troca o organizador inteiro, como o app faz ao seguir a escolha das Configurações (ticket 21).
   var organizer: MeetingOrganizer?
   var organizesWithClaude = true
+  /// A transcrição na nuvem (ticket 34). Sem ela, a sessão é só local.
+  var cloud: CloudConfiguration?
   var levelCheck = LevelCheck()
   /// A vigília de quedas confere de hora em hora, ou seja, nunca: os testes de queda a ligam.
   var stallCheck = StallCheck(pollInterval: .seconds(3_600))
@@ -441,7 +443,7 @@ final class Bench {
         keepAudio: keepAudio,
         makeID: idGenerator,
         organizer: organizer ?? claude.map { MeetingOrganizer(claude: $0) },
-        organizesWithClaude: { [organizesWithClaude] in organizesWithClaude }))
+        organizesWithClaude: { [organizesWithClaude] in organizesWithClaude }, cloud: cloud))
   }
 
   func sessionFolders() -> [String] {

@@ -73,6 +73,8 @@ public struct SessionConfiguration: Sendable {
   public var organizer: MeetingOrganizer?
   /// **Organizar com o Claude**, lido quando a reunião é salva e de novo na vez dela.
   public var organizesWithClaude: @Sendable () -> Bool
+  /// A transcrição na nuvem (ticket 34). `nil`, ou com ela desligada ao iniciar, é tudo local.
+  public var cloud: CloudConfiguration?
 
   public init(
     clock: any SessionClock = SystemClock(),
@@ -108,7 +110,8 @@ public struct SessionConfiguration: Sendable {
     exporter: MarkdownExporter = MarkdownExporter(),
     makeID: @escaping @Sendable () -> UUID = { UUID() },
     organizer: MeetingOrganizer? = nil,
-    organizesWithClaude: @escaping @Sendable () -> Bool = { true }
+    organizesWithClaude: @escaping @Sendable () -> Bool = { true },
+    cloud: CloudConfiguration? = nil
   ) {
     self.clock = clock
     self.permissions = permissions
@@ -141,6 +144,7 @@ public struct SessionConfiguration: Sendable {
     self.makeID = makeID
     self.organizer = organizer
     self.organizesWithClaude = organizesWithClaude
+    self.cloud = cloud
   }
 }
 

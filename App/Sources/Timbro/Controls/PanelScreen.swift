@@ -131,6 +131,7 @@ enum PanelScreen: Equatable {
   static func overallProgress(step: ProcessingStep, progress: Double) -> Double {
     let clamped = min(max(progress, 0), 1)
     switch step {
+    case .transcribingInCloud: return clamped * 0.9
     case .transcribing: return clamped * 0.8
     case .separatingVoices: return 0.8 + clamped * 0.1
     case .writingMarkdown: return 0.9 + clamped * 0.1

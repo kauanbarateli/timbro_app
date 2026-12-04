@@ -68,6 +68,13 @@ public final class SettingsModel {
   public let claudeCode: ClaudeCodeModel
   /// A chave da API e o **Testar conexão**.
   public let api: APIAccessModel
+  /// A chave da transcrição na nuvem e o **Testar** (ticket 34).
+  public let cloud: CloudAccessModel
+  /// **Transcrever na nuvem**. Só muda por `setCloudTranscription`, que na primeira vez pede a
+  /// confirmação.
+  public private(set) var transcribesInCloud: Bool
+  /// A pessoa ligou a nuvem pela primeira vez e ainda não confirmou o aviso.
+  public private(set) var cloudConfirmationPending = false
   /// O modelo e a URL da API como a pessoa os digita; vazios, valem os padrões.
   public var apiModelText: String {
     didSet {
@@ -127,16 +134,22 @@ public final class SettingsModel {
     LanguageChoice(LocalInstructions.defaultLanguage)
   ]
 
-  /// Sem `api`, a chave fica só na memória: o app passa o do Keychain.
+  /// Sem `api` e sem `cloud`, as chaves ficam só na memória: o app passa as do Keychain.
   public init(
     preferences: Preferences = Preferences(),
     parakeetModel: ModelInstallation = .parakeet(), claudeCode: ClaudeCodeModel = ClaudeCodeModel(),
-    api: APIAccessModel? = nil
+    api: APIAccessModel? = nil, cloud: CloudAccessModel? = nil
   ) {
     self.preferences = preferences
     self.parakeetModel = parakeetModel
     self.claudeCode = claudeCode
     self.api = api ?? APIAccessModel(preferences: preferences, vault: MemoryAPIKeyVault())
+    self.cloud =
+      cloud
+      ?? CloudAccessModel(preferences: preferences, vault: MemoryAPIKeyVault()) { _ in
+        throw CloudError.missingKey
+      }
+    transcribesInCloud = preferences.transcribesInCloud
     organizationProvider = preferences.organizationProvider
     apiModelText = preferences.apiModel
     apiBaseURLText = preferences.apiBaseURL
@@ -155,6 +168,116 @@ public final class SettingsModel {
     previewStyle = preferences.iconStyle
   }
 
+  // MARK: Transcrição na nuvem (ticket 34)
+
+  /// O interruptor. Na primeira vez, ligar só abre a confirmação.
+  public func setCloudTranscription(_ isOn: Bool) {
+    guard isOn else {
+      cloudConfirmationPending = false
+      storeCloudTranscription(false)
+      return
+    }
+    guard !transcribesInCloud else { return }
+    if preferences.cloudPrivacyConfirmed {
+      storeCloudTranscription(true)
+    } else {
+      cloudConfirmationPending = true
+    }
+  }
+
+  /// A pessoa leu o aviso e confirmou.
+  public func confirmCloudTranscription() {
+    guard cloudConfirmationPending else { return }
+    cloudConfirmationPending = false
+    preferences.cloudPrivacyConfirmed = true
+    storeCloudTranscription(true)
+  }
+
+  public func cancelCloudTranscription() {
+    cloudConfirmationPending = false
+  }
+
+  private func storeCloudTranscription(_ isOn: Bool) {
+    transcribesInCloud = isOn
+    preferences.transcribesInCloud = isOn
+  }
+
+  private var cloudRegion: CloudRegion { preferences.cloudRegion }
+
+  /// O serviço e onde ele processa.
+  public var cloudServiceName: String {
+    "\(preferences.cloudChoice.service.displayName) · \(cloudRegion.displayName)"
+  }
+
+  public var cloudToggleDetail: String {
+    "Depois de parar, a AssemblyAI transcreve e separa as vozes. Se ela não responder, o motor deste Mac faz o texto."
+  }
+
+  /// O aviso de privacidade, sempre junto do interruptor.
+  public var cloudPrivacyNote: String {
+    "Ligada, o áudio das reuniões sai deste Mac: vai para a AssemblyAI, \(cloudRegion.inSentence), e o Timbro pede a exclusão depois de baixar o texto. Avise quem participa."
+  }
+
+  public var cloudConfirmationText: String {
+    "O áudio das próximas reuniões, o seu microfone e a voz dos outros, será enviado à AssemblyAI, \(cloudRegion.inSentence). Ligue só se puder enviar."
+  }
+
+  /// De quem é a chave e quanto custa: cada reunião vai em duas faixas, e o serviço cobra por hora de
+  /// áudio.
+  public var cloudCostNote: String {
+    "A chave é a da sua conta em assemblyai.com, que cobra o uso. Cada reunião vai em duas faixas: "
+      + "cerca de US$\u{00A0}0,32 por hora de reunião, ou US$\u{00A0}0,42 com nomes e termos preferidos."
+  }
+
+  /// Ligada e sem chave, a nuvem não serve.
+  public var cloudWarning: String? {
+    transcribesInCloud && !cloud.hasKey
+      ? "Sem chave, o motor deste Mac faz o texto e o painel avisa." : nil
+  }
+
+  /// A nota do motor local: sozinho ou como reserva da nuvem.
+  public var engineNote: String {
+    transcribesInCloud
+      ? "Com a nuvem ligada, este motor é a reserva: faz o texto quando ela não responde. As mudanças valem a partir da próxima gravação."
+      : "A transcrição roda neste Mac, e o áudio não sai dele. As mudanças valem a partir da próxima gravação."
+  }
+
+  /// O idioma escolhido chega a alguém: ao motor Apple ou à nuvem.
+  public var languageIsUsed: Bool { engine.usesLanguage || transcribesInCloud }
+
+  public var languageNote: String {
+    if engine.usesLanguage { return "O idioma falado nas reuniões." }
+    return transcribesInCloud
+      ? "Vale para a nuvem. O Parakeet reconhece o idioma sozinho."
+      : "Vale só para o motor Apple. O Parakeet reconhece o idioma sozinho."
+  }
+
+  /// Os termos preferidos chegam a alguém: ao motor local ou à nuvem.
+  public var termsAreUsed: Bool { termsReachEngine || transcribesInCloud }
+
+  public var termsNote: String {
+    if termsReachEngine {
+      return transcribesInCloud
+        ? "Um por linha: pessoas, empresas e termos que o motor e a nuvem devem preferir ao reconhecer."
+        : "Um por linha: pessoas, empresas e termos que o motor deve preferir ao reconhecer."
+    }
+    return transcribesInCloud
+      ? "O Parakeet v3 não usa esta lista; a nuvem usa."
+      : "O Parakeet v3 não usa esta lista. Com o Parakeet Ultra, ela vale."
+  }
+
+  /// O que a organização diz do áudio: com a nuvem ligada, ele sai do Mac por outro caminho.
+  private var organizationAudioNote: String {
+    transcribesInCloud ? "A organização não envia o áudio." : "O áudio não sai do Mac."
+  }
+
+  /// A nota do modo API sobre o que sai.
+  public var apiPrivacyNote: String {
+    let audio = transcribesInCloud ? "a organização não envia o áudio" : "o áudio fica no Mac"
+    return
+      "Sai só o texto da reunião; \(audio). O teste também é cobrado na conta da API, uma fração de centavo."
+  }
+
   /// A frase sob **Organizar com o Claude**: o que acontece e para onde o texto vai.
   public var organizationDetail: String {
     let destination =
@@ -164,7 +287,7 @@ public final class SettingsModel {
       case .api: "ao endereço da sua URL, com a sua chave,"
       }
     return "Depois de salvar, o texto da reunião vai \(destination) e o arquivo vira a versão "
-      + "organizada: resumo, decisões, tarefas e falas limpas. O áudio não sai do Mac."
+      + "organizada: resumo, decisões, tarefas e falas limpas. \(organizationAudioNote)"
   }
 
   /// Sem URL própria que valha, o texto vai à Anthropic (uma URL que não vale não recebe nada).

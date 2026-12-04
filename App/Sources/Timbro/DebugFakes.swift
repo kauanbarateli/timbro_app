@@ -11,7 +11,7 @@
   /// pelos ganchos `session <ação>`. `session meet-signals` acrescenta sinais do Meet inventados
   /// (`DebugMeetScript`) para a sugestão de nomes do ticket 14; sem ela, nenhum sinal chega. A
   /// organização pelo Claude (ticket 24) usa o `DebugClaude` e, no modo API (ticket 21), o
-  /// `DebugAPI`.
+  /// `DebugAPI`; a transcrição na nuvem (ticket 34), o `DebugCloud`.
   ///
   /// `TIMBRO_FAKE_FOLDER=/caminho` fixa a pasta de trabalho, em vez de uma nova por processo: um
   /// Timbro falso aberto depois de um `kill -9` encontra a gravação que o anterior deixou
@@ -32,7 +32,7 @@
   enum DebugFakes {
     static var isEnabled: Bool { CommandLine.arguments.contains("--fake-session") }
 
-    static let workFolder: URL = {
+    nonisolated static let workFolder: URL = {
       if let path = ProcessInfo.processInfo.environment["TIMBRO_FAKE_FOLDER"], !path.isEmpty {
         return URL(fileURLWithPath: path, isDirectory: true)
       }
@@ -141,7 +141,9 @@
         // A organização (tickets 24 e 21) só com `TIMBRO_FAKE_CLAUDE=<modo>` ou
         // `TIMBRO_FAKE_API=<modo>`.
         organizer: organizer(preferences: preferences),
-        organizesWithClaude: { preferences.organizeWithClaude })
+        organizesWithClaude: { preferences.organizeWithClaude },
+        // **Transcrever na nuvem** (ticket 34), desligado por padrão; o serviço é o `DebugCloud`.
+        cloud: AppCloud.configuration(preferences: preferences))
     }
 
     /// Quantas janelas de vozes cada pasta de sessão tem salvas no `vozes-parciais.json`.
@@ -230,6 +232,7 @@
     static func apply(scenarioAction action: String) -> Bool {
       if DebugClaude.shared?.apply(action) == true { return true }
       if DebugAPI.shared?.apply(action) == true { return true }
+      if DebugCloud.shared?.apply(action) == true { return true }
       switch action {
       case "deny-system-audio": scenario.setSystemAudio(.denied)
       case "grant-system-audio": scenario.setSystemAudio(.granted)

@@ -82,6 +82,23 @@
           return Log.ui.error("API: o teste só vale com a falsa")
         }
         Task { await model.api.testConnection() }
+      // Ticket 34: `cloud on|off` age como o interruptor, `cloud confirm|cancel` responde ao aviso
+      // da primeira vez, e as outras agem como os botões da chave.
+      case "cloud":
+        switch value {
+        case "on": model.setCloudTranscription(true)
+        case "off": model.setCloudTranscription(false)
+        case "confirm": model.confirmCloudTranscription()
+        case "cancel": model.cancelCloudTranscription()
+        default: Log.ui.error("Nuvem: ação desconhecida")
+        }
+      case "cloud-key": withMemoryCloudVault { model.cloud.saveKey(value) }
+      case "cloud-key-remove": withMemoryCloudVault { model.cloud.removeKey() }
+      case "cloud-test":
+        guard DebugCloud.shared != nil else {
+          return Log.ui.error("Nuvem: o teste só vale com a falsa")
+        }
+        Task { await model.cloud.testAccess() }
       case "language": model.language = value
       case "own-name": model.ownName = value
       case "terms": model.termsText = value
@@ -136,7 +153,8 @@
       switch action {
       case "guidance", "section-add", "section-draft", "section-submit", "section-remove":
         navigation.pane = .organization
-      case "engine", "language", "own-name", "terms", "parakeet-install", "parakeet-refresh":
+      case "engine", "language", "own-name", "terms", "parakeet-install", "parakeet-refresh",
+        "cloud", "cloud-key", "cloud-key-remove", "cloud-test":
         navigation.pane = .transcription
       case "timestamps": navigation.pane = .files
       default: break
@@ -199,6 +217,13 @@
     private func withMemoryVault(_ body: () -> Void) {
       guard AppAPI.vault is MemoryAPIKeyVault else {
         return Log.ui.error("API: a chave só muda com o cofre em memória")
+      }
+      body()
+    }
+
+    private func withMemoryCloudVault(_ body: () -> Void) {
+      guard AppCloud.vault is MemoryAPIKeyVault else {
+        return Log.ui.error("Nuvem: a chave só muda com o cofre em memória")
       }
       body()
     }
@@ -360,6 +385,19 @@
           "fieldWarning": model.apiFieldWarning ?? "",
           "vault": AppAPI.vault is MemoryAPIKeyVault ? "memória" : "keychain",
         ]) { $1 },
+        // A transcrição na nuvem (ticket 34): o que a seção mostra e se há chave, nunca a chave.
+        "cloud": model.cloud.snapshot.merging([
+          "enabled": model.transcribesInCloud,
+          "confirmationPending": model.cloudConfirmationPending,
+          "warning": model.cloudWarning ?? "",
+          "service": model.cloudServiceName,
+          "privacyNote": model.cloudPrivacyNote,
+          "costNote": model.cloudCostNote,
+          "engineNote": model.engineNote,
+          "region": AppPreferences.shared.cloudRegion.rawValue,
+          "model": AppPreferences.shared.cloudModel,
+          "vault": AppCloud.vault is MemoryAPIKeyVault ? "memória" : "keychain",
+        ]) { $1 },
         // Relido do `UserDefaults`: o que a próxima abertura do app vai encontrar.
         "stored": [
           "destinationFolder": stored.destinationFolder?.path ?? "",
@@ -368,6 +406,8 @@
           "organizationProvider": stored.organizationProvider.rawValue,
           "apiModel": stored.apiModel,
           "apiBaseURL": stored.apiBaseURL,
+          "cloudTranscription": stored.transcribesInCloud,
+          "cloudPrivacyConfirmed": stored.cloudPrivacyConfirmed,
           "iconStyle": stored.iconStyle.rawValue,
           "openAtLogin": stored.openAtLogin,
           "openAtLoginApplied": stored.openAtLoginApplied,
@@ -468,6 +508,18 @@
     }
   }
 
+  /// A nuvem das capturas: só o **Testar**, que responde o que a captura pedir, sem rede.
+  private nonisolated struct RenderCloud: CloudTranscriber {
+    var failure: CloudError?
+    func upload(_ file: URL) async throws -> String { throw CloudError.offline }
+    func submit(_ upload: String, job: CloudJob) async throws -> String { throw CloudError.offline }
+    func status(of request: String) async throws -> CloudStatus { throw CloudError.offline }
+    func delete(_ request: String) async throws {}
+    func checkAccess() async throws {
+      if let failure { throw failure }
+    }
+  }
+
   /// Um interruptor que o instalador falso do `--render-settings` lê de outra thread.
   private nonisolated final class RenderFlag: @unchecked Sendable {
     private let lock = NSLock()
@@ -555,7 +607,7 @@
         loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true,
         connector: ClaudeConnectorModel? = nil, claude: ClaudeStatus = .ready,
         appBundle: URL? = nil, apiKey: String? = nil, apiFailure: APIFailure? = nil,
-        browsers: [String] = []
+        cloudKey: String? = nil, cloudFailure: CloudError? = nil, browsers: [String] = []
       ) -> SettingsWindowController {
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let preferences = Preferences(defaults: UserDefaults(suiteName: suite)!)
@@ -591,7 +643,10 @@
           // captura pedir.
           api: APIAccessModel(
             preferences: preferences, vault: MemoryAPIKeyVault(apiKey),
-            check: { _ in if let apiFailure { throw OrganizationFailure.api(apiFailure) } }))
+            check: { _ in if let apiFailure { throw OrganizationFailure.api(apiFailure) } }),
+          cloud: CloudAccessModel(preferences: preferences, vault: MemoryAPIKeyVault(cloudKey)) {
+            _ in RenderCloud(failure: cloudFailure)
+          })
         controller.debugAppearance = appearance
         controller.debugRendersOffscreen = true
         return controller
@@ -714,6 +769,24 @@
       }
       await capture("02i-motor-v3-baixando-ultra", .transcription, upgrading)
       upgrade?.cancel()
+
+      // A transcrição na nuvem (ticket 34), no fim da seção: desligada (nas capturas acima), com o
+      // aviso da primeira vez, ligada sem chave, e com a chave testada ou recusada.
+      let asking = make()
+      asking.model.setCloudTranscription(true)
+      await capture("02j-nuvem-confirmando", .transcription, asking)
+      let keyless = make()
+      keyless.model.setCloudTranscription(true)
+      keyless.model.confirmCloudTranscription()
+      await capture("02k-nuvem-ligada-sem-chave", .transcription, keyless)
+      let working = make(cloudKey: "chave-inventada")
+      working.model.setCloudTranscription(true)
+      working.model.confirmCloudTranscription()
+      await working.model.cloud.testAccess()
+      await capture("02l-nuvem-ligada-testada", .transcription, working)
+      let rejected = make(cloudKey: "chave-inventada", cloudFailure: .unauthorized)
+      await rejected.model.cloud.testAccess()
+      await capture("02m-nuvem-desligada-chave-recusada", .transcription, rejected)
 
       // Arquivos: a pasta, o horário, **Manter áudio** e o exemplo.
       await capture("03-arquivos", .files, make())

@@ -239,8 +239,9 @@ public struct AnthropicAPI: ClaudeRunning {
   }
 }
 
-/// Um redirecionamento não é seguido: levaria a chave e o texto para outro endereço.
-private final class RefusedRedirects: NSObject, URLSessionTaskDelegate {
+/// Um redirecionamento não é seguido: levaria a chave e o texto para outro endereço. A
+/// transcrição na nuvem (ticket 34) usa o mesmo.
+final class RefusedRedirects: NSObject, URLSessionTaskDelegate {
   // Com `completionHandler`: a forma `async` deste método derruba o compilador do Swift 6.4.2.
   func urlSession(
     _ session: URLSession, task: URLSessionTask,

@@ -88,10 +88,7 @@ private struct APIFields: View {
         SettingsNote(text: SettingsCopy.relocated(warning), kind: .warning)
       }
       test
-      SettingsNote(
-        text:
-          "Sai só o texto da reunião; o áudio fica no Mac. O teste também é cobrado na conta da API, uma fração de centavo."
-      )
+      SettingsNote(text: model.apiPrivacyNote)
     }
   }
 
@@ -191,23 +188,6 @@ private struct APIFields: View {
     case .succeeded: .good
     case .failed: .bad
     }
-  }
-}
-
-/// Um campo com o nome acima.
-private struct LabeledField<Content: View>: View {
-  var label: String
-  @ViewBuilder var content: Content
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      Text(label)
-        .font(.system(size: 12, weight: .medium))
-        // O campo diz o próprio nome ao VoiceOver.
-        .accessibilityHidden(true)
-      content
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 

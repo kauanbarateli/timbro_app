@@ -2,7 +2,10 @@ import Foundation
 
 /// As etapas reais do processamento, na ordem em que acontecem. `separatingVoices` só existe
 /// quando há faixa remota e um diarizador. `suggestingNames` entra com o ticket 14.
+/// `transcribingInCloud` é o envio e a espera da nuvem (ticket 34); se ela não responde, a sessão
+/// volta a `transcribing`, com o motor local.
 public enum ProcessingStep: String, Equatable, Sendable {
+  case transcribingInCloud
   case transcribing
   case separatingVoices
   case writingMarkdown

@@ -28,6 +28,9 @@ public final class Session {
   /// Por que a transcrição não saiu pelo motor escolhido (o modelo do Parakeet sumiu), ou `nil`. O
   /// texto saiu pela Apple.
   public private(set) var engineNote: String?
+  /// Por que a última sessão processada não saiu da nuvem (ticket 34), ou `nil`. O texto saiu do
+  /// motor local.
+  public private(set) var cloudNote: String?
 
   /// O andamento da organização pelo Claude da sessão salva que está na tela.
   public private(set) var organization = OrganizationStatus.off
@@ -42,9 +45,9 @@ public final class Session {
   }
 
   /// O que o painel de arquivo salvo diz: o andamento da organização, o que houve com as reuniões
-  /// anteriores, o aviso do motor e o das vozes, um por linha, ou `nil` se não há nada.
+  /// anteriores, o aviso da nuvem, o do motor e o das vozes, um por linha, ou `nil` se não há nada.
   public var savedNote: String? {
-    let notes = ([organization.note] + earlierNotes + [engineNote, voiceSeparationNote])
+    let notes = ([organization.note] + earlierNotes + [cloudNote, engineNote, voiceSeparationNote])
       .compactMap { $0 }
     return notes.isEmpty ? nil : notes.joined(separator: "\n")
   }
@@ -122,6 +125,8 @@ public final class Session {
   @ObservationIgnored private var pendingSessions: [StoredSession] = []
   /// A sessão interrompida que o painel está oferecendo agora.
   @ObservationIgnored private var offered: StoredSession?
+  /// O que falta apagar no serviço de transcrição na nuvem, quando há nuvem.
+  @ObservationIgnored private let cloudDeletions: CloudDeletions?
 
   /// O que cada vigília já viu, para o aviso ser o mais importante entre eles.
   private struct WarningFlags {
@@ -173,6 +178,8 @@ public final class Session {
     /// As janelas que ele já ouviu: vão ao `vozes-parciais.json` e são o que o processamento
     /// aproveita, também na recuperação.
     var voices: PartialVoices?
+    /// A nuvem como estava ao iniciar (ticket 34), ou `nil` para transcrever só no Mac.
+    var cloud: CloudSettings?
 
     // O que uma sessão recuperada do disco traz no lugar das fontes e do relógio da gravação.
     var recoveredFiles: [TrackFile] = []
@@ -195,6 +202,10 @@ public final class Session {
 
   public init(configuration: SessionConfiguration) {
     self.configuration = configuration
+    let clock = configuration.clock
+    cloudDeletions = configuration.cloud.map { _ in
+      CloudDeletions(root: configuration.storageRoot) { clock.now() }
+    }
     organizations = configuration.organizer.map {
       OrganizationQueue(
         organizer: $0, exporter: configuration.exporter, timeZone: configuration.timeZone,
@@ -246,6 +257,7 @@ public final class Session {
     }
 
     let frozenInstructions = configuration.frozenInstructions()
+    let frozenCloud = configuration.cloud?.settings()
     let id = configuration.makeID()
     let folder = configuration.storageRoot.appending(
       path: id.uuidString.lowercased(), directoryHint: .isDirectory)
@@ -337,6 +349,7 @@ public final class Session {
       timeline: Timeline(startHost: startHost, startWallClock: startedAt))
     session.live = live
     session.liveVoices = voices
+    session.cloud = frozenCloud
     if !live.isEmpty {
       session.partial = PartialTranscript(
         engine: .apple, language: frozenInstructions.locale.identifier(.bcp47))
@@ -441,7 +454,7 @@ public final class Session {
     stopReason = reason
     pauseReason = nil
     // O painel já mostra o progresso enquanto as fontes fecham.
-    transition(to: .processing(step: .transcribing, progress: 0))
+    transition(to: .processing(step: firstStep(of: session), progress: 0))
 
     stopMonitors()
     warningTask?.cancel()
@@ -555,6 +568,7 @@ public final class Session {
       leaveSavedSession()
     case .failed, .needsPermission, .exportPending:
       active = nil
+      cloudNote = nil
       organization = .off
       finishAndPresentNext()
     default:
@@ -585,6 +599,8 @@ public final class Session {
     let store = SessionStore(root: configuration.storageRoot)
     let removed = store.removeExpired(at: configuration.clock.now())
     if !removed.isEmpty { retentionNotice = RetentionNotice.message(removed: removed.count) }
+    // O que ficou por apagar no serviço, inclusive das sessões que acabaram de vencer.
+    sweepCloud()
 
     let found = store.sessions()
     resumeOrganizations(found)
@@ -623,6 +639,8 @@ public final class Session {
     } catch {
       Log.session.error("Descartar: \(error.localizedDescription, privacy: .private)")
     }
+    // O pedido de uma gravação descartada é apagado no serviço.
+    sweepCloud()
     offered = nil
     recovery = nil
     finishAndPresentNext()
@@ -715,6 +733,8 @@ public final class Session {
       timeline: Timeline(startHost: 0, startWallClock: manifest.startedAt))
     session.reports = reports
     session.recoveredFiles = files
+    // Com a nuvem congelada, a recuperação consulta o pedido que o registro da pasta guarda.
+    session.cloud = manifest.cloud
     session.recoveredPauses = manifest.pauses
     session.recoveredCaptureMethod = manifest.captureMethod
     session.endedAt = manifest.endedAt ?? manifest.updatedAt
@@ -774,6 +794,7 @@ public final class Session {
     active = nil
     voiceSeparationNote = nil
     engineNote = nil
+    cloudNote = nil
     organization = .off
     earlierOrganized = 0
     finishAndPresentNext()
@@ -978,22 +999,38 @@ public final class Session {
     guard var session = active else { return }
 
     if session.document == nil {
-      transition(to: .processing(step: .transcribing, progress: 0))
+      cloudNote = nil
+      transition(to: .processing(step: firstStep(of: session), progress: 0))
       // A separação ao vivo termina a última janela enquanto o texto é fechado.
       let settlingVoices = Task { await settleVoices() }
+      // A nuvem corre enquanto o motor local fecha o que ouviu ao vivo, que fica de reserva.
+      let inCloud = startCloud(of: session)
       await settleLive()
+      let fromCloud = await inCloud?.value
       guard let settled = active else { return }
       session = settled
       let transcripts: [TrackRole: [Segment]]
-      do {
-        transcripts = try await transcribeTracks(of: session)
-      } catch {
-        Log.session.error("Transcrição: \(error.localizedDescription, privacy: .private)")
-        transition(to: .failed(reason: .transcription(Self.describe(error)), recoverable: true))
-        return
+      let turns: [VoiceTurn]?
+      if case .success(let heard)? = fromCloud {
+        engineNote = nil
+        voiceSeparationNote = nil
+        transcripts = heard.mapValues(\.segments)
+        turns = heard[.remote].map(\.turns).flatMap { $0.isEmpty ? nil : $0 }
+      } else {
+        if case .failure(let error)? = fromCloud {
+          cloudNote = Self.describeCloudFailure(error)
+          transition(to: .processing(step: .transcribing, progress: 0))
+        }
+        do {
+          transcripts = try await transcribeTracks(of: session)
+        } catch {
+          Log.session.error("Transcrição: \(error.localizedDescription, privacy: .private)")
+          transition(to: .failed(reason: .transcription(Self.describe(error)), recoverable: true))
+          return
+        }
+        turns = await separateVoices(
+          of: session, transcript: transcripts[.remote], settling: settlingVoices)
       }
-      let turns = await separateVoices(
-        of: session, transcript: transcripts[.remote], settling: settlingVoices)
       await settlingVoices.value
       guard let heard = active, heard.id == session.id else { return }
       session = heard
@@ -1030,10 +1067,12 @@ public final class Session {
       store(nil, in: session.folder)
       storeVoices(nil, in: session.folder)
       await partialWrites?.value
+      await finishCloud(of: session)
     } else {
       transition(to: .processing(step: .writingMarkdown, progress: 0))
       // Uma queda logo depois de o documento ser gravado pode ter deixado as vozes salvas.
       storeVoices(nil, in: session.folder)
+      await finishCloud(of: session)
     }
 
     guard let document = session.document else { return }
@@ -1260,6 +1299,75 @@ public final class Session {
     guard case .processing(.transcribing, let current) = state, fraction > current else { return }
     // Atualiza só o que a tela mostra: o manifesto registra a etapa, não cada ponto percentual.
     transition(to: .processing(step: .transcribing, progress: min(fraction, 1)), persist: false)
+  }
+
+  // MARK: Transcrição na nuvem (ticket 34)
+
+  private func firstStep(of session: ActiveSession) -> ProcessingStep {
+    session.cloud != nil && configuration.cloud != nil ? .transcribingInCloud : .transcribing
+  }
+
+  /// A transcrição desta sessão na nuvem, ou `nil` quando ela é só local.
+  private func startCloud(of session: ActiveSession)
+    -> Task<Result<[TrackRole: CloudTranscript], CloudError>, Never>?
+  {
+    guard let settings = session.cloud, let cloud = configuration.cloud, let cloudDeletions
+    else { return nil }
+    let run = CloudRun(
+      session: session.id, folder: session.folder, settings: settings,
+      language: session.instructions.language, terms: session.instructions.vocabulary,
+      tracks: session.trackFiles.map { file in
+        CloudRun.Track(
+          role: file.role, url: file.url, duration: session.reports[file.role]?.duration ?? 0,
+          hasSound: session.reports[file.role]?.heardSound ?? true)
+      }, configuration: cloud, deletions: cloudDeletions)
+    let (updates, continuation) = AsyncStream<Double>.makeStream()
+    return Task { [weak self] in
+      let consumer = Task { for await fraction in updates { self?.advanceCloud(to: fraction) } }
+      let outcome = await run.run { continuation.yield($0) }
+      continuation.finish()
+      await consumer.value
+      return outcome
+    }
+  }
+
+  private func advanceCloud(to fraction: Double) {
+    guard case .processing(.transcribingInCloud, let current) = state, fraction > current else {
+      return
+    }
+    transition(
+      to: .processing(step: .transcribingInCloud, progress: min(fraction, 1)), persist: false)
+  }
+
+  /// O documento saiu: o registro da pasta some, e tudo o que a sessão pediu ao serviço é apagado.
+  private func finishCloud(of session: ActiveSession) async {
+    guard let cloudDeletions else { return }
+    let record = CloudRecord.read(in: session.folder)
+    guard session.cloud != nil || record != nil else { return }
+    let recorded =
+      record.map { record in
+        record.tracks.values.compactMap(\.request).map { ($0, record.settings) }
+      } ?? []
+    // A exclusão fica anotada antes de o registro sair.
+    await cloudDeletions.finish(session: session.id, recorded: recorded)
+    CloudRecord.remove(in: session.folder)
+    // Uma queda durante o envio pode ter deixado o áudio compactado.
+    for file in session.trackFiles {
+      try? FileManager.default.removeItem(
+        at: session.folder.appending(path: CloudAudio.fileName(for: file.role)))
+    }
+    sweepCloud()
+  }
+
+  /// Apaga no serviço, ao fundo, o que está pronto para apagar.
+  private func sweepCloud() {
+    guard let cloudDeletions, let cloud = configuration.cloud else { return }
+    let make = cloud.makeTranscriber
+    Task { await cloudDeletions.sweep(using: make) }
+  }
+
+  private static func describeCloudFailure(_ error: CloudError) -> String {
+    "A nuvem não respondeu; a transcrição saiu do motor local. \(error.message)"
   }
 
   // MARK: Transcrição durante a gravação (ticket 28)
@@ -1621,7 +1729,7 @@ public final class Session {
       microphoneUID: session.microphoneUID, sourceApp: session.sourceApp,
       captureMethod: session.sourceApp == nil
         ? nil : session.recoveredCaptureMethod ?? configuration.captureMethod,
-      instructions: session.instructions,
+      instructions: session.instructions, cloud: session.cloud,
       gaps: Self.manifestGaps(session),
       pauses: Self.manifestPauses(session), endReason: stopReason?.rawValue,
       exportedFile: session.exportedFile, version: session.document?.version,

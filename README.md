@@ -10,6 +10,7 @@ Outra pessoa instala o Timbro pela **página de download**, a pasta [`site/`](si
 
 - O app não é notarizado: na primeira abertura, o macOS bloqueia, e a liberação é em Ajustes do Sistema › Privacidade e Segurança › **Abrir mesmo assim**. A cada versão nova, ele pede as permissões de novo.
 - Mova o `Timbro.app` para **Aplicativos** antes de instalar a ponte em **Configurações › Integrações**.
+- **Transcrever na nuvem** (Configurações › Transcrição) vem desligado: sem ligar, o áudio não sai do Mac. Ligado, as reuniões vão à AssemblyAI, na União Europeia, com a chave de quem liga (criada na própria conta da AssemblyAI, que cobra o uso) guardada no Keychain daquele Mac; o motor do Mac fica de reserva.
 - **Organizar com o Claude** vem desligado: nenhum texto de reunião sai do Mac sem a pessoa ligar. Quem não usa o Claude Code pode organizar com uma **chave da API da Anthropic**, em **Configurações › Organização**: a chave fica no Keychain, sai só o texto (o áudio fica no Mac) e o uso é cobrado na conta da API.
 - **No Chrome ou no Chromium:** descompacte o `Timbro-Chrome.zip` numa pasta que fique (o navegador lê dela), abra `chrome://extensions`, ligue **Modo do desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta. O ID tem de ser `iheikmjgdpnljaikoanlfnlngmmhdglk`. Instale a ponte em **Configurações › Integrações** (de novo, se o navegador veio depois) e recarregue as abas do Meet. Detalhes em [Extension/README.md](Extension/README.md).
 

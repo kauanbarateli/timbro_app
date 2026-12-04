@@ -105,7 +105,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       preferences: AppPreferences.shared,
       integrations: IntegrationsModel(link: bridge.link, claude: .forThisRun()),
       loginItem: loginItem, parakeetModel: Self.parakeetModel, claudeCode: Self.claudeCode,
-      api: AppAPI.access())
+      api: AppAPI.access(), cloud: AppCloud.access())
     // O formato escolhido em Configurações › Aparência vale na hora, sem reabrir o app.
     settings.model.onIconStyleApplied = { [weak self] style in
       self?.iconController.apply(style: style)
@@ -532,6 +532,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       return info
     }
 
+    /// Ticket 34: o aviso da nuvem no painel, o que a nuvem falsa recebeu e o que ficou na pasta.
+    /// Nunca a chave nem texto.
+    private func cloudDebugInfo() -> [String: Any] {
+      var info: [String: Any] = [
+        "note": recording.session.cloudNote ?? "",
+        "enabled": AppPreferences.shared.transcribesInCloud,
+        "confirmed": AppPreferences.shared.cloudPrivacyConfirmed,
+        "hasKey": AppCloud.vault.hasKey(),
+      ]
+      if let fake = DebugCloud.shared { info["fake"] = fake.debugInfo }
+      return info
+    }
+
     private func processingStep() -> String {
       if case .processing(let step, _) = recording.session.state { return step.rawValue }
       return ""
@@ -682,6 +695,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ],
         "settings": settings.debugInfo,
         "organization": organizationDebugInfo(),
+        "cloud": cloudDebugInfo(),
         "fakeWorkFolder": DebugFakes.isEnabled ? DebugFakes.workFolder.path : "",
       ]
     }

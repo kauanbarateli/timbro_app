@@ -46,6 +46,7 @@ public struct StateAnnouncement: Equatable, Sendable {
     case .processing(let step, _):
       let spoken =
         switch step {
+        case .transcribingInCloud: "transcrevendo na nuvem"
         case .transcribing: "transcrevendo a gravação"
         case .separatingVoices: "separando as vozes"
         case .writingMarkdown: "gerando o Markdown"

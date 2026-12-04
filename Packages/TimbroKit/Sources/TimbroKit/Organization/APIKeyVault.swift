@@ -22,17 +22,20 @@ public struct KeychainError: Error, Equatable, Sendable {
 }
 
 /// Um item de senha genérica no Keychain de login, que só o Timbro lê sem o macOS perguntar. No
-/// Acesso às Chaves ele aparece como "Timbro: chave da API da Anthropic".
+/// Acesso às Chaves ele aparece com o rótulo, por exemplo "Timbro: chave da API da Anthropic".
 public struct KeychainAPIKeyVault: APIKeyVault {
   public static let appService = "com.kauanbarateli.timbro.anthropic-api"
   public static let account = "api-key"
-  private static let label = "Timbro: chave da API da Anthropic"
+  public static let anthropicLabel = "Timbro: chave da API da Anthropic"
 
   private let service: String
+  private let label: String
 
-  /// Os testes que precisam do Keychain de verdade usam um serviço só deles.
-  public init(service: String = appService) {
+  /// Os testes que precisam do Keychain de verdade usam um serviço só deles. Cada chave tem o seu
+  /// serviço e o seu rótulo (a da nuvem, no ticket 34).
+  public init(service: String = appService, label: String = anthropicLabel) {
     self.service = service
+    self.label = label
   }
 
   private var item: [String: Any] {
@@ -66,7 +69,7 @@ public struct KeychainAPIKeyVault: APIKeyVault {
 
   public func save(_ key: String) throws {
     let value: [String: Any] = [
-      kSecValueData as String: Data(key.utf8), kSecAttrLabel as String: Self.label,
+      kSecValueData as String: Data(key.utf8), kSecAttrLabel as String: label,
     ]
     var status = SecItemUpdate(item as CFDictionary, value as CFDictionary)
     if status == errSecItemNotFound {
