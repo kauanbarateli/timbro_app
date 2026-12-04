@@ -1,6 +1,6 @@
 # 35 · Configurações com barra lateral
 
-**Status:** feito (04/12). Falta só a aprovação visual do Kauan.
+**Status:** feito e aprovado pelo Kauan em 04/12.
 
 Contexto: [ticket 17](17-icones-flutuantes-e-aparencia.md) · [ticket 18](18-configuracoes-arquivos-instrucoes-e-integracoes.md) · [ticket 19](19-acessibilidade-e-acabamento.md) · [ticket 29](29-orientacoes-para-o-claude.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -71,7 +71,7 @@ Contexto: [ticket 17](17-icones-flutuantes-e-aparencia.md) · [ticket 18](18-con
 - [x] `Timbro --render-settings` desenha cada seção em claro e escuro, e as capturas ficam na evidência.
 - [x] Os textos revistos ficam numa tabela, antes e depois.
 - [x] `make test` e `make lint` passam.
-- [ ] **Aprovação visual do Kauan** (pendente, não trava o ticket).
+- [x] **Aprovação visual do Kauan** (04/12).
 
 ## Evidência
 

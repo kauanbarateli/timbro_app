@@ -1,6 +1,6 @@
 # 29 · Orientações para o Claude
 
-**Status:** feito, falta a aprovação visual do Kauan. Evidência em [docs/evidencias/29/README.md](../evidencias/29/README.md).
+**Status:** feito e aprovado pelo Kauan em 04/12, já na janela com barra lateral do ticket 35. Evidência em [docs/evidencias/29/README.md](../evidencias/29/README.md).
 
 Contexto: [especificação](../ESPECIFICACAO.md) (seções 11.1 e 13) · [ticket 18](18-configuracoes-arquivos-instrucoes-e-integracoes.md) (Configurações) · [ticket 24](24-organizar-com-o-claude.md) · [ticket 26](26-organizacao-de-reunioes-longas.md) · [documentação visual](../../Timbro%20-%20Documenta%C3%A7%C3%A3o%20visual/DOCUMENTACAO.md) (prancha 06) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -48,7 +48,7 @@ O `.md` organizado ganha as seções extras entre **Tarefas** e **Transcrição*
 - [x] **Validação.** Os limites valem, e a chave de API colada é recusada.
 - [x] **Congelamento.** Mudar as orientações durante a gravação não muda a organização dela.
 - [x] **Retomada.** Mudar as orientações muda a chave do progresso.
-- [ ] **Telas.** Capturas da aba nos temas claro e escuro (`Timbro --render-settings`), com orientações, sugestões e prévia, e **aprovação visual do Kauan**. As capturas estão em [telas](../evidencias/29/telas/); falta a aprovação.
+- [x] **Telas.** Capturas da aba nos temas claro e escuro (`Timbro --render-settings`), com orientações, sugestões e prévia, e **aprovação visual do Kauan**. As capturas estão em [telas](../evidencias/29/telas/). Aprovado pelo Kauan em 04/12, na seção Organização do ticket 35.
 - [x] **Modo falso.** O roteiro (`TIMBRO_FAKE_CLAUDE=ok`) mostra uma reunião organizada com duas seções extras.
 - [x] `make test` e `make lint` passam.
 
