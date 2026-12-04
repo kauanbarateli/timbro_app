@@ -36,14 +36,36 @@ struct TranscriptionPane: View {
           choose: { model.chooseEngine(.apple) })
         ChoiceCard(
           title: TranscriptionEngine.parakeet.name,
+          // Com o v3 ainda em uso, o cartão não promete os termos: o aviso embaixo explica.
           detail:
-            "Mais fiel em reuniões com várias vozes. Baixa uma vez e depois roda sem rede. Não usa o idioma nem os termos preferidos.",
+            "Mais fiel em reuniões com várias vozes. Baixa uma vez e depois roda sem rede. Reconhece o idioma sozinho"
+            + (model.parakeetModel.usesPrevious ? "." : " e usa os termos preferidos."),
           isSelected: model.engine == .parakeet,
           isSelectable: model.canChoose(.parakeet),
           unavailableHint: "Baixe o modelo para escolher o Parakeet.",
           choose: { model.chooseEngine(.parakeet) }
         ) {
-          ParakeetDownload(installation: model.parakeetModel)
+          if model.parakeetModel.usesPrevious {
+            Text(model.engine == .parakeet ? "v3 em uso" : "v3 no Mac")
+              .font(.system(size: 12))
+              .foregroundStyle(SettingsStyle.secondaryText)
+              .fixedSize()
+          } else {
+            ParakeetDownload(installation: model.parakeetModel)
+          }
+        }
+      }
+      // Quem baixou o v3 antes continua com ele até o Ultra chegar.
+      if model.parakeetModel.usesPrevious {
+        HStack(alignment: .center, spacing: 12) {
+          SettingsNote(
+            text:
+              "O Parakeet v3, que já está neste Mac, segue em uso até o Ultra chegar. O v3 não usa os termos preferidos."
+          )
+          Spacer(minLength: 0)
+          ParakeetDownload(
+            installation: model.parakeetModel,
+            title: "Baixar o Parakeet Ultra (\(ParakeetModels.downloadMegabytes) MB)")
         }
       }
       // Com o Parakeet escolhido e o modelo sumido, quem transcreve é a Apple.
@@ -61,7 +83,7 @@ struct TranscriptionPane: View {
   private var languageGroup: some View {
     SettingsGroup(
       title: "Idioma",
-      note: model.engine.usesLanguageAndTerms
+      note: model.engine.usesLanguage
         ? "O idioma falado nas reuniões."
         : "Vale só para o motor Apple. O Parakeet reconhece o idioma sozinho."
     ) {
@@ -77,7 +99,7 @@ struct TranscriptionPane: View {
       .padding(.horizontal, 5)
       .frame(maxWidth: .infinity, minHeight: SettingsStyle.fieldHeight, alignment: .leading)
       .settingsFieldBox(isFocused: false)
-      .opacity(model.engine.usesLanguageAndTerms ? 1 : 0.55)
+      .opacity(model.engine.usesLanguage ? 1 : 0.55)
     }
   }
 
@@ -92,39 +114,38 @@ struct TranscriptionPane: View {
   private var termsGroup: some View {
     SettingsGroup(
       title: "Nomes e termos preferidos",
-      note: model.engine.usesLanguageAndTerms
+      note: model.termsReachEngine
         ? "Um por linha: pessoas, empresas e termos que o motor deve preferir ao reconhecer."
-        : "Vale só para o motor Apple. O Parakeet não usa esta lista."
+        : "O Parakeet v3 não usa esta lista. Com o Parakeet Ultra, ela vale."
     ) {
       SettingsTextArea(
         label: "Nomes e termos preferidos", text: $model.termsText, height: 108,
         showsScrollIndicators: false
       )
-      .opacity(model.engine.usesLanguageAndTerms ? 1 : 0.55)
+      .opacity(model.termsReachEngine ? 1 : 0.55)
     }
   }
 }
 
-/// O estado do modelo do Parakeet ao lado da escolha: **Baixar (469 MB)**, o progresso, a falha
-/// com **Tentar de novo**, ou "Baixado".
+/// O estado do download do Parakeet Ultra: **Baixar (735 MB)**, o progresso, a falha com **Tentar
+/// de novo**, ou "Baixado". Fica ao lado da escolha; com o v3 em uso, embaixo dela.
 private struct ParakeetDownload: View {
   var installation: ModelInstallation
+  var title = "Baixar (\(ParakeetModels.downloadMegabytes) MB)"
 
   var body: some View {
     switch installation.state {
     case .missing:
-      Button("Baixar (\(ParakeetModels.approximateDownloadMegabytes) MB)") {
-        installation.install()
-      }
-      .buttonStyle(.settings)
-      .fixedSize()
+      Button(title) { installation.install() }
+        .buttonStyle(.settings)
+        .fixedSize()
     case .installing(let progress):
       HStack(spacing: 8) {
         ProgressView(value: progress)
           .progressViewStyle(.linear)
           .tint(SettingsStyle.ink)
           .frame(width: 96)
-          .accessibilityLabel("Baixando o Parakeet")
+          .accessibilityLabel("Baixando o Parakeet Ultra")
           .accessibilityValue("\(percent(progress)) por cento")
         Text("\(percent(progress)) %")
           .font(.system(size: 12).monospacedDigit())

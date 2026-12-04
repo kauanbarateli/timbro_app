@@ -1,0 +1,24 @@
+rodada 1 · debug · carga antes: 29.18 14.51 10.31 · depois: 6.80 11.42 10.19
+30 min em duas faixas (da faixa sintética de 1 h), entrega 40 vezes mais rápida que o tempo real
+separação de vozes: com o modelo real
+ao vivo (padrão): 52.1 s (separatingVoices 51.9 s, transcribing 0.2 s, writingMarkdown 0.1 s) do parar ao documento; faixas lidas do disco: 0
+só ao parar (antes): 77.5 s (separatingVoices 39.1 s, transcribing 38.4 s, writingMarkdown 0.1 s); faixas lidas do disco: 2
+
+rodada 1 · release · carga antes: 6.80 11.42 10.19 · depois: 7.32 10.01 9.87
+30 min em duas faixas (da faixa sintética de 1 h), entrega 40 vezes mais rápida que o tempo real
+separação de vozes: com o modelo real
+ao vivo (padrão): 17.5 s (separatingVoices 17.3 s, transcribing 0.2 s) do parar ao documento; faixas lidas do disco: 0
+só ao parar (antes): 55.5 s (transcribing 39.9 s, separatingVoices 15.6 s); faixas lidas do disco: 2
+
+rodada 2 · debug · carga antes: 7.32 10.01 9.87 · depois: 10.66 9.50 9.60
+30 min em duas faixas (da faixa sintética de 1 h), entrega 40 vezes mais rápida que o tempo real
+separação de vozes: com o modelo real
+ao vivo (padrão): 63.9 s (separatingVoices 63.4 s, writingMarkdown 0.3 s, transcribing 0.1 s) do parar ao documento; faixas lidas do disco: 0
+só ao parar (antes): 95.0 s (separatingVoices 48.5 s, transcribing 46.4 s, writingMarkdown 0.1 s); faixas lidas do disco: 2
+
+rodada 2 · release · carga antes: 10.66 9.50 9.60 · depois: 5.71 7.80 8.88
+30 min em duas faixas (da faixa sintética de 1 h), entrega 40 vezes mais rápida que o tempo real
+separação de vozes: com o modelo real
+ao vivo (padrão): 8.7 s (separatingVoices 8.6 s, transcribing 0.1 s) do parar ao documento; faixas lidas do disco: 0
+só ao parar (antes): 39.9 s (transcribing 31.1 s, separatingVoices 8.7 s); faixas lidas do disco: 2
+

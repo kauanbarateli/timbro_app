@@ -30,12 +30,18 @@ public struct SessionConfiguration: Sendable {
   /// Transcreve cada faixa enquanto grava (ticket 28), quando as instruções congeladas escolhem a
   /// Apple. `nil` transcreve só ao parar, como o Parakeet.
   public var liveTranscriber: (any StreamingTranscriber)?
-  /// `processing.liveTranscription`, lido ao iniciar uma gravação e ao recuperar uma.
+  /// `processing.liveTranscription`, lido ao iniciar uma gravação e ao recuperar uma. Vale também
+  /// para a separação das vozes durante a gravação.
   public var transcribesLive: @Sendable () -> Bool
   /// Os tamanhos e prazos da transcrição ao vivo.
   public var liveLimits: LiveTranscriptionLimits
   /// Separa as vozes da faixa remota (ticket 09). `nil` deixa toda a faixa como **Participante 1**.
   public var diarizer: (any Diarizer)?
+  /// Separa as vozes enquanto grava, em janelas (ticket 33). `nil` separa só ao parar. Só vale com
+  /// o `diarizer`, que continua sendo o recuo.
+  public var windowDiarizer: (any WindowDiarizer)?
+  /// As janelas, os prazos e as regras de ligação da separação durante a gravação.
+  public var diarizationLimits: LiveDiarizationLimits
   /// O nome da outra pessoa numa chamada individual, lido quando o processamento começa, porque a
   /// pessoa pode digitá-lo durante a chamada. Só vale com um único grupo de voz remoto.
   public var otherPersonName: @Sendable () -> String?
@@ -87,6 +93,8 @@ public struct SessionConfiguration: Sendable {
     transcribesLive: @escaping @Sendable () -> Bool = { true },
     liveLimits: LiveTranscriptionLimits = LiveTranscriptionLimits(),
     diarizer: (any Diarizer)? = nil,
+    windowDiarizer: (any WindowDiarizer)? = nil,
+    diarizationLimits: LiveDiarizationLimits = LiveDiarizationLimits(),
     otherPersonName: @escaping @Sendable () -> String? = { nil },
     attributionRules: AttributionRules = AttributionRules(),
     storageRoot: URL,
@@ -118,6 +126,8 @@ public struct SessionConfiguration: Sendable {
     self.transcribesLive = transcribesLive
     self.liveLimits = liveLimits
     self.diarizer = diarizer
+    self.windowDiarizer = windowDiarizer
+    self.diarizationLimits = diarizationLimits
     self.otherPersonName = otherPersonName
     self.attributionRules = attributionRules
     self.storageRoot = storageRoot
@@ -136,10 +146,16 @@ public struct SessionConfiguration: Sendable {
 
 extension SessionConfiguration {
   /// As instruções do modo Local de agora: as de Configurações, ou, sem elas, o idioma e o nome
-  /// fixos da configuração.
+  /// fixos da configuração. Com o Parakeet, levam o modelo que está em uso, para a gravação
+  /// terminar com ele (ticket 31).
   func frozenInstructions() -> LocalInstructions {
-    if let instructions { return instructions() }
-    return LocalInstructions(language: language.identifier(.bcp47), ownName: userName ?? "")
+    var frozen =
+      instructions?()
+      ?? LocalInstructions(language: language.identifier(.bcp47), ownName: userName ?? "")
+    frozen.parakeetModel =
+      frozen.engine == .parakeet
+      ? (parakeet as? any ParakeetTranscribing)?.versionForNewRecording : nil
+    return frozen
   }
 }
 

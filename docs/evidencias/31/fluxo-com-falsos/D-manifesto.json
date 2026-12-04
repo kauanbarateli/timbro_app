@@ -1,0 +1,40 @@
+{
+  "captureMethod" : "tapApp",
+  "duration" : 3.521357540972531,
+  "endedAt" : "2026-12-04T15:51:54Z",
+  "exportedFile" : "Reunião de 04-12-2026 12h51 (2).md",
+  "gaps" : [
+
+  ],
+  "id" : "0D118A58-10AA-464D-808A-C39C166260E6",
+  "instructions" : {
+    "engine" : "parakeet",
+    "extraSections" : [
+
+    ],
+    "format" : {
+      "timestamps" : true
+    },
+    "guidance" : "",
+    "language" : "pt-BR",
+    "ownName" : "",
+    "parakeetModel" : "ultra",
+    "terms" : [
+      "Araponga",
+      "Supabase"
+    ]
+  },
+  "schema" : 1,
+  "sourceApp" : {
+    "bundleID" : "org.mozilla.firefox",
+    "name" : "Firefox"
+  },
+  "startedAt" : "2026-12-04T15:51:51Z",
+  "state" : "saved",
+  "tracks" : {
+    "microphone" : "microfone.caf",
+    "remote" : "remota.caf"
+  },
+  "updatedAt" : "2026-12-04T15:52:00Z",
+  "version" : 1
+}

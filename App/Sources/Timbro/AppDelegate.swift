@@ -18,13 +18,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Diz ao VoiceOver cada transição de estado (ticket 19).
   private let announcer = AccessibilityAnnouncer()
 
-  /// O modelo do Parakeet que Configurações mostra: o de verdade, ou o falso do `--fake-session`
-  /// (sem rede), para o mesmo fluxo ser percorrido sem baixar 469 MB.
+  /// Os pesos do Parakeet: os de verdade, ou os de mentira do `--fake-session` (sem rede), para o
+  /// mesmo fluxo ser percorrido sem baixar nada.
+  static var parakeetModels: ParakeetModels {
+    #if DEBUG
+      if DebugFakes.isEnabled { return DebugFakes.parakeetModels }
+    #endif
+    return ParakeetModels()
+  }
+
+  /// O modelo do Parakeet que Configurações mostra.
   static var parakeetModel: ModelInstallation {
     #if DEBUG
       if DebugFakes.isEnabled { return DebugFakes.parakeetModel }
     #endif
-    return .parakeet()
+    return .parakeet(models: parakeetModels)
   }
 
   /// O Claude Code que Configurações mostra: o do Mac, ou o do `--fake-session`.
@@ -104,6 +112,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     trackLevels()
     resumePendingSessionsSoon()
+    // Com o Ultra carregado, a pasta do v3 sai quando nenhuma gravação pendente precisa dela
+    // (ticket 31).
+    let parakeet = Self.parakeetModels
+    Task.detached(priority: .utility) { parakeet.removeV3IfUnused() }
 
     #if DEBUG
       DebugLaunchOptions.apply(
@@ -661,6 +673,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           "savedNote": recording.session.savedNote ?? "",
           "engineNote": recording.session.engineNote ?? "",
           "controlsHeight": controlsController.screen.size.height,
+          // As vozes durante a gravação (ticket 33), só com o separador falso.
+          "fake": [
+            "windowRequests": DebugFakes.voiceModel.windowRequests,
+            "wholeTrackRequests": DebugFakes.voiceModel.wholeTrackRequests,
+            "savedWindows": DebugFakes.isEnabled ? DebugFakes.savedVoiceWindows : [],
+          ] as [String: Any],
         ],
         "settings": settings.debugInfo,
         "organization": organizationDebugInfo(),

@@ -30,9 +30,9 @@
   ///   linha; o Parakeet é recusado sem o modelo), `parakeet-install` (**Baixar**),
   ///   `parakeet-refresh` (o que a abertura da janela faz) e `snapshot-tall` (value: arquivo.png, a
   ///   seção inteira numa janela alta, fora da tela, para mostrar o que a rolagem esconde). Com
-  ///   `--fake-session`,
-  ///   `timbro-debug.swift session parakeet-model-present|parakeet-model-missing|parakeet-download-fail|
-  ///   parakeet-download-ok` mexem no modelo falso.
+  ///   `--fake-session`, `timbro-debug.swift session parakeet-model-present|parakeet-v3-present|
+  ///   parakeet-model-missing|parakeet-download-fail|parakeet-download-ok` mexem nos modelos
+  ///   falsos (tickets 23 e 31).
   ///   Tema e início de sessão: `appearance` (value: claro, escuro ou sistema, força a aparência da
   ///   janela), `open-at-login` (on/off, o interruptor **Abrir ao iniciar sessão**),
   ///   `login-item` (value: approval, allow, removed ou fail, muda o registrador falso como o macOS
@@ -349,6 +349,8 @@
           "engineFallsBackToApple": model.engineFallsBackToApple,
           "canChooseParakeet": model.canChoose(.parakeet),
           "parakeetModel": Self.describe(model.parakeetModel.state),
+          "parakeetUsesV3": model.parakeetModel.usesPrevious,
+          "termsReachEngine": model.termsReachEngine,
         ],
         // A API (ticket 21): o que vale e se há chave, nunca a chave nem o texto cru dos campos.
         "api": model.api.snapshot.merging([
@@ -690,6 +692,28 @@
       present.value = false
       vanished.model.parakeetModel.refresh()
       await capture("02g-motor-modelo-sumiu", .transcription, vanished)
+
+      // Quem baixou o v3 antes (ticket 31): em uso, com o Ultra oferecido, e baixando.
+      let onV3 = make(
+        parakeetModel: ModelInstallation(
+          isInstalled: { false }, installer: { _ in }, hasPrevious: { true }))
+      onV3.model.chooseEngine(.parakeet)
+      await capture("02h-motor-v3-em-uso", .transcription, onV3)
+
+      let upgrading = make(
+        parakeetModel: ModelInstallation(
+          isInstalled: { false },
+          installer: { progress in
+            progress(0.42)
+            try await Task.sleep(for: .seconds(120))
+          }, hasPrevious: { true }))
+      upgrading.model.chooseEngine(.parakeet)
+      let upgrade = upgrading.model.parakeetModel.install()
+      for _ in 0..<200 where upgrading.model.parakeetModel.state != .installing(progress: 0.42) {
+        try? await Task.sleep(for: .milliseconds(10))
+      }
+      await capture("02i-motor-v3-baixando-ultra", .transcription, upgrading)
+      upgrade?.cancel()
 
       // Arquivos: a pasta, o horário, **Manter áudio** e o exemplo.
       await capture("03-arquivos", .files, make())

@@ -4,6 +4,9 @@ import Observation
 /// O estado de um modelo que só sai da rede por ação explícita (o Parakeet, ticket 23, no padrão do
 /// modelo de vozes do ticket 09): falta, baixando com progresso, falhou ou instalado. O modelo só
 /// é baixado por `install()`, que é o clique em **Baixar**; transcrever nunca baixa nada.
+///
+/// Um modelo anterior no disco (`usesPrevious`, ticket 31: o Parakeet v3 enquanto o Ultra não
+/// chega) continua em uso enquanto o novo falta, baixa ou falha.
 @MainActor
 @Observable
 public final class ModelInstallation {
@@ -15,35 +18,49 @@ public final class ModelInstallation {
   }
 
   public private(set) var state: State
+  /// O modelo novo falta, mas o anterior está no disco e segue em uso.
+  public private(set) var usesPrevious: Bool
 
   @ObservationIgnored private let isInstalled: @Sendable () -> Bool
+  @ObservationIgnored private let hasPrevious: @Sendable () -> Bool
+  @ObservationIgnored private let housekeeping: @Sendable () -> Void
   @ObservationIgnored private let installer:
     @Sendable (_ progress: @escaping @Sendable (Double) -> Void) async throws -> Void
 
   public init(
     isInstalled: @escaping @Sendable () -> Bool,
     installer:
-      @escaping @Sendable (_ progress: @escaping @Sendable (Double) -> Void) async throws -> Void
+      @escaping @Sendable (_ progress: @escaping @Sendable (Double) -> Void) async throws -> Void,
+    hasPrevious: @escaping @Sendable () -> Bool = { false },
+    housekeeping: @escaping @Sendable () -> Void = {}
   ) {
     self.isInstalled = isInstalled
     self.installer = installer
-    state = isInstalled() ? .installed : .missing
+    self.hasPrevious = hasPrevious
+    self.housekeeping = housekeeping
+    let installed = isInstalled()
+    state = installed ? .installed : .missing
+    usesPrevious = !installed && hasPrevious()
   }
 
-  /// O Parakeet de verdade, na pasta do app.
+  /// O Parakeet de verdade, na pasta do app: o Ultra, com o v3 em uso enquanto ele não chega.
   public static func parakeet(models: ParakeetModels = ParakeetModels()) -> ModelInstallation {
     ModelInstallation(
-      isInstalled: { models.isInstalled },
-      installer: { progress in try await models.install(progress: progress) })
+      isInstalled: { models.currentVersion == .ultra },
+      installer: { progress in try await models.install(progress: progress) },
+      hasPrevious: { models.currentVersion == .v3 },
+      housekeeping: { models.removeV3IfUnused() })
   }
 
-  /// O modelo está no disco e pronto para uso.
-  public var isReady: Bool { state == .installed }
+  /// Há um modelo no disco pronto para uso: o novo ou o anterior.
+  public var isReady: Bool { state == .installed || usesPrevious }
 
   /// Confere o disco de novo. Chamada quando a janela abre. Não interrompe um download.
   public func refresh() {
+    housekeeping()
     if case .installing = state { return }
     state = isInstalled() ? .installed : .missing
+    usesPrevious = state != .installed && hasPrevious()
   }
 
   /// **Baixar**: a ação explícita. Devolve a tarefa, que termina quando o download acaba, ou `nil`
@@ -66,6 +83,8 @@ public final class ModelInstallation {
         Log.session.error("Download do modelo: \(error.localizedDescription, privacy: .private)")
         state = .failed("O download falhou. Confira a conexão e tente de novo.")
       }
+      usesPrevious = state != .installed && hasPrevious()
+      housekeeping()
     }
   }
 

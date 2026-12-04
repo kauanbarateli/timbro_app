@@ -1,0 +1,9 @@
+CPU e memória do Timbro gravando duas faixas, build Debug, macOS 27.2.1, Apple M5, 10 núcleos
+(% de um núcleo; tempo de CPU numa janela de 360 s depois de 30 s; fala contínua nas duas faixas; transcrição ao vivo com a Apple nas duas rodadas)
+
+rodada 1, carga:  2.09 3.17 5.52
+vozes só ao parar, 1      app   3.1% (RSS: agora 87 MB, maior 98 MB; footprint no pico 285 MB) | serviço de fala   2.0% (166 MB) | juntos   5.2%
+                           do parar ao arquivo salvo: 7.4 s (390 s de gravação; inclui o Debug e o intervalo de 0,6 s da consulta)
+vozes na gravação, 1     app   6.3% (RSS: agora 107 MB, maior 223 MB; footprint no pico 709 MB) | serviço de fala   3.1% (164 MB) | juntos   9.3%
+                           do parar ao arquivo salvo: 2.7 s (390 s de gravação; inclui o Debug e o intervalo de 0,6 s da consulta)
+carga ao fim:  3.19 3.27 4.04

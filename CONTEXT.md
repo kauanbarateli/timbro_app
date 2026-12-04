@@ -14,6 +14,8 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Trecho** | `Segment` | Saída bruta do motor de transcrição: texto com início e fim. |
 | **Transcrição durante a gravação** | `LiveTranscriber` / `StreamingTranscriber` | Com a Apple, cada faixa é transcrita enquanto grava; ao parar, só o que faltar sai do arquivo. O texto não aparece na tela. |
 | **Parte salva** | `PartialTranscript` | Os trechos já finalizados de cada faixa, com a marca de até onde cobrem, guardados na sessão para a recuperação (`transcricao-parcial.json`). |
+| **Vozes durante a gravação** | `LiveDiarizer` / `WindowDiarizer` | A faixa remota é separada em vozes enquanto grava, em janelas de alguns minutos; ao parar, só falta a última e ligar as vozes entre janelas (`VoiceLinker`). |
+| **Janela de vozes** | `DiarizedWindow` | Um pedaço da faixa remota já separado: turnos e, de cada voz, uma impressão (um vetor que a identifica entre janelas). As prontas ficam em `vozes-parciais.json` até o documento sair. |
 | **Fala** | `Utterance` | Trecho contínuo atribuído a um falante. Vira uma linha do Markdown. |
 | **Grupo de voz** | `VoiceGroup` | Conjunto de falas da faixa remota que a diarização atribui à mesma voz. |
 | **Rótulo provisório** | `provisionalLabel` | "Participante N", dado a um grupo de voz sem nome confirmado. A numeração segue a ordem da primeira fala. |

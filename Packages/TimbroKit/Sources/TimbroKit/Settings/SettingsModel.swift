@@ -296,6 +296,10 @@ public final class SettingsModel {
     engine == .parakeet && !parakeetModel.isReady
   }
 
+  /// Os nomes e termos preferidos chegam ao motor da próxima gravação. Só não chegam ao Parakeet
+  /// v3, que segue em uso até o Ultra chegar (ticket 31).
+  public var termsReachEngine: Bool { engine != .parakeet || !parakeetModel.usesPrevious }
+
   /// Para onde os arquivos vão agora.
   public var effectiveDestination: URL { destinationFolder ?? Preferences.defaultDestination }
 

@@ -19,7 +19,7 @@ final class RecordingController {
 
   /// A configuração de verdade: microfone do Mac, tap de processo do app para o áudio da reunião
   /// (com o ScreenCaptureKit como alternativa), `SpeechTranscriber` da Apple (o motor padrão) e o
-  /// Parakeet v3 (só usado quando a pessoa o escolhe e baixa o modelo; ticket 23), a separação de
+  /// Parakeet (só usado quando a pessoa o escolhe e baixa o modelo; tickets 23 e 31), a separação de
   /// vozes do FluidAudio (que nunca baixa o modelo sozinha) e as pastas do usuário. Nada disto roda até
   /// a pessoa clicar em **Iniciar gravação**. A pasta dos arquivos, as instruções do modo Local e
   /// **Manter áudio** vêm das preferências (Configurações), lidas de novo a cada uso.
@@ -37,6 +37,8 @@ final class RecordingController {
       liveTranscriber: AppleSpeechTranscriber(),
       transcribesLive: { preferences.liveTranscription },
       diarizer: FluidAudioDiarizer(models: VoiceSeparation.shared.models),
+      // E durante a gravação, em janelas (ticket 33), com o mesmo interruptor da transcrição ao vivo.
+      windowDiarizer: FluidAudioDiarizer(models: VoiceSeparation.shared.models),
       otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
       storageRoot: sessionsFolder,
       destination: { preferences.effectiveDestination },

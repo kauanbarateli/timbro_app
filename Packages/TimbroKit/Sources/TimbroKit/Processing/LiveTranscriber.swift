@@ -106,7 +106,7 @@ public actor LiveTranscriber {
       return .lagged
     }
     guard let engine else { return .failed }
-    let succeeded = await Self.value(of: engine, within: finishTimeout)
+    let succeeded = await engine.value(within: finishTimeout)
     if feed.hasLost {
       cancel()
       return .lagged
@@ -136,13 +136,16 @@ public actor LiveTranscriber {
 
   private func fail() { hasFailed = true }
 
-  /// O resultado de `task`, ou `nil` se o prazo passou antes. Um motor que ignora o cancelamento não
-  /// prende quem espera.
-  private static func value(of task: Task<Bool, Never>, within timeout: Duration) async -> Bool? {
-    let (answers, continuation) = AsyncStream<Bool?>.makeStream()
-    Task { continuation.yield(await task.value) }
-    let timer = Task {
-      try? await Task.sleep(for: timeout)
+}
+
+extension Task where Success: Sendable, Failure == Never {
+  /// O resultado da tarefa, ou `nil` se o prazo passou antes. Uma tarefa que ignora o cancelamento
+  /// não prende quem espera.
+  func value(within timeout: Duration) async -> Success? {
+    let (answers, continuation) = AsyncStream<Success?>.makeStream()
+    Task<Void, Never> { continuation.yield(await self.value) }
+    let timer = Task<Void, Never> {
+      try? await Task<Never, Never>.sleep(for: timeout)
       continuation.yield(nil)
     }
     defer {

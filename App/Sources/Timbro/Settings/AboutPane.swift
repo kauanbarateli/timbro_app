@@ -22,9 +22,19 @@ struct AboutPane: View {
       ) {
         SettingsList {
           LicenseRow(
+            name: "Parakeet Ultra",
+            text:
+              "Modelo da Moondream, um novo treino do Parakeet TDT 0.6B v3 da NVIDIA, licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterado: convertido para Core ML pela Fluid Inference, com o codificador em 8 bits. Só é baixado pelo botão do motor Parakeet."
+          )
+          LicenseRow(
+            name: "Parakeet CTC 110M",
+            text:
+              "Modelo da NVIDIA, licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterado: convertido para Core ML pela Fluid Inference. Baixa junto com o Parakeet Ultra e reforça os termos preferidos."
+          )
+          LicenseRow(
             name: "Parakeet TDT 0.6B v3",
             text:
-              "Modelo da NVIDIA, licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterado: convertido para Core ML pela Fluid Inference. Só é baixado se você escolher o motor Parakeet."
+              "Modelo da NVIDIA, licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterado: convertido para Core ML pela Fluid Inference. O Timbro não o baixa mais: segue em uso em quem já o tinha, até o Ultra chegar."
           )
           LicenseRow(
             name: "Separação de vozes (pyannote Community-1)",

@@ -22,6 +22,13 @@
   /// verdade, ao vivo e por arquivo, alimentado por `TIMBRO_FAKE_AUDIO=<pasta com microphone.caf e
   /// meeting.caf>` sintéticos, em tempo real e sem tocar som: é a medição de CPU e de espera). Sem a
   /// variável, o modo falso transcreve só ao parar, como os roteiros anteriores esperam.
+  ///
+  /// Com a mesma variável, as vozes também são separadas durante a gravação (ticket 33): o falso, em
+  /// janelas de 12 s, anota cada pedido em `pedidos-de-vozes.jsonl`, e `voices-window-fail` e
+  /// `voices-window-ok` fazem as próximas janelas falharem ou não.
+  /// `TIMBRO_FAKE_VOICE_MODELS=<pasta que contém speaker-diarization/>` troca o separador falso pelo
+  /// de verdade, sem rede e com as janelas do app, para medir CPU, memória e espera, e
+  /// `TIMBRO_FAKE_LIVE_VOICES=0` separa as vozes só ao parar, para medir o antes.
   enum DebugFakes {
     static var isEnabled: Bool { CommandLine.arguments.contains("--fake-session") }
 
@@ -48,28 +55,24 @@
 
     static let voiceSeparation = makeVoiceSeparation()
 
-    /// O modelo do Parakeet falso (ticket 23). Sai **sem baixar**, como o de verdade antes do clique
-    /// em **Baixar**. `parakeet-model-present` e `parakeet-model-missing` mudam isso em tempo real
-    /// (o segundo, com o Parakeet escolhido, é o cenário do modelo que sumiu); `parakeet-download-fail`
-    /// faz o próximo download falhar, para ver **Tentar de novo**.
-    static let parakeetFake = FakeParakeetModel()
+    /// O Parakeet falso (tickets 23 e 31): os pesos são pastas de mentira em
+    /// `<pasta de trabalho>/Modelos`, com a migração de verdade (`ParakeetModels`) e a rede de
+    /// mentira. Sai **sem modelo nenhum**, como o de verdade antes do clique em **Baixar**;
+    /// `TIMBRO_FAKE_PARAKEET_KEEP=1` guarda o que a abertura anterior deixou (para o `kill -9`).
+    /// `parakeet-model-present` (só o Ultra), `parakeet-v3-present` (só o v3, como quem o baixou
+    /// antes) e `parakeet-model-missing` (nada: com o Parakeet escolhido, o modelo que sumiu) mudam
+    /// o disco em tempo real; `parakeet-download-fail` e `parakeet-download-ok` fazem o próximo
+    /// download falhar ou concluir.
+    static let parakeetFake = FakeParakeetRepository(
+      directory: workFolder.appending(path: "Modelos", directoryHint: .isDirectory),
+      keeps: ProcessInfo.processInfo.environment["TIMBRO_FAKE_PARAKEET_KEEP"] == "1")
 
-    static let parakeetModel = makeParakeetModel()
+    static let parakeetModels = ParakeetModels(
+      directory: parakeetFake.directory,
+      sessions: workFolder.appending(path: "Sessoes", directoryHint: .isDirectory),
+      backend: parakeetFake.backend)
 
-    private static func makeParakeetModel() -> ModelInstallation {
-      let fake = parakeetFake
-      return ModelInstallation(
-        isInstalled: { fake.isInstalled },
-        installer: { progress in
-          // Um download de mentira, sem rede: oito passos, devagar o bastante para a barra ser vista.
-          for step in 1...8 {
-            try await Task.sleep(for: .milliseconds(250))
-            progress(Double(step) / 8)
-            if fake.failsDownload && step == 5 { throw FakeParakeetModel.DownloadFailure() }
-          }
-          fake.setInstalled(true)
-        })
-    }
+    static let parakeetModel = ModelInstallation.parakeet(models: parakeetModels)
 
     private static func makeVoiceSeparation() -> VoiceSeparation {
       let model = voiceModel
@@ -113,11 +116,13 @@
           ? AppleSpeechTranscriber()
           : CannedTranscriber(requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
         parakeet: CannedParakeetTranscriber(
-          model: parakeetFake, requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
+          models: parakeetModels, requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
         liveTranscriber: liveTranscriber(),
         transcribesLive: { preferences.liveTranscription },
         liveLimits: liveLimits,
-        diarizer: CannedDiarizer(model: voiceModel),
+        diarizer: diarizer(model: voiceModel, folder: folder),
+        windowDiarizer: windowDiarizer(model: voiceModel, folder: folder),
+        diarizationLimits: diarizationLimits(),
         otherPersonName: { MainActor.assumeIsolated { VoiceSeparation.shared.nameForSession } },
         storageRoot: folder.appending(path: "Sessoes", directoryHint: .isDirectory),
         // Sem pasta escolhida em Ajustes, a pasta falsa de sempre; com uma, o arquivo vai para lá.
@@ -137,6 +142,56 @@
         // `TIMBRO_FAKE_API=<modo>`.
         organizer: organizer(preferences: preferences),
         organizesWithClaude: { preferences.organizeWithClaude })
+    }
+
+    /// Quantas janelas de vozes cada pasta de sessão tem salvas no `vozes-parciais.json`.
+    static var savedVoiceWindows: [Int] {
+      let sessions = workFolder.appending(path: "Sessoes", directoryHint: .isDirectory)
+      let folders =
+        (try? FileManager.default.contentsOfDirectory(
+          at: sessions, includingPropertiesForKeys: nil)) ?? []
+      return folders.compactMap { folder in
+        guard let data = try? Data(contentsOf: folder.appending(path: "vozes-parciais.json")),
+          let saved = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let windows = saved["windows"] as? [Any]
+        else { return nil }
+        return windows.count
+      }
+    }
+
+    /// O separador de verdade de `TIMBRO_FAKE_VOICE_MODELS`, quando pedido.
+    private static var realVoices: FluidAudioDiarizer? {
+      guard let path = ProcessInfo.processInfo.environment["TIMBRO_FAKE_VOICE_MODELS"] else {
+        return nil
+      }
+      let models = DiarizationModels(directory: URL(fileURLWithPath: path, isDirectory: true))
+      return FluidAudioDiarizer(models: models)
+    }
+
+    private static func diarizer(model: FakeVoiceModel, folder: URL) -> any Diarizer {
+      if let realVoices {
+        model.setInstalled(true)
+        return realVoices
+      }
+      return CannedDiarizer(model: model, log: folder.appending(path: "pedidos-de-vozes.jsonl"))
+    }
+
+    private static func windowDiarizer(model: FakeVoiceModel, folder: URL) -> (any WindowDiarizer)?
+    {
+      guard liveMode != nil,
+        ProcessInfo.processInfo.environment["TIMBRO_FAKE_LIVE_VOICES"] != "0"
+      else { return nil }
+      if let realVoices { return realVoices }
+      return CannedDiarizer(model: model, log: folder.appending(path: "pedidos-de-vozes.jsonl"))
+    }
+
+    private static func diarizationLimits() -> LiveDiarizationLimits {
+      var limits = LiveDiarizationLimits()
+      // O falso ouve em janelas curtas, para uma gravação de teste ter várias.
+      if realVoices == nil {
+        limits.windows = DiarizationWindows(length: 12, overlap: 2, minimumLast: 6)
+      }
+      return limits
     }
 
     private static func liveTranscriber() -> (any StreamingTranscriber)? {
@@ -196,13 +251,18 @@
         voiceSeparation.refresh()
       case "install-model": voiceSeparation.install()
       case "parakeet-model-missing":
-        parakeetFake.setInstalled(false)
+        parakeetFake.set([])
         parakeetModel.refresh()
       case "parakeet-model-present":
-        parakeetFake.setInstalled(true)
+        parakeetFake.set([.ultra, .vocabulary])
+        parakeetModel.refresh()
+      case "parakeet-v3-present":
+        parakeetFake.set([.v3])
         parakeetModel.refresh()
       case "parakeet-download-fail": parakeetFake.setFailsDownload(true)
       case "parakeet-download-ok": parakeetFake.setFailsDownload(false)
+      case "voices-window-fail": voiceModel.setFailsWindows(true)
+      case "voices-window-ok": voiceModel.setFailsWindows(false)
       case "diarization-one-voice": voiceModel.setOneVoice(true)
       case "diarization-two-voices": voiceModel.setOneVoice(false)
       case _ where action.hasPrefix("set-name:"):
@@ -473,36 +533,79 @@
     }
   }
 
-  /// Se o modelo do Parakeet "está baixado", no modo falso, e se o próximo download falha.
-  nonisolated final class FakeParakeetModel: Sendable {
+  /// Os pesos do Parakeet no modo falso: cada parte "está no disco" se a pasta dela tem o arquivo
+  /// `pronto`, o download falso o escreve devagar o bastante para a barra ser vista, e carregar não
+  /// faz nada.
+  nonisolated final class FakeParakeetRepository: Sendable {
     struct DownloadFailure: Error {}
-    private struct State {
-      var installed = false
-      var failsDownload = false
+    private static let parts: [ParakeetModels.Part] = [.v3, .ultra, .vocabulary]
+    let directory: URL
+    private let failing = Mutex(false)
+
+    init(directory: URL, keeps: Bool) {
+      self.directory = directory
+      if !keeps { set([]) }
     }
-    private let state = Mutex(State())
-    var isInstalled: Bool { state.withLock { $0.installed } }
-    var failsDownload: Bool { state.withLock { $0.failsDownload } }
-    func setInstalled(_ value: Bool) { state.withLock { $0.installed = value } }
-    func setFailsDownload(_ value: Bool) { state.withLock { $0.failsDownload = value } }
+
+    var failsDownload: Bool { failing.withLock { $0 } }
+    func setFailsDownload(_ value: Bool) { failing.withLock { $0 = value } }
+
+    private func folder(of part: ParakeetModels.Part) -> URL {
+      ParakeetModels(directory: directory).folder(of: part)
+    }
+
+    /// Deixa no disco só as partes pedidas. As pastas das outras somem, como se nunca tivessem vindo.
+    func set(_ present: [ParakeetModels.Part]) {
+      for part in Self.parts {
+        let folder = folder(of: part)
+        try? FileManager.default.removeItem(at: folder)
+        if present.contains(part) { write(folder) }
+      }
+    }
+
+    private func write(_ folder: URL) {
+      try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      try? Data("pronto".utf8).write(to: folder.appending(path: "pronto"))
+    }
+
+    var backend: ParakeetModels.Backend {
+      ParakeetModels.Backend(
+        isPresent: { _, folder in
+          FileManager.default.fileExists(atPath: folder.appending(path: "pronto").path)
+        },
+        download: { [self] part, folder, progress in
+          // Um download de mentira, sem rede: oito passos no Ultra e dois no CTC.
+          let steps = part == .ultra ? 8 : 2
+          for step in 1...steps {
+            try await Task.sleep(for: .milliseconds(250))
+            progress(Double(step) / Double(steps))
+            if failsDownload && step == min(steps, 5) { throw DownloadFailure() }
+          }
+          write(folder)
+        },
+        load: { _, _ in try await Task.sleep(for: .milliseconds(200)) })
+    }
   }
 
   /// O Parakeet falso: as mesmas conversas de `CannedTranscriber`, com outras palavras, para o
-  /// arquivo dizer qual motor o escreveu, e com o tempo de cada palavra, como o de verdade. Sem o
-  /// modelo falso, falha como o de verdade: `engineModelMissing`, sem rede, e a sessão segue pela
-  /// Apple. Ignora o idioma e o vocabulário, e a linha do log diz isso.
-  nonisolated struct CannedParakeetTranscriber: Transcriber {
-    let model: FakeParakeetModel
+  /// arquivo dizer qual motor o escreveu, e com o tempo de cada palavra, como o de verdade. Usa o
+  /// modelo congelado na sessão, como o de verdade, e sem ele falha com `engineModelMissing`, sem
+  /// rede: a sessão segue pela Apple. Ignora o idioma; os termos só chegam ao Ultra, e a linha do
+  /// log diz o modelo e os termos recebidos.
+  nonisolated struct CannedParakeetTranscriber: ParakeetTranscribing {
+    let models: ParakeetModels
     var requestLog: URL?
+
+    var versionForNewRecording: ParakeetVersion { models.versionForNewRecording }
 
     func transcribe(
       track: URL, language: Locale, vocabulary: [String],
       progress: @escaping @Sendable (Double) -> Void
     ) async throws -> [Segment] {
-      guard model.isInstalled else {
+      guard let version = models.version(forTrack: track) else {
         throw TranscriptionError.engineModelMissing(TranscriptionEngine.parakeet.name)
       }
-      log(track: track)
+      log(track: track, model: version, vocabulary: version == .ultra ? vocabulary : [])
       for step in 0...8 {
         progress(Double(step) / 8)
         try await Task.sleep(for: .milliseconds(300))
@@ -532,10 +635,11 @@
       return Segment(start: start, end: end, text: text, words: words)
     }
 
-    private func log(track: URL) {
+    private func log(track: URL, model: ParakeetVersion, vocabulary: [String]) {
       guard let requestLog else { return }
       let entry: [String: Any] = [
-        "engine": "parakeet", "track": track.lastPathComponent, "language": "", "vocabulary": [],
+        "engine": "parakeet", "model": model.rawValue, "track": track.lastPathComponent,
+        "language": "", "vocabulary": vocabulary,
       ]
       guard var data = try? JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys])
       else { return }
@@ -550,26 +654,57 @@
     }
   }
 
-  /// Se o modelo de separação de vozes "está baixado", no modo falso.
+  /// Se o modelo de separação de vozes "está baixado", no modo falso, e o que já pediram a ele.
   nonisolated final class FakeVoiceModel: Sendable {
     private struct State {
       var installed = false
       /// A faixa remota tem uma voz só, como numa chamada individual.
       var oneVoice = false
+      var failsWindows = false
+      /// Os segundos de cada janela pedida, em ordem.
+      var windows: [Double] = []
+      var wholeTracks = 0
     }
     private let state = Mutex(State())
     var isInstalled: Bool { state.withLock { $0.installed } }
     var hasOneVoice: Bool { state.withLock { $0.oneVoice } }
+    var failsWindows: Bool { state.withLock { $0.failsWindows } }
+    var windowRequests: [Double] { state.withLock { $0.windows } }
+    var wholeTrackRequests: Int { state.withLock { $0.wholeTracks } }
     func setInstalled(_ value: Bool) { state.withLock { $0.installed = value } }
     func setOneVoice(_ value: Bool) { state.withLock { $0.oneVoice = value } }
+    func setFailsWindows(_ value: Bool) { state.withLock { $0.failsWindows = value } }
+
+    /// Anota um pedido, aqui e em `log`, para um roteiro ler depois de o app cair.
+    func record(window seconds: Double?, in log: URL) {
+      let line = state.withLock { state -> String in
+        if let seconds {
+          state.windows.append(seconds)
+          return #"{"pedido":"janela","segundos":\#(seconds)}"#
+        }
+        state.wholeTracks += 1
+        return #"{"pedido":"faixa"}"#
+      }
+      let data = Data((line + "\n").utf8)
+      if let handle = try? FileHandle(forWritingTo: log) {
+        defer { try? handle.close() }
+        _ = try? handle.seekToEnd()
+        try? handle.write(contentsOf: data)
+      } else {
+        try? data.write(to: log)
+      }
+    }
   }
 
   /// Separa a faixa remota falsa em duas vozes, com uma pausa para a etapa **Separando as vozes**
-  /// poder ser vista. Sem o modelo falso, falha como o de verdade: `modelMissing`, sem rede.
-  nonisolated struct CannedDiarizer: Diarizer {
+  /// poder ser vista. Sem o modelo falso, falha como o de verdade: `modelMissing`, sem rede. Em
+  /// janelas, cada pedaço traz as mesmas duas vozes, nos mesmos segundos contados do começo dele.
+  nonisolated struct CannedDiarizer: Diarizer, WindowDiarizer {
     let model: FakeVoiceModel
+    let log: URL
 
     func diarize(track: URL) async throws -> [VoiceTurn] {
+      model.record(window: nil, in: log)
       guard model.isInstalled else { throw DiarizationError.modelMissing }
       try await Task.sleep(for: .milliseconds(1500))
       if let count = DebugClaude.shared?.longMeetingCount {
@@ -577,7 +712,26 @@
       }
       // O cenário dos sinais do Meet traz as suas três vozes, uma por pessoa ou homônimo.
       if DebugMeetScript.isActive(forTrack: track) { return DebugMeetScript.turns }
-      // As duas falas de `CannedTranscriber`, cada uma de uma voz.
+      return turns()
+    }
+
+    func diarize(window samples: [Float]) async throws -> WindowVoices {
+      let seconds = Double(samples.count) / 16_000
+      model.record(window: seconds, in: log)
+      guard model.isInstalled else { throw DiarizationError.modelMissing }
+      guard !model.failsWindows else { throw DiarizationError.failed("falha pedida pelo teste") }
+      try await Task.sleep(for: .milliseconds(300))
+      let turns = turns().filter { $0.start < seconds }.map {
+        VoiceTurn(group: $0.group, start: $0.start, end: min($0.end, seconds))
+      }
+      let voices = Set(turns.map(\.group)).sorted().map {
+        LocalVoice(group: $0, embedding: $0 == "S1" ? [1, 0] : [0, 1])
+      }
+      return WindowVoices(turns: turns, voices: voices)
+    }
+
+    /// As duas falas de `CannedTranscriber`, cada uma de uma voz.
+    private func turns() -> [VoiceTurn] {
       let second = model.hasOneVoice ? "S1" : "S2"
       return [
         VoiceTurn(group: "S1", start: 2.2, end: 5.2),

@@ -1,0 +1,7 @@
+Pico de memória do separador de vozes, Release, faixa remota sintética de 30 min (montada30), Apple M5
+Carga:  5.26 10.44 9.15
+faixa inteira (antes), rodada 1    pico de footprint   810 MB | ETAPAS montada30.caf: 1807 s de áudio soma 11.12 s 
+janelas de 180 s, rodada 1         pico de footprint   534 MB | JANELAS montada30 | 180/30/90: 12 janelas em 15.342335541 s | 3 grupos (3 com 1 s) para 3 pessoas, 88.59% no grupo certo 
+faixa inteira (antes), rodada 2    pico de footprint   820 MB | ETAPAS montada30.caf: 1807 s de áudio soma 18.14 s 
+janelas de 180 s, rodada 2         pico de footprint   530 MB | JANELAS montada30 | 180/30/90: 12 janelas em 26.833854292 s | 3 grupos (3 com 1 s) para 3 pessoas, 88.59% no grupo certo 
+Carga ao fim:  11.90 11.12 9.50
