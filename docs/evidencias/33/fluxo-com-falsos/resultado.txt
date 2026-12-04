@@ -1,5 +1,5 @@
 Cópia isolada do Timbro com --fake-session e o separador de vozes falso, macOS 27.2.1
-Carga da máquina:  12.01 9.68 9.66
+Carga da máquina:  10.52 5.31 4.44
 
 == A · as vozes são separadas durante a gravação ==
   ok      duas janelas aparecem salvas durante a gravação
@@ -13,7 +13,7 @@ Carga da máquina:  12.01 9.68 9.66
 
 == B · kill -9 com janelas salvas ==
   ok      duas janelas aparecem salvas durante a gravação
->> kill -9 (PID 49853), com 2 janelas salvas
+>> kill -9 (PID 28984), com 2 janelas salvas
   ok      ao reabrir, a gravação interrompida é oferecida
   ok      recuperada
      pedidos depois de reabrir: [janela:6]
