@@ -65,6 +65,8 @@ log show --last 1h --info --predicate 'subsystem == "com.kauanbarateli.timbro"'
 
 Nomes, textos e caminhos saem como `<private>`. Não abra o `documento.json`, a transcrição ou os sinais de uma reunião real.
 
+**Um Timbro só à vista.** Desde 04/12, `build/DerivedData` é um link para `build/DerivedData.noindex`: o sufixo tira os apps compilados do Spotlight, e o `make build` (com o `make update` e o `make release`) tira o app que compilou do LaunchServices. Assim o Mac mostra só o de `/Applications`. O `make` cria o link sozinho e converte uma pasta antiga. Um `open` num build volta a registrá-lo; depois de um roteiro que abre cópias isoladas, apague a cópia e rode `lsregister -u` nela.
+
 **Debug e Release juntos.** Os dois têm o mesmo bundle ID (`com.kauanbarateli.timbro`), então as mesmas preferências, as mesmas permissões do macOS (assinados com o mesmo team), a mesma pasta de sessões, o mesmo socket `ponte.sock` e o mesmo nome de ponte nos navegadores. **Não rode os dois ao mesmo tempo:** o primeiro a abrir serve a ponte (o segundo grava sem a extensão), e o segundo vê a gravação do primeiro como **Gravação interrompida**, em que **Descartar** a apaga. Com o instalado aberto:
 
 - teste só numa cópia isolada (`docs/evidencias/19/isolar.sh`) com `--fake-session`, sempre com `TIMBRO_BRIDGE_SOCKET` próprio;

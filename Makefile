@@ -19,7 +19,7 @@ SIGNING   := App/Signing.local.xcconfig
 SWIFT_SRC := $(KIT) App/Sources
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-swift test-ext test-host test-release lint lint-swift lint-ext project build run check-installed-closed ext-run ext-package ext-sign signing seed-kit seed-app install uninstall update status release install-host uninstall-host clean
+.PHONY: help test test-swift test-ext test-host test-release lint lint-swift lint-ext project build run check-installed-closed ext-run ext-package ext-sign signing seed-kit seed-app derived-dir install uninstall update status release install-host uninstall-host clean
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -66,6 +66,7 @@ build: project seed-app ## Compila o app em build/DerivedData
 	  || { grep -E 'error:' build/xcodebuild.log | sort -u; \
 	       echo "FALHOU. Log completo em build/xcodebuild.log" >&2; exit 1; }
 	@grep -E 'warning:' build/xcodebuild.log | grep -v appintentsmetadataprocessor | sort -u || true
+	@$(LSREGISTER) -u "$$(cd $(APP) && pwd -P)" 2>/dev/null || true
 	@echo "Compilado: $(APP)"
 
 # O Timbro do dia a dia é o instalado (ticket 32), e o `pkill -x Timbro` do make run o fecharia,
@@ -98,8 +99,19 @@ signing: ## Gera App/Signing.local.xcconfig com o seu Personal Team (fora do git
 seed-kit:
 	@App/Scripts/seed-fluidaudio-artifact.sh $(KIT)/.build
 
-seed-app:
+seed-app: derived-dir
 	@App/Scripts/seed-fluidaudio-artifact.sh $(DERIVED)/SourcePackages
+
+# A compilação mora em build/DerivedData.noindex: o sufixo tira os apps compilados do Spotlight, e o
+# build sai do LaunchServices logo depois do xcodebuild, para o Mac mostrar um Timbro só, o de
+# Aplicativos (04/12). build/DerivedData continua valendo como link, para os roteiros e a
+# documentação. Um build/DerivedData de verdade, de antes desta regra, vira o .noindex.
+derived-dir:
+	@mkdir -p build
+	@if [ -L $(DERIVED) ]; then :; \
+	elif [ -d $(DERIVED) ]; then rm -rf $(DERIVED).noindex && mv $(DERIVED) $(DERIVED).noindex \
+	  && ln -s DerivedData.noindex $(DERIVED); \
+	else mkdir -p $(DERIVED).noindex && ln -s DerivedData.noindex $(DERIVED); fi
 
 # --- Instalação estável (ticket 15) ----------------------------------------------------------
 
@@ -118,7 +130,7 @@ uninstall: ## Remove o Timbro de /Applications e o registro da ponte (não apaga
 update: ## Atualiza o Timbro instalado sem cortar gravação: compila em Release, fecha, troca e reabre
 	App/Scripts/update-app.sh --conferir
 	$(MAKE) build CONFIG=Release
-	@$(LSREGISTER) -u "$(CURDIR)/$(APP_RELEASE)" 2>/dev/null || true
+	@$(LSREGISTER) -u "$$(cd $(APP_RELEASE) && pwd -P)" 2>/dev/null || true
 	App/Scripts/update-app.sh $(APP_RELEASE)
 
 status: ## Diz o que o Timbro instalado está fazendo: app, processos, sessões e ponte (só lê)
@@ -141,7 +153,7 @@ ADHOC_SIGNING   := CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
   PROVISIONING_PROFILE_SPECIFIER= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
 LSREGISTER      := /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
-release: project $(EXT)/node_modules ## Gera em site/downloads o app (ad hoc), a extensão do Chrome, o XPI assinado, se houver, e o versao.json
+release: project derived-dir $(EXT)/node_modules ## Gera em site/downloads o app (ad hoc), a extensão do Chrome, o XPI assinado, se houver, e o versao.json
 	@App/Scripts/seed-fluidaudio-artifact.sh $(DERIVED)/SourcePackages
 	@mkdir -p $(RELEASE_DIR)
 	@echo "Empacotando a extensão…"
