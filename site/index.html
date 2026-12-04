@@ -123,11 +123,11 @@
         </div>
         <div class="ly-collage__set" aria-hidden="true">
           <div class="ly-piece" style="left: 4%; top: 0%; width: 54%; height: 27%"><img src="img/p-gravando.webp" alt="" width="686" height="388"></div>
-          <div class="ly-piece" style="left: 40%; top: 36%; width: 56%; height: 60%"><img src="img/cfg-aparencia-claro.webp" alt="" width="1280" height="1240"></div>
+          <div class="ly-piece" style="left: 40%; top: 36%; width: 56%; height: 60%"><img src="img/cfg-icone-claro.webp" alt="" width="1280" height="1240" style="object-position: 0 0"></div>
         </div>
         <div class="ly-collage__set" aria-hidden="true">
           <div class="ly-piece" style="left: 4%; top: 0%; width: 92%; height: 43%"><img src="img/icones.webp" alt="" width="1648" height="878"></div>
-          <div class="ly-piece" style="left: 30%; top: 40%; width: 66%; height: 56%"><img src="img/cfg-instrucoes-claro.webp" alt="" width="1280" height="1240"></div>
+          <div class="ly-piece" style="left: 30%; top: 40%; width: 66%; height: 56%"><img src="img/cfg-transcricao-claro.webp" alt="" width="1280" height="1500" style="object-position: 0 0"></div>
         </div>
       </div>
     </div></div>
@@ -310,34 +310,40 @@
     </div>
   </section>
 
-  <!-- #configurar · tabs-tour: as cinco abas de Configurações · 1 tela -->
+  <!-- #configurar · tabs-tour: as sete seções da barra lateral de Configurações · 1 tela -->
   <section class="section" id="configurar" aria-labelledby="configurar-h">
     <div class="wrap grid grid--top">
       <div class="span-5">
         <div class="section-head">
           <h2 id="configurar-h">Ajuste do seu jeito.</h2>
         </div>
-        <div class="tabs" role="tablist" aria-label="Abas de Configurações">
+        <div class="tabs" role="tablist" aria-label="Seções de Configurações">
           <button class="tab" role="tab" type="button" aria-selected="true" aria-controls="tab-geral screen-geral" id="t-geral">Geral</button>
-          <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-aparencia screen-aparencia" id="t-aparencia">Aparência</button>
+          <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-icone screen-icone" id="t-icone">Ícone</button>
+          <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-transcricao screen-transcricao" id="t-transcricao">Transcrição</button>
           <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-arquivos screen-arquivos" id="t-arquivos">Arquivos</button>
+          <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-organizacao screen-organizacao" id="t-organizacao">Organização</button>
           <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-integracoes screen-integracoes" id="t-integracoes">Integrações</button>
-          <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-instrucoes screen-instrucoes" id="t-instrucoes">Instruções</button>
+          <button class="tab" role="tab" type="button" aria-selected="false" aria-controls="tab-sobre screen-sobre" id="t-sobre">Sobre</button>
         </div>
         <div class="tabpanels" style="margin-top: var(--s-6); min-height: 84px">
-          <div role="tabpanel" id="tab-geral" aria-labelledby="t-geral"><p class="t-lead">Abrir ao iniciar sessão e o tema, claro ou escuro.</p></div>
-          <div role="tabpanel" id="tab-aparencia" aria-labelledby="t-aparencia" hidden><p class="t-lead">Cinco formatos para o ícone flutuante.</p></div>
-          <div role="tabpanel" id="tab-arquivos" aria-labelledby="t-arquivos" hidden><p class="t-lead">Escolha a pasta e como organizar: Claude Code ou chave da API. Os dois interruptores vêm desligados.</p></div>
+          <div role="tabpanel" id="tab-geral" aria-labelledby="t-geral"><p class="t-lead">Abrir ao iniciar sessão. O claro e o escuro seguem o macOS.</p></div>
+          <div role="tabpanel" id="tab-icone" aria-labelledby="t-icone" hidden><p class="t-lead">Cinco formatos para o ícone flutuante, com prévia e gravação simulada.</p></div>
+          <div role="tabpanel" id="tab-transcricao" aria-labelledby="t-transcricao" hidden><p class="t-lead">O motor, Apple ou Parakeet Ultra, o idioma e o seu nome. Os nomes e termos preferidos valem nos dois.</p></div>
+          <div role="tabpanel" id="tab-arquivos" aria-labelledby="t-arquivos" hidden><p class="t-lead">A pasta de destino, o horário em cada fala, Manter áudio e um exemplo do arquivo.</p></div>
+          <div role="tabpanel" id="tab-organizacao" aria-labelledby="t-organizacao" hidden><p class="t-lead">Organizar com o Claude, desligado ao instalar: Claude Code ou chave da API, com orientações e seções extras.</p></div>
           <div role="tabpanel" id="tab-integracoes" aria-labelledby="t-integracoes" hidden><p class="t-lead">A ponte de cada navegador e o conector do Claude: Instalar, Testar e Remover.</p></div>
-          <div role="tabpanel" id="tab-instrucoes" aria-labelledby="t-instrucoes" hidden><p class="t-lead">Idioma, nomes e termos, e o motor: Apple ou Parakeet v3.</p></div>
+          <div role="tabpanel" id="tab-sobre" aria-labelledby="t-sobre" hidden><p class="t-lead">A versão e as licenças do que o Timbro usa.</p></div>
         </div>
       </div>
-      <div class="frame frame--shot frame--split span-6 start-7" style="--ratio: 100%">
-        <picture id="screen-geral"><source media="(prefers-color-scheme: dark)" srcset="img/cfg-geral-escuro.webp"><img src="img/cfg-geral-claro.webp" alt="Configurações, aba Geral: Abrir ao iniciar sessão e Tema" width="1280" height="1240"></picture>
-        <picture id="screen-aparencia" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-aparencia-escuro.webp"><img src="img/cfg-aparencia-claro.webp" alt="Configurações, aba Aparência: formatos do ícone flutuante" width="1280" height="1240" loading="lazy"></picture>
-        <picture id="screen-arquivos" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-arquivos-escuro.webp"><img src="img/cfg-arquivos-claro.webp" alt="Configurações, aba Arquivos: Pasta dos arquivos, Organizar com o Claude por Claude Code ou chave da API, e Manter áudio" width="1280" height="1240" loading="lazy"></picture>
-        <picture id="screen-integracoes" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-integracoes-escuro.webp"><img src="img/cfg-integracoes-claro.webp" alt="Configurações, aba Integrações: o conector do Claude e a ponte do Firefox, do Chrome e do Chromium" width="1280" height="1240" loading="lazy"></picture>
-        <picture id="screen-instrucoes" hidden><source media="(prefers-color-scheme: dark)" srcset="img/motor-escuro.webp"><img src="img/motor-claro.webp" alt="Configurações, aba Instruções: o motor de transcrição, Apple ou Parakeet v3" width="1280" height="1500" loading="lazy"></picture>
+      <div class="frame frame--shot frame--split span-6 start-7" style="--ratio: 96.9%">
+        <picture id="screen-geral"><source media="(prefers-color-scheme: dark)" srcset="img/cfg-geral-escuro.webp"><img src="img/cfg-geral-claro.webp" alt="Configurações, seção Geral: a barra lateral e Abrir ao iniciar sessão" width="1280" height="1240"></picture>
+        <picture id="screen-icone" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-icone-escuro.webp"><img src="img/cfg-icone-claro.webp" alt="Configurações, seção Ícone: os cinco formatos do ícone flutuante e a prévia na tela" width="1280" height="1240" loading="lazy"></picture>
+        <picture id="screen-transcricao" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-transcricao-escuro.webp"><img src="img/cfg-transcricao-claro.webp" alt="Configurações, seção Transcrição: o motor, Apple ou Parakeet Ultra com Baixar (735 MB), o idioma, o seu nome e os nomes e termos preferidos" width="1280" height="1500" loading="lazy"></picture>
+        <picture id="screen-arquivos" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-arquivos-escuro.webp"><img src="img/cfg-arquivos-claro.webp" alt="Configurações, seção Arquivos: a pasta de destino, o horário em cada fala, Manter áudio e o exemplo do arquivo" width="1280" height="1240" loading="lazy"></picture>
+        <picture id="screen-organizacao" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-organizacao-escuro.webp"><img src="img/cfg-organizacao-claro.webp" alt="Configurações, seção Organização: Organizar com o Claude, quem organiza, as orientações e as seções extras" width="1280" height="1240" loading="lazy"></picture>
+        <picture id="screen-integracoes" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-integracoes-escuro.webp"><img src="img/cfg-integracoes-claro.webp" alt="Configurações, seção Integrações: a ponte do Firefox, do Chrome e do Chromium, com Instalar ponte, Testar e Remover" width="1280" height="1240" loading="lazy"></picture>
+        <picture id="screen-sobre" hidden><source media="(prefers-color-scheme: dark)" srcset="img/cfg-sobre-escuro.webp"><img src="img/cfg-sobre-claro.webp" alt="Configurações, seção Sobre: a versão e as licenças" width="1280" height="1240" loading="lazy"></picture>
       </div>
     </div>
   </section>
@@ -377,7 +383,7 @@
           <p class="statement-lead">O texto só vai à Anthropic se você ligar Organizar com o Claude, e conta no seu plano ou na sua conta da API.</p>
         </div>
         <div class="frame frame--shot span-6 start-7" style="--ratio: 96%">
-          <picture><source media="(prefers-color-scheme: dark)" srcset="img/cfg-arquivos-escuro.webp"><img src="img/cfg-arquivos-claro.webp" alt="Configurações, aba Arquivos: Organizar com o Claude, por Claude Code ou chave da API, e Manter áudio, desligados" width="1280" height="1240" loading="lazy" style="object-position: 0 38%"></picture>
+          <picture><source media="(prefers-color-scheme: dark)" srcset="img/cfg-organizacao-escuro.webp"><img src="img/cfg-organizacao-claro.webp" alt="Configurações, seção Organização: Organizar com o Claude desligado, com a escolha entre o Claude Code do Mac e a chave da API" width="1280" height="1240" loading="lazy" style="object-position: 0 0"></picture>
         </div>
       </div>
 
@@ -439,7 +445,7 @@
         </ul>
       </div>
       <div class="frame frame--shot span-6 start-7" style="--ratio: 98%">
-        <picture><source media="(prefers-color-scheme: dark)" srcset="img/cfg-conector-escuro.webp"><img src="img/cfg-conector-claro.webp" alt="Configurações, aba Integrações: o conector do Claude, com Instalar no Claude Desktop, Instalar no Claude Code e Remover" width="1280" height="1240" loading="lazy" style="object-position: 0 0"></picture>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="img/cfg-conector-escuro.webp"><img src="img/cfg-conector-claro.webp" alt="Configurações, seção Integrações: a ponte do navegador e o conector do Claude, com Instalar no Claude Desktop, Instalar no Claude Code e Remover" width="1280" height="1240" loading="lazy" style="object-position: 0 100%"></picture>
       </div>
     </div>
   </section>
@@ -463,7 +469,7 @@
       <div class="grid figs" data-moment="counter-rolls">
         <div class="stat span-4"><p class="t-stat">7 dias</p><p class="t-small muted">no máximo, para sessões interrompidas</p></div>
         <div class="stat span-4"><p class="t-stat">21 MB</p><p class="t-small muted">modelo de vozes, baixado uma vez</p></div>
-        <div class="stat span-4"><p class="t-stat">469 MB</p><p class="t-small muted">Parakeet, só se você escolher</p></div>
+        <div class="stat span-4"><p class="t-stat">735 MB</p><p class="t-small muted">Parakeet Ultra, só se você escolher</p></div>
       </div>
     </div>
   </section>
@@ -482,7 +488,7 @@
         </ol>
       </div>
       <div class="frame frame--lit span-6 start-7" style="--ratio: 94%">
-        <picture class="blk"><source media="(prefers-color-scheme: dark)" srcset="img/cfg-integracoes-escuro.webp"><img src="img/cfg-integracoes-claro.webp" alt="Configurações, aba Integrações: os botões Remover da ponte e do conector" width="1280" height="1240" loading="lazy"></picture>
+        <picture class="blk"><source media="(prefers-color-scheme: dark)" srcset="img/cfg-integracoes-escuro.webp"><img src="img/cfg-integracoes-claro.webp" alt="Configurações, seção Integrações: os botões Remover da ponte e do conector" width="1280" height="1240" loading="lazy"></picture>
       </div>
     </div>
   </section>
@@ -519,7 +525,7 @@
         </details>
         <details>
           <summary>O download do Parakeet falha<span class="pm" aria-hidden="true"></span></summary>
-          <div><p>Confira a conexão e clique em Baixar (469 MB) de novo. O motor Apple segue em uso.</p></div>
+          <div><p>São 735 MB. Confira a conexão e o espaço livre e clique em Tentar de novo, em Configurações › Transcrição. Até lá, o motor Apple segue em uso.</p></div>
         </details>
         <details>
           <summary>O app não abre na primeira vez<span class="pm" aria-hidden="true"></span></summary>
