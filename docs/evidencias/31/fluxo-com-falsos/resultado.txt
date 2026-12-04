@@ -1,0 +1,39 @@
+Cópia isolada do Timbro com --fake-session e --preferences-suite, macOS 27.2.1
+
+== A · só o v3 no disco ==
+  ok      o Parakeet segue escolhido e utilizável, com o v3
+  ok      o Ultra é oferecido (o modelo novo falta) e a tela diz que o v3 não usa os termos
+
+== B · o download do Ultra falha ==
+  ok      a falha vira mensagem, e o v3 continua em uso
+  ok      a pasta do v3 continua no disco
+
+== C · começa com o v3, o Ultra chega no meio ==
+  ok      o Ultra chegou durante a gravação: passa a valer para as próximas
+  ok      a pasta do v3 fica enquanto a gravação dele não virou texto
+  ok      o manifesto congelou o v3
+  ok      as duas faixas foram transcritas pelo v3, sem os termos
+  ok      salva a gravação, a pasta do v3 sai (o Ultra fica)
+  ok      o Parakeet agora é o Ultra
+
+== D · gravação nova, com o Ultra ==
+  ok      o manifesto congelou o Ultra
+  ok      as faixas foram pelo Ultra, com os termos preferidos
+
+== E · kill -9 com o v3 congelado e o Ultra já baixado ==
+>> kill -9 (PID 13557)
+  ok      ao reabrir, a pasta do v3 fica: há uma gravação dele por transcrever
+  ok      o manifesto continua com o v3
+  ok      a recuperação transcreveu pelo v3, com o Ultra já no disco
+  ok      na abertura seguinte, a pasta do v3 sai
+
+== F · nenhum modelo no disco ==
+  ok      a janela avisa que o Parakeet falta e a Apple vai transcrever
+  ok      a sessão saiu, com o aviso de que o texto é da Apple
+  ok      só a Apple transcreveu
+  ok      escolher o Parakeet sem nenhum modelo é recusado
+
+== G · capturas do bloco do motor ==
+  ok      as capturas do motor, com o v3 em uso e baixando o Ultra, em claro e escuro
+
+Tudo certo.

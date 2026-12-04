@@ -136,10 +136,16 @@ public struct SessionConfiguration: Sendable {
 
 extension SessionConfiguration {
   /// As instruções do modo Local de agora: as de Configurações, ou, sem elas, o idioma e o nome
-  /// fixos da configuração.
+  /// fixos da configuração. Com o Parakeet, levam o modelo que está em uso, para a gravação
+  /// terminar com ele (ticket 31).
   func frozenInstructions() -> LocalInstructions {
-    if let instructions { return instructions() }
-    return LocalInstructions(language: language.identifier(.bcp47), ownName: userName ?? "")
+    var frozen =
+      instructions?()
+      ?? LocalInstructions(language: language.identifier(.bcp47), ownName: userName ?? "")
+    frozen.parakeetModel =
+      frozen.engine == .parakeet
+      ? (parakeet as? any ParakeetTranscribing)?.versionForNewRecording : nil
+    return frozen
   }
 }
 

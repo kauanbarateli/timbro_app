@@ -177,4 +177,78 @@ struct ModelInstallationTests {
     model.refresh()
     #expect(model.isReady)
   }
+
+  @Test("com o modelo anterior no disco, falta o novo mas o motor continua utilizável")
+  func previousModelStaysUsable() async throws {
+    let disk = InstalledFlag()
+    let previous = InstalledFlag()
+    previous.set(true)
+    let attempts = Mutex(0)
+    let model = ModelInstallation(
+      isInstalled: { disk.isInstalled },
+      installer: { _ in
+        let attempt = attempts.withLock {
+          $0 += 1
+          return $0
+        }
+        if attempt == 1 { throw DownloadError() }
+        disk.set(true)
+        previous.set(false)
+      },
+      hasPrevious: { previous.isInstalled })
+    #expect(model.state == .missing)
+    #expect(model.usesPrevious)
+    #expect(model.isReady)
+
+    // O download que falha não tira o modelo anterior de uso.
+    await model.install()?.value
+    guard case .failed = model.state else {
+      Issue.record("esperava falha, veio \(model.state)")
+      return
+    }
+    #expect(model.usesPrevious && model.isReady)
+
+    await model.install()?.value
+    #expect(model.state == .installed)
+    #expect(!model.usesPrevious && model.isReady)
+  }
+
+  @Test("conferir o disco e terminar o download deixam o dono arrumar a pasta")
+  func housekeeping() async {
+    let disk = InstalledFlag()
+    let runs = Mutex(0)
+    let model = ModelInstallation(
+      isInstalled: { disk.isInstalled }, installer: { _ in disk.set(true) },
+      housekeeping: { runs.withLock { $0 += 1 } })
+
+    model.refresh()
+    #expect(runs.withLock { $0 } == 1)
+    await model.install()?.value
+    #expect(runs.withLock { $0 } == 2)
+  }
+
+  @Test("o Parakeet de verdade oferece o Ultra enquanto o v3 segue em uso, e o baixa no clique")
+  func parakeetMigration() async throws {
+    let disk = try FakeParakeetRepositories()
+    defer { disk.cleanUp() }
+    try disk.put(.v3)
+    let model = ModelInstallation.parakeet(models: disk.models)
+    #expect(model.state == .missing)
+    #expect(model.usesPrevious && model.isReady)
+
+    await model.install()?.value
+
+    #expect(model.state == .installed)
+    #expect(!model.usesPrevious && model.isReady)
+    #expect(!disk.has(.v3))
+  }
+
+  @Test("sem v3 nem Ultra, o Parakeet falta e não é utilizável, como antes")
+  func parakeetMissing() throws {
+    let disk = try FakeParakeetRepositories()
+    defer { disk.cleanUp() }
+    let model = ModelInstallation.parakeet(models: disk.models)
+    #expect(model.state == .missing)
+    #expect(!model.usesPrevious && !model.isReady)
+  }
 }

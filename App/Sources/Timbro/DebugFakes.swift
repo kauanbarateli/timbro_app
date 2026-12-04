@@ -48,28 +48,24 @@
 
     static let voiceSeparation = makeVoiceSeparation()
 
-    /// O modelo do Parakeet falso (ticket 23). Sai **sem baixar**, como o de verdade antes do clique
-    /// em **Baixar**. `parakeet-model-present` e `parakeet-model-missing` mudam isso em tempo real
-    /// (o segundo, com o Parakeet escolhido, é o cenário do modelo que sumiu); `parakeet-download-fail`
-    /// faz o próximo download falhar, para ver **Tentar de novo**.
-    static let parakeetFake = FakeParakeetModel()
+    /// O Parakeet falso (tickets 23 e 31): os pesos são pastas de mentira em
+    /// `<pasta de trabalho>/Modelos`, com a migração de verdade (`ParakeetModels`) e a rede de
+    /// mentira. Sai **sem modelo nenhum**, como o de verdade antes do clique em **Baixar**;
+    /// `TIMBRO_FAKE_PARAKEET_KEEP=1` guarda o que a abertura anterior deixou (para o `kill -9`).
+    /// `parakeet-model-present` (só o Ultra), `parakeet-v3-present` (só o v3, como quem o baixou
+    /// antes) e `parakeet-model-missing` (nada: com o Parakeet escolhido, o modelo que sumiu) mudam
+    /// o disco em tempo real; `parakeet-download-fail` e `parakeet-download-ok` fazem o próximo
+    /// download falhar ou concluir.
+    static let parakeetFake = FakeParakeetRepository(
+      directory: workFolder.appending(path: "Modelos", directoryHint: .isDirectory),
+      keeps: ProcessInfo.processInfo.environment["TIMBRO_FAKE_PARAKEET_KEEP"] == "1")
 
-    static let parakeetModel = makeParakeetModel()
+    static let parakeetModels = ParakeetModels(
+      directory: parakeetFake.directory,
+      sessions: workFolder.appending(path: "Sessoes", directoryHint: .isDirectory),
+      backend: parakeetFake.backend)
 
-    private static func makeParakeetModel() -> ModelInstallation {
-      let fake = parakeetFake
-      return ModelInstallation(
-        isInstalled: { fake.isInstalled },
-        installer: { progress in
-          // Um download de mentira, sem rede: oito passos, devagar o bastante para a barra ser vista.
-          for step in 1...8 {
-            try await Task.sleep(for: .milliseconds(250))
-            progress(Double(step) / 8)
-            if fake.failsDownload && step == 5 { throw FakeParakeetModel.DownloadFailure() }
-          }
-          fake.setInstalled(true)
-        })
-    }
+    static let parakeetModel = ModelInstallation.parakeet(models: parakeetModels)
 
     private static func makeVoiceSeparation() -> VoiceSeparation {
       let model = voiceModel
@@ -113,7 +109,7 @@
           ? AppleSpeechTranscriber()
           : CannedTranscriber(requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
         parakeet: CannedParakeetTranscriber(
-          model: parakeetFake, requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
+          models: parakeetModels, requestLog: folder.appending(path: "pedidos-ao-motor.jsonl")),
         liveTranscriber: liveTranscriber(),
         transcribesLive: { preferences.liveTranscription },
         liveLimits: liveLimits,
@@ -196,10 +192,13 @@
         voiceSeparation.refresh()
       case "install-model": voiceSeparation.install()
       case "parakeet-model-missing":
-        parakeetFake.setInstalled(false)
+        parakeetFake.set([])
         parakeetModel.refresh()
       case "parakeet-model-present":
-        parakeetFake.setInstalled(true)
+        parakeetFake.set([.ultra, .vocabulary])
+        parakeetModel.refresh()
+      case "parakeet-v3-present":
+        parakeetFake.set([.v3])
         parakeetModel.refresh()
       case "parakeet-download-fail": parakeetFake.setFailsDownload(true)
       case "parakeet-download-ok": parakeetFake.setFailsDownload(false)
@@ -473,36 +472,79 @@
     }
   }
 
-  /// Se o modelo do Parakeet "está baixado", no modo falso, e se o próximo download falha.
-  nonisolated final class FakeParakeetModel: Sendable {
+  /// Os pesos do Parakeet no modo falso: cada parte "está no disco" se a pasta dela tem o arquivo
+  /// `pronto`, o download falso o escreve devagar o bastante para a barra ser vista, e carregar não
+  /// faz nada.
+  nonisolated final class FakeParakeetRepository: Sendable {
     struct DownloadFailure: Error {}
-    private struct State {
-      var installed = false
-      var failsDownload = false
+    private static let parts: [ParakeetModels.Part] = [.v3, .ultra, .vocabulary]
+    let directory: URL
+    private let failing = Mutex(false)
+
+    init(directory: URL, keeps: Bool) {
+      self.directory = directory
+      if !keeps { set([]) }
     }
-    private let state = Mutex(State())
-    var isInstalled: Bool { state.withLock { $0.installed } }
-    var failsDownload: Bool { state.withLock { $0.failsDownload } }
-    func setInstalled(_ value: Bool) { state.withLock { $0.installed = value } }
-    func setFailsDownload(_ value: Bool) { state.withLock { $0.failsDownload = value } }
+
+    var failsDownload: Bool { failing.withLock { $0 } }
+    func setFailsDownload(_ value: Bool) { failing.withLock { $0 = value } }
+
+    private func folder(of part: ParakeetModels.Part) -> URL {
+      ParakeetModels(directory: directory).folder(of: part)
+    }
+
+    /// Deixa no disco só as partes pedidas. As pastas das outras somem, como se nunca tivessem vindo.
+    func set(_ present: [ParakeetModels.Part]) {
+      for part in Self.parts {
+        let folder = folder(of: part)
+        try? FileManager.default.removeItem(at: folder)
+        if present.contains(part) { write(folder) }
+      }
+    }
+
+    private func write(_ folder: URL) {
+      try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      try? Data("pronto".utf8).write(to: folder.appending(path: "pronto"))
+    }
+
+    var backend: ParakeetModels.Backend {
+      ParakeetModels.Backend(
+        isPresent: { _, folder in
+          FileManager.default.fileExists(atPath: folder.appending(path: "pronto").path)
+        },
+        download: { [self] part, folder, progress in
+          // Um download de mentira, sem rede: oito passos no Ultra e dois no CTC.
+          let steps = part == .ultra ? 8 : 2
+          for step in 1...steps {
+            try await Task.sleep(for: .milliseconds(250))
+            progress(Double(step) / Double(steps))
+            if failsDownload && step == min(steps, 5) { throw DownloadFailure() }
+          }
+          write(folder)
+        },
+        load: { _, _ in try await Task.sleep(for: .milliseconds(200)) })
+    }
   }
 
   /// O Parakeet falso: as mesmas conversas de `CannedTranscriber`, com outras palavras, para o
-  /// arquivo dizer qual motor o escreveu, e com o tempo de cada palavra, como o de verdade. Sem o
-  /// modelo falso, falha como o de verdade: `engineModelMissing`, sem rede, e a sessão segue pela
-  /// Apple. Ignora o idioma e o vocabulário, e a linha do log diz isso.
-  nonisolated struct CannedParakeetTranscriber: Transcriber {
-    let model: FakeParakeetModel
+  /// arquivo dizer qual motor o escreveu, e com o tempo de cada palavra, como o de verdade. Usa o
+  /// modelo congelado na sessão, como o de verdade, e sem ele falha com `engineModelMissing`, sem
+  /// rede: a sessão segue pela Apple. Ignora o idioma; os termos só chegam ao Ultra, e a linha do
+  /// log diz o modelo e os termos recebidos.
+  nonisolated struct CannedParakeetTranscriber: ParakeetTranscribing {
+    let models: ParakeetModels
     var requestLog: URL?
+
+    var versionForNewRecording: ParakeetVersion { models.versionForNewRecording }
 
     func transcribe(
       track: URL, language: Locale, vocabulary: [String],
       progress: @escaping @Sendable (Double) -> Void
     ) async throws -> [Segment] {
-      guard model.isInstalled else {
+      guard let version = models.version(forTrack: track) else {
         throw TranscriptionError.engineModelMissing(TranscriptionEngine.parakeet.name)
       }
-      log(track: track)
+      log(track: track, model: version, vocabulary: version == .ultra ? vocabulary : [])
       for step in 0...8 {
         progress(Double(step) / 8)
         try await Task.sleep(for: .milliseconds(300))
@@ -532,10 +574,11 @@
       return Segment(start: start, end: end, text: text, words: words)
     }
 
-    private func log(track: URL) {
+    private func log(track: URL, model: ParakeetVersion, vocabulary: [String]) {
       guard let requestLog else { return }
       let entry: [String: Any] = [
-        "engine": "parakeet", "track": track.lastPathComponent, "language": "", "vocabulary": [],
+        "engine": "parakeet", "model": model.rawValue, "track": track.lastPathComponent,
+        "language": "", "vocabulary": vocabulary,
       ]
       guard var data = try? JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys])
       else { return }

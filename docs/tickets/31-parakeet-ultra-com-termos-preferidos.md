@@ -1,6 +1,6 @@
 # 31 · Parakeet Ultra com termos preferidos
 
-**Status:** a fazer.
+**Status:** feito, menos o download real pelo botão do app, que é do Kauan. Evidência em [docs/evidencias/31/README.md](../evidencias/31/README.md).
 
 Contexto: [especificação](../ESPECIFICACAO.md) (seção 4.1) · [ticket 23](23-motor-parakeet.md) · [ticket 28](28-transcricao-durante-a-gravacao.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -38,15 +38,25 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seção 4.1) · [ticket 23](23
 
 ## Critérios de aceite
 
-- [ ] Com o Parakeet escolhido e o Ultra no disco, a transcrição por arquivo e a ao vivo usam o Ultra. Testes com o Parakeet falso e o teste opcional real.
-- [ ] Com só o v3 no disco, a sessão usa o v3 e a tela oferece o Ultra. Depois do download do Ultra (falso), a pasta do v3 some. Com nenhum dos dois, o comportamento é o do ticket 23: o Parakeet é recusado e o app volta à Apple.
-- [ ] Uma sessão começada com o v3 termina com o v3, mesmo que o Ultra chegue no meio, e depois de `kill -9` com recuperação.
-- [ ] O tamanho do botão confere com a soma dos arquivos do repositório.
-- [ ] O WER de Apple, v3 e Ultra nas faixas sintéticas, por arquivo e ao vivo, e o tempo de cada um ficam registrados.
-- [ ] O reforço de termos em pt-BR fica medido (WER geral, acerto dos termos, falsos positivos) e ligado só se passar na regra do desenho. Ligado: a lista chega ao motor, congelada na sessão, e o texto da tela diz que o Parakeet usa os termos. Desligado: o texto continua dizendo que não usa.
-- [ ] **Licenças** traz o Ultra (e o CTC, se ligado).
-- [ ] `make test` e `make lint` passam.
+- [x] Com o Parakeet escolhido e o Ultra no disco, a transcrição por arquivo e a ao vivo usam o Ultra. Testes com o Parakeet falso e o teste opcional real. **O Parakeet não tem modo ao vivo no app** (o ticket 28 deixou para depois): com ele, o texto sai do arquivo ao parar, pelo Ultra.
+- [x] Com só o v3 no disco, a sessão usa o v3 e a tela oferece o Ultra. Depois do download do Ultra (falso), a pasta do v3 some. Com nenhum dos dois, o comportamento é o do ticket 23: o Parakeet é recusado e o app volta à Apple.
+- [x] Uma sessão começada com o v3 termina com o v3, mesmo que o Ultra chegue no meio, e depois de `kill -9` com recuperação.
+- [x] O tamanho do botão confere com a soma dos arquivos do repositório.
+- [x] O WER de Apple, v3 e Ultra nas faixas sintéticas, por arquivo e ao vivo, e o tempo de cada um ficam registrados. Ao vivo só existe para a Apple.
+- [x] O reforço de termos em pt-BR fica medido (WER geral, acerto dos termos, falsos positivos) e ligado só se passar na regra do desenho. Ligado: a lista chega ao motor, congelada na sessão, e o texto da tela diz que o Parakeet usa os termos. Desligado: o texto continua dizendo que não usa.
+- [x] **Licenças** traz o Ultra (e o CTC, se ligado).
+- [x] `make test` e `make lint` passam.
 - [ ] **O download real pelo botão do app é do Kauan.**
+
+## Resultado (04/12)
+
+- **O Parakeet agora é o Ultra**, por arquivo. Quem só tem o v3 continua nele, com a oferta **Baixar o Parakeet Ultra (735 MB)**; o botão traz o Ultra e o CTC, confere que carregam e só então apaga a pasta do v3. Uma gravação começada com o v3 termina com ele, também depois de `kill -9`: o modelo fica congelado no manifesto, sem mexer em `Session.swift`.
+- **Ao vivo:** o Parakeet não tem modo ao vivo no app. A transcrição durante a gravação continua sendo só da Apple.
+- **WER (voz sintética, seis faixas somadas):** Apple 7,2 %, v3 5,4 %, Ultra 3,2 %, Ultra com termos 2,9 %, com o Ultra no mesmo tempo do v3. Nas quatro faixas curtas, sozinhas, Ultra e v3 empatam (5,2 % contra 4,9 %); a diferença vem das duas longas.
+- **Termos preferidos: ligados no Ultra,** com o resgate acústico do FluidAudio desligado e similaridade mínima de 0,75. Nas oito faixas da prova, o WER caiu de 10,3 % para 7,2 % e os termos certos subiram de 48 para 81 de 116, sem falso positivo, também com uma lista de uns 80 nomes. Os padrões do FluidAudio não passariam: com lista grande, punham no texto 42 nomes que ninguém disse. O v3 de quem ainda não baixou o Ultra não usa os termos, e a tela diz isso.
+- **Fica para o Kauan:** o download real pelo botão e a primeira reunião real com o Ultra e os termos.
+- **`make test` e `make lint` passam.** Com outras sessões ocupando o Mac, testes antigos que medem o relógio caem, no commit base também ([evidência](../evidencias/31/make-test-sob-carga.txt)).
+- **Fora do ticket:** `site/index.html` ainda fala em "Parakeet v3" e "469 MB"; muda na próxima publicação.
 
 ## Evidência
 

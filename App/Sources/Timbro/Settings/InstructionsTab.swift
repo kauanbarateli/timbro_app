@@ -25,7 +25,7 @@ struct InstructionsTab: View {
 
       SettingsSection(
         title: "Idioma",
-        detail: model.engine.usesLanguageAndTerms
+        detail: model.engine.usesLanguage
           ? "O idioma em que as pessoas falam nas reuniões."
           : "Vale só para o motor Apple. O Parakeet reconhece o idioma sozinho."
       ) {
@@ -38,7 +38,7 @@ struct InstructionsTab: View {
         .pickerStyle(.menu)
         .fixedSize()
       }
-      .opacity(model.engine.usesLanguageAndTerms ? 1 : 0.55)
+      .opacity(model.engine.usesLanguage ? 1 : 0.55)
 
       SettingsSection(title: "Seu nome", detail: "Como você aparece no Markdown. Vazio usa Você.") {
         SettingsTextField(label: "Seu nome", placeholder: "Você", text: $model.ownName)
@@ -46,9 +46,9 @@ struct InstructionsTab: View {
 
       SettingsSection(
         title: "Nomes e termos preferidos",
-        detail: model.engine.usesLanguageAndTerms
+        detail: model.termsReachEngine
           ? "Um por linha: pessoas, empresas e termos que o motor deve preferir ao reconhecer."
-          : "Vale só para o motor Apple. O Parakeet não usa esta lista."
+          : "O Parakeet v3 não usa esta lista. Com o Parakeet Ultra, ela vale."
       ) {
         TextEditor(text: $model.termsText)
           .font(.system(size: 12.5))
@@ -61,7 +61,7 @@ struct InstructionsTab: View {
           .settingsField()
           .accessibilityLabel("Nomes e termos preferidos")
       }
-      .opacity(model.engine.usesLanguageAndTerms ? 1 : 0.55)
+      .opacity(model.termsReachEngine ? 1 : 0.55)
 
       SettingsSection(title: "Formato") {
         SettingsCard {
@@ -107,15 +107,38 @@ struct InstructionsTab: View {
           Rectangle().fill(SettingsStyle.cardStroke).frame(height: 1)
           EngineRow(
             title: TranscriptionEngine.parakeet.name,
+            // Com o v3 ainda em uso, a linha não promete os termos: o aviso embaixo explica.
             detail:
-              "Mais fiel em reuniões com várias vozes. Baixa uma vez e depois roda sem rede. Não usa o idioma nem os termos preferidos.",
+              "Mais fiel em reuniões com várias vozes. Baixa uma vez e depois roda sem rede. Reconhece o idioma sozinho"
+              + (model.parakeetModel.usesPrevious ? "." : " e usa os termos preferidos."),
             isSelected: model.engine == .parakeet,
             isSelectable: model.canChoose(.parakeet),
             unavailableHint: "Baixe o modelo para escolher o Parakeet.",
             choose: { model.chooseEngine(.parakeet) }
           ) {
-            ParakeetDownload(installation: model.parakeetModel)
+            if model.parakeetModel.usesPrevious {
+              SettingsPill(
+                text: model.engine == .parakeet ? "v3 em uso" : "v3 no Mac",
+                tint: SettingsStyle.good)
+            } else {
+              ParakeetDownload(installation: model.parakeetModel)
+            }
           }
+        }
+      }
+      // Quem baixou o v3 antes continua com ele até o Ultra chegar.
+      if model.parakeetModel.usesPrevious {
+        HStack(alignment: .center, spacing: 12) {
+          Text(
+            "O Parakeet v3, que já está neste Mac, segue em uso até o Ultra chegar. O v3 não usa os termos preferidos."
+          )
+          .font(.system(size: 11.5))
+          .foregroundStyle(SettingsStyle.secondaryText)
+          .fixedSize(horizontal: false, vertical: true)
+          Spacer(minLength: 0)
+          ParakeetDownload(
+            installation: model.parakeetModel,
+            title: "Baixar o Parakeet Ultra (\(ParakeetModels.downloadMegabytes) MB)")
         }
       }
       if model.engineFallsBackToApple {
@@ -138,9 +161,19 @@ struct InstructionsTab: View {
       SettingsCard {
         VStack(alignment: .leading, spacing: 12) {
           LicenseRow(
+            name: "Parakeet Ultra",
+            text:
+              "Modelo da Moondream, um novo treino do Parakeet TDT 0.6B v3 da NVIDIA, licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterado: convertido para Core ML pela Fluid Inference, com o codificador em 8 bits. Só é baixado pelo botão do motor Parakeet."
+          )
+          LicenseRow(
+            name: "Parakeet CTC 110M",
+            text:
+              "Modelo da NVIDIA, licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterado: convertido para Core ML pela Fluid Inference. Baixa junto com o Parakeet Ultra e reforça os termos preferidos."
+          )
+          LicenseRow(
             name: "Parakeet TDT 0.6B v3",
             text:
-              "Modelo da NVIDIA, licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterado: convertido para Core ML pela Fluid Inference. Só é baixado se você escolher o motor Parakeet."
+              "Modelo da NVIDIA, licença [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Alterado: convertido para Core ML pela Fluid Inference. O Timbro não o baixa mais: segue em uso em quem já o tinha, até o Ultra chegar."
           )
           LicenseRow(
             name: "Separação de vozes (pyannote Community-1)",
@@ -221,24 +254,23 @@ private struct EngineRow<Trailing: View>: View {
   }
 }
 
-/// O estado do modelo do Parakeet ao lado da escolha: **Baixar (469 MB)**, o progresso, a falha
-/// com **Tentar de novo**, ou "Baixado".
+/// O estado do download do Parakeet Ultra: **Baixar (735 MB)**, o progresso, a falha com **Tentar
+/// de novo**, ou "Baixado". Fica ao lado da escolha; com o v3 em uso, embaixo dela.
 private struct ParakeetDownload: View {
   var installation: ModelInstallation
+  var title = "Baixar (\(ParakeetModels.downloadMegabytes) MB)"
 
   var body: some View {
     switch installation.state {
     case .missing:
-      SettingsButton(
-        title: "Baixar (\(ParakeetModels.approximateDownloadMegabytes) MB)", kind: .primary
-      ) { installation.install() }
+      SettingsButton(title: title, kind: .primary) { installation.install() }
     case .installing(let progress):
       HStack(spacing: 8) {
         ProgressView(value: progress)
           .progressViewStyle(.linear)
           .tint(SettingsStyle.ink)
           .frame(width: 96)
-          .accessibilityLabel("Baixando o Parakeet")
+          .accessibilityLabel("Baixando o Parakeet Ultra")
           .accessibilityValue("\(percent(progress)) por cento")
         Text("\(percent(progress)) %")
           .font(.system(size: 11.5).monospacedDigit())

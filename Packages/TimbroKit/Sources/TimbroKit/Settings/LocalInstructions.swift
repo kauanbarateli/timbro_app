@@ -32,6 +32,9 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
   /// O motor que transcreve (ticket 23). Congelado com o resto ao iniciar a gravação, então **Tentar
   /// novamente** e a recuperação usam o motor da gravação, não o de agora.
   public var engine: TranscriptionEngine
+  /// Com o Parakeet, o modelo congelado ao iniciar (ticket 31). `nil` nas preferências, com a Apple
+  /// e nos manifestos de antes do ticket, que eram do v3.
+  public var parakeetModel: ParakeetVersion?
   /// As **Orientações** para o Claude que organiza (ticket 29), como a pessoa as escreveu. O que
   /// entra no pedido é `organizationGuidance`.
   public var guidance: String
@@ -41,7 +44,8 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
   public init(
     language: String = LocalInstructions.defaultLanguage, ownName: String = "",
     terms: [String] = [], format: MarkdownFormat = MarkdownFormat(),
-    engine: TranscriptionEngine = .default, guidance: String = "", extraSections: [String] = []
+    engine: TranscriptionEngine = .default, guidance: String = "", extraSections: [String] = [],
+    parakeetModel: ParakeetVersion? = nil
   ) {
     self.language = language
     self.ownName = ownName
@@ -50,6 +54,7 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
     self.engine = engine
     self.guidance = guidance
     self.extraSections = extraSections
+    self.parakeetModel = parakeetModel
   }
 
   /// Só as chaves que estiverem no arquivo mudam o padrão: um manifesto gravado antes de um campo
@@ -67,6 +72,9 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
       .flatMap(TranscriptionEngine.init(rawValue:)) ?? .default
     guidance = try container.decodeIfPresent(String.self, forKey: .guidance) ?? ""
     extraSections = try container.decodeIfPresent([String].self, forKey: .extraSections) ?? []
+    parakeetModel =
+      try container.decodeIfPresent(String.self, forKey: .parakeetModel)
+      .flatMap(ParakeetVersion.init(rawValue:))
   }
 
   /// O idioma pedido ao motor de transcrição.

@@ -1,0 +1,22 @@
+Parakeet v3 no app · 1voz: WER 4.7 % (S 6, D 0, I 2, N 169); esperado 4.7 %
+Parakeet v3 no app · 1voz-ruido: WER 2.4 % (S 3, D 0, I 1, N 169); esperado 2.4 %
+Parakeet v3 no app · 3vozes: WER 4.7 % (S 5, D 1, I 2, N 169); esperado 4.7 %
+Parakeet v3 no app · 3vozes-ruido: WER 7.7 % (S 9, D 2, I 2, N 169); esperado 7.7 %
+Parakeet ultra no app · 1voz: WER 2.4 % (S 2, D 0, I 2, N 169); esperado 2.4 %
+Parakeet ultra no app · 1voz-ruido: WER 4.1 % (S 6, D 0, I 1, N 169); esperado 4.1 %
+Parakeet ultra no app · 3vozes: WER 7.1 % (S 9, D 2, I 1, N 169); esperado 7.1 %
+Parakeet ultra no app · 3vozes-ruido: WER 7.1 % (S 9, D 2, I 1, N 169); esperado 7.1 %
+✔ Test "o WER do app, nas quatro faixas sintéticas, fica perto do medido" with 2 test cases passed after 5.441 seconds.
+✔ Test "os trechos vêm em ordem, dentro da faixa, e as palavras juntas dão o texto" passed after 1.565 seconds.
+✔ Test "o texto do Parakeet passa pela montagem do documento com as três vozes" passed after 0.484 seconds.
+✔ Test "sem o modelo na pasta, falha como modelo ausente e não baixa nada" passed after 0.001 seconds.
+Termos no app · | lista | WER geral | termos | falsos positivos |
+Termos no app · |---|---|---|---|
+Termos no app · | sem reforço | 10.3 % | 48/116 | 0 |
+Termos no app · | certa | 7.2 % | 81/116 | 0 |
+Termos no app · | errada | 10.3 % | — | 0 |
+Termos no app · | grande | 7.2 % | 81/116 | 0 |
+✔ Test "pelo caminho do app, os termos preferidos acertam mais sem piorar o WER em mais de 0,5 ponto" passed after 50.345 seconds.
+➜ Test "medida: Apple, v3, Ultra e Ultra com termos, por arquivo, um logo depois do outro" skipped: "defina TIMBRO_PARAKEET_OUT"
+✔ Suite "Parakeet com os modelos reais (opcional)" passed after 57.839 seconds.
+✔ Test run with 6 tests in 1 suite passed after 57.839 seconds.
