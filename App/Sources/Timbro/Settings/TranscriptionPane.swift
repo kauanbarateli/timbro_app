@@ -1,13 +1,17 @@
 import SwiftUI
 import TimbroKit
 
-/// Configurações › Transcrição: o motor, o idioma, o nome próprio e os nomes e termos preferidos.
-/// Cada gravação congela uma cópia no manifesto ao começar.
+/// Configurações › Transcrição: o motor, o idioma, o nome próprio, os nomes e termos preferidos e a
+/// transcrição na nuvem (ticket 34). Cada gravação congela uma cópia no manifesto ao começar.
 struct TranscriptionPane: View {
   @Bindable var model: SettingsModel
 
   var body: some View {
-    SettingsPage(.transcription, subtitle: "Como o áudio vira texto neste Mac.") {
+    SettingsPage(
+      .transcription,
+      subtitle: model.transcribesInCloud
+        ? "Como o áudio vira texto." : "Como o áudio vira texto neste Mac."
+    ) {
       engineGroup
       SettingsDivider()
       HStack(alignment: .top, spacing: 20) {
@@ -16,6 +20,8 @@ struct TranscriptionPane: View {
       }
       SettingsDivider()
       termsGroup
+      SettingsDivider()
+      CloudSection(model: model)
     }
     .task { await model.loadLanguages() }
   }
@@ -23,11 +29,7 @@ struct TranscriptionPane: View {
   // MARK: Motor de transcrição (ticket 23)
 
   private var engineGroup: some View {
-    SettingsGroup(
-      title: "Motor de transcrição",
-      note:
-        "A transcrição roda neste Mac, e o áudio não sai dele. As mudanças valem a partir da próxima gravação."
-    ) {
+    SettingsGroup(title: "Motor de transcrição", note: model.engineNote) {
       VStack(spacing: 8) {
         ChoiceCard(
           title: TranscriptionEngine.apple.name,
@@ -81,12 +83,7 @@ struct TranscriptionPane: View {
   // MARK: Idioma e nome
 
   private var languageGroup: some View {
-    SettingsGroup(
-      title: "Idioma",
-      note: model.engine.usesLanguage
-        ? "O idioma falado nas reuniões."
-        : "Vale só para o motor Apple. O Parakeet reconhece o idioma sozinho."
-    ) {
+    SettingsGroup(title: "Idioma", note: model.languageNote) {
       Picker("Idioma", selection: $model.language) {
         ForEach(model.languages) { language in
           Text(language.name).tag(language.identifier)
@@ -99,7 +96,7 @@ struct TranscriptionPane: View {
       .padding(.horizontal, 5)
       .frame(maxWidth: .infinity, minHeight: SettingsStyle.fieldHeight, alignment: .leading)
       .settingsFieldBox(isFocused: false)
-      .opacity(model.engine.usesLanguage ? 1 : 0.55)
+      .opacity(model.languageIsUsed ? 1 : 0.55)
     }
   }
 
@@ -112,17 +109,12 @@ struct TranscriptionPane: View {
   // MARK: Nomes e termos preferidos
 
   private var termsGroup: some View {
-    SettingsGroup(
-      title: "Nomes e termos preferidos",
-      note: model.termsReachEngine
-        ? "Um por linha: pessoas, empresas e termos que o motor deve preferir ao reconhecer."
-        : "O Parakeet v3 não usa esta lista. Com o Parakeet Ultra, ela vale."
-    ) {
+    SettingsGroup(title: "Nomes e termos preferidos", note: model.termsNote) {
       SettingsTextArea(
         label: "Nomes e termos preferidos", text: $model.termsText, height: 108,
         showsScrollIndicators: false
       )
-      .opacity(model.termsReachEngine ? 1 : 0.55)
+      .opacity(model.termsAreUsed ? 1 : 0.55)
     }
   }
 }

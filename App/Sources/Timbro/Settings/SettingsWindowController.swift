@@ -33,10 +33,11 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
   init(
     preferences: Preferences, integrations: IntegrationsModel, loginItem: LoginItemSetting,
     parakeetModel: ModelInstallation = .parakeet(), claudeCode: ClaudeCodeModel = ClaudeCodeModel(),
-    api: APIAccessModel
+    api: APIAccessModel, cloud: CloudAccessModel
   ) {
     model = SettingsModel(
-      preferences: preferences, parakeetModel: parakeetModel, claudeCode: claudeCode, api: api)
+      preferences: preferences, parakeetModel: parakeetModel, claudeCode: claudeCode, api: api,
+      cloud: cloud)
     self.integrations = integrations
     self.loginItem = loginItem
     super.init()
@@ -66,6 +67,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate, NSToolbarDeleg
     model.parakeetModel.refresh()
     // A chave pode ter sido apagada no Acesso às Chaves. Olhar não a lê.
     model.api.refresh()
+    model.cloud.refresh()
     // O login do Claude Code pode ter mudado no Terminal. Conferir não gasta o plano.
     Task { [claude = model.claudeCode] in await claude.refresh() }
     return window

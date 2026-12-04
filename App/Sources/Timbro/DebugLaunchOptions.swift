@@ -271,7 +271,7 @@
               message: "Não foi possível capturar o áudio do Firefox. Criar o tap de áudio falhou.",
               canRetry: false), none
           ),
-        ] + recoveryScreens(none: none) + organizationScreens(none: none)
+        ] + recoveryScreens(none: none) + organizationScreens(none: none) + cloudScreens(none: none)
       for (name, screen, meetingAudio) in screens {
         render(
           screen: screen, to: folder.appending(path: "\(name).png"), scale: scale,
@@ -386,6 +386,33 @@
             note: "\(failed)\nA reunião anterior foi organizada.\n"
               + "2 reuniões anteriores não foram organizadas.\n\(voices)", canReview: true,
             canRetryOrganization: true, offersNewRecording: true), none
+        ),
+      ]
+    }
+
+    /// As telas da transcrição na nuvem (ticket 34): a etapa do envio e o arquivo salvo quando a
+    /// nuvem não respondeu, sozinho e no caso mais alto.
+    private static func cloudScreens(none: MeetingAudioChoice) -> [(
+      String, PanelScreen, MeetingAudioChoice
+    )] {
+      let file = "Reunião de 01-12-2026 14h03.md"
+      let folder = "Documentos / Reuniões"
+      let cloud = "A nuvem não respondeu; a transcrição saiu do motor local. "
+      let voices = "As vozes não foram separadas: o modelo ainda não foi baixado."
+      let failed = OrganizationStatus.failed(.planLimit).note ?? ""
+      return [
+        ("25-preparando-na-nuvem", .preparing(step: .transcribingInCloud, progress: 0.5), none),
+        (
+          "25b-salvo-nuvem-nao-respondeu",
+          .saved(
+            fileName: file, folder: folder, note: cloud + CloudError.unauthorized.message), none
+        ),
+        (
+          "25c-salvo-nuvem-falha-e-vozes",
+          .saved(
+            fileName: file, folder: folder,
+            note: "\(failed)\n\(cloud + CloudError.insufficientFunds.message)\n\(voices)",
+            canReview: true, canRetryOrganization: true, offersNewRecording: true), none
         ),
       ]
     }

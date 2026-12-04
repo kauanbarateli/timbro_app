@@ -22,7 +22,8 @@ final class RecordingController {
   /// Parakeet (só usado quando a pessoa o escolhe e baixa o modelo; tickets 23 e 31), a separação de
   /// vozes do FluidAudio (que nunca baixa o modelo sozinha) e as pastas do usuário. Nada disto roda até
   /// a pessoa clicar em **Iniciar gravação**. A pasta dos arquivos, as instruções do modo Local e
-  /// **Manter áudio** vêm das preferências (Configurações), lidas de novo a cada uso.
+  /// **Manter áudio** vêm das preferências (Configurações), lidas de novo a cada uso. A transcrição
+  /// na nuvem (ticket 34) só roda com **Transcrever na nuvem** ligado.
   static func liveConfiguration(preferences: Preferences = AppPreferences.shared)
     -> SessionConfiguration
   {
@@ -49,7 +50,9 @@ final class RecordingController {
       organizer: .chosen(
         preferences: preferences, vault: AppAPI.vault,
         claudeCode: { ClaudeCLI(model: claudeCodeModel) }, api: AppAPI.client),
-      organizesWithClaude: { preferences.organizeWithClaude })
+      organizesWithClaude: { preferences.organizeWithClaude },
+      // **Transcrever na nuvem** (ticket 34), desligado por padrão, com a chave do Keychain.
+      cloud: AppCloud.configuration(preferences: preferences))
   }
 
   /// O modelo que o Claude Code usa para organizar. Ajustes não tem seletor para isto: a troca

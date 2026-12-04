@@ -497,6 +497,23 @@ struct SettingsTextArea: View {
   }
 }
 
+/// Um campo com o nome acima.
+struct LabeledField<Content: View>: View {
+  var label: String
+  @ViewBuilder var content: Content
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      Text(label)
+        .font(.system(size: 12, weight: .medium))
+        // O campo diz o próprio nome ao VoiceOver.
+        .accessibilityHidden(true)
+      content
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
 // MARK: - Interruptor
 
 /// O interruptor das pranchas: o nome e a explicação à esquerda, o botão preto à direita.

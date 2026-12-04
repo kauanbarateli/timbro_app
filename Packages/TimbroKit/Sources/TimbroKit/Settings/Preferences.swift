@@ -17,6 +17,10 @@ public struct Preferences: Sendable {
     static let openAtLogin = "general.openAtLogin"
     static let openAtLoginApplied = "general.openAtLoginApplied"
     static let liveTranscription = "processing.liveTranscription"
+    static let cloudTranscription = "processing.cloudTranscription"
+    static let cloudPrivacyConfirmed = "processing.cloudPrivacyConfirmed"
+    static let cloudRegion = "processing.cloudRegion"
+    static let cloudModel = "processing.cloudModel"
   }
 
   /// `~/Documents/Reuniões`, a pasta padrão dos arquivos.
@@ -131,6 +135,42 @@ public struct Preferences: Sendable {
     get { defaults.object(forKey: Key.liveTranscription) as? Bool ?? true }
     nonmutating set { defaults.set(newValue, forKey: Key.liveTranscription) }
   }
+
+  /// **Transcrever na nuvem** (ticket 34), em Configurações › Transcrição. Desligado por padrão: o
+  /// áudio só sai do Mac para quem liga.
+  public var transcribesInCloud: Bool {
+    get { defaults.bool(forKey: Key.cloudTranscription) }
+    nonmutating set { defaults.set(newValue, forKey: Key.cloudTranscription) }
+  }
+
+  /// A pessoa leu o aviso de que o áudio sai do Mac e confirmou, na primeira vez que ligou.
+  public var cloudPrivacyConfirmed: Bool {
+    get { defaults.bool(forKey: Key.cloudPrivacyConfirmed) }
+    nonmutating set { defaults.set(newValue, forKey: Key.cloudPrivacyConfirmed) }
+  }
+
+  /// Onde o serviço processa: a UE, salvo `defaults write com.kauanbarateli.timbro
+  /// processing.cloudRegion us`.
+  public var cloudRegion: CloudRegion {
+    defaults.string(forKey: Key.cloudRegion).flatMap(CloudRegion.init(rawValue:))
+      ?? CloudSettings.defaultRegion
+  }
+
+  /// O modelo do serviço, trocável só por `defaults write com.kauanbarateli.timbro
+  /// processing.cloudModel <modelo>`; vazio, o padrão.
+  public var cloudModel: String {
+    let stored =
+      defaults.string(forKey: Key.cloudModel)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return stored.isEmpty ? CloudSettings.defaultModel : stored
+  }
+
+  /// O serviço, a região e o modelo de agora, com a nuvem ligada ou não: é o que **Testar** usa.
+  public var cloudChoice: CloudSettings {
+    CloudSettings(service: .assemblyAI, region: cloudRegion, model: cloudModel)
+  }
+
+  /// O que uma gravação que começa agora congela: a escolha, ou `nil` com a nuvem desligada.
+  public var cloudSettings: CloudSettings? { transcribesInCloud ? cloudChoice : nil }
 
   /// O formato do ícone flutuante, aplicado em Configurações › Aparência. Sem nada guardado, ou
   /// com um nome que este app não conhece (de uma versão mais nova), vale o Redondo.
