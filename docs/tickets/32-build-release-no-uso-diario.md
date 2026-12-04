@@ -1,6 +1,6 @@
 # 32 · Build Release no uso diário
 
-**Status:** a fazer.
+**Status:** feito, menos o uso real em `/Applications`, que é do Kauan (último critério). Evidência em [docs/evidencias/32/README.md](../evidencias/32/README.md).
 
 Contexto: [ticket 18](18-configuracoes-arquivos-instrucoes-e-integracoes.md) (Abrir ao iniciar sessão) · [ticket 25](25-distribuicao-para-outras-pessoas.md) (`make release`) · [ticket 28](28-transcricao-durante-a-gravacao.md) · [backlog](../BACKLOG.md) · [regras para agentes](../../AGENTS.md)
 
@@ -40,14 +40,16 @@ O `make install` já compila em Release, copia para `/Applications` e troca a po
 
 ## Critérios de aceite
 
-- [ ] A tabela Debug contra Release, por etapa, fica registrada: separação de vozes, Parakeet, CPU ao vivo e espera depois de parar.
-- [ ] `make update` (ou o nome escolhido) compila, troca e reabre o app num `TIMBRO_APPLICATIONS_DIR` descartável. Ele recusa quando um manifesto de sessão diz gravando ou processando, e quando o app em `/Applications` não é um Timbro.
-- [ ] A ponte fica apontando para o executável de dentro do app instalado, e o `make install-host` continua recusando o manifesto do instalado.
-- [ ] O Release instalado (na pasta descartável) é assinado com o mesmo team do Debug quando há `Signing.local.xcconfig`, e ad hoc com aviso quando não há.
-- [ ] O AGENTS.md explica o app do dia a dia, a atualização e a conferência do estado no Release.
-- [ ] `make test`, `make test-host` e `make lint` passam.
+- [x] A tabela Debug contra Release, por etapa, fica registrada: separação de vozes, Parakeet, CPU ao vivo e espera depois de parar. Em pares: separação de vozes de 1 h, 63 s em Debug e 22 s em Release; Parakeet, 19 s e 15 s; espera depois de parar 30 min, 52 s e 18 s; CPU gravando, igual nos dois.
+- [x] `make update` (ou o nome escolhido) compila, troca e reabre o app num `TIMBRO_APPLICATIONS_DIR` descartável. Ele recusa quando um manifesto de sessão diz gravando ou processando, e quando o app em `/Applications` não é um Timbro. Também recusa pausada e, com o instalado aberto, revisão de falantes e o Claude organizando. A reabertura pelo LaunchServices foi provada com uma cópia do Release de outro identificador; o app com a identidade de verdade não foi aberto.
+- [x] A ponte fica apontando para o executável de dentro do app instalado, e o `make install-host` continua recusando o manifesto do instalado.
+- [x] O Release instalado (na pasta descartável) é assinado com o mesmo team do Debug quando há `Signing.local.xcconfig`, e ad hoc com aviso quando não há.
+- [x] O AGENTS.md explica o app do dia a dia, a atualização e a conferência do estado no Release (`make status`).
+- [x] `make test`, `make test-host` e `make lint` passam.
 - [ ] **Rodar de verdade em `/Applications` é do Kauan.**
 
 ## Evidência
 
 `docs/evidencias/32/`: a tabela de medidas com a carga da máquina, a saída dos testes da atualização na pasta descartável e `make test` e `make lint`.
+
+**Além do pedido.** O `make run` passou a recusar com o Timbro instalado aberto: o `pkill` dele fecharia o do dia a dia, talvez no meio de uma gravação.

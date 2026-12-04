@@ -1,0 +1,31 @@
+rodada 1 debug carga 10.72 9.90 8.27
+vozes debug longa total=21.323 modelos=0.467 audio=0.031 preparo=20.294 segmentacao=6.125 embeddings=20.293 agrupamento=0.125 reconstrucao=0.406 grupos=1 turnos=75
+vozes debug hora total=117.386 modelos=0.260 audio=0.114 preparo=110.807 segmentacao=37.715 embeddings=110.807 agrupamento=3.879 reconstrucao=2.326 grupos=1 turnos=459
+parakeet debug longa total=4.517 modelos=0.244 decodificacao=4.267 trechos=0.006 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet debug hora total=27.065 modelos=0.144 decodificacao=26.902 trechos=0.019 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 1 release carga 6.47 8.38 7.97
+vozes release longa total=5.794 modelos=0.375 audio=0.026 preparo=5.325 segmentacao=4.414 embeddings=5.325 agrupamento=0.032 reconstrucao=0.036 grupos=1 turnos=75
+vozes release hora total=29.920 modelos=0.157 audio=0.114 preparo=28.570 segmentacao=24.545 embeddings=28.570 agrupamento=0.887 reconstrucao=0.192 grupos=1 turnos=459
+parakeet release longa total=2.683 modelos=0.162 decodificacao=2.516 trechos=0.005 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet release hora total=15.708 modelos=0.117 decodificacao=15.584 trechos=0.007 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 2 debug carga 6.71 8.11 7.89
+vozes debug longa total=20.071 modelos=0.338 audio=0.027 preparo=19.226 segmentacao=6.261 embeddings=19.226 agrupamento=0.108 reconstrucao=0.371 grupos=1 turnos=75
+vozes debug hora total=112.882 modelos=0.225 audio=0.118 preparo=108.443 segmentacao=32.724 embeddings=108.443 agrupamento=2.651 reconstrucao=1.445 grupos=1 turnos=459
+parakeet debug longa total=3.615 modelos=0.171 decodificacao=3.439 trechos=0.005 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet debug hora total=20.022 modelos=0.100 decodificacao=19.909 trechos=0.012 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 2 release carga 7.67 8.02 7.88
+vozes release longa total=3.727 modelos=0.239 audio=0.018 preparo=3.411 segmentacao=3.183 embeddings=3.410 agrupamento=0.028 reconstrucao=0.033 grupos=1 turnos=75
+vozes release hora total=20.459 modelos=0.145 audio=0.080 preparo=19.326 segmentacao=19.137 embeddings=19.326 agrupamento=0.777 reconstrucao=0.131 grupos=1 turnos=459
+parakeet release longa total=2.232 modelos=0.135 decodificacao=2.093 trechos=0.004 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet release hora total=13.614 modelos=0.108 decodificacao=13.501 trechos=0.006 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 3 debug carga 5.57 7.40 7.66
+vozes debug longa total=10.475 modelos=0.192 audio=0.013 preparo=10.035 segmentacao=4.157 embeddings=10.035 agrupamento=0.055 reconstrucao=0.179 grupos=1 turnos=75
+vozes debug hora total=60.413 modelos=0.114 audio=0.052 preparo=57.250 segmentacao=23.471 embeddings=57.250 agrupamento=1.855 reconstrucao=1.141 grupos=1 turnos=459
+parakeet debug longa total=3.203 modelos=0.148 decodificacao=3.051 trechos=0.004 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet debug hora total=20.116 modelos=0.118 decodificacao=19.981 trechos=0.016 audio_s=3753.171 wer=5.399 n_trechos=793
+rodada 3 release carga 4.99 6.58 7.30
+vozes release longa total=7.879 modelos=0.371 audio=0.018 preparo=7.274 segmentacao=6.973 embeddings=7.273 agrupamento=0.047 reconstrucao=0.169 grupos=1 turnos=75
+vozes release hora total=54.968 modelos=0.495 audio=0.172 preparo=52.543 segmentacao=52.302 embeddings=52.543 agrupamento=1.448 reconstrucao=0.309 grupos=1 turnos=459
+parakeet release longa total=4.498 modelos=0.296 decodificacao=4.199 trechos=0.003 audio_s=625.529 wer=5.621 n_trechos=124
+parakeet release hora total=24.698 modelos=0.216 decodificacao=24.474 trechos=0.008 audio_s=3753.171 wer=5.399 n_trechos=793
+fim carga 29.18 14.51 10.31

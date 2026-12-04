@@ -1,0 +1,207 @@
+Ticket 32 · atualização segura, macOS 27.2.1; só pastas descartáveis
+
+Compilando o Debug e o Release…
+
+== A. manifestos escritos pelo próprio app ==
+-- aberto, sem sessão
+    | Nada impede a atualização do Timbro de $TRABALHO/App1.
+    → saída 0
+  ok      deixa passar
+-- gravando
+    | Agora não dá para atualizar o Timbro:
+    |   - A reunião de 04/12 às 13h09 está sendo gravada (manifesto: recording).
+    → saída 3
+  ok      recusa e diz gravando
+-- um segundo Timbro, na mesma pasta de sessões, durante a gravação (B)
+    | estado do segundo: interrupted
+    | oferta: O Timbro fechou durante a gravação de 04/12, às 13h09. Há menos de 1 min de áudio para processar.
+  ok      o segundo oferece a gravação do primeiro como interrompida (nada é apertado)
+  ok      a gravação do primeiro segue
+-- pausada
+    | Agora não dá para atualizar o Timbro:
+    |   - A reunião de 04/12 às 13h09 está com a gravação pausada (manifesto: paused).
+    → saída 3
+  ok      recusa e diz pausada
+-- processando (o app é parado com SIGSTOP assim que o manifesto diz processing)
+    | Agora não dá para atualizar o Timbro:
+    |   - A reunião de 04/12 às 13h09 está sendo processada (manifesto: processing).
+    → saída 3
+  ok      recusa e diz processando
+-- salva, com o Claude (falso, lento) organizando
+    | aviso: A reunião de 04/12 às 13h09 ainda está aberta no Timbro instalado: depois de reabrir, Revisar falantes não volta para ela.
+    | Agora não dá para atualizar o Timbro:
+    |   - O Claude está organizando a reunião de 04/12 às 13h09: espere terminar (em geral, um ou dois minutos).
+    → saída 3
+  ok      recusa enquanto organiza
+    | aviso: A reunião de 04/12 às 13h09 ainda está aberta no Timbro instalado: depois de reabrir, Revisar falantes não volta para ela.
+    | Nada impede a atualização do Timbro de $TRABALHO/App1.
+    → saída 0
+  ok      organizada: deixa passar e avisa que a revisão não volta
+-- revisão de falantes aberta
+    | Agora não dá para atualizar o Timbro:
+    |   - A reunião de 04/12 às 13h09 está em revisão de falantes no Timbro instalado: salve ou saia da revisão, ou as correções se perdem.
+    → saída 3
+  ok      recusa com a revisão aberta
+    pastas de sessão depois de sair da revisão (sem Manter áudio, ela é apagada): 0
+    | Nada impede a atualização do Timbro de $TRABALHO/App1.
+    → saída 0
+  ok      fora da revisão: deixa passar
+-- kill -9 durante a gravação (gravação interrompida, com o app fechado)
+    | aviso: Com o Timbro fechado, isso é uma gravação interrompida: abra o Timbro e escolha Processar o que foi gravado ou Descartar.
+    | Agora não dá para atualizar o Timbro:
+    |   - A reunião de 04/12 às 13h10 está sendo gravada (manifesto: recording).
+    → saída 3
+  ok      recusa e diz como resolver
+    | aviso: A reunião de 04/12 às 13h10 ainda está aberta no Timbro instalado: depois de reabrir, Revisar falantes não volta para ela.
+    | Nada impede a atualização do Timbro de $TRABALHO/App1.
+    → saída 0
+  ok      recuperada: deixa passar
+docs/evidencias/32/verificar-atualizacao.sh: line 41: 19294 Terminated: 15          env TIMBRO_FAKE_FOLDER="$work/falso" TIMBRO_BRIDGE_SOCKET="$socket" TIMBRO_CLICK_THROUGH=1 ${@+"$@"} "$exe" --fake-session --preferences-suite "$suite" >> "$work/app.log" 2>&1
+
+== C. make update inteiro, com o Release compilado aqui, num destino descartável ==
+-- primeira instalação na pasta descartável (o que o make install faz)
+    | Timbro:     $TRABALHO/App2/Timbro.app
+    | Manifesto:  $TRABALHO/home2/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json (Firefox)
+    | Ponte:      $TRABALHO/App2/Timbro.app/Contents/Helpers/timbro-bridge
+    | Extensão:   timbro@kauanbarateli no Firefox; iheikmjgdpnljaikoanlfnlngmmhdglk no Chrome e no Chromium
+    | Abra o Timbro de $TRABALHO/App2. Com o navegador já aberto, feche e abra de novo (ou clique em
+    | Reconectar no popup da extensão) para ele reler o manifesto.
+    | Para desfazer: make uninstall
+    → saída 0
+  ok      instalou
+-- make update
+    | App/Scripts/update-app.sh --conferir
+    | Nada impede a atualização do Timbro de $TRABALHO/App2.
+    | /Applications/Xcode.app/Contents/Developer/usr/bin/make build CONFIG=Release
+    | cd App && xcodegen generate --spec project.yml
+    | ⚙️  Generating plists...
+    | ⚙️  Generating project...
+    | ⚙️  Writing project...
+    | Created project at $RAIZ/App/Timbro.xcodeproj
+    | Compilando o Timbro…
+    | Compilado: build/DerivedData/Build/Products/Release/Timbro.app
+    | App/Scripts/update-app.sh build/DerivedData/Build/Products/Release/Timbro.app
+    | Timbro:     $TRABALHO/App2/Timbro.app
+    | Manifesto:  $TRABALHO/home2/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json (Firefox)
+    | Ponte:      $TRABALHO/App2/Timbro.app/Contents/Helpers/timbro-bridge
+    | Extensão:   timbro@kauanbarateli no Firefox; iheikmjgdpnljaikoanlfnlngmmhdglk no Chrome e no Chromium
+    | Abra o Timbro de $TRABALHO/App2. Com o navegador já aberto, feche e abra de novo (ou clique em
+    | Reconectar no popup da extensão) para ele reler o manifesto.
+    | Para desfazer: make uninstall
+    | Não abri o Timbro instalado: há outro Timbro aberto, e os dois dividiriam as sessões e a ponte.
+    |             PID 78512 ~/Desktop/Aplicativos/Timbro/build/DerivedData/Build/Products/Debug/Timbro.app/Contents/MacOS/Timbro
+    | Feche o outro (ícone na barra de menus › Sair) e abra o Timbro de $TRABALHO/App2.
+    | Atualizado: $TRABALHO/App2/Timbro.app (commit c7b4087, branch t32-release, com mudanças locais)
+    → saída 0
+  ok      compila, troca e termina
+  (há um Timbro Debug de quem usa o Mac aberto: o make update trocou e não abriu, como deve)
+  ok      não chamou o open
+  ok      a ponte aponta para o executável de dentro do app instalado
+-- make install-host com o manifesto do instalado
+    | erro: $TRABALHO/home2/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json já existe e não é do host de teste nem deste script
+    |       (provavelmente a ponte de verdade, em /Applications). Não vou sobrescrever.
+    |       Se for resto de teste, remova-o à mão e rode de novo.
+    → saída 1
+  ok      o install-host recusa e não mexe no manifesto
+-- assinatura
+  ok      o instalado é assinado com um team, o mesmo do Debug
+  ok      o team do instalado é o do Signing.local.xcconfig
+  ok      codesign --verify --deep --strict
+  ok      sem os ganchos de depuração no Release
+  ok      com eles no Debug (a recusa de um build Debug tem o que ver)
+-- um build Debug no lugar do Release
+    | erro: $RAIZ/build/DerivedData/Build/Products/Debug/Timbro.app tem os ganchos de depuração (build Debug). O app instalado é o Release.
+    → saída 1
+  ok      recusado
+-- make status
+    | Instalado:   $TRABALHO/App2/Timbro.app, versão 0.1.0, compilado em 04/12 às 13h09
+    | Assinatura:  com o mesmo team do make signing deste checkout
+    | Aberto:      o instalado não está aberto
+    | Aberto:      outro Timbro, PID 78512: ~/Desktop/Aplicativos/Timbro/build/DerivedData/Build/Products/Debug/Timbro.app/Contents/MacOS/Timbro
+    | Sessões:     nenhuma guardada
+    | Atualização: nada impede
+    | Ponte:       Firefox aponta para o app instalado
+    | Socket:      nenhum Timbro está servindo a ponte
+    → saída 0
+  ok      diz o instalado, a assinatura e a ponte
+
+== D. sem o App/Signing.local.xcconfig ==
+    | cd App && xcodegen generate --spec project.yml
+    | ⚙️  Generating plists...
+    | ⚙️  Generating project...
+    | ⚙️  Writing project...
+    | Created project at $RAIZ/App/Timbro.xcodeproj
+    | AVISO: App/Signing.local.xcconfig não existe. O app vai ser assinado ad-hoc e o macOS vai pedir as
+    |        permissões de microfone e áudio a cada build. Rode: make signing
+    | Compilando o Timbro…
+    | Compilado: build/DerivedData/Build/Products/Release/Timbro.app
+    → saída 0
+  ok      o make build avisa que vai assinar ad hoc
+  ok      o Release saiu ad hoc
+-- por cima do instalado com team
+    | erro: o app novo está assinado ad hoc e o instalado, com o seu certificado.
+    |       Neste checkout, rode make signing e tente de novo.
+    |       Assim o macOS pediria as permissões de microfone e áudio de novo. Se é isso mesmo
+    |       que você quer, feche o Timbro e use make install.
+    → saída 1
+  ok      recusa e manda rodar make signing
+-- numa instalação ad hoc
+    | Timbro:     $TRABALHO/App3/Timbro.app
+    | Manifesto:  $TRABALHO/home3/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json (Firefox)
+    | Ponte:      $TRABALHO/App3/Timbro.app/Contents/Helpers/timbro-bridge
+    | Extensão:   timbro@kauanbarateli no Firefox; iheikmjgdpnljaikoanlfnlngmmhdglk no Chrome e no Chromium
+    | Abra o Timbro de $TRABALHO/App3. Com o navegador já aberto, feche e abra de novo (ou clique em
+    | Reconectar no popup da extensão) para ele reler o manifesto.
+    | Para desfazer: make uninstall
+    → saída 0
+    | aviso: assinado ad hoc: o macOS pede as permissões de microfone e áudio de novo a cada versão. Rode make signing.
+    | Timbro:     $TRABALHO/App3/Timbro.app
+    | Manifesto:  $TRABALHO/home3/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json (Firefox)
+    | Ponte:      $TRABALHO/App3/Timbro.app/Contents/Helpers/timbro-bridge
+    | Extensão:   timbro@kauanbarateli no Firefox; iheikmjgdpnljaikoanlfnlngmmhdglk no Chrome e no Chromium
+    | Abra o Timbro de $TRABALHO/App3. Com o navegador já aberto, feche e abra de novo (ou clique em
+    | Reconectar no popup da extensão) para ele reler o manifesto.
+    | Para desfazer: make uninstall
+    | Não abri o Timbro instalado: há outro Timbro aberto, e os dois dividiriam as sessões e a ponte.
+    |             PID 78512 ~/Desktop/Aplicativos/Timbro/build/DerivedData/Build/Products/Debug/Timbro.app/Contents/MacOS/Timbro
+    | Feche o outro (ícone na barra de menus › Sair) e abra o Timbro de $TRABALHO/App3.
+    | Atualizado: $TRABALHO/App3/Timbro.app (commit c7b4087, branch t32-release, com mudanças locais)
+    → saída 0
+  ok      atualiza com o aviso de ad hoc
+  ok      o Signing.local.xcconfig voltou
+
+== E. fechar pelo PID e reabrir pelo LaunchServices (cópia do Release com outra identidade) ==
+    | Timbro:     $TRABALHO/App4/Timbro.app
+    | Manifesto:  $TRABALHO/home4/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json (Firefox)
+    | Ponte:      $TRABALHO/App4/Timbro.app/Contents/Helpers/timbro-bridge
+    | Extensão:   timbro@kauanbarateli no Firefox; iheikmjgdpnljaikoanlfnlngmmhdglk no Chrome e no Chromium
+    | Abra o Timbro de $TRABALHO/App4. Com o navegador já aberto, feche e abra de novo (ou clique em
+    | Reconectar no popup da extensão) para ele reler o manifesto.
+    | Para desfazer: make uninstall
+    → saída 0
+  ok      a versão 0.1.0 abriu pelo LaunchServices e serve a ponte do teste
+-- atualizar com ela aberta
+    | aviso: assinado ad hoc: o macOS pede as permissões de microfone e áudio de novo a cada versão. Rode make signing.
+    | Fechando o Timbro instalado (PID 20129)…
+    | Timbro:     $TRABALHO/App4/Timbro.app
+    | Manifesto:  $TRABALHO/home4/Library/Application Support/Mozilla/NativeMessagingHosts/com.kauanbarateli.timbro.json (Firefox)
+    | Ponte:      $TRABALHO/App4/Timbro.app/Contents/Helpers/timbro-bridge
+    | Extensão:   timbro@kauanbarateli no Firefox; iheikmjgdpnljaikoanlfnlngmmhdglk no Chrome e no Chromium
+    | Abra o Timbro de $TRABALHO/App4. Com o navegador já aberto, feche e abra de novo (ou clique em
+    | Reconectar no popup da extensão) para ele reler o manifesto.
+    | Para desfazer: make uninstall
+    | Aberto:     o Timbro de $TRABALHO/App4, PID 20302
+    | aviso: há outro Timbro aberto: feche-o, porque a ponte do navegador fica com quem abriu primeiro.
+    |             PID 78512 ~/Desktop/Aplicativos/Timbro/build/DerivedData/Build/Products/Debug/Timbro.app/Contents/MacOS/Timbro
+    | Atualizado: $TRABALHO/App4/Timbro.app (commit c7b4087, branch t32-release, com mudanças locais)
+    → saída 0
+  ok      fecha pelo PID, troca e reabre
+  ok      o processo novo é o app instalado, na versão 0.1.1
+  ok      abriu com open -n -g
+  ok      o app novo serve a ponte (o socket do antigo não atrapalha)
+  ok      continua aberto depois de 5 s
+
+== nada de quem usa o Mac mudou ==
+  ok      o manifesto da ponte, o /Applications/Timbro.app e os Timbros abertos são os mesmos
+
+Tudo certo.

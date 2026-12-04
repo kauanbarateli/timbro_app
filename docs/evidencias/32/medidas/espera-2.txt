@@ -1,0 +1,12 @@
+rodada 1 · debug · carga antes: 4.42 4.28 6.15, CPU em uso 188%, 1 teste(s) ou compilação(ões) no ar · depois: 3.33 3.94 5.60, CPU em uso 177%, 1 teste(s) ou compilação(ões) no ar
+30 min em duas faixas (da faixa sintética de 1 h), entrega 40 vezes mais rápida que o tempo real
+separação de vozes: com o modelo real
+ao vivo (padrão): 35.8 s (separatingVoices 35.6 s, transcribing 0.1 s, writingMarkdown 0.1 s) do parar ao documento; faixas lidas do disco: 0
+só ao parar (antes): 60.6 s (separatingVoices 31.7 s, transcribing 28.8 s, writingMarkdown 0.1 s); faixas lidas do disco: 2
+
+rodada 1 · release · carga antes: 3.33 3.94 5.60, CPU em uso 176%, 1 teste(s) ou compilação(ões) no ar · depois: 4.42 4.25 5.40, CPU em uso 292%, 2 teste(s) ou compilação(ões) no ar
+30 min em duas faixas (da faixa sintética de 1 h), entrega 40 vezes mais rápida que o tempo real
+separação de vozes: com o modelo real
+ao vivo (padrão): 18.8 s (separatingVoices 18.6 s, transcribing 0.1 s, writingMarkdown 0.1 s) do parar ao documento; faixas lidas do disco: 0
+só ao parar (antes): 47.9 s (transcribing 35.2 s, separatingVoices 12.7 s); faixas lidas do disco: 2
+
