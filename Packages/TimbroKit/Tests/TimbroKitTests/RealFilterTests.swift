@@ -35,7 +35,7 @@ struct RealFilterTests {
       return (copy, 0)
     case "filtro":
       let prepared = try await AudioPreparation(filter: true).prepare(track: track, in: folder)
-      return (prepared.url, prepared.report.gain)
+      return (try #require(prepared.url), prepared.report.gain)
     default:
       return (track, 0)
     }
@@ -150,7 +150,7 @@ struct RealFilterTests {
         let preparing = start.duration(to: .now).seconds
         let spent = RealPrep.cpuSeconds() - cpu
         start = .now
-        _ = try await engine.run(prepared.url)
+        _ = try await engine.run(try #require(prepared.url))
         let filtered = start.duration(to: .now).seconds
         report.append(
           String(

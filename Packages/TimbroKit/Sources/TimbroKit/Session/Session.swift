@@ -1740,8 +1740,9 @@ public final class Session {
 
   /// Transcreve uma faixa e leva o progresso real do motor ao estado, em ordem e sem recuar. Com
   /// duas faixas, cada uma ocupa a sua metade da barra. `done` é a fração da faixa que já estava
-  /// pronta, quando só o resto vai ao motor. O motor lê a cópia preparada (ticket 40),
-  /// que some depois, e a faixa gravada não muda.
+  /// pronta, quando só o resto vai ao motor. O motor lê a cópia preparada (tickets 40 e 39),
+  /// que some depois, e a faixa gravada não muda: as falas voltam aos instantes dela, e uma faixa
+  /// sem fala nenhuma não vai ao motor.
   private func transcribe(
     _ track: URL, trackIndex: Int, of count: Int, from done: Double = 0,
     instructions: LocalInstructions, using transcriber: any Transcriber
@@ -1758,9 +1759,15 @@ public final class Session {
       let prepared = try await configuration.preparation().prepare(
         track: track, in: track.deletingLastPathComponent())
       defer { prepared.discard() }
-      let segments = try await transcriber.transcribe(
-        track: prepared.url, language: instructions.locale, vocabulary: instructions.vocabulary,
-        progress: { continuation.yield($0) })
+      var segments: [Segment] = []
+      if let audio = prepared.url {
+        segments = prepared.restore(
+          try await transcriber.transcribe(
+            track: audio, language: instructions.locale, vocabulary: instructions.vocabulary,
+            progress: { continuation.yield($0) }))
+      } else {
+        continuation.yield(1)
+      }
       continuation.finish()
       await consumer.value
       return segments

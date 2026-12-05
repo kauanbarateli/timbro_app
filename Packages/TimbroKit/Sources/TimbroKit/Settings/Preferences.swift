@@ -22,6 +22,7 @@ public struct Preferences: Sendable {
     static let cloudRegion = "processing.cloudRegion"
     static let cloudModel = "processing.cloudModel"
     static let audioPrepFilter = "processing.audioPrep.filter"
+    static let audioPrepSilenceCut = "processing.audioPrep.silenceCut"
   }
 
   /// `~/Documents/Reuniões`, a pasta padrão dos arquivos.
@@ -144,6 +145,15 @@ public struct Preferences: Sendable {
   public var audioPrepFilter: Bool {
     get { defaults.object(forKey: Key.audioPrepFilter) as? Bool ?? false }
     nonmutating set { defaults.set(newValue, forKey: Key.audioPrepFilter) }
+  }
+
+  /// Corte das pausas longas na cópia que vai ao motor (ticket 39). Desligado por padrão, porque não
+  /// passou na medida (`docs/evidencias/39`):
+  /// `defaults write com.kauanbarateli.timbro processing.audioPrep.silenceCut -bool true` liga, se o
+  /// detector de voz estiver no disco. Lido ao processar uma gravação.
+  public var audioPrepSilenceCut: Bool {
+    get { defaults.object(forKey: Key.audioPrepSilenceCut) as? Bool ?? false }
+    nonmutating set { defaults.set(newValue, forKey: Key.audioPrepSilenceCut) }
   }
 
   /// **Transcrever na nuvem** (ticket 34), em Configurações › Transcrição. Desligado por padrão: o

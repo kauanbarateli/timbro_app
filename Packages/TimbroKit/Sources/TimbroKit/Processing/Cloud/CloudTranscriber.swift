@@ -80,6 +80,17 @@ public struct CloudTranscript: Codable, Equatable, Sendable {
     self.segments = segments
     self.turns = turns
   }
+
+  /// As falas e as vezes que o serviço leu numa cópia cortada, nos instantes da faixa.
+  func restored(by map: TimeMap?) -> CloudTranscript {
+    guard let map else { return self }
+    return CloudTranscript(
+      segments: map.restore(segments),
+      turns: turns.map { turn in
+        let span = map.restore(start: turn.start, end: turn.end)
+        return VoiceTurn(group: turn.group, start: span.start, end: span.end)
+      })
+  }
 }
 
 public enum CloudStatus: Equatable, Sendable {

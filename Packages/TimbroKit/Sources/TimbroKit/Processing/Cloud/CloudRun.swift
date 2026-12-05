@@ -140,36 +140,50 @@ struct CloudRun: Sendable {
         await record.update(track.role) { $0 = CloudRecord.Track() }
       }
     }
-    let request = try await create(for: track, with: service, record: record, meter: meter)
+    // Sem fala nenhuma (ticket 39), nada vai ao serviço.
+    guard let request = try await create(for: track, with: service, record: record, meter: meter)
+    else { return CloudTranscript() }
     return try await wait(for: request, of: track, with: service, record: record, meter: meter)
   }
 
-  /// O pedido da faixa: reaproveita o áudio já enviado, ou compacta e envia.
+  /// O pedido da faixa: reaproveita o áudio já enviado, ou compacta e envia. `nil` quando não há o
+  /// que enviar.
   private func create(
     for track: Track, with service: any CloudTranscriber, record: RecordKeeper, meter: ProgressMeter
-  ) async throws -> String {
+  ) async throws -> String? {
     if let upload = await record.track(track.role).upload {
       do {
         return try await submit(upload, for: track, with: service, record: record, meter: meter)
       } catch CloudError.refused, CloudError.forbidden, CloudError.notFound {
         // O áudio enviado antes pode já ter saído do serviço.
-        await record.update(track.role) { $0.upload = nil }
+        await record.update(track.role) {
+          $0.upload = nil
+          $0.map = nil
+        }
       }
     }
-    let upload = try await send(track, with: service)
-    await record.update(track.role) { $0.upload = upload }
+    guard let sent = try await send(track, with: service) else { return nil }
+    let upload = sent.upload
+    // O mapa fica anotado com o envio: depois de uma queda, o resultado volta aos instantes da faixa.
+    await record.update(track.role) {
+      $0.upload = upload
+      $0.map = sent.map
+    }
     await meter.set(track.role, to: 0.45)
     return try await submit(upload, for: track, with: service, record: record, meter: meter)
   }
 
-  private func send(_ track: Track, with service: any CloudTranscriber) async throws -> String {
+  private func send(_ track: Track, with service: any CloudTranscriber) async throws
+    -> (upload: String, map: TimeMap?)?
+  {
     let file = folder.appending(path: CloudAudio.fileName(for: track.role))
     defer { try? FileManager.default.removeItem(at: file) }
     var started = ContinuousClock.now
     let prepared = try await preparation.prepare(track: track.url, in: folder)
     defer { prepared.discard() }
+    guard let audio = prepared.url else { return nil }
     do {
-      try await CloudAudio.compress(prepared.url, to: file)
+      try await CloudAudio.compress(audio, to: file)
     } catch {
       if Task.isCancelled { throw CancellationError() }
       Log.session.error("Nuvem, envio: \(error.localizedDescription, privacy: .private)")
@@ -184,7 +198,7 @@ struct CloudRun: Sendable {
     Log.session.notice(
       "Nuvem: faixa \(track.role.rawValue, privacy: .public), enviada em \(Self.elapsed(since: started), privacy: .public) s"
     )
-    return upload
+    return (upload, prepared.map)
   }
 
   private func submit(
@@ -221,7 +235,9 @@ struct CloudRun: Sendable {
     while true {
       try Task.checkCancellation()
       do {
-        if case .completed(let transcript) = try await service.status(of: request) {
+        if case .completed(let heard) = try await service.status(of: request) {
+          // O serviço leu a cópia: os instantes voltam aos da faixa antes de tudo.
+          let transcript = heard.restored(by: await record.track(track.role).map)
           // No disco antes de apagar no serviço.
           await record.update(track.role) { $0.transcript = transcript }
           await deletions.markDone(request, settings: settings, session: session)

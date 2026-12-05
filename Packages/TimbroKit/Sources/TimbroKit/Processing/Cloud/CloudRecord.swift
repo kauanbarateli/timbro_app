@@ -12,6 +12,8 @@ struct CloudRecord: Codable, Equatable, Sendable {
     var upload: String?
     /// O identificador do pedido de transcrição.
     var request: String?
+    /// Onde cada instante do áudio enviado está na faixa, quando houve corte (ticket 39).
+    var map: TimeMap?
     /// O resultado, já baixado: gravado aqui antes de a transcrição ser apagada no serviço.
     var transcript: CloudTranscript?
   }
