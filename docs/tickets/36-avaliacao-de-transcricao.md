@@ -1,6 +1,6 @@
 # 36 · Avaliação de transcrição versionada
 
-**Status:** em andamento.
+**Status:** feito.
 
 Contexto: [estudo do VoxtMini](../estudos/voxtmini.md) (seções 2.7 e 4) · [especificação](../ESPECIFICACAO.md) (seções 6 e 7) · [ticket 23](23-motor-parakeet.md) · [ticket 28](28-transcricao-durante-a-gravacao.md) · [ticket 31](31-parakeet-ultra-com-termos-preferidos.md) · [ticket 33](33-separacao-de-vozes-durante-a-gravacao.md) · [backlog](../BACKLOG.md) · [regras para agentes](../../AGENTS.md)
 
@@ -22,14 +22,14 @@ Contexto: [estudo do VoxtMini](../estudos/voxtmini.md) (seções 2.7 e 4) · [es
 
 ## Critérios de aceite
 
-- [ ] Os roteiros, as referências e o gerador estão no git; o áudio sai de `say -o` para `~/TimbroProvas/36/`, e duas gerações dão os mesmos arquivos.
-- [ ] Os oito conjuntos existem, com duas faixas e verdade de quem fala.
-- [ ] O normalizador (números por extenso e em dígitos, palavras de preenchimento) tem testes no `make test`.
-- [ ] `make eval` mede os cinco motores em todos os conjuntos, com WER, termos, tempo, fator de tempo real e falas na faixa e na voz certas, e escreve a tabela e o JSON.
-- [ ] `make eval-rapido` roda um clipe de cada conjunto e falha quando algum piso é furado.
-- [ ] A variante de preparo é um parâmetro, com mapa de tempo, e há o caminho para os tickets 39 a 41 acrescentarem as deles.
-- [ ] A tabela de linha de base está commitada.
-- [ ] `make test` e `make lint` passam.
+- [x] Os roteiros, as referências e o gerador estão no git; o áudio sai de `say -o` para `~/TimbroProvas/36/`, e duas gerações dão os mesmos arquivos.
+- [x] Os oito conjuntos existem, com duas faixas e verdade de quem fala.
+- [x] O normalizador (números por extenso e em dígitos, palavras de preenchimento) tem testes no `make test`.
+- [x] `make eval` mede os cinco motores em todos os conjuntos, com WER, termos, tempo, fator de tempo real e falas na faixa e na voz certas, e escreve a tabela e o JSON.
+- [x] `make eval-rapido` roda um clipe de cada conjunto e falha quando algum piso é furado.
+- [x] A variante de preparo é um parâmetro, com mapa de tempo, e há o caminho para os tickets 39 a 41 acrescentarem as deles.
+- [x] A tabela de linha de base está commitada.
+- [x] `make test` e `make lint` passam.
 
 ## Evidência
 

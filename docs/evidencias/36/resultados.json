@@ -1,0 +1,3893 @@
+{
+  "data" : "2026-12-05",
+  "linhas" : [
+    {
+      "carga" : [
+        10.9228515625,
+        9.24755859375,
+        10.9091796875
+      ],
+      "clipe" : "limpo",
+      "conjunto" : "limpo",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 26,
+        "rightVoice" : 26,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 2,
+        "insertions" : 0,
+        "referenceWords" : 86,
+        "substitutions" : 1
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 26,
+        "insertions" : 1,
+        "referenceWords" : 243,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        2.699877001,
+        5.105439458999999,
+        5.441752209
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.13677811550151975,
+        0.13677811550151975,
+        0.13677811550151975
+      ]
+    },
+    {
+      "carga" : [
+        10.4482421875,
+        9.443359375,
+        12.27734375
+      ],
+      "clipe" : "limpo",
+      "conjunto" : "limpo",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 26,
+        "rightVoice" : 26,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 2,
+        "insertions" : 0,
+        "referenceWords" : 86,
+        "substitutions" : 1
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 26,
+        "insertions" : 1,
+        "referenceWords" : 243,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        2.872949542,
+        4.2674622499999995,
+        4.251197125
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.13677811550151975,
+        0.13677811550151975,
+        0.13677811550151975
+      ]
+    },
+    {
+      "carga" : [
+        10.4482421875,
+        9.443359375,
+        12.8154296875
+      ],
+      "clipe" : "limpo",
+      "conjunto" : "limpo",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 28,
+        "rightVoice" : 26,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 86,
+        "substitutions" : 0
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 243,
+        "substitutions" : 2
+      },
+      "segundos" : [
+        1.3863693330000002,
+        1.609910125,
+        1.9518042500000001
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.00911854103343465,
+        0.00911854103343465,
+        0.00911854103343465
+      ]
+    },
+    {
+      "carga" : [
+        10.091796875,
+        9.443359375,
+        12.8154296875
+      ],
+      "clipe" : "limpo",
+      "conjunto" : "limpo",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 27,
+        "rightVoice" : 25,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 86,
+        "substitutions" : 0
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 243,
+        "substitutions" : 1
+      },
+      "segundos" : [
+        1.265683834,
+        1.5027308750000001,
+        2.127008584
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.0060790273556231,
+        0.0060790273556231,
+        0.0060790273556231
+      ]
+    },
+    {
+      "carga" : [
+        10.091796875,
+        10.091796875,
+        14.83203125
+      ],
+      "clipe" : "limpo",
+      "conjunto" : "limpo",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 27,
+        "rightVoice" : 25,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 86,
+        "substitutions" : 0
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 243,
+        "substitutions" : 1
+      },
+      "segundos" : [
+        1.7497046250000001,
+        1.6037941670000002,
+        2.446317459
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.0060790273556231,
+        0.0060790273556231,
+        0.0060790273556231
+      ]
+    },
+    {
+      "carga" : [
+        14.18798828125,
+        14.18798828125,
+        17.37890625
+      ],
+      "clipe" : "termos-a",
+      "conjunto" : "termos",
+      "duracao" : 71.339,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 14,
+        "rightVoice" : 14,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 2,
+        "referenceWords" : 50,
+        "substitutions" : 8
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 35,
+        "insertions" : 0,
+        "referenceWords" : 117,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        2.828124834,
+        4.252467542000001,
+        1.383436001
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 3,
+        "hitsIgnoringAccents" : 3,
+        "spoken" : 28
+      },
+      "werPorRepeticao" : [
+        0.3592814371257485,
+        0.3592814371257485,
+        0.3592814371257485
+      ]
+    },
+    {
+      "carga" : [
+        14.20458984375,
+        14.6533203125,
+        17.37890625
+      ],
+      "clipe" : "termos-a",
+      "conjunto" : "termos",
+      "duracao" : 71.339,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 14,
+        "rightVoice" : 14,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 2,
+        "referenceWords" : 50,
+        "substitutions" : 8
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 35,
+        "insertions" : 0,
+        "referenceWords" : 117,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        2.027975084,
+        2.886884917,
+        1.8191581669999999
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 3,
+        "hitsIgnoringAccents" : 3,
+        "spoken" : 28
+      },
+      "werPorRepeticao" : [
+        0.3592814371257485,
+        0.3592814371257485,
+        0.3592814371257485
+      ]
+    },
+    {
+      "carga" : [
+        14.20458984375,
+        15.3212890625,
+        17.37890625
+      ],
+      "clipe" : "termos-a",
+      "conjunto" : "termos",
+      "duracao" : 71.339,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 14,
+        "rightVoice" : 14,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 2,
+        "referenceWords" : 50,
+        "substitutions" : 5
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 5,
+        "insertions" : 4,
+        "referenceWords" : 117,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        1.059812126,
+        1.3529297089999999,
+        1.186722375
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 8,
+        "hitsIgnoringAccents" : 8,
+        "spoken" : 28
+      },
+      "werPorRepeticao" : [
+        0.18562874251497005,
+        0.18562874251497005,
+        0.18562874251497005
+      ]
+    },
+    {
+      "carga" : [
+        14.20458984375,
+        15.3212890625,
+        16.97705078125
+      ],
+      "clipe" : "termos-a",
+      "conjunto" : "termos",
+      "duracao" : 71.339,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 14,
+        "rightVoice" : 14,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 1,
+        "referenceWords" : 50,
+        "substitutions" : 3
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 3,
+        "insertions" : 4,
+        "referenceWords" : 117,
+        "substitutions" : 20
+      },
+      "segundos" : [
+        1.3694105429999999,
+        1.424581834,
+        1.1930328339999998
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 7,
+        "hitsIgnoringAccents" : 7,
+        "spoken" : 28
+      },
+      "werPorRepeticao" : [
+        0.18562874251497005,
+        0.18562874251497005,
+        0.18562874251497005
+      ]
+    },
+    {
+      "carga" : [
+        14.20458984375,
+        15.3212890625,
+        16.97705078125
+      ],
+      "clipe" : "termos-a",
+      "conjunto" : "termos",
+      "duracao" : 71.339,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 14,
+        "rightVoice" : 14,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 1,
+        "referenceWords" : 50,
+        "substitutions" : 3
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 3,
+        "insertions" : 3,
+        "referenceWords" : 117,
+        "substitutions" : 17
+      },
+      "segundos" : [
+        1.694867543,
+        2.618328209,
+        2.522370167
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 10,
+        "hitsIgnoringAccents" : 10,
+        "spoken" : 28
+      },
+      "werPorRepeticao" : [
+        0.16167664670658682,
+        0.16167664670658682,
+        0.16167664670658682
+      ]
+    },
+    {
+      "carga" : [
+        16.38720703125,
+        16.76611328125,
+        16.38427734375
+      ],
+      "clipe" : "termos-b",
+      "conjunto" : "termos",
+      "duracao" : 60.097,
+      "falas" : {
+        "participants" : 1,
+        "people" : 2,
+        "rightTrack" : 13,
+        "rightVoice" : 9,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 5,
+        "insertions" : 1,
+        "referenceWords" : 38,
+        "substitutions" : 10
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 39,
+        "insertions" : 0,
+        "referenceWords" : 96,
+        "substitutions" : 14
+      },
+      "segundos" : [
+        1.631995209,
+        2.230706376,
+        2.016668001
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 2,
+        "hitsIgnoringAccents" : 2,
+        "spoken" : 22
+      },
+      "werPorRepeticao" : [
+        0.5149253731343284,
+        0.5149253731343284,
+        0.5149253731343284
+      ]
+    },
+    {
+      "carga" : [
+        16.38720703125,
+        16.76611328125,
+        16.38427734375
+      ],
+      "clipe" : "termos-b",
+      "conjunto" : "termos",
+      "duracao" : 60.097,
+      "falas" : {
+        "participants" : 1,
+        "people" : 2,
+        "rightTrack" : 13,
+        "rightVoice" : 9,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 5,
+        "insertions" : 1,
+        "referenceWords" : 38,
+        "substitutions" : 10
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 39,
+        "insertions" : 0,
+        "referenceWords" : 96,
+        "substitutions" : 14
+      },
+      "segundos" : [
+        1.278546208,
+        2.320732042,
+        2.244630542
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 2,
+        "hitsIgnoringAccents" : 2,
+        "spoken" : 22
+      },
+      "werPorRepeticao" : [
+        0.5149253731343284,
+        0.5149253731343284,
+        0.5149253731343284
+      ]
+    },
+    {
+      "carga" : [
+        16.38720703125,
+        15.87548828125,
+        16.38427734375
+      ],
+      "clipe" : "termos-b",
+      "conjunto" : "termos",
+      "duracao" : 60.097,
+      "falas" : {
+        "participants" : 1,
+        "people" : 2,
+        "rightTrack" : 14,
+        "rightVoice" : 10,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 1,
+        "insertions" : 6,
+        "referenceWords" : 38,
+        "substitutions" : 16
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 3,
+        "insertions" : 2,
+        "referenceWords" : 96,
+        "substitutions" : 19
+      },
+      "segundos" : [
+        0.7644217919999999,
+        1.426049876,
+        1.268938833
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 3,
+        "hitsIgnoringAccents" : 3,
+        "spoken" : 22
+      },
+      "werPorRepeticao" : [
+        0.35074626865671643,
+        0.35074626865671643,
+        0.35074626865671643
+      ]
+    },
+    {
+      "carga" : [
+        15.87548828125,
+        15.87548828125,
+        16.19287109375
+      ],
+      "clipe" : "termos-b",
+      "conjunto" : "termos",
+      "duracao" : 60.097,
+      "falas" : {
+        "participants" : 1,
+        "people" : 2,
+        "rightTrack" : 14,
+        "rightVoice" : 10,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 3,
+        "referenceWords" : 38,
+        "substitutions" : 9
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 0,
+        "referenceWords" : 96,
+        "substitutions" : 20
+      },
+      "segundos" : [
+        0.812132333,
+        0.9800651669999999,
+        1.390670751
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 2,
+        "hitsIgnoringAccents" : 2,
+        "spoken" : 22
+      },
+      "werPorRepeticao" : [
+        0.2537313432835821,
+        0.2537313432835821,
+        0.2537313432835821
+      ]
+    },
+    {
+      "carga" : [
+        15.87548828125,
+        15.87548828125,
+        16.19287109375
+      ],
+      "clipe" : "termos-b",
+      "conjunto" : "termos",
+      "duracao" : 60.097,
+      "falas" : {
+        "participants" : 1,
+        "people" : 2,
+        "rightTrack" : 14,
+        "rightVoice" : 10,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 3,
+        "referenceWords" : 38,
+        "substitutions" : 9
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 0,
+        "referenceWords" : 96,
+        "substitutions" : 20
+      },
+      "segundos" : [
+        1.281222209,
+        1.2986753750000002,
+        1.9828884580000001
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 2,
+        "hitsIgnoringAccents" : 2,
+        "spoken" : 22
+      },
+      "werPorRepeticao" : [
+        0.2537313432835821,
+        0.2537313432835821,
+        0.2537313432835821
+      ]
+    },
+    {
+      "carga" : [
+        14.6123046875,
+        14.6123046875,
+        13.62060546875
+      ],
+      "clipe" : "termos-c",
+      "conjunto" : "termos",
+      "duracao" : 55.117,
+      "falas" : {
+        "participants" : 1,
+        "people" : 2,
+        "rightTrack" : 11,
+        "rightVoice" : 8,
+        "turns" : 13
+      },
+      "microfone" : {
+        "deletions" : 4,
+        "insertions" : 2,
+        "referenceWords" : 44,
+        "substitutions" : 13
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 54,
+        "insertions" : 0,
+        "referenceWords" : 80,
+        "substitutions" : 6
+      },
+      "segundos" : [
+        1.387787666,
+        1.154329667,
+        1.202577958
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 23
+      },
+      "werPorRepeticao" : [
+        0.6370967741935484,
+        0.6370967741935484,
+        0.6370967741935484
+      ]
+    },
+    {
+      "carga" : [
+        15.53662109375,
+        14.6123046875,
+        13.62060546875
+      ],
+      "clipe" : "termos-c",
+      "conjunto" : "termos",
+      "duracao" : 55.117,
+      "falas" : {
+        "participants" : 1,
+        "people" : 2,
+        "rightTrack" : 11,
+        "rightVoice" : 8,
+        "turns" : 13
+      },
+      "microfone" : {
+        "deletions" : 4,
+        "insertions" : 2,
+        "referenceWords" : 44,
+        "substitutions" : 13
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 54,
+        "insertions" : 0,
+        "referenceWords" : 80,
+        "substitutions" : 6
+      },
+      "segundos" : [
+        1.406996333,
+        1.236144584,
+        1.268238917
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 23
+      },
+      "werPorRepeticao" : [
+        0.6370967741935484,
+        0.6370967741935484,
+        0.6370967741935484
+      ]
+    },
+    {
+      "carga" : [
+        15.53662109375,
+        14.6123046875,
+        13.76220703125
+      ],
+      "clipe" : "termos-c",
+      "conjunto" : "termos",
+      "duracao" : 55.117,
+      "falas" : {
+        "participants" : 1,
+        "people" : 2,
+        "rightTrack" : 13,
+        "rightVoice" : 9,
+        "turns" : 13
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 3,
+        "referenceWords" : 44,
+        "substitutions" : 18
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 1,
+        "referenceWords" : 80,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        0.9358972910000001,
+        0.8327362500000001,
+        0.8917775
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 2,
+        "hitsIgnoringAccents" : 2,
+        "spoken" : 23
+      },
+      "werPorRepeticao" : [
+        0.3064516129032258,
+        0.3064516129032258,
+        0.3064516129032258
+      ]
+    },
+    {
+      "carga" : [
+        15.53662109375,
+        13.76220703125,
+        13.76220703125
+      ],
+      "clipe" : "termos-c",
+      "conjunto" : "termos",
+      "duracao" : 55.117,
+      "falas" : {
+        "participants" : 1,
+        "people" : 2,
+        "rightTrack" : 13,
+        "rightVoice" : 9,
+        "turns" : 13
+      },
+      "microfone" : {
+        "deletions" : 2,
+        "insertions" : 0,
+        "referenceWords" : 44,
+        "substitutions" : 16
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 1,
+        "referenceWords" : 80,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        0.9906455000000001,
+        0.7801966250000001,
+        0.801395167
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 2,
+        "hitsIgnoringAccents" : 2,
+        "spoken" : 23
+      },
+      "werPorRepeticao" : [
+        0.28225806451612906,
+        0.28225806451612906,
+        0.28225806451612906
+      ]
+    },
+    {
+      "carga" : [
+        15.53662109375,
+        13.76220703125,
+        13.76220703125
+      ],
+      "clipe" : "termos-c",
+      "conjunto" : "termos",
+      "duracao" : 55.117,
+      "falas" : {
+        "participants" : 1,
+        "people" : 2,
+        "rightTrack" : 13,
+        "rightVoice" : 9,
+        "turns" : 13
+      },
+      "microfone" : {
+        "deletions" : 2,
+        "insertions" : 0,
+        "referenceWords" : 44,
+        "substitutions" : 16
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 1,
+        "referenceWords" : 80,
+        "substitutions" : 11
+      },
+      "segundos" : [
+        2.071145083,
+        1.180710792,
+        1.1793659589999999
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 6,
+        "hitsIgnoringAccents" : 6,
+        "spoken" : 23
+      },
+      "werPorRepeticao" : [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "carga" : [
+        13.62060546875,
+        11.4951171875,
+        11.4951171875
+      ],
+      "clipe" : "numeros",
+      "conjunto" : "numeros",
+      "duracao" : 85.984,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 16,
+        "rightVoice" : 16,
+        "turns" : 16
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 49,
+        "substitutions" : 1
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 9,
+        "insertions" : 3,
+        "referenceWords" : 110,
+        "substitutions" : 3
+      },
+      "segundos" : [
+        2.131349375,
+        1.613861041,
+        1.6472369999999998
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.10062893081761007,
+        0.10062893081761007,
+        0.10062893081761007
+      ]
+    },
+    {
+      "carga" : [
+        12.85009765625,
+        12.06103515625,
+        11.4951171875
+      ],
+      "clipe" : "numeros",
+      "conjunto" : "numeros",
+      "duracao" : 85.984,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 16,
+        "rightVoice" : 16,
+        "turns" : 16
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 49,
+        "substitutions" : 1
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 9,
+        "insertions" : 3,
+        "referenceWords" : 110,
+        "substitutions" : 3
+      },
+      "segundos" : [
+        1.792160583,
+        1.717752833,
+        1.634868416
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.10062893081761007,
+        0.10062893081761007,
+        0.10062893081761007
+      ]
+    },
+    {
+      "carga" : [
+        12.85009765625,
+        12.06103515625,
+        10.734375
+      ],
+      "clipe" : "numeros",
+      "conjunto" : "numeros",
+      "duracao" : 85.984,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 16,
+        "rightVoice" : 16,
+        "turns" : 16
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 49,
+        "substitutions" : 0
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 110,
+        "substitutions" : 1
+      },
+      "segundos" : [
+        0.971344625,
+        0.846688459,
+        0.80657125
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.006289308176100629,
+        0.006289308176100629,
+        0.006289308176100629
+      ]
+    },
+    {
+      "carga" : [
+        12.85009765625,
+        12.06103515625,
+        10.734375
+      ],
+      "clipe" : "numeros",
+      "conjunto" : "numeros",
+      "duracao" : 85.984,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 15,
+        "rightVoice" : 15,
+        "turns" : 16
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 49,
+        "substitutions" : 0
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 110,
+        "substitutions" : 1
+      },
+      "segundos" : [
+        0.973664709,
+        0.81329025,
+        0.804675459
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.006289308176100629,
+        0.006289308176100629,
+        0.006289308176100629
+      ]
+    },
+    {
+      "carga" : [
+        12.85009765625,
+        12.06103515625,
+        10.734375
+      ],
+      "clipe" : "numeros",
+      "conjunto" : "numeros",
+      "duracao" : 85.984,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 15,
+        "rightVoice" : 15,
+        "turns" : 16
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 49,
+        "substitutions" : 0
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 110,
+        "substitutions" : 1
+      },
+      "segundos" : [
+        1.268274375,
+        1.243232708,
+        1.318506625
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.006289308176100629,
+        0.006289308176100629,
+        0.006289308176100629
+      ]
+    },
+    {
+      "carga" : [
+        9.93212890625,
+        9.93212890625,
+        9.01318359375
+      ],
+      "clipe" : "misto",
+      "conjunto" : "misto",
+      "duracao" : 63.903,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 11,
+        "rightVoice" : 11,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 1,
+        "insertions" : 2,
+        "referenceWords" : 50,
+        "substitutions" : 7
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 67,
+        "insertions" : 0,
+        "referenceWords" : 100,
+        "substitutions" : 11
+      },
+      "segundos" : [
+        1.269615375,
+        1.229843709,
+        1.4433987499999998
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.5866666666666667,
+        0.5866666666666667,
+        0.5866666666666667
+      ]
+    },
+    {
+      "carga" : [
+        10.27490234375,
+        9.93212890625,
+        9.01318359375
+      ],
+      "clipe" : "misto",
+      "conjunto" : "misto",
+      "duracao" : 63.903,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 11,
+        "rightVoice" : 11,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 1,
+        "insertions" : 2,
+        "referenceWords" : 50,
+        "substitutions" : 7
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 67,
+        "insertions" : 0,
+        "referenceWords" : 100,
+        "substitutions" : 11
+      },
+      "segundos" : [
+        1.577163459,
+        1.381755417,
+        1.57799
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.5866666666666667,
+        0.5866666666666667,
+        0.5866666666666667
+      ]
+    },
+    {
+      "carga" : [
+        10.27490234375,
+        9.93212890625,
+        9.01318359375
+      ],
+      "clipe" : "misto",
+      "conjunto" : "misto",
+      "duracao" : 63.903,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 11,
+        "rightVoice" : 11,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 2,
+        "referenceWords" : 50,
+        "substitutions" : 5
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 28,
+        "insertions" : 4,
+        "referenceWords" : 100,
+        "substitutions" : 11
+      },
+      "segundos" : [
+        1.152898625,
+        1.019096042,
+        1.074424625
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "carga" : [
+        10.27490234375,
+        9.537109375,
+        9.01318359375
+      ],
+      "clipe" : "misto",
+      "conjunto" : "misto",
+      "duracao" : 63.903,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 12,
+        "rightVoice" : 11,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 2,
+        "referenceWords" : 50,
+        "substitutions" : 2
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 4,
+        "referenceWords" : 100,
+        "substitutions" : 16
+      },
+      "segundos" : [
+        1.196721042,
+        1.3625895,
+        1.107666042
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.17333333333333334,
+        0.17333333333333334,
+        0.17333333333333334
+      ]
+    },
+    {
+      "carga" : [
+        10.734375,
+        9.537109375,
+        9.537109375
+      ],
+      "clipe" : "misto",
+      "conjunto" : "misto",
+      "duracao" : 63.903,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 12,
+        "rightVoice" : 11,
+        "turns" : 14
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 2,
+        "referenceWords" : 50,
+        "substitutions" : 2
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 4,
+        "referenceWords" : 100,
+        "substitutions" : 16
+      },
+      "segundos" : [
+        1.640714501,
+        1.913098334,
+        1.681702708
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.17333333333333334,
+        0.17333333333333334,
+        0.17333333333333334
+      ]
+    },
+    {
+      "carga" : [
+        8.69140625,
+        6.88916015625,
+        6.41748046875
+      ],
+      "clipe" : "degradado",
+      "conjunto" : "degradado",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 27,
+        "rightVoice" : 27,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 86,
+        "substitutions" : 4
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 21,
+        "insertions" : 3,
+        "referenceWords" : 243,
+        "substitutions" : 44
+      },
+      "segundos" : [
+        3.716477959,
+        3.492953291,
+        3.302404042
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.22188449848024316,
+        0.22188449848024316,
+        0.22188449848024316
+      ]
+    },
+    {
+      "carga" : [
+        8.3955078125,
+        7.0537109375,
+        6.41748046875
+      ],
+      "clipe" : "degradado",
+      "conjunto" : "degradado",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 27,
+        "rightVoice" : 27,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 86,
+        "substitutions" : 4
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 21,
+        "insertions" : 3,
+        "referenceWords" : 243,
+        "substitutions" : 44
+      },
+      "segundos" : [
+        4.35430725,
+        3.002570833,
+        3.040710917
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.22188449848024316,
+        0.22188449848024316,
+        0.22188449848024316
+      ]
+    },
+    {
+      "carga" : [
+        8.36376953125,
+        7.494140625,
+        6.3837890625
+      ],
+      "clipe" : "degradado",
+      "conjunto" : "degradado",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 28,
+        "rightVoice" : 26,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 86,
+        "substitutions" : 1
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 12,
+        "insertions" : 4,
+        "referenceWords" : 243,
+        "substitutions" : 16
+      },
+      "segundos" : [
+        8.987866042,
+        7.541926125,
+        7.406053083
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.1033434650455927,
+        0.1033434650455927,
+        0.1033434650455927
+      ]
+    },
+    {
+      "carga" : [
+        8.25439453125,
+        7.62451171875,
+        6.75341796875
+      ],
+      "clipe" : "degradado",
+      "conjunto" : "degradado",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 28,
+        "rightVoice" : 26,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 86,
+        "substitutions" : 1
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 3,
+        "insertions" : 0,
+        "referenceWords" : 243,
+        "substitutions" : 14
+      },
+      "segundos" : [
+        5.248438458,
+        5.225650249999999,
+        8.535432499999999
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.0547112462006079,
+        0.0547112462006079,
+        0.0547112462006079
+      ]
+    },
+    {
+      "carga" : [
+        7.83349609375,
+        7.5263671875,
+        6.03515625
+      ],
+      "clipe" : "degradado",
+      "conjunto" : "degradado",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 28,
+        "rightVoice" : 26,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 86,
+        "substitutions" : 1
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 3,
+        "insertions" : 0,
+        "referenceWords" : 243,
+        "substitutions" : 14
+      },
+      "segundos" : [
+        5.628526375,
+        6.057566124999999,
+        8.026472292
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.0547112462006079,
+        0.0547112462006079,
+        0.0547112462006079
+      ]
+    },
+    {
+      "carga" : [
+        5.50927734375,
+        5.50927734375,
+        6.52587890625
+      ],
+      "clipe" : "sem-fones",
+      "conjunto" : "sem-fones",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 22,
+        "rightVoice" : 22,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 183,
+        "referenceWords" : 86,
+        "substitutions" : 0
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 26,
+        "insertions" : 1,
+        "referenceWords" : 243,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        3.0084646239999997,
+        3.198338749,
+        3.544890083
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.6838905775075987,
+        0.6838905775075987,
+        0.6838905775075987
+      ]
+    },
+    {
+      "carga" : [
+        5.466796875,
+        5.38818359375,
+        6.52587890625
+      ],
+      "clipe" : "sem-fones",
+      "conjunto" : "sem-fones",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 22,
+        "rightVoice" : 22,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 183,
+        "referenceWords" : 86,
+        "substitutions" : 0
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 26,
+        "insertions" : 1,
+        "referenceWords" : 243,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        2.841115624,
+        3.119692291,
+        3.681398999
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.6838905775075987,
+        0.6838905775075987,
+        0.6838905775075987
+      ]
+    },
+    {
+      "carga" : [
+        5.466796875,
+        5.38818359375,
+        5.96240234375
+      ],
+      "clipe" : "sem-fones",
+      "conjunto" : "sem-fones",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 24,
+        "rightVoice" : 22,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 239,
+        "referenceWords" : 86,
+        "substitutions" : 0
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 243,
+        "substitutions" : 2
+      },
+      "segundos" : [
+        1.334798291,
+        1.405569499,
+        2.052069541
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.7355623100303952,
+        0.7355623100303952,
+        0.7355623100303952
+      ]
+    },
+    {
+      "carga" : [
+        5.4208984375,
+        5.43701171875,
+        5.96240234375
+      ],
+      "clipe" : "sem-fones",
+      "conjunto" : "sem-fones",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 23,
+        "rightVoice" : 22,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 239,
+        "referenceWords" : 86,
+        "substitutions" : 0
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 243,
+        "substitutions" : 1
+      },
+      "segundos" : [
+        1.512897875,
+        1.4883472070000001,
+        1.862537249
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.7325227963525835,
+        0.7325227963525835,
+        0.7325227963525835
+      ]
+    },
+    {
+      "carga" : [
+        5.4208984375,
+        5.43701171875,
+        5.43701171875
+      ],
+      "clipe" : "sem-fones",
+      "conjunto" : "sem-fones",
+      "duracao" : 144.448,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 23,
+        "rightVoice" : 22,
+        "turns" : 29
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 239,
+        "referenceWords" : 86,
+        "substitutions" : 0
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 243,
+        "substitutions" : 1
+      },
+      "segundos" : [
+        2.231425791,
+        2.0094677909999996,
+        2.152590874
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 0
+      },
+      "werPorRepeticao" : [
+        0.7325227963525835,
+        0.7325227963525835,
+        0.7325227963525835
+      ]
+    },
+    {
+      "carga" : [
+        7.45361328125,
+        11.4345703125,
+        11.7548828125
+      ],
+      "clipe" : "silencio",
+      "conjunto" : "silencio",
+      "duracao" : 248.727,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 43,
+        "rightVoice" : 43,
+        "turns" : 43
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 18,
+        "substitutions" : 1
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 27,
+        "insertions" : 9,
+        "referenceWords" : 565,
+        "substitutions" : 40
+      },
+      "segundos" : [
+        6.273586708,
+        6.015386417,
+        6.067010833
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 19
+      },
+      "werPorRepeticao" : [
+        0.1320754716981132,
+        0.1320754716981132,
+        0.1320754716981132
+      ]
+    },
+    {
+      "carga" : [
+        8.5380859375,
+        11.29833984375,
+        11.9345703125
+      ],
+      "clipe" : "silencio",
+      "conjunto" : "silencio",
+      "duracao" : 248.727,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 43,
+        "rightVoice" : 43,
+        "turns" : 43
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 18,
+        "substitutions" : 1
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 27,
+        "insertions" : 9,
+        "referenceWords" : 565,
+        "substitutions" : 40
+      },
+      "segundos" : [
+        7.310113167,
+        5.764799792,
+        6.26603025
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 19
+      },
+      "werPorRepeticao" : [
+        0.1320754716981132,
+        0.1320754716981132,
+        0.1320754716981132
+      ]
+    },
+    {
+      "carga" : [
+        10.47265625,
+        11.29833984375,
+        12.259765625
+      ],
+      "clipe" : "silencio",
+      "conjunto" : "silencio",
+      "duracao" : 248.727,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 43,
+        "rightVoice" : 43,
+        "turns" : 43
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 18,
+        "substitutions" : 1
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 5,
+        "referenceWords" : 565,
+        "substitutions" : 25
+      },
+      "segundos" : [
+        2.744714583,
+        2.737547792,
+        2.80757175
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 4,
+        "hitsIgnoringAccents" : 4,
+        "spoken" : 19
+      },
+      "werPorRepeticao" : [
+        0.0548885077186964,
+        0.0548885077186964,
+        0.0548885077186964
+      ]
+    },
+    {
+      "carga" : [
+        10.47265625,
+        10.4541015625,
+        12.71923828125
+      ],
+      "clipe" : "silencio",
+      "conjunto" : "silencio",
+      "duracao" : 248.727,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 43,
+        "rightVoice" : 43,
+        "turns" : 43
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 18,
+        "substitutions" : 1
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 0,
+        "insertions" : 6,
+        "referenceWords" : 565,
+        "substitutions" : 25
+      },
+      "segundos" : [
+        2.753250916,
+        2.435503791,
+        3.112900667
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 6,
+        "hitsIgnoringAccents" : 6,
+        "spoken" : 19
+      },
+      "werPorRepeticao" : [
+        0.0548885077186964,
+        0.0548885077186964,
+        0.0548885077186964
+      ]
+    },
+    {
+      "carga" : [
+        10.7548828125,
+        10.7548828125,
+        12.71923828125
+      ],
+      "clipe" : "silencio",
+      "conjunto" : "silencio",
+      "duracao" : 248.727,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 43,
+        "rightVoice" : 43,
+        "turns" : 43
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 18,
+        "substitutions" : 1
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 0,
+        "insertions" : 5,
+        "referenceWords" : 565,
+        "substitutions" : 20
+      },
+      "segundos" : [
+        3.711036917,
+        3.231422083,
+        4.344480167
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 11,
+        "hitsIgnoringAccents" : 11,
+        "spoken" : 19
+      },
+      "werPorRepeticao" : [
+        0.044596912521440824,
+        0.044596912521440824,
+        0.044596912521440824
+      ]
+    },
+    {
+      "carga" : [
+        13.14794921875,
+        13.14794921875,
+        12.8134765625
+      ],
+      "clipe" : "silencio-curto",
+      "conjunto" : "silencio",
+      "duracao" : 64.194,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 11,
+        "rightVoice" : 11,
+        "turns" : 11
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 13,
+        "substitutions" : 1
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 0,
+        "insertions" : 6,
+        "referenceWords" : 135,
+        "substitutions" : 14
+      },
+      "segundos" : [
+        1.856578625,
+        1.748806875,
+        1.550097917
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 2
+      },
+      "werPorRepeticao" : [
+        0.14189189189189189,
+        0.14189189189189189,
+        0.14189189189189189
+      ]
+    },
+    {
+      "carga" : [
+        12.89990234375,
+        12.6552734375,
+        12.8134765625
+      ],
+      "clipe" : "silencio-curto",
+      "conjunto" : "silencio",
+      "duracao" : 64.194,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 11,
+        "rightVoice" : 11,
+        "turns" : 11
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 13,
+        "substitutions" : 1
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 0,
+        "insertions" : 6,
+        "referenceWords" : 135,
+        "substitutions" : 14
+      },
+      "segundos" : [
+        2.326380333,
+        1.896819,
+        1.636277792
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 2
+      },
+      "werPorRepeticao" : [
+        0.14189189189189189,
+        0.14189189189189189,
+        0.14189189189189189
+      ]
+    },
+    {
+      "carga" : [
+        12.89990234375,
+        12.6552734375,
+        12.3623046875
+      ],
+      "clipe" : "silencio-curto",
+      "conjunto" : "silencio",
+      "duracao" : 64.194,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 11,
+        "rightVoice" : 11,
+        "turns" : 11
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 13,
+        "substitutions" : 1
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 135,
+        "substitutions" : 4
+      },
+      "segundos" : [
+        1.7101279160000002,
+        1.150005458,
+        1.0288165
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 2
+      },
+      "werPorRepeticao" : [
+        0.04054054054054054,
+        0.04054054054054054,
+        0.04054054054054054
+      ]
+    },
+    {
+      "carga" : [
+        12.89990234375,
+        12.6552734375,
+        12.3623046875
+      ],
+      "clipe" : "silencio-curto",
+      "conjunto" : "silencio",
+      "duracao" : 64.194,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 11,
+        "rightVoice" : 11,
+        "turns" : 11
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 13,
+        "substitutions" : 1
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 135,
+        "substitutions" : 2
+      },
+      "segundos" : [
+        1.2704946670000001,
+        1.0734752920000001,
+        1.146031
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 2
+      },
+      "werPorRepeticao" : [
+        0.02027027027027027,
+        0.02027027027027027,
+        0.02027027027027027
+      ]
+    },
+    {
+      "carga" : [
+        12.02099609375,
+        12.6552734375,
+        12.3623046875
+      ],
+      "clipe" : "silencio-curto",
+      "conjunto" : "silencio",
+      "duracao" : 64.194,
+      "falas" : {
+        "participants" : 2,
+        "people" : 2,
+        "rightTrack" : 11,
+        "rightVoice" : 11,
+        "turns" : 11
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 13,
+        "substitutions" : 1
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 135,
+        "substitutions" : 2
+      },
+      "segundos" : [
+        2.209473,
+        1.904079333,
+        1.9158935000000001
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 2
+      },
+      "werPorRepeticao" : [
+        0.02027027027027027,
+        0.02027027027027027,
+        0.02027027027027027
+      ]
+    },
+    {
+      "carga" : [
+        10.81298828125,
+        5.38427734375,
+        4.88623046875
+      ],
+      "clipe" : "longa",
+      "conjunto" : "longa",
+      "duracao" : 1842.485,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 345,
+        "rightVoice" : 318,
+        "turns" : 355
+      },
+      "microfone" : {
+        "deletions" : 8,
+        "insertions" : 4,
+        "referenceWords" : 1141,
+        "substitutions" : 27
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 436,
+        "insertions" : 25,
+        "referenceWords" : 3177,
+        "substitutions" : 269
+      },
+      "segundos" : [
+        42.666664625,
+        30.487621,
+        32.242630084000005
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 15,
+        "hitsIgnoringAccents" : 15,
+        "spoken" : 146
+      },
+      "werPorRepeticao" : [
+        0.1780917091245947,
+        0.1780917091245947,
+        0.1780917091245947
+      ]
+    },
+    {
+      "carga" : [
+        11.23046875,
+        6.2099609375,
+        4.654296875
+      ],
+      "clipe" : "longa",
+      "conjunto" : "longa",
+      "duracao" : 1842.485,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 345,
+        "rightVoice" : 318,
+        "turns" : 355
+      },
+      "microfone" : {
+        "deletions" : 8,
+        "insertions" : 4,
+        "referenceWords" : 1141,
+        "substitutions" : 27
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 436,
+        "insertions" : 25,
+        "referenceWords" : 3177,
+        "substitutions" : 269
+      },
+      "segundos" : [
+        40.719665167,
+        27.822387834,
+        35.339645125000004
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 15,
+        "hitsIgnoringAccents" : 15,
+        "spoken" : 146
+      },
+      "werPorRepeticao" : [
+        0.1780917091245947,
+        0.1780917091245947,
+        0.1780917091245947
+      ]
+    },
+    {
+      "carga" : [
+        7.94384765625,
+        6.46142578125,
+        6.7861328125
+      ],
+      "clipe" : "longa",
+      "conjunto" : "longa",
+      "duracao" : 1842.485,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 352,
+        "rightVoice" : 326,
+        "turns" : 355
+      },
+      "microfone" : {
+        "deletions" : 3,
+        "insertions" : 16,
+        "referenceWords" : 1141,
+        "substitutions" : 44
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 37,
+        "insertions" : 35,
+        "referenceWords" : 3177,
+        "substitutions" : 253
+      },
+      "segundos" : [
+        22.094036667,
+        22.368157542000002,
+        15.175383625
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 29,
+        "hitsIgnoringAccents" : 31,
+        "spoken" : 146
+      },
+      "werPorRepeticao" : [
+        0.08985641500694766,
+        0.08985641500694766,
+        0.08985641500694766
+      ]
+    },
+    {
+      "carga" : [
+        7.63232421875,
+        6.0126953125,
+        6.95703125
+      ],
+      "clipe" : "longa",
+      "conjunto" : "longa",
+      "duracao" : 1842.485,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 353,
+        "rightVoice" : 327,
+        "turns" : 355
+      },
+      "microfone" : {
+        "deletions" : 3,
+        "insertions" : 16,
+        "referenceWords" : 1141,
+        "substitutions" : 45
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 32,
+        "insertions" : 43,
+        "referenceWords" : 3177,
+        "substitutions" : 236
+      },
+      "segundos" : [
+        21.061776625,
+        22.035572917000003,
+        13.961636375
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 33,
+        "hitsIgnoringAccents" : 34,
+        "spoken" : 146
+      },
+      "werPorRepeticao" : [
+        0.08684576192681798,
+        0.08684576192681798,
+        0.08684576192681798
+      ]
+    },
+    {
+      "carga" : [
+        8.4052734375,
+        7.224609375,
+        7.53759765625
+      ],
+      "clipe" : "longa",
+      "conjunto" : "longa",
+      "duracao" : 1842.485,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 353,
+        "rightVoice" : 327,
+        "turns" : 355
+      },
+      "microfone" : {
+        "deletions" : 3,
+        "insertions" : 16,
+        "referenceWords" : 1141,
+        "substitutions" : 38
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 32,
+        "insertions" : 39,
+        "referenceWords" : 3177,
+        "substitutions" : 211
+      },
+      "segundos" : [
+        23.697825833000003,
+        22.859281958,
+        23.794361917000003
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 65,
+        "hitsIgnoringAccents" : 65,
+        "spoken" : 146
+      },
+      "werPorRepeticao" : [
+        0.07850856878184345,
+        0.07850856878184345,
+        0.07850856878184345
+      ]
+    },
+    {
+      "carga" : [
+        11.80419921875,
+        11.49951171875,
+        9.77587890625
+      ],
+      "clipe" : "longa-curta",
+      "conjunto" : "longa",
+      "duracao" : 123.68,
+      "falas" : {
+        "participants" : 2,
+        "people" : 3,
+        "rightTrack" : 24,
+        "rightVoice" : 16,
+        "turns" : 24
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 1,
+        "referenceWords" : 37,
+        "substitutions" : 1
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 18,
+        "insertions" : 6,
+        "referenceWords" : 253,
+        "substitutions" : 29
+      },
+      "segundos" : [
+        2.587514083,
+        2.564948416,
+        3.173541416
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 7
+      },
+      "werPorRepeticao" : [
+        0.1896551724137931,
+        0.1896551724137931,
+        0.1896551724137931
+      ]
+    },
+    {
+      "carga" : [
+        11.80419921875,
+        11.49951171875,
+        9.77587890625
+      ],
+      "clipe" : "longa-curta",
+      "conjunto" : "longa",
+      "duracao" : 123.68,
+      "falas" : {
+        "participants" : 2,
+        "people" : 3,
+        "rightTrack" : 24,
+        "rightVoice" : 16,
+        "turns" : 24
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 1,
+        "referenceWords" : 37,
+        "substitutions" : 1
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 18,
+        "insertions" : 6,
+        "referenceWords" : 253,
+        "substitutions" : 29
+      },
+      "segundos" : [
+        2.9246104159999997,
+        3.3464057499999997,
+        3.521183083
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 0,
+        "hitsIgnoringAccents" : 0,
+        "spoken" : 7
+      },
+      "werPorRepeticao" : [
+        0.1896551724137931,
+        0.1896551724137931,
+        0.1896551724137931
+      ]
+    },
+    {
+      "carga" : [
+        11.61328125,
+        10.73876953125,
+        10.27880859375
+      ],
+      "clipe" : "longa-curta",
+      "conjunto" : "longa",
+      "duracao" : 123.68,
+      "falas" : {
+        "participants" : 2,
+        "people" : 3,
+        "rightTrack" : 24,
+        "rightVoice" : 16,
+        "turns" : 24
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 37,
+        "substitutions" : 1
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 4,
+        "referenceWords" : 253,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        1.627763874,
+        1.808994666,
+        1.3680155410000001
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 7
+      },
+      "werPorRepeticao" : [
+        0.07241379310344828,
+        0.07241379310344828,
+        0.07241379310344828
+      ]
+    },
+    {
+      "carga" : [
+        11.61328125,
+        10.73876953125,
+        10.27880859375
+      ],
+      "clipe" : "longa-curta",
+      "conjunto" : "longa",
+      "duracao" : 123.68,
+      "falas" : {
+        "participants" : 2,
+        "people" : 3,
+        "rightTrack" : 24,
+        "rightVoice" : 16,
+        "turns" : 24
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 37,
+        "substitutions" : 1
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 4,
+        "referenceWords" : 253,
+        "substitutions" : 16
+      },
+      "segundos" : [
+        1.453528791,
+        1.5725751660000002,
+        0.967059916
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 7
+      },
+      "werPorRepeticao" : [
+        0.07931034482758621,
+        0.07931034482758621,
+        0.07931034482758621
+      ]
+    },
+    {
+      "carga" : [
+        11.61328125,
+        10.73876953125,
+        10.27880859375
+      ],
+      "clipe" : "longa-curta",
+      "conjunto" : "longa",
+      "duracao" : 123.68,
+      "falas" : {
+        "participants" : 2,
+        "people" : 3,
+        "rightTrack" : 24,
+        "rightVoice" : 16,
+        "turns" : 24
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 37,
+        "substitutions" : 1
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 4,
+        "referenceWords" : 253,
+        "substitutions" : 16
+      },
+      "segundos" : [
+        2.030912166,
+        2.05776475,
+        1.867521082
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 7
+      },
+      "werPorRepeticao" : [
+        0.07931034482758621,
+        0.07931034482758621,
+        0.07931034482758621
+      ]
+    },
+    {
+      "carga" : [
+        8.50634765625,
+        7.5791015625,
+        7.5791015625
+      ],
+      "clipe" : "a2",
+      "conjunto" : "reaproveitado",
+      "duracao" : 79.016,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 6,
+        "rightVoice" : 5,
+        "turns" : 12
+      },
+      "microfone" : {
+        "deletions" : 3,
+        "insertions" : 2,
+        "referenceWords" : 166,
+        "substitutions" : 8
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 18,
+        "insertions" : 1,
+        "referenceWords" : 166,
+        "substitutions" : 10
+      },
+      "segundos" : [
+        1.7784148329999998,
+        1.9176315,
+        2.17487475
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 7,
+        "hitsIgnoringAccents" : 7,
+        "spoken" : 16
+      },
+      "werPorRepeticao" : [
+        0.12650602409638553,
+        0.12650602409638553,
+        0.12650602409638553
+      ]
+    },
+    {
+      "carga" : [
+        8.50634765625,
+        7.5791015625,
+        7.61279296875
+      ],
+      "clipe" : "a2",
+      "conjunto" : "reaproveitado",
+      "duracao" : 79.016,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 6,
+        "rightVoice" : 5,
+        "turns" : 12
+      },
+      "microfone" : {
+        "deletions" : 3,
+        "insertions" : 2,
+        "referenceWords" : 166,
+        "substitutions" : 8
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 18,
+        "insertions" : 1,
+        "referenceWords" : 166,
+        "substitutions" : 10
+      },
+      "segundos" : [
+        1.933095208,
+        2.110169208,
+        1.8337341669999998
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 7,
+        "hitsIgnoringAccents" : 7,
+        "spoken" : 16
+      },
+      "werPorRepeticao" : [
+        0.12650602409638553,
+        0.12650602409638553,
+        0.12650602409638553
+      ]
+    },
+    {
+      "carga" : [
+        8.50634765625,
+        8.06494140625,
+        7.61279296875
+      ],
+      "clipe" : "a2",
+      "conjunto" : "reaproveitado",
+      "duracao" : 79.016,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 9,
+        "rightVoice" : 7,
+        "turns" : 12
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 2,
+        "referenceWords" : 166,
+        "substitutions" : 6
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 2,
+        "referenceWords" : 166,
+        "substitutions" : 6
+      },
+      "segundos" : [
+        0.9711135830000001,
+        1.0172550409999999,
+        0.904761625
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 11,
+        "hitsIgnoringAccents" : 11,
+        "spoken" : 16
+      },
+      "werPorRepeticao" : [
+        0.05120481927710843,
+        0.05120481927710843,
+        0.05120481927710843
+      ]
+    },
+    {
+      "carga" : [
+        8.50634765625,
+        8.06494140625,
+        7.61279296875
+      ],
+      "clipe" : "a2",
+      "conjunto" : "reaproveitado",
+      "duracao" : 79.016,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 9,
+        "rightVoice" : 8,
+        "turns" : 12
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 2,
+        "referenceWords" : 166,
+        "substitutions" : 2
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 1,
+        "referenceWords" : 166,
+        "substitutions" : 9
+      },
+      "segundos" : [
+        0.8902542080000001,
+        0.877438291,
+        0.947188833
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 11,
+        "hitsIgnoringAccents" : 11,
+        "spoken" : 16
+      },
+      "werPorRepeticao" : [
+        0.04819277108433735,
+        0.04819277108433735,
+        0.04819277108433735
+      ]
+    },
+    {
+      "carga" : [
+        8.06494140625,
+        8.06494140625,
+        7.2431640625
+      ],
+      "clipe" : "a2",
+      "conjunto" : "reaproveitado",
+      "duracao" : 79.016,
+      "falas" : {
+        "participants" : 3,
+        "people" : 3,
+        "rightTrack" : 9,
+        "rightVoice" : 8,
+        "turns" : 12
+      },
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 2,
+        "referenceWords" : 166,
+        "substitutions" : 1
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 3,
+        "insertions" : 1,
+        "referenceWords" : 166,
+        "substitutions" : 8
+      },
+      "segundos" : [
+        1.5816436669999998,
+        1.569707541,
+        1.609236584
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 13,
+        "hitsIgnoringAccents" : 13,
+        "spoken" : 16
+      },
+      "werPorRepeticao" : [
+        0.045180722891566265,
+        0.045180722891566265,
+        0.045180722891566265
+      ]
+    },
+    {
+      "carga" : [
+        6.9033203125,
+        6.9033203125,
+        5.82861328125
+      ],
+      "clipe" : "t31-a",
+      "conjunto" : "reaproveitado",
+      "duracao" : 75.4,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 28,
+        "insertions" : 3,
+        "referenceWords" : 165,
+        "substitutions" : 18
+      },
+      "segundos" : [
+        1.585776958,
+        1.644677125,
+        1.730401625
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 4,
+        "hitsIgnoringAccents" : 4,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.296969696969697,
+        0.296969696969697,
+        0.296969696969697
+      ]
+    },
+    {
+      "carga" : [
+        6.9033203125,
+        6.43017578125,
+        6.0751953125
+      ],
+      "clipe" : "t31-a",
+      "conjunto" : "reaproveitado",
+      "duracao" : 75.4,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 28,
+        "insertions" : 3,
+        "referenceWords" : 165,
+        "substitutions" : 18
+      },
+      "segundos" : [
+        1.5304725000000001,
+        1.426004166,
+        1.730420042
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 4,
+        "hitsIgnoringAccents" : 4,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.296969696969697,
+        0.296969696969697,
+        0.296969696969697
+      ]
+    },
+    {
+      "carga" : [
+        6.9033203125,
+        6.43017578125,
+        6.0751953125
+      ],
+      "clipe" : "t31-a",
+      "conjunto" : "reaproveitado",
+      "duracao" : 75.4,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 3,
+        "referenceWords" : 165,
+        "substitutions" : 13
+      },
+      "segundos" : [
+        0.7569715,
+        0.710950584,
+        0.855619375
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 11,
+        "hitsIgnoringAccents" : 11,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.10909090909090909,
+        0.10909090909090909,
+        0.10909090909090909
+      ]
+    },
+    {
+      "carga" : [
+        6.9033203125,
+        6.43017578125,
+        6.0751953125
+      ],
+      "clipe" : "t31-a",
+      "conjunto" : "reaproveitado",
+      "duracao" : 75.4,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 6,
+        "referenceWords" : 165,
+        "substitutions" : 13
+      },
+      "segundos" : [
+        0.78744275,
+        0.961805,
+        0.749576084
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 10,
+        "hitsIgnoringAccents" : 10,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.12727272727272726,
+        0.12727272727272726,
+        0.12727272727272726
+      ]
+    },
+    {
+      "carga" : [
+        7.2431640625,
+        6.43017578125,
+        6.0751953125
+      ],
+      "clipe" : "t31-a",
+      "conjunto" : "reaproveitado",
+      "duracao" : 75.4,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 6,
+        "referenceWords" : 165,
+        "substitutions" : 7
+      },
+      "segundos" : [
+        1.372815458,
+        1.205420375,
+        1.193638542
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 16,
+        "hitsIgnoringAccents" : 16,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.09090909090909091,
+        0.09090909090909091,
+        0.09090909090909091
+      ]
+    },
+    {
+      "carga" : [
+        5.82861328125,
+        5.53466796875,
+        5.53466796875
+      ],
+      "clipe" : "t31-a-ruido",
+      "conjunto" : "reaproveitado",
+      "duracao" : 75.4,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 20,
+        "insertions" : 4,
+        "referenceWords" : 165,
+        "substitutions" : 27
+      },
+      "segundos" : [
+        2.257527333,
+        1.45209825,
+        1.553099917
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 3,
+        "hitsIgnoringAccents" : 3,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.3090909090909091,
+        0.3090909090909091,
+        0.3090909090909091
+      ]
+    },
+    {
+      "carga" : [
+        6.08251953125,
+        5.75537109375,
+        5.53466796875
+      ],
+      "clipe" : "t31-a-ruido",
+      "conjunto" : "reaproveitado",
+      "duracao" : 75.4,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 20,
+        "insertions" : 4,
+        "referenceWords" : 165,
+        "substitutions" : 27
+      },
+      "segundos" : [
+        2.112637041,
+        1.5195487079999999,
+        1.543032666
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 3,
+        "hitsIgnoringAccents" : 3,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.3090909090909091,
+        0.3090909090909091,
+        0.3090909090909091
+      ]
+    },
+    {
+      "carga" : [
+        6.08251953125,
+        5.75537109375,
+        5.65185546875
+      ],
+      "clipe" : "t31-a-ruido",
+      "conjunto" : "reaproveitado",
+      "duracao" : 75.4,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 3,
+        "referenceWords" : 165,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        0.9819985419999999,
+        0.853938458,
+        0.7793130829999999
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 11,
+        "hitsIgnoringAccents" : 11,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.12121212121212122,
+        0.12121212121212122,
+        0.12121212121212122
+      ]
+    },
+    {
+      "carga" : [
+        6.08251953125,
+        5.75537109375,
+        5.65185546875
+      ],
+      "clipe" : "t31-a-ruido",
+      "conjunto" : "reaproveitado",
+      "duracao" : 75.4,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 4,
+        "referenceWords" : 165,
+        "substitutions" : 16
+      },
+      "segundos" : [
+        0.799377166,
+        0.793141125,
+        0.9529834159999999
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 9,
+        "hitsIgnoringAccents" : 9,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.12727272727272726,
+        0.12727272727272726,
+        0.12727272727272726
+      ]
+    },
+    {
+      "carga" : [
+        5.75537109375,
+        5.75537109375,
+        5.65185546875
+      ],
+      "clipe" : "t31-a-ruido",
+      "conjunto" : "reaproveitado",
+      "duracao" : 75.4,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 1,
+        "insertions" : 0,
+        "referenceWords" : 165,
+        "substitutions" : 10
+      },
+      "segundos" : [
+        1.301057208,
+        1.230563083,
+        1.251839792
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 15,
+        "hitsIgnoringAccents" : 15,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.06666666666666667,
+        0.06666666666666667,
+        0.06666666666666667
+      ]
+    },
+    {
+      "carga" : [
+        5.919921875,
+        5.68603515625,
+        5.58642578125
+      ],
+      "clipe" : "t31-b",
+      "conjunto" : "reaproveitado",
+      "duracao" : 71.71,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 33,
+        "insertions" : 4,
+        "referenceWords" : 165,
+        "substitutions" : 27
+      },
+      "segundos" : [
+        1.231711875,
+        1.443144043,
+        1.594111334
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.3878787878787879,
+        0.3878787878787879,
+        0.3878787878787879
+      ]
+    },
+    {
+      "carga" : [
+        5.919921875,
+        5.68603515625,
+        5.55078125
+      ],
+      "clipe" : "t31-b",
+      "conjunto" : "reaproveitado",
+      "duracao" : 71.71,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 33,
+        "insertions" : 4,
+        "referenceWords" : 165,
+        "substitutions" : 27
+      },
+      "segundos" : [
+        1.4128365840000001,
+        1.474130375,
+        1.676468834
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.3878787878787879,
+        0.3878787878787879,
+        0.3878787878787879
+      ]
+    },
+    {
+      "carga" : [
+        5.919921875,
+        5.68603515625,
+        5.55078125
+      ],
+      "clipe" : "t31-b",
+      "conjunto" : "reaproveitado",
+      "duracao" : 71.71,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 7,
+        "referenceWords" : 165,
+        "substitutions" : 20
+      },
+      "segundos" : [
+        0.7466035430000001,
+        0.773673417,
+        0.959971459
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 9,
+        "hitsIgnoringAccents" : 9,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.17575757575757575,
+        0.17575757575757575,
+        0.17575757575757575
+      ]
+    },
+    {
+      "carga" : [
+        5.919921875,
+        5.68603515625,
+        5.55078125
+      ],
+      "clipe" : "t31-b",
+      "conjunto" : "reaproveitado",
+      "duracao" : 71.71,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 4,
+        "insertions" : 7,
+        "referenceWords" : 165,
+        "substitutions" : 21
+      },
+      "segundos" : [
+        0.895862375,
+        0.873450292,
+        0.775167001
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 7,
+        "hitsIgnoringAccents" : 7,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.19393939393939394,
+        0.19393939393939394,
+        0.19393939393939394
+      ]
+    },
+    {
+      "carga" : [
+        5.919921875,
+        5.55078125,
+        5.55078125
+      ],
+      "clipe" : "t31-b",
+      "conjunto" : "reaproveitado",
+      "duracao" : 71.71,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 4,
+        "insertions" : 3,
+        "referenceWords" : 165,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        1.227566084,
+        1.214974501,
+        1.159665167
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 13,
+        "hitsIgnoringAccents" : 13,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.13333333333333333,
+        0.13333333333333333,
+        0.13333333333333333
+      ]
+    },
+    {
+      "carga" : [
+        5.58642578125,
+        5.1142578125,
+        5.10498046875
+      ],
+      "clipe" : "t31-b-ruido",
+      "conjunto" : "reaproveitado",
+      "duracao" : 71.71,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "apple",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 24,
+        "insertions" : 2,
+        "referenceWords" : 165,
+        "substitutions" : 35
+      },
+      "segundos" : [
+        1.5313507929999999,
+        1.778445917,
+        1.5131700840000002
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.3696969696969697,
+        0.3696969696969697,
+        0.3696969696969697
+      ]
+    },
+    {
+      "carga" : [
+        5.298828125,
+        5.1142578125,
+        5.10498046875
+      ],
+      "clipe" : "t31-b-ruido",
+      "conjunto" : "reaproveitado",
+      "duracao" : 71.71,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "apple-vivo",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 24,
+        "insertions" : 2,
+        "referenceWords" : 165,
+        "substitutions" : 35
+      },
+      "segundos" : [
+        1.4458242510000001,
+        1.651075584,
+        1.488617209
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 1,
+        "hitsIgnoringAccents" : 1,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.3696969696969697,
+        0.3696969696969697,
+        0.3696969696969697
+      ]
+    },
+    {
+      "carga" : [
+        5.298828125,
+        5.1142578125,
+        5.10498046875
+      ],
+      "clipe" : "t31-b-ruido",
+      "conjunto" : "reaproveitado",
+      "duracao" : 71.71,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "v3",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 4,
+        "insertions" : 2,
+        "referenceWords" : 165,
+        "substitutions" : 24
+      },
+      "segundos" : [
+        0.752412667,
+        0.797996001,
+        0.8473380420000001
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 6,
+        "hitsIgnoringAccents" : 6,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.18181818181818182,
+        0.18181818181818182,
+        0.18181818181818182
+      ]
+    },
+    {
+      "carga" : [
+        5.298828125,
+        5.1142578125,
+        5.09619140625
+      ],
+      "clipe" : "t31-b-ruido",
+      "conjunto" : "reaproveitado",
+      "duracao" : 71.71,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "ultra",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 4,
+        "referenceWords" : 165,
+        "substitutions" : 23
+      },
+      "segundos" : [
+        0.880500917,
+        0.839092126,
+        0.850134626
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 5,
+        "hitsIgnoringAccents" : 5,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.17575757575757575,
+        0.17575757575757575,
+        0.17575757575757575
+      ]
+    },
+    {
+      "carga" : [
+        5.298828125,
+        5.1142578125,
+        5.09619140625
+      ],
+      "clipe" : "t31-b-ruido",
+      "conjunto" : "reaproveitado",
+      "duracao" : 71.71,
+      "microfone" : {
+        "deletions" : 0,
+        "insertions" : 0,
+        "referenceWords" : 0,
+        "substitutions" : 0
+      },
+      "motor" : "ultra-termos",
+      "preparo" : "cru",
+      "reuniao" : {
+        "deletions" : 2,
+        "insertions" : 1,
+        "referenceWords" : 165,
+        "substitutions" : 15
+      },
+      "segundos" : [
+        1.188962209,
+        1.2636875840000001,
+        1.500917417
+      ],
+      "termos" : {
+        "excess" : 0,
+        "hits" : 13,
+        "hitsIgnoringAccents" : 13,
+        "spoken" : 21
+      },
+      "werPorRepeticao" : [
+        0.10909090909090909,
+        0.10909090909090909,
+        0.10909090909090909
+      ]
+    }
+  ],
+  "macos" : "Version 27.2.1 (Build 26B131)",
+  "maquina" : "Apple M5, 16 GB",
+  "modo" : "completo",
+  "motores" : {
+    "apple" : "Apple (arquivo)",
+    "apple-vivo" : "Apple (ao vivo)",
+    "ultra" : "Parakeet Ultra",
+    "ultra-termos" : "Parakeet Ultra com termos",
+    "v3" : "Parakeet v3"
+  },
+  "preparos" : [
+    "cru"
+  ],
+  "repeticoes" : 3,
+  "vozes" : {
+    "a2 (cru)" : 2.363451042,
+    "degradado (cru)" : 1.742113542,
+    "limpo (cru)" : 1.4012712920000001,
+    "longa (cru)" : 21.083708166,
+    "longa-curta (cru)" : 2.2771995,
+    "misto (cru)" : 1.007088125,
+    "numeros (cru)" : 1.020200875,
+    "sem-fones (cru)" : 1.582144542,
+    "silencio (cru)" : 4.409632791,
+    "silencio-curto (cru)" : 1.856886416,
+    "t31-a (cru)" : 1.312646834,
+    "t31-a-ruido (cru)" : 2.467576667,
+    "t31-b (cru)" : 1.252659041,
+    "t31-b-ruido (cru)" : 1.690334917,
+    "termos-a (cru)" : 1.221909,
+    "termos-b (cru)" : 1.160684666,
+    "termos-c (cru)" : 1.155840333
+  }
+}
