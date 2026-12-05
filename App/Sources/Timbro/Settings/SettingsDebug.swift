@@ -389,7 +389,6 @@
           // O **ouvido como** (ticket 37): a nota sob o campo e a grafia que não troca nada.
           "termsNote": model.termsNote,
           "termsWarning": model.termsWarning ?? "",
-          "termsAreUsed": model.termsAreUsed,
         ],
         // A API (ticket 21): o que vale e se há chave, nunca a chave nem o texto cru dos campos.
         "api": model.api.snapshot.merging([

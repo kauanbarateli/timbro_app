@@ -33,7 +33,7 @@ struct TranscriptionPane: View {
       VStack(spacing: 8) {
         ChoiceCard(
           title: TranscriptionEngine.apple.name,
-          detail: "Já vem no Mac. Segue o idioma e os termos preferidos.",
+          detail: "Já vem no Mac. Segue o idioma escolhido.",
           isSelected: model.engine == .apple,
           choose: { model.chooseEngine(.apple) })
         ChoiceCard(
@@ -114,7 +114,6 @@ struct TranscriptionPane: View {
         label: "Nomes e termos preferidos", text: $model.termsText, height: 108,
         showsScrollIndicators: false
       )
-      .opacity(model.termsAreUsed ? 1 : 0.55)
       if let warning = model.termsWarning {
         SettingsNote(text: warning, kind: .warning)
       }

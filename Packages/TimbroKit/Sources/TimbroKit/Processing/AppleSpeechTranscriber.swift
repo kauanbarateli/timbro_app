@@ -8,6 +8,10 @@ import Speech
 /// `supportedLocales` do Mac não tivesse pt-BR, o plano seria o WhisperKit.
 ///
 /// Não baixa modelos sozinho. A instalação do modelo é um passo explícito do usuário.
+///
+/// Não passa o `vocabulary` ao motor: o `SpeechTranscriber` devolve o mesmo texto com a lista no
+/// `AnalysisContext.contextualStrings`, por arquivo e ao vivo (ticket 38,
+/// `docs/evidencias/38/medicoes.md`).
 public struct AppleSpeechTranscriber: Transcriber {
   public init() {}
 

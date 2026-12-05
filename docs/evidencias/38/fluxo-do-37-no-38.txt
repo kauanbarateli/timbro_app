@@ -1,0 +1,45 @@
+Cópia isolada do Timbro com --fake-session, macOS 27.2.1
+
+== A · o termo no lugar da grafia, com a lista do começo ==
+  ok      a lista guarda a grafia, e ao motor vão só os termos
+  ok      o .md sai com Bondia nas duas faixas, sem Bom dia nem Orbitrack
+  ok      o documento.json guarda as duas trocas
+  ok      a transcricao-bruta.json guarda o que o motor devolveu
+  ok      o manifesto congelou a lista do começo
+
+== B · a revisão mostra as trocas ==
+  ok      o rodapé conta as duas trocas
+  ok      e cada fala trocada diz o que mudou
+  ok      a janela é desenhada
+  ok      o VoiceOver ouve a troca, sem a seta
+
+== B · transcrever de novo pela Apple, de dentro da revisão ==
+  ok      o motor ouviu de novo
+  ok      o .md novo continua com Bondia, sem Bom dia
+  ok      e o documento novo guarda as duas trocas
+
+== C · ao motor, só os termos ==
+  ok      o Parakeet Ultra recebe os termos, sem as grafias
+  ok      e o .md sai trocado também com ele
+
+== D · kill -9 gravando: a recuperação usa as grafias do começo ==
+  ok      o app reaberto oferece processar o que foi gravado
+  ok      o .md recuperado traz Bondia, não Orbitrack
+
+== E · sem grafias, o texto fica como o motor ouviu ==
+  ok      o .md traz Bom dia
+  ok      e o documento.json sai sem o campo das trocas
+
+== F · a seção Transcrição ==
+  ok      uma grafia que é outro termo avisa
+  ok      a nota diz quem usa a lista
+  ok      uma palavra comum avisa que não troca nada
+  ok      a janela é desenhada sem aparecer
+  ok      o VoiceOver lê o campo dos termos
+  ok      e o aviso
+
+== G · os logs não levam o texto ==
+  ok      o log do app tem linhas
+  ok      e nenhuma leva termo, grafia ou fala
+
+Tudo certo.
