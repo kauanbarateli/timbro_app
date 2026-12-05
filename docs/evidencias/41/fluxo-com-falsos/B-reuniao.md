@@ -1,7 +1,7 @@
 ---
 timbro: 1
-sessao: b8d4acc7-497e-40a1-9315-fa848184b672
-data: 2026-12-05T05:16:08-03:00
+sessao: 81e6717b-6cb8-405a-888d-4f259648026b
+data: 2026-12-05T05:47:44-03:00
 duracao: "00:00:09"
 origem: Firefox
 falantes: [Você, Participante 1, Participante 2]
@@ -9,7 +9,7 @@ revisado: false
 versao: 1
 ---
 
-# Reunião de 05-12-2026 05h16
+# Reunião de 05-12-2026 05h47
 
 ## Transcrição
 
