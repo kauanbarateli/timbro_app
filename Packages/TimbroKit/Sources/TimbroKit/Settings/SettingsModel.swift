@@ -252,15 +252,6 @@ public final class SettingsModel {
       : "Vale só para o motor Apple. O Parakeet reconhece o idioma sozinho."
   }
 
-  /// Os termos preferidos chegam a alguém: ao motor local, à nuvem ou ao **ouvido como**, que
-  /// troca as grafias no texto de qualquer motor.
-  public var termsAreUsed: Bool { termsReachEngine || transcribesInCloud || hasTermAliases }
-
-  /// Algum termo tem grafias de **ouvido como** (ticket 37).
-  private var hasTermAliases: Bool {
-    instructions.preferredTerms.contains { !$0.heardAs.isEmpty }
-  }
-
   /// Quem usa a lista e como escrever o **ouvido como**.
   public var termsNote: String {
     "\(termsReachNote) Em qualquer motor, Auralink (ouvido como Or Link) troca essa grafia pelo termo."
@@ -287,9 +278,11 @@ public final class SettingsModel {
         ? "Um por linha: pessoas, empresas e termos que o motor e a nuvem devem preferir ao reconhecer."
         : "Um por linha: pessoas, empresas e termos que o motor deve preferir ao reconhecer."
     }
-    return transcribesInCloud
-      ? "O Parakeet v3 não usa esta lista; a nuvem usa."
-      : "O Parakeet v3 não usa esta lista. Com o Parakeet Ultra, ela vale."
+    let local =
+      engine == .parakeet && !engineFallsBackToApple ? "O Parakeet v3" : "O motor da Apple"
+    let other = transcribesInCloud ? "a nuvem" : "o Parakeet Ultra"
+    return
+      "Um por linha: pessoas, empresas e termos. \(local) não usa esta lista para reconhecer; \(other) usa."
   }
 
   /// O que a organização diz do áudio: com a nuvem ligada, ele sai do Mac por outro caminho.
@@ -445,9 +438,10 @@ public final class SettingsModel {
     engine == .parakeet && !parakeetModel.isReady
   }
 
-  /// Os nomes e termos preferidos chegam ao motor da próxima gravação. Só não chegam ao Parakeet
-  /// v3, que segue em uso até o Ultra chegar (ticket 31).
-  public var termsReachEngine: Bool { engine != .parakeet || !parakeetModel.usesPrevious }
+  /// Os nomes e termos preferidos mudam o reconhecimento do motor local da próxima gravação: só no
+  /// Parakeet Ultra. O motor da Apple devolve o mesmo texto com a lista (ticket 38), e o v3, em uso
+  /// até o Ultra chegar, não a usa (ticket 31).
+  public var termsReachEngine: Bool { engine == .parakeet && parakeetModel.state == .installed }
 
   /// Para onde os arquivos vão agora.
   public var effectiveDestination: URL { destinationFolder ?? Preferences.defaultDestination }

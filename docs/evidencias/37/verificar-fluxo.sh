@@ -236,7 +236,8 @@ main() {
   dump F1-aviso
   check "uma grafia que é outro termo avisa" F1-aviso \
     "d['settings']['model']['termsWarning']=='“Auralink” é o termo Auralink, que fica como está.'"
-  check "o campo não esmaece" F1-aviso "d['settings']['model']['termsAreUsed']"
+  check "a nota diz quem usa a lista" F1-aviso \
+    "'O motor da Apple não usa esta lista' in d['settings']['model']['termsNote']"
   setting terms $'Caracará (ouvido como cara)'
   dump F2-comum
   check "uma palavra comum avisa que não troca nada" F2-comum \

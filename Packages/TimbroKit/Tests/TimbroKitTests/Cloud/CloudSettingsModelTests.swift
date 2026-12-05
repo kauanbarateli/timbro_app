@@ -122,8 +122,9 @@ struct CloudSettingsModelTests {
 
     #expect(settings.engineNote.contains("reserva"))
     #expect(settings.languageIsUsed)
-    #expect(settings.termsAreUsed)
-    #expect(settings.termsNote.contains("nuvem"))
+    #expect(
+      settings.termsNote.contains(
+        "O motor da Apple não usa esta lista para reconhecer; a nuvem usa."))
     #expect(!settings.organizationDetail.contains("O áudio não sai do Mac"))
     #expect(settings.organizationDetail.hasSuffix("A organização não envia o áudio."))
     #expect(!settings.apiPrivacyNote.contains("o áudio fica no Mac"))

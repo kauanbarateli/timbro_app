@@ -230,17 +230,32 @@ struct SettingsModelTests {
     #expect(settings.chooseEngine(.parakeet))
     #expect(!settings.engineFallsBackToApple)
     #expect(!settings.termsReachEngine)
+    #expect(settings.termsNote.contains("O Parakeet v3 não usa esta lista"))
     settings.chooseEngine(.apple)
-    #expect(settings.termsReachEngine)
+    #expect(!settings.termsReachEngine)
+    #expect(settings.termsNote.contains("O motor da Apple não usa esta lista"))
   }
 
-  @Test(
-    "com o Ultra, os termos preferidos chegam ao Parakeet; sem modelo, chegam à Apple que assume")
-  func termsReachUltra() {
+  @Test("só o Ultra usa os termos para reconhecer: nem a Apple, nem ela quando assume")
+  func termsReachOnlyUltra() {
     defer { store.cleanUp() }
     let settings = model(parakeetInstalled: true)
+    #expect(!settings.termsReachEngine)
+    #expect(
+      settings.termsNote.hasPrefix(
+        "Um por linha: pessoas, empresas e termos. O motor da Apple não usa esta lista para "
+          + "reconhecer; o Parakeet Ultra usa."))
+
     settings.chooseEngine(.parakeet)
     #expect(settings.termsReachEngine)
-    #expect(model(parakeetInstalled: false).termsReachEngine)
+    #expect(
+      settings.termsNote.hasPrefix(
+        "Um por linha: pessoas, empresas e termos que o motor deve preferir ao reconhecer."))
+
+    // O modelo sumiu: quem transcreve é a Apple.
+    let vanished = model(parakeetInstalled: false)
+    #expect(vanished.engineFallsBackToApple)
+    #expect(!vanished.termsReachEngine)
+    #expect(vanished.termsNote.contains("O motor da Apple não usa esta lista"))
   }
 }

@@ -4,7 +4,8 @@ import Foundation
 /// call decidirem (especificação, seção 7). A escolha é congelada no manifesto com as instruções,
 /// ao iniciar a gravação.
 public enum TranscriptionEngine: String, Codable, Sendable, CaseIterable, Identifiable {
-  /// `SpeechTranscriber` do macOS 26: sem download, com dica de idioma e vocabulário.
+  /// `SpeechTranscriber` do macOS 26: sem download, com dica de idioma. Não usa os termos
+  /// preferidos para reconhecer (ticket 38).
   case apple
   /// Parakeet Ultra (pós-treino do Parakeet TDT 0,6B v3 da NVIDIA), pelo FluidAudio, baixado por
   /// ação explícita junto com o modelo CTC dos termos (ticket 31).
@@ -22,7 +23,7 @@ public enum TranscriptionEngine: String, Codable, Sendable, CaseIterable, Identi
     }
   }
 
-  /// O idioma escolhido chega ao motor. O Parakeet reconhece o idioma sozinho. Os nomes e termos
-  /// preferidos chegam aos dois, menos ao Parakeet v3 (veja `SettingsModel.termsReachEngine`).
+  /// O idioma escolhido chega ao motor. O Parakeet reconhece o idioma sozinho. Quem usa os nomes e
+  /// termos preferidos para reconhecer está em `SettingsModel.termsReachEngine`.
   public var usesLanguage: Bool { self == .apple }
 }
