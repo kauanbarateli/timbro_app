@@ -64,6 +64,42 @@ private final class ScriptedCleanup: CleanupModel {
 
 private struct Broken: Error {}
 
+/// O outro motor de **Transcrever de novo** (ticket 43), também com hesitações. Segura a resposta
+/// enquanto o teste mandar, ou falha.
+private final class SecondEngine: ParakeetTranscribing {
+  private struct State {
+    var held = false
+    var failure: TranscriptionError?
+    var heard = 0
+  }
+  private let state = Mutex(State())
+
+  var held: Bool {
+    get { state.withLock { $0.held } }
+    set { state.withLock { $0.held = newValue } }
+  }
+  var failure: TranscriptionError? {
+    get { state.withLock { $0.failure } }
+    set { state.withLock { $0.failure = newValue } }
+  }
+  var heard: Int { state.withLock { $0.heard } }
+
+  var versionForNewRecording: ParakeetVersion { .ultra }
+  var installedVersion: ParakeetVersion? { .ultra }
+
+  func transcribe(
+    track: URL, language: Locale, vocabulary: [String],
+    progress: @escaping @Sendable (Double) -> Void
+  ) async throws -> [Segment] {
+    state.withLock { $0.heard += 1 }
+    while held { try await Task.sleep(for: .milliseconds(5)) }
+    if let failure { throw failure }
+    return track.lastPathComponent == "microfone.caf"
+      ? [Segment(start: 2.9, end: 5.4, text: "Hum, vamos começar pelo cronograma, né.")]
+      : [Segment(start: 20, end: 24, text: "Ahn, pode começar, estamos ouvindo.")]
+  }
+}
+
 /// A limpeza no Mac depois de salvar (ticket 42): o `.md` sai como sempre, e a limpeza vem em
 /// segundo plano, como a organização pelo Claude.
 @MainActor
@@ -368,5 +404,194 @@ struct SessionCleanupTests {
     #expect(
       !FileManager.default.fileExists(atPath: bench.sessionFolder.path),
       "a sessão fechada sai conforme a retenção")
+  }
+
+  // MARK: Transcrever de novo (ticket 43)
+
+  private func retranscribing(
+    _ model: ScriptedCleanup, cleans: Bool = true
+  ) async throws -> (Bench, SecondEngine) {
+    let engine = SecondEngine()
+    let bench = try bench(model, cleans: cleans)
+    bench.parakeet = engine
+    return (bench, engine)
+  }
+
+  private func savedVersion(_ session: Session) -> Int? {
+    if case .saved(_, let version, _) = session.state { version } else { nil }
+  }
+
+  @Test("transcrever de novo limpa o texto novo, no lugar do anterior")
+  func cleansTheRetranscription() async throws {
+    let model = ScriptedCleanup()
+    let (bench, _) = try await retranscribing(model)
+    defer { bench.cleanUp() }
+    let session = await record(bench)
+    await finished(session)
+    #expect(savedVersion(session) == 2)
+
+    await session.retranscribe(with: .parakeet)
+    await finished(session)
+
+    #expect(session.cleanup == .cleaned(kept: 0))
+    #expect(session.savedNote == "Limpa no Mac.\nTranscrito de novo com o Parakeet Ultra.")
+    #expect(savedVersion(session) == 4)
+    let text = try bench.exportedText()
+    #expect(text.contains("\nversao: 4\nlimpo: true\n"))
+    #expect(text.contains("Vamos começar pelo cronograma."))
+    #expect(text.contains("Pode começar, estamos ouvindo."))
+    #expect(!text.contains("Hum"))
+    #expect(!text.contains("orçamento de dezembro"))
+    let saved = try document(bench)
+    #expect(saved.contains("Hum, vamos começar pelo cronograma, né."))
+    #expect(saved.contains("\"cleanedText\""))
+  }
+
+  @Test("a limpeza do texto anterior ainda andando não grava por cima do novo")
+  func retranscriptionDropsTheOldCleanup() async throws {
+    let model = ScriptedCleanup(answering: 0)
+    let (bench, _) = try await retranscribing(model)
+    defer { bench.cleanUp() }
+    let session = await record(bench)
+    await asked(model, 1)
+
+    await session.retranscribe(with: .parakeet)
+    #expect(isCleaning(session))
+    model.release()
+    await finished(session)
+
+    #expect(session.cleanup == .cleaned(kept: 0))
+    #expect(savedVersion(session) == 3)
+    let text = try bench.exportedText()
+    #expect(text.contains("Vamos começar pelo cronograma."))
+    #expect(!text.contains("orçamento de dezembro"))
+    #expect(bench.exportedNames() == [fileName])
+  }
+
+  @Test("se a nova transcrição não sai, a limpeza do texto anterior continua")
+  func failedRetranscriptionKeepsTheCleanup() async throws {
+    let model = ScriptedCleanup(answering: 0)
+    let (bench, engine) = try await retranscribing(model)
+    defer { bench.cleanUp() }
+    engine.failure = .engineModelMissing("Parakeet Ultra")
+    let session = await record(bench)
+    await asked(model, 1)
+
+    await session.retranscribe(with: .parakeet)
+    #expect(isCleaning(session))
+    model.release()
+    await finished(session)
+
+    #expect(session.cleanup == .cleaned(kept: 0))
+    #expect(try bench.exportedText().contains("Preciso falar sobre o orçamento de dezembro."))
+  }
+
+  @Test("desligada ao gravar, transcrever de novo não limpa")
+  func retranscriptionFollowsTheFrozenChoice() async throws {
+    let model = ScriptedCleanup()
+    let (bench, _) = try await retranscribing(model, cleans: false)
+    defer { bench.cleanUp() }
+    let session = await record(bench)
+
+    await session.retranscribe(with: .parakeet)
+
+    #expect(session.cleanup == .off)
+    #expect(model.asked.isEmpty)
+    #expect(try bench.exportedText().contains("Hum, vamos começar pelo cronograma, né."))
+  }
+
+  @Test("com o Claude organizando, a nova transcrição vai ao Claude, e a limpeza não roda")
+  func retranscriptionGoesToClaude() async throws {
+    let model = ScriptedCleanup()
+    let claude = HeldClaude()
+    let (bench, _) = try await retranscribing(model)
+    defer { bench.cleanUp() }
+    bench.claude = claude
+    let session = await record(bench)
+
+    await session.retranscribe(with: .parakeet)
+
+    #expect(session.organization == .organizing)
+    #expect(session.cleanup == .off)
+    #expect(model.asked.isEmpty)
+    await claude.release()
+    await waitUntil { session.organization != .organizing }
+  }
+
+  @Test("a limpeza que terminou com a revisão aberta vai junto ao transcrever de novo")
+  func openReviewKeepsTheCleanText() async throws {
+    let model = ScriptedCleanup(answering: 0)
+    let (bench, engine) = try await retranscribing(model)
+    defer { bench.cleanUp() }
+    engine.failure = .engineModelMissing("Parakeet Ultra")
+    let session = await record(bench)
+    await asked(model, 1)
+    let context = try #require(session.beginReview())
+    model.release()
+    await finished(session)
+
+    await session.retranscribe(with: .parakeet, keeping: context.document)
+
+    #expect(try document(bench).contains("\"cleanedText\""))
+    let review = try #require(session.beginReview())
+    session.saveReview(review.document)
+    #expect(try bench.exportedText().contains("limpo: true"))
+  }
+
+  @Test("com a pasta de destino fora, o texto novo é limpo depois de Tentar novamente")
+  func cleansAfterAPendingExport() async throws {
+    let model = ScriptedCleanup()
+    let (bench, engine) = try await retranscribing(model)
+    defer { bench.cleanUp() }
+    let session = await record(bench)
+    await finished(session)
+    engine.held = true
+    let running = Task { await session.retranscribe(with: .parakeet) }
+    await waitUntil { engine.heard == 1 }
+    try FileManager.default.removeItem(at: bench.destination)
+    try Data().write(to: bench.destination)
+    engine.held = false
+    await running.value
+    #expect(session.state.kind == "exportPending")
+
+    try FileManager.default.removeItem(at: bench.destination)
+    await session.retry()
+    await finished(session)
+
+    #expect(session.cleanup == .cleaned(kept: 0))
+    let text = try bench.exportedText()
+    #expect(text.contains("limpo: true"))
+    #expect(text.contains("Vamos começar pelo cronograma."))
+  }
+
+  @Test("depois de uma queda na nova transcrição, Manter a anterior retoma a limpeza dela")
+  func keepingThePreviousResumesItsCleanup() async throws {
+    let model = ScriptedCleanup(answering: 0)
+    let (bench, engine) = try await retranscribing(model)
+    defer { bench.cleanUp() }
+    let session = await record(bench)
+    await asked(model, 1)
+    engine.held = true
+    Task { await session.retranscribe(with: .parakeet) }
+    await waitUntil { engine.heard == 1 }
+    let reopened = try Bench.reopening(bench)
+    defer { reopened.cleanUp() }
+    reopened.destinationOverride = bench.destination
+    reopened.parakeet = SecondEngine()
+    reopened.cleanupModel = ScriptedCleanup()
+    let fresh = reopened.makeSession()
+    fresh.resumePendingSessions()
+    session.cancelRetranscription()
+    session.cancelCleanups()
+    engine.held = false
+    #expect(fresh.state.kind == "interrupted")
+
+    fresh.discard()
+    await finished(fresh)
+
+    #expect(fresh.cleanup == .cleaned(kept: 0))
+    let text = try reopened.exportedText()
+    #expect(text.contains("limpo: true"))
+    #expect(text.contains("Preciso falar sobre o orçamento de dezembro."))
   }
 }

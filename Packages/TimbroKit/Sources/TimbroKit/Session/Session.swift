@@ -983,8 +983,10 @@ public final class Session {
       return
     }
     if case .reviewing = state, let draft, draft.sessionID == session.id {
-      session.document = draft
-      Self.persist(draft, as: "documento.json", in: session.folder)
+      // A limpeza no Mac que terminou com a revisão aberta não se perde.
+      let kept = draft.takingCleanedText(from: session.document ?? draft)
+      session.document = kept
+      Self.persist(kept, as: "documento.json", in: session.folder)
     }
     session.retranscription = request
     active = session
@@ -1149,7 +1151,11 @@ public final class Session {
       retranscriptionNote = "Transcrito de novo \(request.phrase)."
       retranscriptionFailed = false
       (cloudNote, engineNote, voiceSeparationNote) = (nil, nil, separation)
-      if let saved = active { organize(document, of: saved) }
+      if let saved = active {
+        // A limpeza era do texto de antes.
+        forgetCleanup(of: saved)
+        refine(document, of: saved)
+      }
       transition(
         to: .saved(
           file: result.url, version: result.version, needsReview: Review.needsReview(document)))
@@ -1157,8 +1163,11 @@ public final class Session {
       Log.session.error("Exportação: \(String(describing: error), privacy: .private)")
       keep(document, heard: transcripts, turns: turns, file: nil)
       (cloudNote, engineNote, voiceSeparationNote) = (nil, nil, separation)
-      // O que havia de organização era do texto de antes.
-      if let pending = active { forgetOrganization(of: pending) }
+      // O que havia de organização e de limpeza era do texto de antes.
+      if let pending = active {
+        forgetOrganization(of: pending)
+        forgetCleanup(of: pending)
+      }
       transition(to: .exportPending(reason: ExportFailure(error)))
     } catch {
       Log.session.error("Exportação: \(error.localizedDescription, privacy: .private)")
@@ -1202,6 +1211,7 @@ public final class Session {
       last?.url
       ?? configuration.destination().appending(path: session.exportedFile ?? "\(document.title).md")
     restoreOrganization(of: session)
+    restoreCleanup(of: session)
     transition(
       to: .saved(
         file: file, version: last?.version ?? document.version,
@@ -1221,6 +1231,24 @@ public final class Session {
       organizations.submit(job(for: document, of: session))
     case .failed: organization = .failed(record.failure ?? .claudeFailed)
     case .done: organization = .organized
+    }
+  }
+
+  /// O mesmo para a limpeza no Mac do texto que continua salvo. Depois de uma queda no meio da
+  /// nova transcrição, a pendente anda de onde parou, e a resolvida não é refeita.
+  private func restoreCleanup(of session: ActiveSession) {
+    guard let cleanups, let document = session.document,
+      let record = CleanupRecord.read(in: session.folder)
+    else { return }
+    switch record.stage {
+    case .pending:
+      guard !cleanups.contains(session.id) else { return }
+      cleanup = .cleaning(percent: 0)
+      cleanups.submit(cleanupJob(for: document, of: session))
+    case .failed: cleanup = .failed(record.failure ?? .modelFailed)
+    case .done:
+      guard cleanup == .off else { return }
+      cleanup = document.isCleaned ? .cleaned(kept: 0) : .unchanged
     }
   }
 

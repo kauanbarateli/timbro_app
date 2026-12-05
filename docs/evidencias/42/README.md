@@ -8,7 +8,7 @@ Só material sintético: o conjunto [conjunto.json](conjunto.json), a reunião l
 |---|---|
 | Disponibilidade, variantes de pedido, taxa de falha, vazão, janela de contexto e a decisão do padrão (desligada) | [medicoes.md](medicoes.md), com as saídas caso a caso em [saidas-variantes.tsv](saidas-variantes.tsv); o teste que mede é o `RealLocalCleanupTests` |
 | A conferência de cada trecho | testes `CleanupGuardTests` |
-| Salvar, limpar, recusar, falhar, indisponível, revisão, gravar outra reunião e retomada | testes `SessionCleanupTests` e o roteiro abaixo |
+| Salvar, limpar, recusar, falhar, indisponível, revisão, transcrever de novo, gravar outra reunião e retomada | testes `SessionCleanupTests` e o roteiro abaixo |
 | Configurações | testes `CleanupSettingsTests`, as capturas e o cenário E |
 | `.md` e `documento.json` com o original e o limpo | `MarkdownRendererTests`, `SessionCleanupTests`, cenário A ([antes](fluxo-com-falsos/A1-transcricao.md), [depois](fluxo-com-falsos/A2-limpa.md)) |
 | `make test` e `make lint` | [make-test.txt](make-test.txt) e [make-lint.txt](make-lint.txt) |
@@ -21,6 +21,7 @@ Só material sintético: o conjunto [conjunto.json](conjunto.json), a reunião l
 |---|---|
 | A · salva e limpa | o `.md` da transcrição sai primeiro; o painel diz **Limpando no Mac…**; depois o mesmo arquivo ganha a versão 2, com `limpo: true`, e o `documento.json` guarda os dois textos |
 | B · revisão | o arquivo revisado segue limpo, sem chamar o modelo de novo |
+| L · transcrever de novo | o texto novo (ticket 43) passa pela limpeza no lugar do anterior, na versão 4 do mesmo arquivo ([arquivo](fluxo-com-falsos/L1-retranscrita.md)) |
 | C · invenção | a conferência recusa, e a fala fica como foi reconhecida |
 | D · modelo falhando | a transcrição fica, e o painel diz o motivo |
 | E · sem o Apple Intelligence | o interruptor desligado e explicado; uma limpeza pedida diz o motivo |

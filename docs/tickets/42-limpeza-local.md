@@ -20,13 +20,14 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seções 7, 11 e 11.1) · [est
 - **Unidade.** A fala (`Utterance`); uma fala longa vai em pedaços cortados em fim de frase.
 - **Guarda em tempo de execução.** As mesmas checagens rodam em cada pedaço, sem a saída esperada: sobrou hesitação, perdeu a troca de uma autocorreção, inventou mais de um token, mudou a ordem ou apagou conteúdo que não é muleta, perdeu negação, pergunta, nome, termo ou número, trocou de idioma, copiou o exemplo ou ficou vazio. Um pedaço que falha fica com o texto original.
 - **Caminho.** O `.md` da transcrição é salvo primeiro, como hoje. A limpeza roda em seguida, no mesmo jeito da organização pelo Claude: o painel salvo diz **Limpando no Mac…**, e o `.md` é trocado pela versão limpa. A fila espera enquanto outra reunião grava ou é processada, para não disputar o motor neural com a transcrição (próxima versão, pelas regras de `exportacoes.json`; um arquivo editado por fora fica, e a limpa sai em "<Título> (limpo).md"). O andamento fica em `limpeza.json`, na pasta da sessão: depois de fechar o app ou de um `kill -9`, ela continua de onde parou.
+- **Transcrever de novo** (ticket 43, integrado enquanto este andava): o texto novo vai ao Claude ou, sem ele, entra na limpeza no lugar do anterior; se a nova transcrição não sai, a limpeza do texto salvo continua.
 - **Saída.** O `documento.json` guarda o texto como foi reconhecido (`text`) e o limpo (`cleanedText`) de cada fala. O `.md` usa o limpo. A revisão de falantes continua mostrando o reconhecido (ela é do ticket 43).
 - **Falha.** Se o modelo não está disponível ou falha, fica o `.md` da transcrição, e o painel diz, sem pedir ação.
 - **Congelamento.** `LocalInstructions.localCleanup` é congelada no manifesto ao iniciar a gravação, como as outras instruções, e vale na recuperação. Se a organização pelo Claude vale na hora de salvar, a limpeza local não roda.
 - **Padrão.** A opção vem desligada, a menos que a medição mostre no máximo 1 falha em 20 casos e zero conteúdo inventado; aí pode vir ligada quando o modelo estiver disponível. Indisponível, aparece desligada e explicada.
 - **Modo falso.** `TIMBRO_FAKE_LOCAL_CLEANUP=ok|slow|unavailable|bad|fail` na abertura, `session cleanup-<modo>` em tempo real, campos no `dump-state`, capturas no `--render-settings` e no `--render-states` e rótulos para o VoiceOver.
 
-**Bloqueado por.** 36, que anda em paralelo: a medição deste ticket tem o próprio conjunto de limpeza e não depende do `make eval`. **Trilha 3 · AFK · 1,5 dia.** **Toca:** um módulo novo em `TimbroKit/Cleanup`, `Session.swift` (o que roda depois de salvar), `SessionDocument` (o texto limpo), `MarkdownRenderer`, `LocalInstructions`, `Preferences` e `SettingsModel`, Configurações › **Organização**, o painel de arquivo salvo, `DebugCleanup.swift` e o `dump-state`, e a especificação. O `make update` não recusa com a limpeza em andamento: o que já foi limpo fica anotado, e o app reaberto continua de onde parou. **Não toca** a seção Transcrição, o preparo do áudio, a ação de transcrever de novo nem a revisão.
+**Bloqueado por.** 36, que anda em paralelo: a medição deste ticket tem o próprio conjunto de limpeza e não depende do `make eval`. **Trilha 3 · AFK · 1,5 dia.** **Toca:** um módulo novo em `TimbroKit/Cleanup`, `Session.swift` (o que roda depois de salvar), `SessionDocument` (o texto limpo), `MarkdownRenderer`, `LocalInstructions`, `Preferences` e `SettingsModel`, Configurações › **Organização**, o painel de arquivo salvo, `DebugCleanup.swift` e o `dump-state`, e a especificação. O `make update` não recusa com a limpeza em andamento: o que já foi limpo fica anotado, e o app reaberto continua de onde parou. **Não toca** a seção Transcrição, o preparo do áudio nem a revisão; da ação de transcrever de novo, só a ligação com a limpeza.
 
 ## Critérios de aceite
 
@@ -35,6 +36,7 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seções 7, 11 e 11.1) · [est
 - [ ] O padrão segue a regra da medição.
 - [ ] A limpeza roda só com a organização pelo Claude desligada, com a escolha congelada no início da gravação, também na recuperação depois de uma queda.
 - [ ] A guarda roda em cada trecho: o que falha fica com o texto original. Com o modelo indisponível ou falhando, o texto original fica e o painel avisa.
+- [ ] **Transcrever de novo** limpa o texto novo, com a escolha da gravação, e não perde a limpeza do anterior se não sai.
 - [ ] Quem fala e os horários ficam. O `documento.json` guarda o original e o limpo, e o `.md` usa o limpo.
 - [ ] O painel salvo mostra **Limpando no Mac…** e o resultado.
 - [ ] Modo falso, `dump-state`, capturas e rótulos de acessibilidade.

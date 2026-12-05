@@ -14,6 +14,7 @@
 #   A  salva → limpa: o `.md` da transcrição fica no lugar enquanto o modelo trabalha, e depois é a
 #      versão limpa, no mesmo arquivo; o documento guarda o texto reconhecido e o limpo
 #   B  salvar a revisão de falantes leva o texto limpo, sem limpar de novo
+#   L  **Transcrever de novo** (ticket 43) limpa o texto novo
 #   C  o que o modelo inventa é recusado: a fala fica como foi reconhecida
 #   D  o modelo que falha: a transcrição fica e o painel diz o motivo
 #   E  sem o Apple Intelligence: o interruptor desligado e explicado, e a limpeza pendente diz o motivo
@@ -237,6 +238,24 @@ main() {
     "[[ \$(markdown_count) == 1 ]] && grep -q '^limpo: true' '$(markdown)' && grep -q '^revisado: true' '$(markdown)' && grep -q '· Ana Souza\\*\\*' '$(markdown)' && ! grep -qi '\\bhum\\b' '$(markdown)'"
   leave
   check_file "fechada, sem Manter áudio, a pasta da sessão é apagada" "[[ ! -e '$folder' ]]"
+
+  echo
+  echo "== L · transcrever de novo limpa o texto novo =="
+  record
+  wait_cleanup cleaned 40
+  folder="$(session_folder)"
+  before="$(calls)"
+  tool session retranscribe:apple
+  wait_until "d['session']['state']=='saved' and d['session']['savedVersion']==4 and d['cleanup']['status']=='cleaned'" 60
+  dump L1-retranscrita
+  cp "$(markdown)" "$out/L1-retranscrita.md"
+  after="$(calls)"
+  check "o painel diz que transcreveu de novo e limpou, na versão 4" L1-retranscrita \
+    "d['session']['savedVersion']==4 and d['voices']['savedNote']=='Limpa no Mac.\nTranscrito de novo com a Apple.'"
+  check_file "o texto novo passou pelo modelo outra vez" "[[ $after == \$((before + 4)) ]]"
+  check_file "o mesmo arquivo, limpo e sem hesitações" \
+    "[[ \$(markdown_count) == 1 ]] && grep -q '^limpo: true' '$(markdown)' && grep -q '^versao: 4' '$(markdown)' && ! grep -Eqi '\\bhum\\b|\\bahn\\b' '$(markdown)'"
+  leave
 
   echo
   echo "== C · o que o modelo inventa é recusado =="
