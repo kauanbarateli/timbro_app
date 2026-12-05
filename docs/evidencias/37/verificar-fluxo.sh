@@ -10,7 +10,8 @@
 #
 #   A  a lista com **ouvido como**: o .md e o documento saem com o termo, a transcrição bruta guarda o
 #      que o motor devolveu, e mudar a lista durante a gravação não muda essa reunião
-#   B  a **Revisar falantes** mostra as trocas e quantas foram
+#   B  a **Revisar falantes** mostra as trocas e quantas foram; **Transcrever de novo** (ticket 43)
+#      passa o texto novo pelas mesmas grafias
 #   C  ao motor (Parakeet Ultra falso) só vão os termos, nunca as grafias
 #   D  `kill -9` gravando: a recuperação troca com as grafias do começo
 #   E  sem grafias na lista, o texto fica como o motor ouviu
@@ -170,8 +171,17 @@ main() {
   a11y
   python3 "$arvore" tree "$work/arvore.json" review > "$out/acessibilidade-revisao.txt" 2>&1
   check_file "o VoiceOver ouve a troca, sem a seta" \
-    "grep -q 'Bom dia trocado por Bondia' '$out/acessibilidade-revisao.txt'"
-  tool session review-leave; sleep 0.8
+    "grep -q 'Bom dia trocado por Bondia' '$work/arvore.json'"
+  echo
+  echo "== B · transcrever de novo pela Apple, de dentro da revisão =="
+  rm -f "$folder/transcricao-bruta.json"
+  tool session retranscribe:apple
+  wait_until "d['session'].get('retranscription',{}).get('status')=='finished'" 60
+  file="$(markdown)"
+  check_file "o motor ouviu de novo" "grep -q 'Bom dia' '$folder/transcricao-bruta.json'"
+  check_file "o .md novo continua com Bondia, sem Bom dia" "grep -q 'Bondia' '$file' && ! grep -qi 'bom dia\|Orbitrack' '$file'"
+  check_file "e o documento novo guarda as duas trocas" \
+    "python3 -c \"import json; d=json.load(open('$folder/documento.json')); r=[x for u in d['utterances'] for x in u.get('replacements',[])]; assert [x['heard'] for x in r]==['Bom dia']*2\""
   close_session
 
   echo

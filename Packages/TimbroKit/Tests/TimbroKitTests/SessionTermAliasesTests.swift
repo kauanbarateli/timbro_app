@@ -104,6 +104,69 @@ struct SessionTermAliasesTests {
     await crashed.stop()
   }
 
+  @Test("transcrever de novo passa o texto novo pelas grafias da gravação (ticket 43)")
+  func retranscriptionIsReplacedToo() async throws {
+    let again: [Segment] = [
+      Segment(start: 2.9, end: 5.4, text: "De novo: a pauta é o aura link."),
+      Segment(start: 41.7, end: 44, text: "Pronto."),
+    ]
+    let live = ChangingTerms(list)
+    let bench = try Bench(transcriber: ScriptedTranscriber([.segments(heard), .segments(again)]))
+    defer { bench.cleanUp() }
+    bench.instructions = { live.instructions }
+    let session = bench.makeSession()
+    await record(session, on: bench)
+
+    live.set("Orbitrack (ouvido como aura link)")
+    await session.retranscribe(with: .apple)
+
+    #expect(try bench.exportedText().contains("De novo: a pauta é o Auralink."))
+    #expect(
+      try savedDocument(bench).utterances.map(\.replacements) == [
+        [TermReplacement(heard: "aura link", term: "Auralink")], [],
+      ])
+    let raw = try JSONDecoder().decode(
+      RawTranscript.self,
+      from: Data(contentsOf: bench.sessionFolder.appending(path: "transcricao-bruta.json")))
+    #expect(raw.microphone == again)
+  }
+
+  @Test("as regras valem do campo ao .md: palavra inteira, a mais longa, termo certo e repetida")
+  func rulesReachTheMarkdown() async throws {
+    let bench = try Bench(
+      transcriber: ScriptedTranscriber(segments: [
+        Segment(start: 2.9, end: 5.4, text: "O OR   Link caiu; orlink e or-link ficam."),
+        Segment(start: 41.7, end: 44, text: "Já o Or Link Pro é do Banco Kaura, não da Kaura."),
+      ]))
+    defer { bench.cleanUp() }
+    bench.terms = LocalInstructions.terms(
+      from: "Auralink (ouvido como or link)\nAuralink Pro (ouvido como Or Link Pro)\n"
+        + "Banco Kaura\nOrbitrack (ouvido como Kaura, Or Link)")
+    let session = bench.makeSession()
+
+    await record(session, on: bench)
+
+    let markdown = try bench.exportedText()
+    #expect(markdown.contains("O Auralink caiu; orlink e or-link ficam."))
+    #expect(markdown.contains("Já o Auralink Pro é do Banco Kaura, não da Orbitrack."))
+  }
+
+  @Test("Tentar novamente usa as grafias de quando a gravação começou")
+  func retryUsesTheFrozenList() async throws {
+    let live = ChangingTerms(list)
+    let bench = try Bench(
+      transcriber: ScriptedTranscriber([.failure(.failed("quebrou")), .segments(heard)]))
+    defer { bench.cleanUp() }
+    bench.instructions = { live.instructions }
+    let session = bench.makeSession()
+    await record(session, on: bench)
+
+    live.set("Orbitrack (ouvido como Or Link)")
+    await session.retry()
+
+    #expect(try bench.exportedText().contains("Hoje a pauta é o Auralink."))
+  }
+
   @Test("sem grafias na lista, o documento sai sem o campo das trocas")
   func untouchedWithoutAliases() async throws {
     let bench = try bench(terms: "Auralink\nQuixaba")

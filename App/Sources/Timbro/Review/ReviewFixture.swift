@@ -25,9 +25,11 @@
         retranscription: hasTrack ? engines : [])
     }
 
-    /// O caso do ticket 37: uma fala do grupo 2 em que o **ouvido como** trocou duas grafias.
+    /// O caso do ticket 37: uma fala do grupo 2 em que o **ouvido como** trocou duas grafias. O
+    /// grupo fica sem fala em dúvida, para a lista abrir com **Todas** e a troca aparecer.
     private static func replaceTerms(in document: inout SessionDocument) {
-      guard document.utterances.count > 2 else { return }
+      guard document.utterances.count > 6 else { return }
+      document.utterances[6].flags = []
       document.utterances[2].text =
         "O escopo continua o mesmo que combinamos na terça, com a integração entre o Auralink e a Quixaba e a migração dos dados antigos."
       document.utterances[2].replacements = [

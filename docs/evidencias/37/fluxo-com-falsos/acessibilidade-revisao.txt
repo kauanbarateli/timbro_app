@@ -1,0 +1,19 @@
+== review {'firstResponder': 'KeyViewProxy', 'isKey': True, 'isVisible': True, 'label': 'Revisar falantes', 'title': 'Revisar falantes'}
+  role=AXGroup | subrole=AXHostingView | focused=True
+    role=AXScrollArea | label=Grupos de voz
+      role=AXButton | label=Grupo 1: Participante 1, 1 fala | selected=True | enabled=True
+      role=AXButton | label=Grupo 2: Participante 2, 1 fala | enabled=True
+    role=AXScrollArea | label=Detalhes do grupo 1
+      role=AXHeading | label=Participante 1 | enabled=True
+      role=AXStaticText | value=1 fala | enabled=True
+      role=AXTextField | label=Nome do grupo 1 | enabled=True
+      role=AXButton | label=Confirmar | help=Aceita a sugestão ou o nome digitado
+      role=AXButton | label=Ouvir trecho | help=Toca a fala mais longa do grupo | enabled=True
+      role=AXStaticText | value=3 s da fala mais longa | enabled=True
+      role=AXHeading | label=Falas do grupo | enabled=True
+      role=AXStaticText | value=00:00:02, Participante 1: Bondia! Pode falar, estamos ouvindo.. Termos: Bom dia trocado po… | enabled=True
+      role=AXMenuButton | label=Mais | title=Mover a fala de 00:00:02 | help=Escolhe outro falante para esta fala | enabled=True
+    role=AXButton | label=Transcrever de novo… | help=Escolhe outro motor para ouvir a mesma gravação | enabled=True
+    role=AXStaticText | value=2 trocas pelos termos preferidos | enabled=True
+    role=AXButton | label=Sair sem revisar | enabled=True
+    role=AXButton | label=Salvar revisão | enabled=True

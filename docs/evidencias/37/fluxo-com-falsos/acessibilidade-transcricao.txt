@@ -1,0 +1,66 @@
+== settings {'firstResponder': 'SettingsWindow', 'isKey': False, 'isVisible': False, 'label': 'Transcrição', 'title': 'Transcrição'}
+  role=AXUnknown
+    role=AXSplitGroup
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea
+          role=AXOutline | label=Seções dos ajustes | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Geral | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Ícone | enabled=True
+            role=AXRow | subrole=AXOutlineRow | selected=True
+              role=AXCell | selected=True
+                role=AXStaticText | value=Transcrição | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Arquivos | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Organização | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Integrações | enabled=True
+            role=AXRow | subrole=AXOutlineRow
+              role=AXCell
+                role=AXStaticText | value=Sobre | enabled=True
+            role=AXColumn
+      role=AXSplitter | value=199.5
+      role=AXGroup | subrole=AXHostingView
+        role=AXScrollArea | label=Transcrição
+          role=AXGroup | enabled=True
+            role=AXHeading | label=Transcrição | enabled=True
+            role=AXStaticText | value=Como o áudio vira texto neste Mac. | enabled=True
+            role=AXHeading | label=Motor de transcrição | enabled=True
+            role=AXButton | label=Apple | help=Já vem no Mac. Segue o idioma e os termos preferidos. | selected=True | enabled=True
+            role=AXButton | label=Parakeet Ultra | help=Mais fiel em reuniões com várias vozes. Baixa uma vez e depois roda sem rede. Reconhece o … | enabled=True
+            role=AXStaticText | value=Baixado | enabled=True
+            role=AXStaticText | value=A transcrição roda neste Mac, e o áudio não sai dele. As mudanças valem a partir da próxim… | enabled=True
+            role=AXHeading | label=Idioma | enabled=True
+            role=AXPopUpButton | label=Idioma | value=Português (Brasil) | enabled=True
+            role=AXStaticText | value=O idioma falado nas reuniões. | enabled=True
+            role=AXHeading | label=Seu nome | enabled=True
+            role=AXTextField | label=Seu nome | enabled=True
+            role=AXStaticText | value=Como você aparece no arquivo. Vazio usa Você. | enabled=True
+            role=AXHeading | label=Nomes e termos preferidos | enabled=True
+            role=AXScrollArea
+              role=AXTextArea | label=Nomes e termos preferidos | value=Auralink (ouvido como Or Link, Aura Link) ⏎ Quixaba (ouvido como Quicha Ba, Auralink)
+            role=AXStaticText | value=“Auralink” é o termo Auralink, que fica como está. | enabled=True
+            role=AXStaticText | value=Um por linha: pessoas, empresas e termos que o motor deve preferir ao reconhecer. Em qualq… | enabled=True
+            role=AXHeading | label=Transcrição na nuvem | enabled=True
+            role=AXCheckBox | subrole=AXToggle | label=Transcrever na nuvem | value=0 | help=Depois de parar, a AssemblyAI transcreve e separa as vozes. Se ela não responder, o motor … | enabled=True
+            role=AXStaticText | value=Ligada, o áudio das reuniões sai deste Mac: vai para a AssemblyAI, na União Europeia, e o … | enabled=True
+            role=AXStaticText | value=Serviço, AssemblyAI · União Europeia | enabled=True
+            role=AXTextField | subrole=AXSecureTextField | label=Chave da AssemblyAI | enabled=True
+            role=AXButton | label=Salvar
+            role=AXStaticText | value=Nenhuma chave guardada | enabled=True
+            role=AXStaticText | value=Teste da nuvem: Confere a chave sem enviar áudio e sem gastar. | enabled=True
+            role=AXButton | label=Testar a chave da AssemblyAI | enabled=True
+            role=AXStaticText | value=A chave é a da sua conta em assemblyai.com, que cobra o uso. Cada reunião vai em duas faix… | enabled=True
+          role=AXScrollBar | value=0 | enabled=True
+            role=AXValueIndicator | value=0
+            role=AXButton | subrole=AXIncrementArrow
+            role=AXButton | subrole=AXDecrementArrow
+            role=AXButton | subrole=AXIncrementPage
+            role=AXButton | subrole=AXDecrementPage

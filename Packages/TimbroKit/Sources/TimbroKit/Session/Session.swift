@@ -1084,6 +1084,8 @@ public final class Session {
     transition(to: .processing(step: .writingMarkdown, progress: 0))
     var document = Relinking.retranscribed(
       old, microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote], turns: turns)
+    // O **ouvido como** vale para o texto novo também (ticket 37), com as grafias da gravação.
+    document = TermAliases(instructions: listening.instructions).apply(to: document)
     document = suggestNames(for: document, in: current)
     // A versão passa à frente também da organizada, que o documento não conta.
     if let last = ExportLedger.read(in: current.folder).last {
