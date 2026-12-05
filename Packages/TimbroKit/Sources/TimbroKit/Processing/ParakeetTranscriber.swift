@@ -17,6 +17,7 @@ public struct ParakeetTranscriber: ParakeetTranscribing {
   }
 
   public var versionForNewRecording: ParakeetVersion { models.versionForNewRecording }
+  public var installedVersion: ParakeetVersion? { models.currentVersion }
 
   /// Faixas mais curtas que isto (o motor exige ao menos 300 ms de áudio) não têm fala a
   /// transcrever, e isso não é uma falha.

@@ -1,0 +1,7 @@
+   1 [com.kauanbarateli.timbro:session] Transcrever de novo ignorado no estado saved
+   1 [com.kauanbarateli.timbro:session] Transcrever de novo: <private>
+   1 [com.kauanbarateli.timbro:session] Transcrever de novo: cancelado
+   2 [com.kauanbarateli.timbro:session] Transcrever de novo: motor apple
+   4 [com.kauanbarateli.timbro:session] Transcrever de novo: motor cloud
+   6 [com.kauanbarateli.timbro:session] Transcrever de novo: motor parakeet
+   7 [com.kauanbarateli.timbro:session] Transcrever de novo: versão N salva

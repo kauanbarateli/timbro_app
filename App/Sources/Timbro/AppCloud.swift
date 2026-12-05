@@ -29,7 +29,9 @@ enum AppCloud {
     #endif
     return CloudConfiguration(
       settings: { preferences.cloudSettings }, makeTranscriber: { try transcriber($0) },
-      limits: limits)
+      limits: limits,
+      // **Transcrever de novo** só oferece a nuvem com o aviso confirmado e a chave guardada.
+      isReady: { preferences.cloudPrivacyConfirmed && vault.hasKey() })
   }
 
   /// O que Configurações mostra: a chave guardada e o **Testar**.

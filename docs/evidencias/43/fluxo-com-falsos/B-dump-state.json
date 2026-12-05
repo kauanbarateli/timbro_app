@@ -1,0 +1,27 @@
+{
+  "choosing": false,
+  "engine": "",
+  "failed": false,
+  "note": "Transcrito de novo com o Parakeet Ultra.",
+  "options": [
+    {
+      "choice": "apple",
+      "detail": "menos de 1 min",
+      "label": "Transcrever de novo: Apple, menos de 1 min",
+      "name": "Apple"
+    },
+    {
+      "choice": "parakeet",
+      "detail": "menos de 1 min",
+      "label": "Transcrever de novo: Parakeet Ultra, menos de 1 min",
+      "name": "Parakeet Ultra"
+    },
+    {
+      "choice": "cloud",
+      "detail": "pela sua conta; o áudio sai do Mac",
+      "label": "Transcrever de novo: Nuvem (AssemblyAI), pela sua conta; o áudio sai do Mac",
+      "name": "Nuvem (AssemblyAI)"
+    }
+  ],
+  "status": "finished"
+}

@@ -23,9 +23,17 @@ public struct StateAnnouncement: Equatable, Sendable {
     self.key = key
   }
 
-  /// O anúncio do estado. `pauseReason` diz por que a gravação está pausada, que o estado não
-  /// carrega. Devolve `nil` só se algum estado novo ainda não tiver texto.
-  public init?(state: SessionState, pauseReason: PauseReason? = nil) {
+  /// O anúncio do estado. `pauseReason` diz por que a gravação está pausada, e `retranscription`,
+  /// se o processamento, a interrupção ou o arquivo salvo são de uma **Transcrever de novo**, que o
+  /// estado não carrega. Devolve `nil` só se algum estado novo ainda não tiver texto.
+  public init?(
+    state: SessionState, pauseReason: PauseReason? = nil,
+    retranscription: RetranscriptionStatus = .none
+  ) {
+    if let spoken = Self.retranscription(retranscription, state: state) {
+      self = spoken
+      return
+    }
     switch state {
     case .ready:
       self.init(text: "Timbro, pronto para gravar", key: "ready")
@@ -71,6 +79,28 @@ public struct StateAnnouncement: Equatable, Sendable {
       self.init(
         text: "Timbro, gravação interrompida. Há áudio para processar.", priority: .high,
         key: "interrupted")
+    }
+  }
+
+  /// O que a **Transcrever de novo** (ticket 43) muda no anúncio, ou `nil` quando vale o do estado.
+  private static func retranscription(
+    _ status: RetranscriptionStatus, state: SessionState
+  ) -> StateAnnouncement? {
+    switch (status, state) {
+    case (.running, .processing(.transcribing, _)),
+      (.running, .processing(.transcribingInCloud, _)):
+      return StateAnnouncement(text: "Timbro, transcrevendo de novo", key: "retranscribing")
+    case (.interrupted, .interrupted):
+      return StateAnnouncement(
+        text: "Timbro, transcrição interrompida. A anterior continua salva.", priority: .high,
+        key: "interrupted.retranscription")
+    case (.finished(let note, let failed), .saved(_, _, let needsReview)):
+      let review = needsReview && !failed ? " Há falantes para revisar." : ""
+      return StateAnnouncement(
+        text: "Timbro, \(note.lowercasedFirst)\(review)", priority: failed ? .high : .normal,
+        key: failed ? "saved.retranscription.failed" : "saved.retranscription")
+    default:
+      return nil
     }
   }
 

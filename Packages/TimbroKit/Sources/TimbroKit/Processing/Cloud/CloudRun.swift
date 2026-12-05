@@ -28,15 +28,19 @@ public struct CloudConfiguration: Sendable {
   /// O cliente do serviço escolhido, com a chave lida agora. Pode esperar o Keychain.
   public var makeTranscriber: @Sendable (CloudSettings) throws -> any CloudTranscriber
   public var limits: CloudLimits
+  /// Com a nuvem ligada, se dá para oferecê-la numa **Transcrever de novo** (ticket 43): o aviso foi
+  /// confirmado e há chave. Não lê a chave.
+  public var isReady: @Sendable () -> Bool
 
   public init(
     settings: @escaping @Sendable () -> CloudSettings?,
     makeTranscriber: @escaping @Sendable (CloudSettings) throws -> any CloudTranscriber,
-    limits: CloudLimits = CloudLimits()
+    limits: CloudLimits = CloudLimits(), isReady: @escaping @Sendable () -> Bool = { true }
   ) {
     self.settings = settings
     self.makeTranscriber = makeTranscriber
     self.limits = limits
+    self.isReady = isReady
   }
 }
 

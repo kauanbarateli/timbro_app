@@ -26,6 +26,7 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Sinal** | `Signal` | Evento observado pela extensão na aba vinculada: orador em destaque (`speaking`), legenda com nome (`caption`) ou lista de participantes (`participants`). |
 | **Sugestão** | `Suggestion` | Nome proposto para um grupo de voz, com a contagem de falas que o sustentam e a origem dos sinais. |
 | **Revisão** | `Review` | Etapa em que a pessoa confirma ou renomeia grupos e corrige falas isoladas. |
+| **Transcrever de novo** | `Retranscription` / `RetranscriptionChoice` | Enquanto o áudio está no disco, outro motor ouve a mesma gravação: o texto vira a próxima versão, com as mesmas vozes e nomes (`Relinking`). É a escolha explícita de outro motor; o congelado na gravação não muda. |
 | **Documento da sessão** | `SessionDocument` | Modelo com falantes, falas, lacunas e versão. O Markdown é sempre gerado a partir dele. |
 | **Versão** | `version` | Cada Markdown salvo de uma sessão. A revisão e a organização geram novas versões. |
 | **Organização** | `Organization` / `MeetingOrganizer` | A reunião salva reescrita pelo Claude: resumo, decisões, tarefas, assuntos e falas limpas (seção 11.1). A **versão organizada** substitui a da transcrição no arquivo. |

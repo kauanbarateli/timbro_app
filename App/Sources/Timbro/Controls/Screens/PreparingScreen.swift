@@ -1,27 +1,42 @@
 import SwiftUI
 import TimbroKit
 
-/// Prancha 03 · Preparando Markdown (Figma 6-101), com o progresso real da transcrição.
+/// Prancha 03 · Preparando Markdown (Figma 6-101), com o progresso real da transcrição. Numa
+/// **Transcrever de novo** (ticket 43), diz o motor e ganha **Cancelar**.
 struct PreparingScreen: View {
   let step: ProcessingStep
   let progress: Double
+  var retranscribingWith: String? = nil
+  var cancel: Action = {}
+
+  static func height(retranscribing: Bool) -> CGFloat { retranscribing ? 181 : 153 }
 
   private var overall: Double { PanelScreen.overallProgress(step: step, progress: progress) }
+
+  private var title: String {
+    retranscribingWith == nil ? "Preparando transcrição" : "Transcrevendo de novo"
+  }
 
   private var detail: String {
     switch step {
     case .transcribingInCloud: "Enviando o áudio e transcrevendo na nuvem."
-    case .transcribing: "Transcrevendo a sua voz no Mac."
+    case .transcribing:
+      retranscribingWith.map { "Ouvindo a reunião outra vez: \($0)." }
+        ?? "Transcrevendo a sua voz no Mac."
     case .separatingVoices: "Separando as vozes dos participantes."
-    case .writingMarkdown: "Salvando a reunião como Markdown."
+    case .writingMarkdown:
+      retranscribingWith == nil ? "Salvando a reunião como Markdown." : "Salvando a nova versão."
     }
   }
+
+  /// Com o arquivo sendo gravado, não há mais o que cancelar.
+  private var canCancel: Bool { step != .writingMarkdown }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 13) {
         ProgressSpinner(size: 18)
-        Text("Preparando transcrição")
+        Text(title)
           .font(.system(size: 17.5))
           .foregroundStyle(.white)
           .accessibilityAddTraits(.isHeader)
@@ -37,10 +52,26 @@ struct PreparingScreen: View {
         .accessibilityElement()
         .accessibilityLabel("Progresso da transcrição")
         .accessibilityValue("\(Int((overall * 100).rounded())) por cento")
+
+      if retranscribingWith != nil {
+        Button(action: cancel) { Text("Cancelar") }
+          .buttonStyle(LinkButtonStyle())
+          .panelKeys(ringRadius: 4, cancel)
+          .accessibilityLabel("Cancelar a nova transcrição")
+          .accessibilityHint("A transcrição anterior continua salva")
+          .padding(.top, 14)
+          .disabled(!canCancel)
+          .opacity(canCancel ? 1 : 0)
+          .accessibilityHidden(!canCancel)
+      }
     }
     .padding(.horizontal, Metrics.Status.padding)
     .padding(.top, 18)
-    .frame(width: Metrics.Status.width, height: 153, alignment: .topLeading)
+    .frame(
+      width: Metrics.Status.width, height: Self.height(retranscribing: retranscribingWith != nil),
+      alignment: .topLeading
+    )
+    .environment(\.panelStyle, .roomy)
   }
 }
 

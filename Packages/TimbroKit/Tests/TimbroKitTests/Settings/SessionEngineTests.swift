@@ -31,6 +31,7 @@ private final class VersionedParakeet: ParakeetTranscribing {
   init(models: ParakeetModels) { self.models = models }
 
   var versionForNewRecording: ParakeetVersion { models.versionForNewRecording }
+  var installedVersion: ParakeetVersion? { models.currentVersion }
 
   func transcribe(
     track: URL, language: Locale, vocabulary: [String],

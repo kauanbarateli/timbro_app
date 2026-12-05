@@ -172,6 +172,14 @@ extension NoticeScreen.Content {
       secondaryTitle: "Descartar")
   }
 
+  /// O app fechou no meio de uma **Transcrever de novo** (ticket 43): nada se perdeu.
+  static func retranscriptionInterrupted(message: String) -> Self {
+    NoticeScreen.Content(
+      title: "Transcrição interrompida", message: message,
+      primaryTitle: "Continuar", showsClose: false, settingsLinkTitle: nil,
+      secondaryTitle: "Manter a anterior")
+  }
+
   /// A pasta de destino não serve: o texto está guardado, e a pessoa escolhe onde salvar.
   static func exportPending(message: String) -> Self {
     NoticeScreen.Content(

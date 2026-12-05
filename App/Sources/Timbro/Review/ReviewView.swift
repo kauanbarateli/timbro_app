@@ -34,6 +34,12 @@ struct ReviewView: View {
       Rectangle().fill(Palette.hairline).frame(height: 1)
       footer
     }
+    // Com a escolha do motor por cima, a revisão não responde nem ao teclado nem ao VoiceOver.
+    .disabled(model.isChoosingEngine)
+    .accessibilityHidden(model.isChoosingEngine)
+    .overlay {
+      if model.isChoosingEngine { ReviewEngineChoice(model: model) }
+    }
     .background(Palette.panel)
     .environment(\.colorScheme, .dark)
     .onAppear { focus = .groups }
@@ -56,7 +62,7 @@ struct ReviewView: View {
   }
 
   private func handleKey(_ action: () -> Void) -> KeyPress.Result {
-    guard focus != .name else { return .ignored }
+    guard focus != .name, !model.isChoosingEngine else { return .ignored }
     action()
     return .handled
   }
@@ -279,6 +285,12 @@ struct ReviewView: View {
 
   private var footer: some View {
     HStack(spacing: 10) {
+      if !model.retranscriptionOptions.isEmpty {
+        Button("Transcrever de novo…") { model.askRetranscription() }
+          .buttonStyle(SecondaryButtonStyle())
+          .frame(width: 184)
+          .accessibilityHint("Escolhe outro motor para ouvir a mesma gravação")
+      }
       if model.hasChanges {
         Text("Correções por salvar")
           .font(.system(size: 12))
@@ -296,6 +308,58 @@ struct ReviewView: View {
     }
     .padding(.horizontal, 20)
     .frame(height: 62)
+  }
+}
+
+// MARK: - Transcrever de novo (ticket 43)
+
+/// A escolha do motor, por cima da revisão. As correções feitas até aqui vão junto.
+private struct ReviewEngineChoice: View {
+  let model: ReviewModel
+
+  var body: some View {
+    ZStack {
+      Color.black.opacity(0.55)
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 0) {
+        Text("Transcrever de novo")
+          .font(.system(size: 17, weight: .semibold))
+          .foregroundStyle(.white)
+          .accessibilityAddTraits(.isHeader)
+        Text(
+          "O texto novo vira a próxima versão do arquivo. Os nomes que você deu e as falas que moveu continuam."
+        )
+        .font(.system(size: 12.5))
+        .foregroundStyle(Palette.secondaryText)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 10)
+        VStack(spacing: 6) {
+          ForEach(model.retranscriptionOptions) { option in
+            let action: Action = { model.retranscribe(with: option.choice) }
+            Button(action: action) { RetranscriptionOptionLabel(option: option) }
+              .buttonStyle(ControlButtonStyle())
+              .panelKeys(action)
+              .accessibilityLabel(option.accessibilityLabel)
+          }
+        }
+        .padding(.top, 18)
+        HStack {
+          Spacer()
+          Button("Voltar") { model.cancelRetranscription() }
+            .buttonStyle(SecondaryButtonStyle())
+            .frame(width: 110)
+            .keyboardShortcut(.cancelAction)
+        }
+        .padding(.top, 18)
+      }
+      .padding(22)
+      .frame(width: 400)
+      .background(Palette.panel, in: .rect(cornerRadius: 14))
+      .overlay(RoundedRectangle(cornerRadius: 14).stroke(Palette.controlHover, lineWidth: 1))
+      .shadow(color: .black.opacity(0.35), radius: 18, y: 10)
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel("Escolha do motor")
+    }
   }
 }
 

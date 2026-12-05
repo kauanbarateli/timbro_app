@@ -10,4 +10,6 @@ public enum ParakeetVersion: String, Codable, Sendable {
 public protocol ParakeetTranscribing: Transcriber {
   /// O modelo que uma gravação que começa agora congela.
   var versionForNewRecording: ParakeetVersion { get }
+  /// O modelo que está no disco e pode ouvir agora, ou `nil` sem nenhum.
+  var installedVersion: ParakeetVersion? { get }
 }

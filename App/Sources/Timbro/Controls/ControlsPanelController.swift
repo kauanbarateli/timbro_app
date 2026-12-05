@@ -217,9 +217,13 @@ final class ControlsPanelController {
       var canReview = false
       var canRetryOrganization = false
       var offersNewRecording = false
+      var offersRetranscription = false
+      var choices: [String] = []
       switch presentation.screen {
-      case .saved(_, _, _, let review, let retry, let new):
+      case .saved(_, _, _, let review, let retry, let new, let again):
         (canReview, canRetryOrganization, offersNewRecording) = (review, retry, new)
+        offersRetranscription = again
+      case .retranscriptionChoice(let options): choices = options.map(\.accessibilityLabel)
       case .organizationFailed: canRetryOrganization = true
       default: break
       }
@@ -229,6 +233,7 @@ final class ControlsPanelController {
         "contentSize": NSStringFromSize(presentation.screen.size),
         "canReview": canReview, "canRetryOrganization": canRetryOrganization,
         "offersNewRecording": offersNewRecording,
+        "offersRetranscription": offersRetranscription, "retranscriptionChoices": choices,
         "chipMenu": ChipMenuDebug.info,
         "spinner": SpinnerRingView.debugInfo(in: panel.contentView),
       ]) { $1 }

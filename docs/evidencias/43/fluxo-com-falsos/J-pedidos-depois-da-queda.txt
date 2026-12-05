@@ -1,0 +1,4 @@
+GET /v2/transcript/pedido-3 200
+GET /v2/transcript/pedido-4 200
+DELETE /v2/transcript/pedido-3 200
+DELETE /v2/transcript/pedido-4 200

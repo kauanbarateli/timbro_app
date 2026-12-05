@@ -1,0 +1,12 @@
+POST /v2/upload 200
+POST /v2/upload 200
+POST /v2/transcript 200
+POST /v2/transcript 200
+GET /v2/transcript/pedido-3 200
+GET /v2/transcript/pedido-4 200
+GET /v2/transcript/pedido-4 200
+GET /v2/transcript/pedido-3 200
+GET /v2/transcript/pedido-3 200
+GET /v2/transcript/pedido-4 200
+DELETE /v2/transcript/pedido-3 200
+DELETE /v2/transcript/pedido-4 200

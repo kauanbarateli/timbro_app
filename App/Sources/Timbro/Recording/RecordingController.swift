@@ -105,6 +105,11 @@ final class RecordingController {
     Task { await session.retry() }
   }
 
+  /// **Transcrever de novo** com o motor escolhido (ticket 43). `draft` é a revisão aberta.
+  func retranscribe(with choice: RetranscriptionChoice, keeping draft: SessionDocument? = nil) {
+    Task { await session.retranscribe(with: choice, keeping: draft) }
+  }
+
   /// **Processar o que foi gravado**, no painel da gravação interrompida.
   func recover() {
     guard case .interrupted(let id) = session.state else { return }
