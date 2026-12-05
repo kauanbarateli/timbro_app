@@ -287,3 +287,57 @@ As medições usaram um M5 de 10 núcleos com as quatro sessões medindo ao mesm
   - Com a conferência por trecho, que é a mesma lista de checagens do VoxtMini, **nenhuma palavra inventada chegou ao arquivo**: a fala recusada fica como foi reconhecida.
 - **Tempo:** limpar uma hora de reunião leva cerca de 5 min (de 4 a 9 com a máquina disputada), depois de o `.md` já estar salvo.
 - **Decisão:** construído e **desligado por padrão**. O critério para vir ligado era no máximo 1 falha em 20 casos, sem nada inventado. A opção fica em Configurações › Organização e só vale com a organização pelo Claude desligada.
+
+### 36 · Avaliação de transcrição versionada
+
+[Medições](../evidencias/36/medicoes.md) · [resultados por clipe](../evidencias/36/resultados.md) · corpus em [`Eval/`](../../Eval/README.md).
+
+- **O que existe agora:**
+  - `make eval` (completo, cerca de 16 min) e `make eval-rapido` (contra pisos), os dois fora do `make test`;
+  - 17 clipes sintéticos em duas faixas, com 603 falas e 347 ocorrências de termos;
+  - o áudio é gerado por `Eval/gerar.py` em `~/TimbroProvas/36/`, fora do git, e gerar duas vezes dá os mesmos bytes.
+- **Linha de base:**
+
+  | Motor | WER | Termos certos | RTF |
+  |---|---:|---:|---:|
+  | Apple (arquivo e ao vivo) | 22,9% | 37 de 347 | 0,010 |
+  | Parakeet v3 | 12,5% | 96 de 347 | 0,007 |
+  | Parakeet Ultra | 11,7% | 94 de 347 | 0,006 |
+  | Ultra com termos | 10,6% | 166 de 347 | 0,008 |
+
+- **Por conjunto, Apple contra Ultra:**
+
+  | Conjunto | Apple | Ultra |
+  |---|---:|---:|
+  | Limpo | 13,7% | 0,6% |
+  | Misto pt/en | 58,7% | 17,3% |
+  | Degradado | 22,2% | 5,5% |
+
+  O Parakeet erra bem menos que a Apple em tudo.
+- **Sem fones:** o erro fica entre 68% e 74%, porque a voz remota vaza no microfone. Isso confirmou que a regra do eco pelo texto prevista na especificação nunca foi implementada; ela passou para o ticket 41.
+
+### 37 · "Ouvido como"
+
+[Medições](../evidencias/37/medicoes.md).
+
+- **Os erros se repetem:** dentro de um motor, o Ultra escreveu "Kishaba" seis vezes. Entre motores, os erros mudam. Vários são palavras comuns ("cara", "embargo").
+- **Regra nova, que o VoxtMini não tem:** uma palavra comum sozinha não vira termo. Sem ela, "cara" virou "Caracará"; com ela, não houve nenhuma troca indevida em 132 mil palavras de texto sem os termos.
+- **Ganho**, com apelidos aprendidos numa voz e aplicados em outra (termos certos de 73):
+
+  | Motor | Antes | Depois |
+  |---|---:|---:|
+  | Ultra com termos | 18 | 35 |
+  | Ultra | 11 | 28 |
+  | v3 | 13 | 18 |
+  | Apple | 5 | 5 |
+
+- **Decisão:** sempre ligado, também no **Transcrever de novo**.
+
+### 38 · Termos no motor da Apple
+
+[Medições](../evidencias/38/medicoes.md).
+
+- **A API existe:** `AnalysisContext.contextualStrings` e `SpeechAnalyzer.setContext`.
+- **Mas não muda nada:** em pt-BR, o `SpeechTranscriber` devolveu o mesmo texto, letra por letra, com 0, 5, 30 e 100 termos, por arquivo e ao vivo. Foram 10 de 115 termos certos em todos os casos.
+- **O `DictationTranscriber`** usa um pouco a lista (de 4 para 6 termos de 50), mas erra muito mais (61% de WER).
+- **Decisão:** não ligado. O app deixou de prometer a lista ao motor da Apple: só o Parakeet Ultra e a nuvem a usam. O teste opcional refaz a medida numa versão nova do macOS.
