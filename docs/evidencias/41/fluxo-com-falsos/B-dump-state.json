@@ -1,5 +1,6 @@
 {
   "echoCancel": true,
+  "echoLeak": true,
   "echoModel": true,
   "filter": false,
   "silenceCut": false,
@@ -10,9 +11,10 @@
       "preparos": [
         "eco"
       ],
-      "segundos": 9.5233125,
+      "segundos": 9.5435,
       "semFala": false,
-      "track": "microfone.caf"
+      "track": "microfone.caf",
+      "vazamento": true
     }
   ]
 }

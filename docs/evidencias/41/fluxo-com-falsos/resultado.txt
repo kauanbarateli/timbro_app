@@ -24,4 +24,9 @@ Cópia isolada do Timbro com --fake-session e os motores falsos, macOS 27.2.1
   ok      salva
   ok      sem a reunião, o motor lê a faixa gravada
 
+== F · com o modelo, sem vazamento no som (fones) ==
+  ok      salva
+  ok      sem vazamento, o motor lê as faixas gravadas
+  ok      o preparo diz que o som foi conferido e não há vazamento
+
 falhas: 0

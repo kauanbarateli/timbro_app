@@ -13,6 +13,7 @@
 #   C  com o modelo, Transcrever de novo: passa pelo mesmo caminho
 #   D  com o modelo, desligado por preferência: o motor lê as faixas gravadas
 #   E  com o modelo, só o microfone: sem referência, o motor lê a faixa gravada
+#   F  com o modelo, sem vazamento no som (fones): o motor lê as faixas gravadas
 #
 # Só encerra os processos que ele mesmo iniciou, pelo PID, e apaga as pastas, as preferências e a
 # cópia do app que usou.
@@ -210,6 +211,19 @@ main() {
   tool session stop
   check "salva" "wait_state saved 60"
   check "sem a reunião, o motor lê a faixa gravada" "[[ \"\$(tracks)\" == 'apple microfone.caf -' ]]"
+  quit_app
+
+  echo
+  echo "== F · com o modelo, sem vazamento no som (fones) =="
+  fresh
+  launch
+  tool session echo-model-present
+  tool session echo-leak-absent
+  check "salva" "record 8"
+  check "sem vazamento, o motor lê as faixas gravadas" \
+    "[[ \"\$(tracks)\" == 'apple microfone.caf -;apple remota.caf -' ]]"
+  check "o preparo diz que o som foi conferido e não há vazamento" \
+    "[[ \$(prepared \"[x['vazamento'] for x in t if x['track'] == 'microfone.caf']\") == '[False]' ]]"
   quit_app
 
   echo

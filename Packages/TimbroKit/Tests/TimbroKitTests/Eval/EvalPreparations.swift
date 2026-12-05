@@ -104,7 +104,10 @@ struct EvalAppPreparation: EvalPreparation {
     let microphone = try await preparation.prepare(
       track: tracks.microphone, reference: echo ? tracks.meeting : nil, in: folder)
     // Um passo que falha é pulado no app; aqui, a medida não pode sair sem ele.
-    if echo { try #require(microphone.report.echo, "o cancelamento de eco falhou") }
+    if echo {
+      try #require(
+        microphone.report.echo || microphone.report.leak == false, "o cancelamento de eco falhou")
+    }
     let meeting = try await preparation.prepare(track: tracks.meeting, in: folder)
     let rule = rule
     return EvalPrepared(

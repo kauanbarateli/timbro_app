@@ -95,6 +95,41 @@ Medida sobre as transcrições do microfone **sem** cancelamento (com a v1.3 ant
 
 RTF mediano: v1.3 0,031 (pior 0,048), v1.2 0,025. A carga de fora pesa: a repetição 2 da v1.3 é a pior.
 
+## A porta pelo som
+
+Acrescentada depois que o `make eval` mostrou o cancelador piorando a fala própria com fones (veja abaixo). Regra fixada no [ticket](../../tickets/41-cancelamento-de-eco.md) antes de medir: apontar vazamento em todas as faixas sem fones (material do 41 e o `sem-fones` do corpus do 36) e em nenhuma com fones; o limiar no meio do intervalo. Teste opcional `RealEchoTests/gate`, em Release, com `TIMBRO_EVAL_AUDIO` no corpus do 36; [todas as gravações](porta.md).
+
+| detector | com fones, maior | sem fones, menor | decisão |
+|---|---|---|---|
+| curva de energia em dB (quadros de 20 ms) | 0,294 | 0,175 | **reprovou**: não separa a fala sobreposta |
+| **forma de onda** (passa-altas de 300 Hz, janelas de 1 s, blocos de 20) | 0,031 | 0,071 | **passou**, limiar 0,05 |
+
+- Sem fones: calado e alternado de 0,44 a 0,57; sobreposto de 0,071 a 0,40; `sem-fones` do corpus, 0,72.
+- Com fones: `fones-*` do 41 de 0,013 a 0,031; corpus, até 0,026, inclusive o `degradado`, que tem o mesmo zumbido nas duas faixas.
+- `a2` do corpus: 0,49. Os dois roteiros dele repetem o mesmo áudio nas duas faixas; é artificial e fica fora da regra.
+- Custo: 0,0004 a 0,0006 s por segundo de áudio lido por inteiro; com vazamento, para no primeiro bloco.
+- A margem é menor na fala toda sobreposta com o eco 15 dB abaixo (0,071): abaixo disso, a porta deixa passar e fica a regra pelo texto.
+
+## No `make eval` (corpus do ticket 36)
+
+O `make eval` ganhou os preparos do app ([como rodar](../../../Eval/README.md#medir-um-preparo-de-áudio)). Rodada completa do corpus sintético (cerca de 57 min de reunião), 1 repetição, Parakeet Ultra e Apple por arquivo, Release; [tabela completa](eval/resultados.md). WER das duas faixas e, entre parênteses, o do microfone; `sem-fones` e `degradado`, só o microfone.
+
+| preparo | Ultra: tudo | Ultra: sem fones | Ultra: degradado (com fones) | Apple: tudo | Apple: sem fones | Apple: degradado (com fones) |
+|---|---|---|---|---|---|---|
+| nenhum | 11,7 (18,7) | 277,9 | 1,2 | 22,9 (16,3) | 212,8 | 5,8 |
+| regra da especificação | 10,9 (15,5) | 34,9 | 1,2 | 23,5 (19,0) | 95,3 | 5,8 |
+| regra por palavra | 9,6 (9,7) | 18,6 | 1,2 | 21,4 (9,8) | 20,9 | 5,8 |
+| cancelamento **sem** a porta (primeira rodada) | 8,9 (6,9) | 0,0 | **5,8** | 20,7 (6,9) | 3,5 | **11,6** |
+| cancelamento com a porta | 8,8 (6,4) | 0,0 | 1,2 | 20,8 (7,0) | 3,5 | 5,8 |
+| cancelamento e regra (o padrão do app) | 9,4 (9,0) | 0,0 | 1,2 | 21,3 (9,3) | 3,5 | 5,8 |
+
+- **Sem nada** (a regra pelo texto nunca tinha existido), a reunião sem fones sai com 68 a 74 % de erro: o microfone repete a reunião inteira.
+- **Cancelamento com a porta:** sem fones, o microfone fica como no conjunto limpo (0,0 e 3,5 %). Nos conjuntos com fones, o texto é o mesmo de sem preparo; a exceção é o `a2`, em que o microfone repete o áudio da reunião e a porta abre (no conjunto `reaproveitado`, +0,9 ponto no Ultra e +0,8 na Apple).
+- **Sem a porta**, o cancelador piorava o microfone do conjunto degradado em 4,6 (Ultra) e 5,8 (Apple) pontos: foi o que a trouxe.
+- **Regra por palavra:** só mexe no `sem-fones` e no `a2`. No `a2` as duas faixas dizem o mesmo texto ao mesmo tempo, e ela tira umas 55 palavras da fala "própria" (Ultra e Apple): pelo texto, é eco. É um clipe montado assim, não uma conversa; a regra fica ligada.
+- **Regra da especificação:** pior em tudo o que a regra por palavra faz.
+- A atribuição das falas (**voz**) não muda com o cancelamento nem com a regra (531 a 532 de 603 na Apple, 541 no Ultra). Tempo somado no Ultra: 24 s sem preparo, 32 s com cancelamento e porta (119 s sem a porta).
+
 ## Modelos baixados (só para medir, no cache do spike)
 
 `~/Library/Application Support/FluidAudio/Models`, nunca na pasta `Modelos` do app:

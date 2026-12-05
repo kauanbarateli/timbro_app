@@ -242,7 +242,7 @@ struct SessionCloudTests {
     let server = FakeAssemblyAI()
     let bench = try bench(server)
     let canceller = CopyingCanceller()
-    bench.preparation = AudioPreparation(echoCanceller: canceller)
+    bench.preparation = .cancelling(with: canceller)
     bench.keepAudio = true
     defer { bench.cleanUp() }
 

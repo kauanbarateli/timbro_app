@@ -54,6 +54,9 @@
     /// Se o modelo falso do cancelador de eco está "no disco" (ticket 41).
     nonisolated static let echoModel = Mutex(false)
     nonisolated static var hasEchoModel: Bool { echoModel.withLock { $0 } }
+    /// Se o microfone falso "ouviu a reunião": a porta pelo som é falsa, porque tons não são eco.
+    nonisolated static let echoLeak = Mutex(true)
+    nonisolated static var hasEchoLeak: Bool { echoLeak.withLock { $0 } }
 
     /// O preparo das preferências (`processing.audioPrep.*`), anotando cada faixa preparada. O
     /// detector de voz e o cancelador de eco são falsos (tickets 39 e 41): o modo falso não lê os
@@ -65,6 +68,7 @@
         speechDetector: preferences.audioPrepSilenceCut ? FakeSpeechDetector() : nil,
         echoCanceller: preferences.audioPrepEchoCancel && hasEchoModel
           ? FakeEchoCanceller() : nil)
+      preparation.detectsLeak = { _, _, _ in hasEchoLeak }
       preparation.onPrepared = { preparations.record(track: $0, prepared: $1) }
       return preparation
     }
@@ -273,6 +277,8 @@
       case "destination-back": scenario.setDestinationAvailable(true)
       case "echo-model-present": echoModel.withLock { $0 = true }
       case "echo-model-missing": echoModel.withLock { $0 = false }
+      case "echo-leak-present": echoLeak.withLock { $0 = true }
+      case "echo-leak-absent": echoLeak.withLock { $0 = false }
       case "diarization-model-missing":
         voiceModel.setInstalled(false)
         voiceSeparation.refresh()
@@ -563,6 +569,7 @@
         "ganho": report.gain, "segundos": report.seconds, "poupado": report.removedSeconds,
         "semFala": report.silent,
       ]
+      if let leak = report.leak { entry["vazamento"] = leak }
       state.withLock {
         if let copy = prepared.url { $0.copies[copy.path] = entry }
         entry["track"] = track.lastPathComponent

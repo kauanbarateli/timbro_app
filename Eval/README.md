@@ -82,7 +82,7 @@ struct EvalHighPass: EvalPreparation {
 - `diarizesPrepared` faz a separação de vozes ouvir a faixa preparada.
 
 Já estão em `EvalPreparations.all`, além do `cru`, os preparos do app (tickets 39 a 41), que usam o
-mesmo `AudioPreparation`: `filtro` (ticket 40), `corte` (39), `eco` (o LocalVQE no microfone),
+mesmo `AudioPreparation`: `filtro` (ticket 40), `corte` (39), `eco` (a porta pelo som e, com vazamento, o LocalVQE no microfone),
 `regra` (a regra do eco pelo texto, por palavra), `regra-especificacao` (a da fala inteira parecida,
 para comparar) e `eco+regra` (o padrão do app). `corte`, `eco` e `eco+regra` precisam do detector de
 voz e do cancelador em `TIMBRO_EVAL_MODELS` (`silero-vad/`, `localvqe/`). Compare-os nos motores por

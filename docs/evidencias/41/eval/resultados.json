@@ -3,7 +3,7 @@
   "linhas" : [
     {
       "carga" : [
-        3.09033203125
+        1.66455078125
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -30,7 +30,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        2.172752999
+        1.9763705409999999
       ],
       "termos" : {
         "excess" : 0,
@@ -44,7 +44,7 @@
     },
     {
       "carga" : [
-        3.0830078125
+        1.66455078125
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -71,7 +71,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.957306166
+        0.95213225
       ],
       "termos" : {
         "excess" : 0,
@@ -85,7 +85,7 @@
     },
     {
       "carga" : [
-        3.0830078125
+        1.611328125
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -112,7 +112,7 @@
         "substitutions" : 12
       },
       "segundos" : [
-        2.1867694170000003
+        2.013209624
       ],
       "termos" : {
         "excess" : 0,
@@ -126,7 +126,7 @@
     },
     {
       "carga" : [
-        3.0830078125
+        1.611328125
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -153,7 +153,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        1.012034458
+        0.997429958
       ],
       "termos" : {
         "excess" : 0,
@@ -167,7 +167,7 @@
     },
     {
       "carga" : [
-        3.396484375
+        1.64208984375
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -175,8 +175,8 @@
       "falas" : {
         "participants" : 3,
         "people" : 3,
-        "rightTrack" : 24,
-        "rightVoice" : 22,
+        "rightTrack" : 29,
+        "rightVoice" : 27,
         "turns" : 29
       },
       "microfone" : {
@@ -194,7 +194,7 @@
         "substitutions" : 17
       },
       "segundos" : [
-        1.598138209
+        1.436138084
       ],
       "termos" : {
         "excess" : 0,
@@ -208,7 +208,7 @@
     },
     {
       "carga" : [
-        3.396484375
+        1.64208984375
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -235,7 +235,7 @@
         "substitutions" : 2
       },
       "segundos" : [
-        0.898077833
+        0.8912624170000001
       ],
       "termos" : {
         "excess" : 0,
@@ -249,7 +249,7 @@
     },
     {
       "carga" : [
-        3.396484375
+        1.64208984375
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -276,7 +276,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        2.1195773329999996
+        1.9254678760000001
       ],
       "termos" : {
         "excess" : 0,
@@ -290,7 +290,7 @@
     },
     {
       "carga" : [
-        3.8447265625
+        1.67041015625
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -317,7 +317,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.958980958
+        0.951155376
       ],
       "termos" : {
         "excess" : 0,
@@ -331,7 +331,7 @@
     },
     {
       "carga" : [
-        3.8447265625
+        1.67041015625
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -358,7 +358,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        2.112486708
+        1.9209502079999998
       ],
       "termos" : {
         "excess" : 0,
@@ -372,7 +372,7 @@
     },
     {
       "carga" : [
-        3.69677734375
+        1.67041015625
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -399,7 +399,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.957764458
+        0.951846458
       ],
       "termos" : {
         "excess" : 0,
@@ -413,7 +413,7 @@
     },
     {
       "carga" : [
-        3.80078125
+        1.61669921875
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -440,7 +440,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        6.1218365839999995
+        2.009917166
       ],
       "termos" : {
         "excess" : 0,
@@ -454,7 +454,7 @@
     },
     {
       "carga" : [
-        3.80078125
+        1.61669921875
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -481,7 +481,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        4.977972332999999
+        1.035846791
       ],
       "termos" : {
         "excess" : 0,
@@ -495,7 +495,7 @@
     },
     {
       "carga" : [
-        3.736328125
+        1.61669921875
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -522,7 +522,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        6.1565150410000005
+        2.018148916
       ],
       "termos" : {
         "excess" : 0,
@@ -536,7 +536,7 @@
     },
     {
       "carga" : [
-        3.59716796875
+        1.56689453125
       ],
       "clipe" : "limpo",
       "conjunto" : "limpo",
@@ -563,7 +563,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        4.995750708
+        1.033199333
       ],
       "termos" : {
         "excess" : 0,
@@ -577,7 +577,7 @@
     },
     {
       "carga" : [
-        3.59716796875
+        1.56689453125
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -604,7 +604,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        1.14447275
+        1.0663510409999999
       ],
       "termos" : {
         "excess" : 0,
@@ -618,7 +618,7 @@
     },
     {
       "carga" : [
-        3.59716796875
+        1.56689453125
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -645,7 +645,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        0.6251479169999999
+        0.611844333
       ],
       "termos" : {
         "excess" : 0,
@@ -659,7 +659,7 @@
     },
     {
       "carga" : [
-        3.54931640625
+        1.44140625
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -686,7 +686,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        1.1884805840000001
+        1.0868769580000002
       ],
       "termos" : {
         "excess" : 0,
@@ -700,7 +700,7 @@
     },
     {
       "carga" : [
-        3.54931640625
+        1.44140625
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -727,7 +727,7 @@
         "substitutions" : 19
       },
       "segundos" : [
-        0.618799251
+        0.617213833
       ],
       "termos" : {
         "excess" : 0,
@@ -741,7 +741,7 @@
     },
     {
       "carga" : [
-        3.54931640625
+        1.44140625
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -749,8 +749,8 @@
       "falas" : {
         "participants" : 2,
         "people" : 2,
-        "rightTrack" : 10,
-        "rightVoice" : 10,
+        "rightTrack" : 13,
+        "rightVoice" : 13,
         "turns" : 14
       },
       "microfone" : {
@@ -768,7 +768,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        0.8545885830000001
+        0.788615042
       ],
       "termos" : {
         "excess" : 0,
@@ -782,7 +782,7 @@
     },
     {
       "carga" : [
-        3.54931640625
+        1.44140625
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -809,7 +809,7 @@
         "substitutions" : 18
       },
       "segundos" : [
-        0.633959625
+        0.6299164589999999
       ],
       "termos" : {
         "excess" : 0,
@@ -823,7 +823,7 @@
     },
     {
       "carga" : [
-        3.54931640625
+        1.44140625
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -850,7 +850,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        1.171027542
+        1.071658542
       ],
       "termos" : {
         "excess" : 0,
@@ -864,7 +864,7 @@
     },
     {
       "carga" : [
-        3.54931640625
+        1.44140625
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -891,7 +891,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        0.605444042
+        0.601039209
       ],
       "termos" : {
         "excess" : 0,
@@ -905,7 +905,7 @@
     },
     {
       "carga" : [
-        3.5048828125
+        1.64599609375
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -932,7 +932,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        1.158962917
+        1.0711801669999998
       ],
       "termos" : {
         "excess" : 0,
@@ -946,7 +946,7 @@
     },
     {
       "carga" : [
-        3.5048828125
+        1.64599609375
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -973,7 +973,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        0.614349083
+        0.602340292
       ],
       "termos" : {
         "excess" : 0,
@@ -987,7 +987,7 @@
     },
     {
       "carga" : [
-        3.78466796875
+        1.64599609375
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -1003,7 +1003,7 @@
         "deletions" : 0,
         "insertions" : 2,
         "referenceWords" : 50,
-        "substitutions" : 6
+        "substitutions" : 8
       },
       "motor" : "apple",
       "preparo" : "eco",
@@ -1014,21 +1014,21 @@
         "substitutions" : 15
       },
       "segundos" : [
-        3.1872184580000003
+        1.130882333
       ],
       "termos" : {
         "excess" : 0,
-        "hits" : 4,
-        "hitsIgnoringAccents" : 4,
+        "hits" : 3,
+        "hitsIgnoringAccents" : 3,
         "spoken" : 28
       },
       "werPorRepeticao" : [
-        0.3473053892215569
+        0.3592814371257485
       ]
     },
     {
       "carga" : [
-        3.78466796875
+        1.64599609375
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -1055,7 +1055,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        2.620640292
+        0.630188875
       ],
       "termos" : {
         "excess" : 0,
@@ -1069,7 +1069,7 @@
     },
     {
       "carga" : [
-        3.6416015625
+        1.75439453125
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -1085,7 +1085,7 @@
         "deletions" : 0,
         "insertions" : 2,
         "referenceWords" : 50,
-        "substitutions" : 6
+        "substitutions" : 8
       },
       "motor" : "apple",
       "preparo" : "eco+regra",
@@ -1096,21 +1096,21 @@
         "substitutions" : 15
       },
       "segundos" : [
-        3.100303125
+        1.102395459
       ],
       "termos" : {
         "excess" : 0,
-        "hits" : 4,
-        "hitsIgnoringAccents" : 4,
+        "hits" : 3,
+        "hitsIgnoringAccents" : 3,
         "spoken" : 28
       },
       "werPorRepeticao" : [
-        0.3473053892215569
+        0.3592814371257485
       ]
     },
     {
       "carga" : [
-        3.6416015625
+        1.75439453125
       ],
       "clipe" : "termos-a",
       "conjunto" : "termos",
@@ -1137,7 +1137,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        2.556024
+        0.6275355
       ],
       "termos" : {
         "excess" : 0,
@@ -1151,7 +1151,7 @@
     },
     {
       "carga" : [
-        3.6416015625
+        1.75439453125
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1178,7 +1178,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        0.958025708
+        0.863684292
       ],
       "termos" : {
         "excess" : 0,
@@ -1192,7 +1192,7 @@
     },
     {
       "carga" : [
-        3.6416015625
+        1.75439453125
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1219,7 +1219,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        0.55296425
+        0.538077166
       ],
       "termos" : {
         "excess" : 0,
@@ -1233,7 +1233,7 @@
     },
     {
       "carga" : [
-        3.6416015625
+        2.01416015625
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1260,7 +1260,7 @@
         "substitutions" : 11
       },
       "segundos" : [
-        0.9642228340000001
+        0.895372083
       ],
       "termos" : {
         "excess" : 0,
@@ -1274,7 +1274,7 @@
     },
     {
       "carga" : [
-        3.509765625
+        2.01416015625
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1301,7 +1301,7 @@
         "substitutions" : 21
       },
       "segundos" : [
-        0.565666125
+        0.556691459
       ],
       "termos" : {
         "excess" : 0,
@@ -1315,7 +1315,7 @@
     },
     {
       "carga" : [
-        3.509765625
+        2.01416015625
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1323,8 +1323,8 @@
       "falas" : {
         "participants" : 1,
         "people" : 2,
-        "rightTrack" : 12,
-        "rightVoice" : 8,
+        "rightTrack" : 14,
+        "rightVoice" : 10,
         "turns" : 14
       },
       "microfone" : {
@@ -1342,7 +1342,7 @@
         "substitutions" : 13
       },
       "segundos" : [
-        0.737553958
+        0.681725417
       ],
       "termos" : {
         "excess" : 0,
@@ -1356,7 +1356,7 @@
     },
     {
       "carga" : [
-        3.509765625
+        2.01416015625
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1383,7 +1383,7 @@
         "substitutions" : 18
       },
       "segundos" : [
-        0.607524458
+        0.595788917
       ],
       "termos" : {
         "excess" : 0,
@@ -1397,7 +1397,7 @@
     },
     {
       "carga" : [
-        3.509765625
+        2.01416015625
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1424,7 +1424,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        0.936022875
+        0.8654916659999999
       ],
       "termos" : {
         "excess" : 0,
@@ -1438,7 +1438,7 @@
     },
     {
       "carga" : [
-        3.509765625
+        2.01416015625
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1465,7 +1465,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        0.550379459
+        0.5416409169999999
       ],
       "termos" : {
         "excess" : 0,
@@ -1479,7 +1479,7 @@
     },
     {
       "carga" : [
-        3.388671875
+        2.6533203125
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1506,7 +1506,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        0.95169225
+        0.876200001
       ],
       "termos" : {
         "excess" : 0,
@@ -1520,7 +1520,7 @@
     },
     {
       "carga" : [
-        3.388671875
+        2.6533203125
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1547,7 +1547,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        0.551530375
+        0.540833292
       ],
       "termos" : {
         "excess" : 0,
@@ -1561,7 +1561,7 @@
     },
     {
       "carga" : [
-        3.388671875
+        2.6533203125
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1574,8 +1574,8 @@
         "turns" : 14
       },
       "microfone" : {
-        "deletions" : 4,
-        "insertions" : 2,
+        "deletions" : 5,
+        "insertions" : 1,
         "referenceWords" : 38,
         "substitutions" : 10
       },
@@ -1588,7 +1588,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        2.64101475
+        0.9107534159999999
       ],
       "termos" : {
         "excess" : 0,
@@ -1602,7 +1602,7 @@
     },
     {
       "carga" : [
-        3.388671875
+        2.6533203125
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1616,7 +1616,7 @@
       },
       "microfone" : {
         "deletions" : 0,
-        "insertions" : 2,
+        "insertions" : 3,
         "referenceWords" : 38,
         "substitutions" : 9
       },
@@ -1629,7 +1629,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        2.239167542
+        0.573357208
       ],
       "termos" : {
         "excess" : 0,
@@ -1638,12 +1638,12 @@
         "spoken" : 22
       },
       "werPorRepeticao" : [
-        0.2462686567164179
+        0.2537313432835821
       ]
     },
     {
       "carga" : [
-        3.27734375
+        2.6533203125
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1656,8 +1656,8 @@
         "turns" : 14
       },
       "microfone" : {
-        "deletions" : 4,
-        "insertions" : 2,
+        "deletions" : 5,
+        "insertions" : 1,
         "referenceWords" : 38,
         "substitutions" : 10
       },
@@ -1670,7 +1670,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        2.635043958
+        0.903363
       ],
       "termos" : {
         "excess" : 0,
@@ -1684,7 +1684,7 @@
     },
     {
       "carga" : [
-        3.27734375
+        2.6806640625
       ],
       "clipe" : "termos-b",
       "conjunto" : "termos",
@@ -1698,7 +1698,7 @@
       },
       "microfone" : {
         "deletions" : 0,
-        "insertions" : 2,
+        "insertions" : 3,
         "referenceWords" : 38,
         "substitutions" : 9
       },
@@ -1711,7 +1711,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        2.2357110000000002
+        0.570778875
       ],
       "termos" : {
         "excess" : 0,
@@ -1720,12 +1720,12 @@
         "spoken" : 22
       },
       "werPorRepeticao" : [
-        0.2462686567164179
+        0.2537313432835821
       ]
     },
     {
       "carga" : [
-        3.2548828125
+        2.6806640625
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -1752,7 +1752,7 @@
         "substitutions" : 6
       },
       "segundos" : [
-        0.9444066249999999
+        0.832548792
       ],
       "termos" : {
         "excess" : 0,
@@ -1766,7 +1766,7 @@
     },
     {
       "carga" : [
-        3.27734375
+        2.6806640625
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -1793,7 +1793,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        0.559986
+        0.550147917
       ],
       "termos" : {
         "excess" : 0,
@@ -1807,7 +1807,7 @@
     },
     {
       "carga" : [
-        3.2548828125
+        2.6806640625
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -1834,7 +1834,7 @@
         "substitutions" : 6
       },
       "segundos" : [
-        0.894868416
+        0.876936292
       ],
       "termos" : {
         "excess" : 0,
@@ -1848,7 +1848,7 @@
     },
     {
       "carga" : [
-        3.2548828125
+        2.6806640625
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -1875,7 +1875,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.573944083
+        0.559823917
       ],
       "termos" : {
         "excess" : 0,
@@ -1889,7 +1889,7 @@
     },
     {
       "carga" : [
-        3.2548828125
+        2.5458984375
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -1897,8 +1897,8 @@
       "falas" : {
         "participants" : 1,
         "people" : 2,
-        "rightTrack" : 8,
-        "rightVoice" : 7,
+        "rightTrack" : 9,
+        "rightVoice" : 8,
         "turns" : 13
       },
       "microfone" : {
@@ -1916,7 +1916,7 @@
         "substitutions" : 7
       },
       "segundos" : [
-        0.6957829170000001
+        0.647769791
       ],
       "termos" : {
         "excess" : 0,
@@ -1930,7 +1930,7 @@
     },
     {
       "carga" : [
-        3.2548828125
+        2.5458984375
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -1957,7 +1957,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.544225542
+        0.537620541
       ],
       "termos" : {
         "excess" : 0,
@@ -1971,7 +1971,7 @@
     },
     {
       "carga" : [
-        3.154296875
+        2.5458984375
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -1998,7 +1998,7 @@
         "substitutions" : 6
       },
       "segundos" : [
-        0.927210917
+        0.84012575
       ],
       "termos" : {
         "excess" : 0,
@@ -2012,7 +2012,7 @@
     },
     {
       "carga" : [
-        3.2548828125
+        2.5458984375
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -2039,7 +2039,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        0.5540439580000001
+        0.542761375
       ],
       "termos" : {
         "excess" : 0,
@@ -2053,7 +2053,7 @@
     },
     {
       "carga" : [
-        3.154296875
+        2.5458984375
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -2080,7 +2080,7 @@
         "substitutions" : 6
       },
       "segundos" : [
-        0.900256375
+        0.858402916
       ],
       "termos" : {
         "excess" : 0,
@@ -2094,7 +2094,7 @@
     },
     {
       "carga" : [
-        3.154296875
+        2.5458984375
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -2121,7 +2121,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        0.555194584
+        0.546107042
       ],
       "termos" : {
         "excess" : 0,
@@ -2135,7 +2135,7 @@
     },
     {
       "carga" : [
-        3.2216796875
+        2.7421875
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -2148,10 +2148,10 @@
         "turns" : 13
       },
       "microfone" : {
-        "deletions" : 2,
-        "insertions" : 3,
+        "deletions" : 4,
+        "insertions" : 2,
         "referenceWords" : 44,
-        "substitutions" : 10
+        "substitutions" : 13
       },
       "motor" : "apple",
       "preparo" : "eco",
@@ -2162,7 +2162,7 @@
         "substitutions" : 6
       },
       "segundos" : [
-        2.432152291
+        0.8744930409999999
       ],
       "termos" : {
         "excess" : 0,
@@ -2171,12 +2171,12 @@
         "spoken" : 23
       },
       "werPorRepeticao" : [
-        0.6048387096774194
+        0.6370967741935484
       ]
     },
     {
       "carga" : [
-        3.2216796875
+        2.7421875
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -2190,9 +2190,9 @@
       },
       "microfone" : {
         "deletions" : 2,
-        "insertions" : 2,
+        "insertions" : 0,
         "referenceWords" : 44,
-        "substitutions" : 15
+        "substitutions" : 16
       },
       "motor" : "ultra",
       "preparo" : "eco",
@@ -2203,21 +2203,21 @@
         "substitutions" : 15
       },
       "segundos" : [
-        2.0573437070000002
+        0.5704537909999999
       ],
       "termos" : {
         "excess" : 0,
-        "hits" : 1,
+        "hits" : 2,
         "hitsIgnoringAccents" : 2,
         "spoken" : 23
       },
       "werPorRepeticao" : [
-        0.2903225806451613
+        0.28225806451612906
       ]
     },
     {
       "carga" : [
-        3.2216796875
+        2.7421875
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -2230,10 +2230,10 @@
         "turns" : 13
       },
       "microfone" : {
-        "deletions" : 2,
-        "insertions" : 3,
+        "deletions" : 4,
+        "insertions" : 2,
         "referenceWords" : 44,
-        "substitutions" : 10
+        "substitutions" : 13
       },
       "motor" : "apple",
       "preparo" : "eco+regra",
@@ -2244,7 +2244,7 @@
         "substitutions" : 6
       },
       "segundos" : [
-        2.459958834
+        0.864642667
       ],
       "termos" : {
         "excess" : 0,
@@ -2253,12 +2253,12 @@
         "spoken" : 23
       },
       "werPorRepeticao" : [
-        0.6048387096774194
+        0.6370967741935484
       ]
     },
     {
       "carga" : [
-        3.2216796875
+        2.7421875
       ],
       "clipe" : "termos-c",
       "conjunto" : "termos",
@@ -2272,9 +2272,9 @@
       },
       "microfone" : {
         "deletions" : 2,
-        "insertions" : 2,
+        "insertions" : 0,
         "referenceWords" : 44,
-        "substitutions" : 15
+        "substitutions" : 16
       },
       "motor" : "ultra",
       "preparo" : "eco+regra",
@@ -2285,21 +2285,21 @@
         "substitutions" : 15
       },
       "segundos" : [
-        2.094519167
+        0.567351084
       ],
       "termos" : {
         "excess" : 0,
-        "hits" : 1,
+        "hits" : 2,
         "hitsIgnoringAccents" : 2,
         "spoken" : 23
       },
       "werPorRepeticao" : [
-        0.2903225806451613
+        0.28225806451612906
       ]
     },
     {
       "carga" : [
-        3.12353515625
+        2.7421875
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2326,7 +2326,7 @@
         "substitutions" : 3
       },
       "segundos" : [
-        1.337651916
+        1.2221045830000001
       ],
       "termos" : {
         "excess" : 0,
@@ -2340,7 +2340,7 @@
     },
     {
       "carga" : [
-        3.12353515625
+        2.6025390625
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2367,7 +2367,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.6548562910000001
+        0.645981834
       ],
       "termos" : {
         "excess" : 0,
@@ -2381,7 +2381,7 @@
     },
     {
       "carga" : [
-        3.12353515625
+        2.6025390625
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2408,7 +2408,7 @@
         "substitutions" : 8
       },
       "segundos" : [
-        1.3213377499999999
+        1.20269525
       ],
       "termos" : {
         "excess" : 0,
@@ -2422,7 +2422,7 @@
     },
     {
       "carga" : [
-        3.12353515625
+        2.6025390625
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2449,7 +2449,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.688635417
+        0.676807167
       ],
       "termos" : {
         "excess" : 0,
@@ -2463,7 +2463,7 @@
     },
     {
       "carga" : [
-        3.11328125
+        2.6025390625
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2471,8 +2471,8 @@
       "falas" : {
         "participants" : 2,
         "people" : 2,
-        "rightTrack" : 12,
-        "rightVoice" : 12,
+        "rightTrack" : 16,
+        "rightVoice" : 16,
         "turns" : 16
       },
       "microfone" : {
@@ -2490,7 +2490,7 @@
         "substitutions" : 7
       },
       "segundos" : [
-        0.992218833
+        0.930689584
       ],
       "termos" : {
         "excess" : 0,
@@ -2504,7 +2504,7 @@
     },
     {
       "carga" : [
-        3.11328125
+        2.6025390625
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2531,7 +2531,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.655536458
+        0.651569084
       ],
       "termos" : {
         "excess" : 0,
@@ -2545,7 +2545,7 @@
     },
     {
       "carga" : [
-        3.11328125
+        2.55419921875
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2572,7 +2572,7 @@
         "substitutions" : 3
       },
       "segundos" : [
-        1.267741417
+        1.195724541
       ],
       "termos" : {
         "excess" : 0,
@@ -2586,7 +2586,7 @@
     },
     {
       "carga" : [
-        3.11328125
+        2.55419921875
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2613,7 +2613,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.662012792
+        0.652893333
       ],
       "termos" : {
         "excess" : 0,
@@ -2627,7 +2627,7 @@
     },
     {
       "carga" : [
-        3.10400390625
+        2.55419921875
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2654,7 +2654,7 @@
         "substitutions" : 3
       },
       "segundos" : [
-        1.304300083
+        1.212184416
       ],
       "termos" : {
         "excess" : 0,
@@ -2668,7 +2668,7 @@
     },
     {
       "carga" : [
-        3.10400390625
+        2.55419921875
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2695,7 +2695,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.661360666
+        0.656371292
       ],
       "termos" : {
         "excess" : 0,
@@ -2709,7 +2709,7 @@
     },
     {
       "carga" : [
-        3.17529296875
+        2.349609375
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2736,7 +2736,7 @@
         "substitutions" : 3
       },
       "segundos" : [
-        3.721048292
+        1.257890334
       ],
       "termos" : {
         "excess" : 0,
@@ -2750,7 +2750,7 @@
     },
     {
       "carga" : [
-        3.17529296875
+        2.349609375
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2777,7 +2777,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        3.085044792
+        0.698029459
       ],
       "termos" : {
         "excess" : 0,
@@ -2791,7 +2791,7 @@
     },
     {
       "carga" : [
-        3.0810546875
+        2.349609375
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2818,7 +2818,7 @@
         "substitutions" : 3
       },
       "segundos" : [
-        3.714331792
+        1.234063501
       ],
       "termos" : {
         "excess" : 0,
@@ -2832,7 +2832,7 @@
     },
     {
       "carga" : [
-        3.0810546875
+        2.349609375
       ],
       "clipe" : "numeros",
       "conjunto" : "numeros",
@@ -2859,7 +2859,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        3.079265542
+        0.699060417
       ],
       "termos" : {
         "excess" : 0,
@@ -2873,7 +2873,7 @@
     },
     {
       "carga" : [
-        3.0810546875
+        2.4013671875
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -2900,7 +2900,7 @@
         "substitutions" : 11
       },
       "segundos" : [
-        1.034906625
+        0.94216975
       ],
       "termos" : {
         "excess" : 0,
@@ -2914,7 +2914,7 @@
     },
     {
       "carga" : [
-        3.0810546875
+        2.4013671875
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -2941,7 +2941,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.809850416
+        0.7913571250000001
       ],
       "termos" : {
         "excess" : 0,
@@ -2955,7 +2955,7 @@
     },
     {
       "carga" : [
-        3.39453125
+        2.4013671875
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -2982,7 +2982,7 @@
         "substitutions" : 11
       },
       "segundos" : [
-        1.075675
+        0.9596294569999999
       ],
       "termos" : {
         "excess" : 0,
@@ -2996,7 +2996,7 @@
     },
     {
       "carga" : [
-        3.39453125
+        2.4013671875
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3023,7 +3023,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        0.735005667
+        0.751480583
       ],
       "termos" : {
         "excess" : 0,
@@ -3037,7 +3037,7 @@
     },
     {
       "carga" : [
-        3.39453125
+        2.208984375
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3045,8 +3045,8 @@
       "falas" : {
         "participants" : 2,
         "people" : 2,
-        "rightTrack" : 10,
-        "rightVoice" : 10,
+        "rightTrack" : 12,
+        "rightVoice" : 12,
         "turns" : 14
       },
       "microfone" : {
@@ -3064,7 +3064,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        0.815841166
+        0.736336624
       ],
       "termos" : {
         "excess" : 0,
@@ -3078,7 +3078,7 @@
     },
     {
       "carga" : [
-        3.39453125
+        2.208984375
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3105,7 +3105,7 @@
         "substitutions" : 18
       },
       "segundos" : [
-        0.590739458
+        0.583538417
       ],
       "termos" : {
         "excess" : 0,
@@ -3119,7 +3119,7 @@
     },
     {
       "carga" : [
-        3.28271484375
+        2.208984375
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3146,7 +3146,7 @@
         "substitutions" : 11
       },
       "segundos" : [
-        1.022053166
+        0.951363167
       ],
       "termos" : {
         "excess" : 0,
@@ -3160,7 +3160,7 @@
     },
     {
       "carga" : [
-        3.39453125
+        2.208984375
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3187,7 +3187,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.775335042
+        0.7816442499999999
       ],
       "termos" : {
         "excess" : 0,
@@ -3201,7 +3201,7 @@
     },
     {
       "carga" : [
-        3.28271484375
+        2.208984375
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3228,7 +3228,7 @@
         "substitutions" : 11
       },
       "segundos" : [
-        1.022190833
+        0.953814833
       ],
       "termos" : {
         "excess" : 0,
@@ -3242,7 +3242,7 @@
     },
     {
       "carga" : [
-        3.28271484375
+        2.208984375
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3269,7 +3269,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.785437167
+        0.792411167
       ],
       "termos" : {
         "excess" : 0,
@@ -3283,7 +3283,7 @@
     },
     {
       "carga" : [
-        3.1796875
+        2.19189453125
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3299,7 +3299,7 @@
         "deletions" : 1,
         "insertions" : 2,
         "referenceWords" : 50,
-        "substitutions" : 6
+        "substitutions" : 7
       },
       "motor" : "apple",
       "preparo" : "eco",
@@ -3310,7 +3310,7 @@
         "substitutions" : 11
       },
       "segundos" : [
-        2.7962591660000005
+        0.969204041
       ],
       "termos" : {
         "excess" : 0,
@@ -3319,12 +3319,12 @@
         "spoken" : 0
       },
       "werPorRepeticao" : [
-        0.58
+        0.5866666666666667
       ]
     },
     {
       "carga" : [
-        3.1796875
+        2.19189453125
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3351,7 +3351,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        2.540081625
+        0.8142205
       ],
       "termos" : {
         "excess" : 0,
@@ -3365,7 +3365,7 @@
     },
     {
       "carga" : [
-        3.1650390625
+        2.19189453125
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3381,7 +3381,7 @@
         "deletions" : 1,
         "insertions" : 2,
         "referenceWords" : 50,
-        "substitutions" : 6
+        "substitutions" : 7
       },
       "motor" : "apple",
       "preparo" : "eco+regra",
@@ -3392,7 +3392,7 @@
         "substitutions" : 11
       },
       "segundos" : [
-        2.765462791
+        0.978128376
       ],
       "termos" : {
         "excess" : 0,
@@ -3401,12 +3401,12 @@
         "spoken" : 0
       },
       "werPorRepeticao" : [
-        0.58
+        0.5866666666666667
       ]
     },
     {
       "carga" : [
-        3.1650390625
+        2.19189453125
       ],
       "clipe" : "misto",
       "conjunto" : "misto",
@@ -3433,7 +3433,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        2.545233208
+        0.8162496250000001
       ],
       "termos" : {
         "excess" : 0,
@@ -3447,7 +3447,7 @@
     },
     {
       "carga" : [
-        3.1650390625
+        2.25634765625
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3474,7 +3474,7 @@
         "substitutions" : 44
       },
       "segundos" : [
-        2.150039917
+        1.922686792
       ],
       "termos" : {
         "excess" : 0,
@@ -3488,7 +3488,7 @@
     },
     {
       "carga" : [
-        3.1650390625
+        2.25634765625
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3515,7 +3515,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        4.107040125
+        4.045953291
       ],
       "termos" : {
         "excess" : 0,
@@ -3529,7 +3529,7 @@
     },
     {
       "carga" : [
-        3.0712890625
+        2.0751953125
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3556,7 +3556,7 @@
         "substitutions" : 49
       },
       "segundos" : [
-        2.1215907080000003
+        1.955331083
       ],
       "termos" : {
         "excess" : 0,
@@ -3570,7 +3570,7 @@
     },
     {
       "carga" : [
-        3.2255859375
+        2.0751953125
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3597,7 +3597,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        4.234552875
+        4.135799417
       ],
       "termos" : {
         "excess" : 0,
@@ -3611,7 +3611,7 @@
     },
     {
       "carga" : [
-        3.04736328125
+        1.8291015625
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3619,8 +3619,8 @@
       "falas" : {
         "participants" : 3,
         "people" : 3,
-        "rightTrack" : 21,
-        "rightVoice" : 20,
+        "rightTrack" : 29,
+        "rightVoice" : 27,
         "turns" : 29
       },
       "microfone" : {
@@ -3638,7 +3638,7 @@
         "substitutions" : 46
       },
       "segundos" : [
-        1.587476417
+        1.454793624
       ],
       "termos" : {
         "excess" : 0,
@@ -3652,7 +3652,7 @@
     },
     {
       "carga" : [
-        3.04736328125
+        1.8291015625
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3679,7 +3679,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        1.232825292
+        1.220021874
       ],
       "termos" : {
         "excess" : 0,
@@ -3693,7 +3693,7 @@
     },
     {
       "carga" : [
-        3.36376953125
+        1.8291015625
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3720,7 +3720,7 @@
         "substitutions" : 44
       },
       "segundos" : [
-        2.092066125
+        1.906542458
       ],
       "termos" : {
         "excess" : 0,
@@ -3734,7 +3734,7 @@
     },
     {
       "carga" : [
-        3.36376953125
+        1.8291015625
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3761,7 +3761,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        4.1034493759999995
+        4.048959666
       ],
       "termos" : {
         "excess" : 0,
@@ -3775,7 +3775,7 @@
     },
     {
       "carga" : [
-        3.25439453125
+        1.7626953125
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3802,7 +3802,7 @@
         "substitutions" : 44
       },
       "segundos" : [
-        2.087419709
+        1.9237329159999998
       ],
       "termos" : {
         "excess" : 0,
@@ -3816,7 +3816,7 @@
     },
     {
       "carga" : [
-        3.25439453125
+        1.701171875
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3843,7 +3843,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        4.102381625
+        4.045522416
       ],
       "termos" : {
         "excess" : 0,
@@ -3857,7 +3857,7 @@
     },
     {
       "carga" : [
-        3.14111328125
+        1.64501953125
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3865,12 +3865,12 @@
       "falas" : {
         "participants" : 3,
         "people" : 3,
-        "rightTrack" : 26,
-        "rightVoice" : 26,
+        "rightTrack" : 27,
+        "rightVoice" : 27,
         "turns" : 29
       },
       "microfone" : {
-        "deletions" : 6,
+        "deletions" : 1,
         "insertions" : 0,
         "referenceWords" : 86,
         "substitutions" : 4
@@ -3884,7 +3884,7 @@
         "substitutions" : 44
       },
       "segundos" : [
-        6.167229209
+        2.032538
       ],
       "termos" : {
         "excess" : 0,
@@ -3893,12 +3893,12 @@
         "spoken" : 0
       },
       "werPorRepeticao" : [
-        0.23708206686930092
+        0.22188449848024316
       ]
     },
     {
       "carga" : [
-        3.20947265625
+        1.64501953125
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3912,9 +3912,9 @@
       },
       "microfone" : {
         "deletions" : 0,
-        "insertions" : 1,
+        "insertions" : 0,
         "referenceWords" : 86,
-        "substitutions" : 4
+        "substitutions" : 1
       },
       "motor" : "ultra",
       "preparo" : "eco",
@@ -3925,7 +3925,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        6.012783667
+        4.139562540999999
       ],
       "termos" : {
         "excess" : 0,
@@ -3934,12 +3934,12 @@
         "spoken" : 0
       },
       "werPorRepeticao" : [
-        0.0668693009118541
+        0.0547112462006079
       ]
     },
     {
       "carga" : [
-        3.1123046875
+        1.59326171875
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3947,12 +3947,12 @@
       "falas" : {
         "participants" : 3,
         "people" : 3,
-        "rightTrack" : 26,
-        "rightVoice" : 26,
+        "rightTrack" : 27,
+        "rightVoice" : 27,
         "turns" : 29
       },
       "microfone" : {
-        "deletions" : 6,
+        "deletions" : 1,
         "insertions" : 0,
         "referenceWords" : 86,
         "substitutions" : 4
@@ -3966,7 +3966,7 @@
         "substitutions" : 44
       },
       "segundos" : [
-        6.105915167
+        2.00843575
       ],
       "termos" : {
         "excess" : 0,
@@ -3975,12 +3975,12 @@
         "spoken" : 0
       },
       "werPorRepeticao" : [
-        0.23708206686930092
+        0.22188449848024316
       ]
     },
     {
       "carga" : [
-        3.1123046875
+        1.54541015625
       ],
       "clipe" : "degradado",
       "conjunto" : "degradado",
@@ -3994,9 +3994,9 @@
       },
       "microfone" : {
         "deletions" : 0,
-        "insertions" : 1,
+        "insertions" : 0,
         "referenceWords" : 86,
-        "substitutions" : 4
+        "substitutions" : 1
       },
       "motor" : "ultra",
       "preparo" : "eco+regra",
@@ -4007,7 +4007,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        6.011140625
+        4.144057125
       ],
       "termos" : {
         "excess" : 0,
@@ -4016,12 +4016,12 @@
         "spoken" : 0
       },
       "werPorRepeticao" : [
-        0.0668693009118541
+        0.0547112462006079
       ]
     },
     {
       "carga" : [
-        3.98388671875
+        1.74169921875
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4048,7 +4048,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        2.270576541
+        2.018551376
       ],
       "termos" : {
         "excess" : 0,
@@ -4062,7 +4062,7 @@
     },
     {
       "carga" : [
-        3.98388671875
+        1.74169921875
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4089,7 +4089,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.9458334580000001
+        0.943704917
       ],
       "termos" : {
         "excess" : 0,
@@ -4103,7 +4103,7 @@
     },
     {
       "carga" : [
-        4.06494140625
+        1.74169921875
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4130,7 +4130,7 @@
         "substitutions" : 12
       },
       "segundos" : [
-        2.293392916
+        2.035269167
       ],
       "termos" : {
         "excess" : 0,
@@ -4144,7 +4144,7 @@
     },
     {
       "carga" : [
-        4.06494140625
+        1.74169921875
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4171,7 +4171,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.9798744580000001
+        0.972757209
       ],
       "termos" : {
         "excess" : 0,
@@ -4185,7 +4185,7 @@
     },
     {
       "carga" : [
-        4.0595703125
+        1.68212890625
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4212,7 +4212,7 @@
         "substitutions" : 17
       },
       "segundos" : [
-        2.300265166
+        2.117042499
       ],
       "termos" : {
         "excess" : 0,
@@ -4226,7 +4226,7 @@
     },
     {
       "carga" : [
-        4.0595703125
+        1.68212890625
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4253,7 +4253,7 @@
         "substitutions" : 2
       },
       "segundos" : [
-        1.121385041
+        1.111458457
       ],
       "termos" : {
         "excess" : 0,
@@ -4267,7 +4267,7 @@
     },
     {
       "carga" : [
-        3.974609375
+        1.62744140625
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4294,7 +4294,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        2.222434583
+        2.015628667
       ],
       "termos" : {
         "excess" : 0,
@@ -4308,7 +4308,7 @@
     },
     {
       "carga" : [
-        4.0595703125
+        1.62744140625
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4335,7 +4335,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.945215167
+        0.953582834
       ],
       "termos" : {
         "excess" : 0,
@@ -4349,7 +4349,7 @@
     },
     {
       "carga" : [
-        3.974609375
+        1.5771484375
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4376,7 +4376,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        2.258459375
+        1.981680875
       ],
       "termos" : {
         "excess" : 0,
@@ -4390,7 +4390,7 @@
     },
     {
       "carga" : [
-        3.974609375
+        1.5771484375
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4417,7 +4417,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        0.946250334
+        0.9409225
       ],
       "termos" : {
         "excess" : 0,
@@ -4431,7 +4431,7 @@
     },
     {
       "carga" : [
-        3.744140625
+        1.69091796875
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4458,7 +4458,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        6.167300251
+        5.970546000000001
       ],
       "termos" : {
         "excess" : 0,
@@ -4472,7 +4472,7 @@
     },
     {
       "carga" : [
-        3.744140625
+        1.69091796875
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4499,7 +4499,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        4.944591376
+        4.935597625
       ],
       "termos" : {
         "excess" : 0,
@@ -4513,7 +4513,7 @@
     },
     {
       "carga" : [
-        3.7890625
+        1.6513671875
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4540,7 +4540,7 @@
         "substitutions" : 15
       },
       "segundos" : [
-        6.14670325
+        5.943152417
       ],
       "termos" : {
         "excess" : 0,
@@ -4554,7 +4554,7 @@
     },
     {
       "carga" : [
-        3.68408203125
+        1.6513671875
       ],
       "clipe" : "sem-fones",
       "conjunto" : "sem-fones",
@@ -4581,7 +4581,7 @@
         "substitutions" : 1
       },
       "segundos" : [
-        4.956177042
+        4.914011459
       ],
       "termos" : {
         "excess" : 0,
@@ -4595,7 +4595,7 @@
     },
     {
       "carga" : [
-        3.7890625
+        1.6513671875
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -4622,7 +4622,7 @@
         "substitutions" : 40
       },
       "segundos" : [
-        3.571106
+        3.245604709
       ],
       "termos" : {
         "excess" : 0,
@@ -4636,7 +4636,7 @@
     },
     {
       "carga" : [
-        3.6455078125
+        1.59912109375
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -4663,7 +4663,7 @@
         "substitutions" : 25
       },
       "segundos" : [
-        1.6080345829999998
+        1.586814042
       ],
       "termos" : {
         "excess" : 0,
@@ -4677,7 +4677,7 @@
     },
     {
       "carga" : [
-        3.59375
+        1.630859375
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -4704,7 +4704,7 @@
         "substitutions" : 41
       },
       "segundos" : [
-        3.647691375
+        3.342894541
       ],
       "termos" : {
         "excess" : 0,
@@ -4718,7 +4718,7 @@
     },
     {
       "carga" : [
-        3.59375
+        1.630859375
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -4745,7 +4745,7 @@
         "substitutions" : 26
       },
       "segundos" : [
-        1.5091628750000001
+        1.4856001669999999
       ],
       "termos" : {
         "excess" : 0,
@@ -4759,7 +4759,7 @@
     },
     {
       "carga" : [
-        3.6259765625
+        1.66015625
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -4786,7 +4786,7 @@
         "substitutions" : 47
       },
       "segundos" : [
-        2.410523001
+        2.149473667
       ],
       "termos" : {
         "excess" : 0,
@@ -4800,7 +4800,7 @@
     },
     {
       "carga" : [
-        3.6259765625
+        1.66015625
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -4827,7 +4827,7 @@
         "substitutions" : 23
       },
       "segundos" : [
-        1.217406292
+        1.2099860420000002
       ],
       "termos" : {
         "excess" : 0,
@@ -4841,7 +4841,7 @@
     },
     {
       "carga" : [
-        3.89599609375
+        1.60693359375
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -4868,7 +4868,7 @@
         "substitutions" : 40
       },
       "segundos" : [
-        3.536786709
+        3.271009333
       ],
       "termos" : {
         "excess" : 0,
@@ -4882,7 +4882,7 @@
     },
     {
       "carga" : [
-        3.89599609375
+        1.60693359375
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -4909,7 +4909,7 @@
         "substitutions" : 25
       },
       "segundos" : [
-        1.574501541
+        1.582477916
       ],
       "termos" : {
         "excess" : 0,
@@ -4923,7 +4923,7 @@
     },
     {
       "carga" : [
-        3.744140625
+        1.63818359375
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -4950,7 +4950,7 @@
         "substitutions" : 40
       },
       "segundos" : [
-        3.59979025
+        3.234577126
       ],
       "termos" : {
         "excess" : 0,
@@ -4964,7 +4964,7 @@
     },
     {
       "carga" : [
-        3.60400390625
+        1.7470703125
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -4991,7 +4991,7 @@
         "substitutions" : 25
       },
       "segundos" : [
-        1.618278376
+        1.591324501
       ],
       "termos" : {
         "excess" : 0,
@@ -5005,7 +5005,7 @@
     },
     {
       "carga" : [
-        3.67041015625
+        1.7470703125
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -5032,7 +5032,7 @@
         "substitutions" : 40
       },
       "segundos" : [
-        14.767924084
+        3.388714666
       ],
       "termos" : {
         "excess" : 0,
@@ -5046,7 +5046,7 @@
     },
     {
       "carga" : [
-        4.81787109375
+        1.68701171875
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -5073,7 +5073,7 @@
         "substitutions" : 25
       },
       "segundos" : [
-        11.038466375
+        1.755605374
       ],
       "termos" : {
         "excess" : 0,
@@ -5087,7 +5087,7 @@
     },
     {
       "carga" : [
-        6.75634765625
+        1.68701171875
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -5114,7 +5114,7 @@
         "substitutions" : 40
       },
       "segundos" : [
-        14.851691208000002
+        3.386719167
       ],
       "termos" : {
         "excess" : 0,
@@ -5128,7 +5128,7 @@
     },
     {
       "carga" : [
-        6.935546875
+        1.7119140625
       ],
       "clipe" : "silencio",
       "conjunto" : "silencio",
@@ -5155,7 +5155,7 @@
         "substitutions" : 25
       },
       "segundos" : [
-        12.119422
+        1.754681083
       ],
       "termos" : {
         "excess" : 0,
@@ -5169,7 +5169,7 @@
     },
     {
       "carga" : [
-        6.7001953125
+        1.57470703125
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5196,7 +5196,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        1.1104580419999999
+        0.9773736239999999
       ],
       "termos" : {
         "excess" : 0,
@@ -5210,7 +5210,7 @@
     },
     {
       "carga" : [
-        6.7001953125
+        1.57470703125
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5237,7 +5237,7 @@
         "substitutions" : 2
       },
       "segundos" : [
-        0.603741584
+        0.5860707909999999
       ],
       "termos" : {
         "excess" : 0,
@@ -5251,7 +5251,7 @@
     },
     {
       "carga" : [
-        6.7001953125
+        1.57470703125
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5278,7 +5278,7 @@
         "substitutions" : 11
       },
       "segundos" : [
-        1.093447708
+        1.006481541
       ],
       "termos" : {
         "excess" : 0,
@@ -5292,7 +5292,7 @@
     },
     {
       "carga" : [
-        6.7001953125
+        1.57470703125
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5319,7 +5319,7 @@
         "substitutions" : 2
       },
       "segundos" : [
-        0.568527708
+        0.555733332
       ],
       "termos" : {
         "excess" : 0,
@@ -5333,7 +5333,7 @@
     },
     {
       "carga" : [
-        6.48388671875
+        2.2490234375
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5360,7 +5360,7 @@
         "substitutions" : 10
       },
       "segundos" : [
-        0.743440916
+        0.693391626
       ],
       "termos" : {
         "excess" : 0,
@@ -5374,7 +5374,7 @@
     },
     {
       "carga" : [
-        6.7001953125
+        1.57470703125
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5401,7 +5401,7 @@
         "substitutions" : 2
       },
       "segundos" : [
-        0.549839666
+        0.520989126
       ],
       "termos" : {
         "excess" : 0,
@@ -5415,7 +5415,7 @@
     },
     {
       "carga" : [
-        6.48388671875
+        2.2490234375
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5442,7 +5442,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        1.0592446670000002
+        0.974019917
       ],
       "termos" : {
         "excess" : 0,
@@ -5456,7 +5456,7 @@
     },
     {
       "carga" : [
-        6.48388671875
+        2.2490234375
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5483,7 +5483,7 @@
         "substitutions" : 2
       },
       "segundos" : [
-        0.583632125
+        0.578464459
       ],
       "termos" : {
         "excess" : 0,
@@ -5497,7 +5497,7 @@
     },
     {
       "carga" : [
-        6.48388671875
+        2.2490234375
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5524,7 +5524,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        1.1064177499999999
+        0.9652370840000001
       ],
       "termos" : {
         "excess" : 0,
@@ -5538,7 +5538,7 @@
     },
     {
       "carga" : [
-        6.48388671875
+        2.2490234375
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5565,7 +5565,7 @@
         "substitutions" : 2
       },
       "segundos" : [
-        0.5906272499999999
+        0.569856959
       ],
       "termos" : {
         "excess" : 0,
@@ -5579,7 +5579,7 @@
     },
     {
       "carga" : [
-        6.52490234375
+        2.06884765625
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5606,7 +5606,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        2.959099542
+        1.013581208
       ],
       "termos" : {
         "excess" : 0,
@@ -5620,7 +5620,7 @@
     },
     {
       "carga" : [
-        6.52490234375
+        2.06884765625
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5647,7 +5647,7 @@
         "substitutions" : 2
       },
       "segundos" : [
-        2.494198833
+        0.6064856670000001
       ],
       "termos" : {
         "excess" : 0,
@@ -5661,7 +5661,7 @@
     },
     {
       "carga" : [
-        6.322265625
+        2.06884765625
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5688,7 +5688,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        2.915173167
+        1.036739876
       ],
       "termos" : {
         "excess" : 0,
@@ -5702,7 +5702,7 @@
     },
     {
       "carga" : [
-        6.322265625
+        2.06884765625
       ],
       "clipe" : "silencio-curto",
       "conjunto" : "silencio",
@@ -5729,7 +5729,7 @@
         "substitutions" : 2
       },
       "segundos" : [
-        2.449216167
+        0.6078818749999999
       ],
       "termos" : {
         "excess" : 0,
@@ -5743,7 +5743,7 @@
     },
     {
       "carga" : [
-        6.18603515625
+        2.125
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -5770,7 +5770,7 @@
         "substitutions" : 269
       },
       "segundos" : [
-        25.743748916999998
+        23.138587124999997
       ],
       "termos" : {
         "excess" : 0,
@@ -5784,7 +5784,7 @@
     },
     {
       "carga" : [
-        5.337890625
+        2.087890625
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -5811,7 +5811,7 @@
         "substitutions" : 236
       },
       "segundos" : [
-        9.294788792
+        9.187761916
       ],
       "termos" : {
         "excess" : 0,
@@ -5825,7 +5825,7 @@
     },
     {
       "carga" : [
-        4.76953125
+        2.44140625
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -5852,7 +5852,7 @@
         "substitutions" : 269
       },
       "segundos" : [
-        27.498571082999998
+        23.762860625
       ],
       "termos" : {
         "excess" : 0,
@@ -5866,7 +5866,7 @@
     },
     {
       "carga" : [
-        4.38037109375
+        2.01611328125
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -5893,7 +5893,7 @@
         "substitutions" : 235
       },
       "segundos" : [
-        9.582794540999998
+        9.511451459
       ],
       "termos" : {
         "excess" : 0,
@@ -5907,7 +5907,7 @@
     },
     {
       "carga" : [
-        4.52197265625
+        1.8505859375
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -5915,8 +5915,8 @@
       "falas" : {
         "participants" : 3,
         "people" : 3,
-        "rightTrack" : 268,
-        "rightVoice" : 247,
+        "rightTrack" : 350,
+        "rightVoice" : 326,
         "turns" : 355
       },
       "microfone" : {
@@ -5934,7 +5934,7 @@
         "substitutions" : 284
       },
       "segundos" : [
-        17.223240126
+        15.774352748999998
       ],
       "termos" : {
         "excess" : 0,
@@ -5948,7 +5948,7 @@
     },
     {
       "carga" : [
-        4.0361328125
+        1.873046875
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -5956,8 +5956,8 @@
       "falas" : {
         "participants" : 3,
         "people" : 3,
-        "rightTrack" : 353,
-        "rightVoice" : 327,
+        "rightTrack" : 355,
+        "rightVoice" : 329,
         "turns" : 355
       },
       "microfone" : {
@@ -5975,7 +5975,7 @@
         "substitutions" : 198
       },
       "segundos" : [
-        8.107988584000001
+        7.661977041
       ],
       "termos" : {
         "excess" : 0,
@@ -5989,7 +5989,7 @@
     },
     {
       "carga" : [
-        4.25537109375
+        1.658203125
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -6016,7 +6016,7 @@
         "substitutions" : 269
       },
       "segundos" : [
-        24.9361325
+        23.284132375000002
       ],
       "termos" : {
         "excess" : 0,
@@ -6030,7 +6030,7 @@
     },
     {
       "carga" : [
-        4.2216796875
+        1.677734375
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -6057,7 +6057,7 @@
         "substitutions" : 236
       },
       "segundos" : [
-        9.298528958
+        9.204157708
       ],
       "termos" : {
         "excess" : 0,
@@ -6071,7 +6071,7 @@
     },
     {
       "carga" : [
-        3.728515625
+        1.61279296875
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -6098,7 +6098,7 @@
         "substitutions" : 269
       },
       "segundos" : [
-        25.622134665999997
+        23.087873083999998
       ],
       "termos" : {
         "excess" : 0,
@@ -6112,7 +6112,7 @@
     },
     {
       "carga" : [
-        3.28564453125
+        1.51708984375
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -6139,7 +6139,7 @@
         "substitutions" : 236
       },
       "segundos" : [
-        9.312381417000001
+        9.178203291
       ],
       "termos" : {
         "excess" : 0,
@@ -6153,7 +6153,7 @@
     },
     {
       "carga" : [
-        3.2861328125
+        1.47607421875
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -6166,10 +6166,10 @@
         "turns" : 355
       },
       "microfone" : {
-        "deletions" : 6,
+        "deletions" : 8,
         "insertions" : 4,
         "referenceWords" : 1141,
-        "substitutions" : 28
+        "substitutions" : 27
       },
       "motor" : "apple",
       "preparo" : "eco",
@@ -6180,7 +6180,7 @@
         "substitutions" : 269
       },
       "segundos" : [
-        75.86486070800001
+        24.127772208
       ],
       "termos" : {
         "excess" : 0,
@@ -6189,12 +6189,12 @@
         "spoken" : 146
       },
       "werPorRepeticao" : [
-        0.1778601204261232
+        0.1780917091245947
       ]
     },
     {
       "carga" : [
-        3.74072265625
+        1.4541015625
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -6208,9 +6208,9 @@
       },
       "microfone" : {
         "deletions" : 3,
-        "insertions" : 19,
+        "insertions" : 16,
         "referenceWords" : 1141,
-        "substitutions" : 47
+        "substitutions" : 45
       },
       "motor" : "ultra",
       "preparo" : "eco",
@@ -6221,7 +6221,7 @@
         "substitutions" : 236
       },
       "segundos" : [
-        59.500679042
+        10.047287958
       ],
       "termos" : {
         "excess" : 0,
@@ -6230,12 +6230,12 @@
         "spoken" : 146
       },
       "werPorRepeticao" : [
-        0.08800370541917554
+        0.08684576192681798
       ]
     },
     {
       "carga" : [
-        3.529296875
+        2.17724609375
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -6248,10 +6248,10 @@
         "turns" : 355
       },
       "microfone" : {
-        "deletions" : 6,
+        "deletions" : 8,
         "insertions" : 4,
         "referenceWords" : 1141,
-        "substitutions" : 28
+        "substitutions" : 27
       },
       "motor" : "apple",
       "preparo" : "eco+regra",
@@ -6262,7 +6262,7 @@
         "substitutions" : 269
       },
       "segundos" : [
-        75.82730275
+        24.200212583000003
       ],
       "termos" : {
         "excess" : 0,
@@ -6271,12 +6271,12 @@
         "spoken" : 146
       },
       "werPorRepeticao" : [
-        0.1778601204261232
+        0.1780917091245947
       ]
     },
     {
       "carga" : [
-        3.29833984375
+        2.01416015625
       ],
       "clipe" : "longa",
       "conjunto" : "longa",
@@ -6290,9 +6290,9 @@
       },
       "microfone" : {
         "deletions" : 3,
-        "insertions" : 19,
+        "insertions" : 16,
         "referenceWords" : 1141,
-        "substitutions" : 47
+        "substitutions" : 45
       },
       "motor" : "ultra",
       "preparo" : "eco+regra",
@@ -6303,7 +6303,7 @@
         "substitutions" : 236
       },
       "segundos" : [
-        59.450580083999995
+        10.071427125
       ],
       "termos" : {
         "excess" : 0,
@@ -6312,12 +6312,12 @@
         "spoken" : 146
       },
       "werPorRepeticao" : [
-        0.08800370541917554
+        0.08684576192681798
       ]
     },
     {
       "carga" : [
-        3.32568359375
+        1.8642578125
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6344,7 +6344,7 @@
         "substitutions" : 29
       },
       "segundos" : [
-        1.8763682910000001
+        1.8200190410000001
       ],
       "termos" : {
         "excess" : 0,
@@ -6358,7 +6358,7 @@
     },
     {
       "carga" : [
-        3.32568359375
+        1.8642578125
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6385,7 +6385,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.816539833
+        0.80988125
       ],
       "termos" : {
         "excess" : 0,
@@ -6399,7 +6399,7 @@
     },
     {
       "carga" : [
-        3.29931640625
+        2.515625
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6426,7 +6426,7 @@
         "substitutions" : 24
       },
       "segundos" : [
-        1.957355167
+        1.77723225
       ],
       "termos" : {
         "excess" : 0,
@@ -6440,7 +6440,7 @@
     },
     {
       "carga" : [
-        3.29931640625
+        1.8642578125
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6467,7 +6467,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        0.849567667
+        0.849218667
       ],
       "termos" : {
         "excess" : 0,
@@ -6481,7 +6481,7 @@
     },
     {
       "carga" : [
-        3.29931640625
+        2.515625
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6489,8 +6489,8 @@
       "falas" : {
         "participants" : 2,
         "people" : 3,
-        "rightTrack" : 21,
-        "rightVoice" : 14,
+        "rightTrack" : 24,
+        "rightVoice" : 16,
         "turns" : 24
       },
       "microfone" : {
@@ -6508,7 +6508,7 @@
         "substitutions" : 31
       },
       "segundos" : [
-        1.351027376
+        1.243552666
       ],
       "termos" : {
         "excess" : 0,
@@ -6522,7 +6522,7 @@
     },
     {
       "carga" : [
-        3.29931640625
+        2.515625
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6549,7 +6549,7 @@
         "substitutions" : 17
       },
       "segundos" : [
-        0.792274917
+        0.783787416
       ],
       "termos" : {
         "excess" : 0,
@@ -6563,7 +6563,7 @@
     },
     {
       "carga" : [
-        3.19482421875
+        2.55419921875
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6590,7 +6590,7 @@
         "substitutions" : 29
       },
       "segundos" : [
-        1.920845375
+        1.744939917
       ],
       "termos" : {
         "excess" : 0,
@@ -6604,7 +6604,7 @@
     },
     {
       "carga" : [
-        3.19482421875
+        2.55419921875
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6631,7 +6631,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.819627917
+        0.808994501
       ],
       "termos" : {
         "excess" : 0,
@@ -6645,7 +6645,7 @@
     },
     {
       "carga" : [
-        3.09912109375
+        2.55419921875
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6672,7 +6672,7 @@
         "substitutions" : 29
       },
       "segundos" : [
-        1.899836833
+        1.762049125
       ],
       "termos" : {
         "excess" : 0,
@@ -6686,7 +6686,7 @@
     },
     {
       "carga" : [
-        3.19482421875
+        2.55419921875
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6713,7 +6713,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.815761583
+        0.805527749
       ],
       "termos" : {
         "excess" : 0,
@@ -6727,7 +6727,7 @@
     },
     {
       "carga" : [
-        3.0908203125
+        2.4296875
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6754,7 +6754,7 @@
         "substitutions" : 29
       },
       "segundos" : [
-        5.28598225
+        1.798323333
       ],
       "termos" : {
         "excess" : 0,
@@ -6768,7 +6768,7 @@
     },
     {
       "carga" : [
-        3.0908203125
+        2.4296875
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6795,7 +6795,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        4.2040065
+        0.864603916
       ],
       "termos" : {
         "excess" : 0,
@@ -6809,7 +6809,7 @@
     },
     {
       "carga" : [
-        3.24365234375
+        2.23486328125
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6836,7 +6836,7 @@
         "substitutions" : 29
       },
       "segundos" : [
-        5.266292542
+        1.817701834
       ],
       "termos" : {
         "excess" : 0,
@@ -6850,7 +6850,7 @@
     },
     {
       "carga" : [
-        3.24365234375
+        2.23486328125
       ],
       "clipe" : "longa-curta",
       "conjunto" : "longa",
@@ -6877,7 +6877,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        4.1951892090000005
+        0.870435709
       ],
       "termos" : {
         "excess" : 0,
@@ -6891,7 +6891,7 @@
     },
     {
       "carga" : [
-        3.54443359375
+        2.23486328125
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -6918,7 +6918,7 @@
         "substitutions" : 10
       },
       "segundos" : [
-        1.3272447920000001
+        1.19672325
       ],
       "termos" : {
         "excess" : 0,
@@ -6932,7 +6932,7 @@
     },
     {
       "carga" : [
-        3.54443359375
+        2.23486328125
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -6959,7 +6959,7 @@
         "substitutions" : 9
       },
       "segundos" : [
-        0.666988667
+        0.6505802079999999
       ],
       "termos" : {
         "excess" : 0,
@@ -6973,7 +6973,7 @@
     },
     {
       "carga" : [
-        3.54443359375
+        2.8564453125
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7000,7 +7000,7 @@
         "substitutions" : 11
       },
       "segundos" : [
-        1.3475507089999998
+        1.2063725
       ],
       "termos" : {
         "excess" : 0,
@@ -7014,7 +7014,7 @@
     },
     {
       "carga" : [
-        3.50048828125
+        2.8564453125
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7041,7 +7041,7 @@
         "substitutions" : 7
       },
       "segundos" : [
-        0.680352459
+        0.6761362919999999
       ],
       "termos" : {
         "excess" : 0,
@@ -7055,7 +7055,7 @@
     },
     {
       "carga" : [
-        3.50048828125
+        2.8564453125
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7082,7 +7082,7 @@
         "substitutions" : 8
       },
       "segundos" : [
-        1.479322875
+        1.331004249
       ],
       "termos" : {
         "excess" : 0,
@@ -7096,7 +7096,7 @@
     },
     {
       "carga" : [
-        3.50048828125
+        2.8564453125
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7123,7 +7123,7 @@
         "substitutions" : 9
       },
       "segundos" : [
-        0.8037600420000001
+        0.791507916
       ],
       "termos" : {
         "excess" : 0,
@@ -7137,7 +7137,7 @@
     },
     {
       "carga" : [
-        3.50048828125
+        2.78759765625
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7164,7 +7164,7 @@
         "substitutions" : 10
       },
       "segundos" : [
-        1.320537874
+        1.184995167
       ],
       "termos" : {
         "excess" : 0,
@@ -7178,7 +7178,7 @@
     },
     {
       "carga" : [
-        3.5400390625
+        2.78759765625
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7205,7 +7205,7 @@
         "substitutions" : 9
       },
       "segundos" : [
-        0.659753291
+        0.652713542
       ],
       "termos" : {
         "excess" : 0,
@@ -7219,7 +7219,7 @@
     },
     {
       "carga" : [
-        3.5400390625
+        2.78759765625
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7246,7 +7246,7 @@
         "substitutions" : 10
       },
       "segundos" : [
-        1.332835625
+        1.176962333
       ],
       "termos" : {
         "excess" : 0,
@@ -7260,7 +7260,7 @@
     },
     {
       "carga" : [
-        3.5400390625
+        2.78759765625
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7287,7 +7287,7 @@
         "substitutions" : 9
       },
       "segundos" : [
-        0.660045791
+        0.6538643749999999
       ],
       "termos" : {
         "excess" : 0,
@@ -7301,7 +7301,7 @@
     },
     {
       "carga" : [
-        3.41650390625
+        2.72412109375
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7328,7 +7328,7 @@
         "substitutions" : 10
       },
       "segundos" : [
-        3.505618709
+        3.378845792
       ],
       "termos" : {
         "excess" : 0,
@@ -7342,7 +7342,7 @@
     },
     {
       "carga" : [
-        3.41650390625
+        2.72412109375
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7369,7 +7369,7 @@
         "substitutions" : 9
       },
       "segundos" : [
-        2.860604875
+        2.872666625
       ],
       "termos" : {
         "excess" : 0,
@@ -7383,7 +7383,7 @@
     },
     {
       "carga" : [
-        3.302734375
+        2.666015625
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7410,7 +7410,7 @@
         "substitutions" : 10
       },
       "segundos" : [
-        3.506635375
+        3.38225
       ],
       "termos" : {
         "excess" : 0,
@@ -7424,7 +7424,7 @@
     },
     {
       "carga" : [
-        3.302734375
+        2.666015625
       ],
       "clipe" : "a2",
       "conjunto" : "reaproveitado",
@@ -7451,7 +7451,7 @@
         "substitutions" : 9
       },
       "segundos" : [
-        2.8549953759999998
+        2.866683751
       ],
       "termos" : {
         "excess" : 0,
@@ -7465,7 +7465,7 @@
     },
     {
       "carga" : [
-        3.5986328125
+        2.5322265625
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7485,7 +7485,7 @@
         "substitutions" : 18
       },
       "segundos" : [
-        1.202392208
+        1.1051133340000001
       ],
       "termos" : {
         "excess" : 0,
@@ -7499,7 +7499,7 @@
     },
     {
       "carga" : [
-        3.302734375
+        2.5322265625
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7519,7 +7519,7 @@
         "substitutions" : 13
       },
       "segundos" : [
-        0.610470124
+        0.593832375
       ],
       "termos" : {
         "excess" : 0,
@@ -7533,7 +7533,7 @@
     },
     {
       "carga" : [
-        3.5986328125
+        2.5322265625
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7553,7 +7553,7 @@
         "substitutions" : 19
       },
       "segundos" : [
-        1.227482251
+        1.13960225
       ],
       "termos" : {
         "excess" : 0,
@@ -7567,7 +7567,7 @@
     },
     {
       "carga" : [
-        3.5986328125
+        2.5322265625
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7587,7 +7587,7 @@
         "substitutions" : 14
       },
       "segundos" : [
-        0.621105959
+        0.612752791
       ],
       "termos" : {
         "excess" : 0,
@@ -7601,7 +7601,7 @@
     },
     {
       "carga" : [
-        3.5986328125
+        2.4892578125
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7621,7 +7621,7 @@
         "substitutions" : 17
       },
       "segundos" : [
-        0.8140131660000001
+        0.720986792
       ],
       "termos" : {
         "excess" : 0,
@@ -7635,7 +7635,7 @@
     },
     {
       "carga" : [
-        3.5986328125
+        2.4892578125
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7655,7 +7655,7 @@
         "substitutions" : 11
       },
       "segundos" : [
-        0.448250416
+        0.44132929099999996
       ],
       "termos" : {
         "excess" : 0,
@@ -7669,7 +7669,7 @@
     },
     {
       "carga" : [
-        3.47021484375
+        2.4892578125
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7689,7 +7689,7 @@
         "substitutions" : 18
       },
       "segundos" : [
-        1.1905114170000002
+        1.0998029999999999
       ],
       "termos" : {
         "excess" : 0,
@@ -7703,7 +7703,7 @@
     },
     {
       "carga" : [
-        3.47021484375
+        2.4892578125
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7723,7 +7723,7 @@
         "substitutions" : 13
       },
       "segundos" : [
-        0.600000917
+        0.593539208
       ],
       "termos" : {
         "excess" : 0,
@@ -7737,7 +7737,7 @@
     },
     {
       "carga" : [
-        3.47021484375
+        2.4892578125
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7757,7 +7757,7 @@
         "substitutions" : 18
       },
       "segundos" : [
-        1.201851333
+        1.1283829989999998
       ],
       "termos" : {
         "excess" : 0,
@@ -7771,7 +7771,7 @@
     },
     {
       "carga" : [
-        3.47021484375
+        2.4892578125
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7791,7 +7791,7 @@
         "substitutions" : 13
       },
       "segundos" : [
-        0.606053625
+        0.5927204570000001
       ],
       "termos" : {
         "excess" : 0,
@@ -7805,7 +7805,7 @@
     },
     {
       "carga" : [
-        3.51220703125
+        2.36962890625
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7825,7 +7825,7 @@
         "substitutions" : 18
       },
       "segundos" : [
-        3.270499999
+        1.14235225
       ],
       "termos" : {
         "excess" : 0,
@@ -7839,7 +7839,7 @@
     },
     {
       "carga" : [
-        3.51220703125
+        2.36962890625
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7859,7 +7859,7 @@
         "substitutions" : 13
       },
       "segundos" : [
-        2.667631708
+        0.6295791669999999
       ],
       "termos" : {
         "excess" : 0,
@@ -7873,7 +7873,7 @@
     },
     {
       "carga" : [
-        3.390625
+        2.36962890625
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7893,7 +7893,7 @@
         "substitutions" : 18
       },
       "segundos" : [
-        3.2574595010000005
+        1.149934333
       ],
       "termos" : {
         "excess" : 0,
@@ -7907,7 +7907,7 @@
     },
     {
       "carga" : [
-        3.390625
+        2.36962890625
       ],
       "clipe" : "t31-a",
       "conjunto" : "reaproveitado",
@@ -7927,7 +7927,7 @@
         "substitutions" : 13
       },
       "segundos" : [
-        2.671440167
+        0.644089416
       ],
       "termos" : {
         "excess" : 0,
@@ -7941,7 +7941,7 @@
     },
     {
       "carga" : [
-        3.390625
+        2.33984375
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -7961,7 +7961,7 @@
         "substitutions" : 27
       },
       "segundos" : [
-        1.177228042
+        1.046103208
       ],
       "termos" : {
         "excess" : 0,
@@ -7975,7 +7975,7 @@
     },
     {
       "carga" : [
-        3.51904296875
+        2.33984375
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -7995,7 +7995,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.6372478749999999
+        0.6369312500000001
       ],
       "termos" : {
         "excess" : 0,
@@ -8009,7 +8009,7 @@
     },
     {
       "carga" : [
-        3.51904296875
+        2.33984375
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8029,7 +8029,7 @@
         "substitutions" : 24
       },
       "segundos" : [
-        1.1848671670000002
+        1.11548725
       ],
       "termos" : {
         "excess" : 0,
@@ -8043,7 +8043,7 @@
     },
     {
       "carga" : [
-        3.51904296875
+        2.33984375
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8063,7 +8063,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.621833
+        0.611852708
       ],
       "termos" : {
         "excess" : 0,
@@ -8077,7 +8077,7 @@
     },
     {
       "carga" : [
-        3.39697265625
+        2.47265625
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8097,7 +8097,7 @@
         "substitutions" : 28
       },
       "segundos" : [
-        0.7797345
+        0.7195444990000001
       ],
       "termos" : {
         "excess" : 0,
@@ -8111,7 +8111,7 @@
     },
     {
       "carga" : [
-        3.39697265625
+        2.47265625
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8131,7 +8131,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.492128418
+        0.482739291
       ],
       "termos" : {
         "excess" : 0,
@@ -8145,7 +8145,7 @@
     },
     {
       "carga" : [
-        3.39697265625
+        2.47265625
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8165,7 +8165,7 @@
         "substitutions" : 27
       },
       "segundos" : [
-        1.1505034589999998
+        1.0598877919999998
       ],
       "termos" : {
         "excess" : 0,
@@ -8179,7 +8179,7 @@
     },
     {
       "carga" : [
-        3.39697265625
+        2.47265625
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8199,7 +8199,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.642484375
+        0.6272710840000001
       ],
       "termos" : {
         "excess" : 0,
@@ -8213,7 +8213,7 @@
     },
     {
       "carga" : [
-        3.39697265625
+        2.47265625
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8233,7 +8233,7 @@
         "substitutions" : 27
       },
       "segundos" : [
-        1.1720404580000001
+        1.057301125
       ],
       "termos" : {
         "excess" : 0,
@@ -8247,7 +8247,7 @@
     },
     {
       "carga" : [
-        3.28466796875
+        2.5146484375
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8267,7 +8267,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        0.643231041
+        0.632565875
       ],
       "termos" : {
         "excess" : 0,
@@ -8281,7 +8281,7 @@
     },
     {
       "carga" : [
-        3.28466796875
+        2.5146484375
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8301,7 +8301,7 @@
         "substitutions" : 27
       },
       "segundos" : [
-        3.2627868749999998
+        1.1327907080000001
       ],
       "termos" : {
         "excess" : 0,
@@ -8315,7 +8315,7 @@
     },
     {
       "carga" : [
-        3.28466796875
+        2.5146484375
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8335,7 +8335,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        2.736535958
+        0.6806191659999999
       ],
       "termos" : {
         "excess" : 0,
@@ -8349,7 +8349,7 @@
     },
     {
       "carga" : [
-        3.1015625
+        2.5146484375
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8369,7 +8369,7 @@
         "substitutions" : 27
       },
       "segundos" : [
-        3.2350487919999997
+        1.103700999
       ],
       "termos" : {
         "excess" : 0,
@@ -8383,7 +8383,7 @@
     },
     {
       "carga" : [
-        3.1015625
+        2.47314453125
       ],
       "clipe" : "t31-a-ruido",
       "conjunto" : "reaproveitado",
@@ -8403,7 +8403,7 @@
         "substitutions" : 16
       },
       "segundos" : [
-        2.7273358749999996
+        0.681601625
       ],
       "termos" : {
         "excess" : 0,
@@ -8417,7 +8417,7 @@
     },
     {
       "carga" : [
-        2.93310546875
+        2.47314453125
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8437,7 +8437,7 @@
         "substitutions" : 27
       },
       "segundos" : [
-        1.137196957
+        1.0692499169999998
       ],
       "termos" : {
         "excess" : 0,
@@ -8451,7 +8451,7 @@
     },
     {
       "carga" : [
-        2.93310546875
+        2.47314453125
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8471,7 +8471,7 @@
         "substitutions" : 21
       },
       "segundos" : [
-        0.615581958
+        0.603788583
       ],
       "termos" : {
         "excess" : 0,
@@ -8485,7 +8485,7 @@
     },
     {
       "carga" : [
-        2.93310546875
+        2.47314453125
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8505,7 +8505,7 @@
         "substitutions" : 24
       },
       "segundos" : [
-        1.16522975
+        1.073356125
       ],
       "termos" : {
         "excess" : 0,
@@ -8519,7 +8519,7 @@
     },
     {
       "carga" : [
-        2.93310546875
+        2.47314453125
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8539,7 +8539,7 @@
         "substitutions" : 20
       },
       "segundos" : [
-        0.63334675
+        0.619423166
       ],
       "termos" : {
         "excess" : 0,
@@ -8553,7 +8553,7 @@
     },
     {
       "carga" : [
-        2.85791015625
+        2.35498046875
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8573,7 +8573,7 @@
         "substitutions" : 26
       },
       "segundos" : [
-        0.7611127500000001
+        0.7012814169999999
       ],
       "termos" : {
         "excess" : 0,
@@ -8587,7 +8587,7 @@
     },
     {
       "carga" : [
-        2.85791015625
+        2.35498046875
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8607,7 +8607,7 @@
         "substitutions" : 21
       },
       "segundos" : [
-        0.447067125
+        0.43785666700000003
       ],
       "termos" : {
         "excess" : 0,
@@ -8621,7 +8621,7 @@
     },
     {
       "carga" : [
-        2.85791015625
+        2.35498046875
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8641,7 +8641,7 @@
         "substitutions" : 27
       },
       "segundos" : [
-        1.154278126
+        1.037539082
       ],
       "termos" : {
         "excess" : 0,
@@ -8655,7 +8655,7 @@
     },
     {
       "carga" : [
-        2.85791015625
+        2.35498046875
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8675,7 +8675,7 @@
         "substitutions" : 21
       },
       "segundos" : [
-        0.612797375
+        0.594868916
       ],
       "termos" : {
         "excess" : 0,
@@ -8689,7 +8689,7 @@
     },
     {
       "carga" : [
-        2.85791015625
+        2.24609375
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8709,7 +8709,7 @@
         "substitutions" : 27
       },
       "segundos" : [
-        1.131116625
+        1.058874541
       ],
       "termos" : {
         "excess" : 0,
@@ -8723,7 +8723,7 @@
     },
     {
       "carga" : [
-        2.85791015625
+        2.24609375
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8743,7 +8743,7 @@
         "substitutions" : 21
       },
       "segundos" : [
-        0.613809333
+        0.596477125
       ],
       "termos" : {
         "excess" : 0,
@@ -8757,7 +8757,7 @@
     },
     {
       "carga" : [
-        2.7890625
+        2.24609375
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8777,7 +8777,7 @@
         "substitutions" : 27
       },
       "segundos" : [
-        3.109002957
+        1.097946542
       ],
       "termos" : {
         "excess" : 0,
@@ -8791,7 +8791,7 @@
     },
     {
       "carga" : [
-        2.7890625
+        2.24609375
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8811,7 +8811,7 @@
         "substitutions" : 21
       },
       "segundos" : [
-        2.568145624
+        0.633964291
       ],
       "termos" : {
         "excess" : 0,
@@ -8825,7 +8825,7 @@
     },
     {
       "carga" : [
-        2.7255859375
+        2.14599609375
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8845,7 +8845,7 @@
         "substitutions" : 27
       },
       "segundos" : [
-        3.139153
+        1.0854780830000001
       ],
       "termos" : {
         "excess" : 0,
@@ -8859,7 +8859,7 @@
     },
     {
       "carga" : [
-        2.7255859375
+        2.24609375
       ],
       "clipe" : "t31-b",
       "conjunto" : "reaproveitado",
@@ -8879,7 +8879,7 @@
         "substitutions" : 21
       },
       "segundos" : [
-        2.582924709
+        0.632976625
       ],
       "termos" : {
         "excess" : 0,
@@ -8893,7 +8893,7 @@
     },
     {
       "carga" : [
-        2.74755859375
+        2.14599609375
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -8913,7 +8913,7 @@
         "substitutions" : 35
       },
       "segundos" : [
-        1.113637249
+        1.004454167
       ],
       "termos" : {
         "excess" : 0,
@@ -8927,7 +8927,7 @@
     },
     {
       "carga" : [
-        2.74755859375
+        2.14599609375
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -8947,7 +8947,7 @@
         "substitutions" : 23
       },
       "segundos" : [
-        0.603212041
+        0.5950208339999999
       ],
       "termos" : {
         "excess" : 0,
@@ -8961,7 +8961,7 @@
     },
     {
       "carga" : [
-        2.74755859375
+        2.14599609375
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -8981,7 +8981,7 @@
         "substitutions" : 41
       },
       "segundos" : [
-        1.125893208
+        1.03586325
       ],
       "termos" : {
         "excess" : 0,
@@ -8995,7 +8995,7 @@
     },
     {
       "carga" : [
-        2.74755859375
+        2.05419921875
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9015,7 +9015,7 @@
         "substitutions" : 22
       },
       "segundos" : [
-        0.6212050410000001
+        0.616696833
       ],
       "termos" : {
         "excess" : 0,
@@ -9029,7 +9029,7 @@
     },
     {
       "carga" : [
-        2.74755859375
+        2.05419921875
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9049,7 +9049,7 @@
         "substitutions" : 35
       },
       "segundos" : [
-        0.742351917
+        0.681931209
       ],
       "termos" : {
         "excess" : 0,
@@ -9063,7 +9063,7 @@
     },
     {
       "carga" : [
-        2.767578125
+        2.05419921875
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9083,7 +9083,7 @@
         "substitutions" : 23
       },
       "segundos" : [
-        0.44524875100000005
+        0.433417
       ],
       "termos" : {
         "excess" : 0,
@@ -9097,7 +9097,7 @@
     },
     {
       "carga" : [
-        2.767578125
+        2.05419921875
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9117,7 +9117,7 @@
         "substitutions" : 35
       },
       "segundos" : [
-        1.093162792
+        1.016425375
       ],
       "termos" : {
         "excess" : 0,
@@ -9131,7 +9131,7 @@
     },
     {
       "carga" : [
-        2.767578125
+        2.05419921875
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9151,7 +9151,7 @@
         "substitutions" : 23
       },
       "segundos" : [
-        0.602836958
+        0.5925156659999999
       ],
       "termos" : {
         "excess" : 0,
@@ -9165,7 +9165,7 @@
     },
     {
       "carga" : [
-        2.767578125
+        1.8896484375
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9185,7 +9185,7 @@
         "substitutions" : 35
       },
       "segundos" : [
-        1.096243875
+        1.0216089160000001
       ],
       "termos" : {
         "excess" : 0,
@@ -9199,7 +9199,7 @@
     },
     {
       "carga" : [
-        2.767578125
+        1.8896484375
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9219,7 +9219,7 @@
         "substitutions" : 23
       },
       "segundos" : [
-        0.601571
+        0.591826875
       ],
       "termos" : {
         "excess" : 0,
@@ -9233,7 +9233,7 @@
     },
     {
       "carga" : [
-        2.7060546875
+        1.8896484375
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9253,7 +9253,7 @@
         "substitutions" : 35
       },
       "segundos" : [
-        3.096256417
+        1.0629012500000001
       ],
       "termos" : {
         "excess" : 0,
@@ -9267,7 +9267,7 @@
     },
     {
       "carga" : [
-        2.7060546875
+        1.8896484375
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9287,7 +9287,7 @@
         "substitutions" : 23
       },
       "segundos" : [
-        2.612927583
+        0.636833542
       ],
       "termos" : {
         "excess" : 0,
@@ -9301,7 +9301,7 @@
     },
     {
       "carga" : [
-        2.6494140625
+        1.8896484375
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9321,7 +9321,7 @@
         "substitutions" : 35
       },
       "segundos" : [
-        3.144223375
+        1.046323833
       ],
       "termos" : {
         "excess" : 0,
@@ -9335,7 +9335,7 @@
     },
     {
       "carga" : [
-        2.6494140625
+        1.818359375
       ],
       "clipe" : "t31-b-ruido",
       "conjunto" : "reaproveitado",
@@ -9355,7 +9355,7 @@
         "substitutions" : 23
       },
       "segundos" : [
-        2.606513375
+        0.640359958
       ],
       "termos" : {
         "excess" : 0,
@@ -9386,124 +9386,124 @@
   ],
   "repeticoes" : 1,
   "vozes" : {
-    "a2 (corte)" : 0.615795709,
-    "a2 (cru)" : 0.588785833,
-    "a2 (eco)" : 0.6023165,
-    "a2 (eco+regra)" : 0.603777125,
-    "a2 (filtro)" : 0.615876375,
-    "a2 (regra)" : 0.631771625,
-    "a2 (regra-especificacao)" : 0.625003458,
-    "degradado (corte)" : 0.79242425,
-    "degradado (cru)" : 0.79189975,
-    "degradado (eco)" : 0.796098542,
-    "degradado (eco+regra)" : 0.810088666,
-    "degradado (filtro)" : 0.802913625,
-    "degradado (regra)" : 0.820514917,
-    "degradado (regra-especificacao)" : 0.835743458,
-    "limpo (corte)" : 0.84418125,
-    "limpo (cru)" : 0.789209,
-    "limpo (eco)" : 0.815449958,
-    "limpo (eco+regra)" : 0.800607,
-    "limpo (filtro)" : 0.815966667,
-    "limpo (regra)" : 0.83373175,
-    "limpo (regra-especificacao)" : 0.82297975,
-    "longa (corte)" : 6.881853958,
-    "longa (cru)" : 7.064337208,
-    "longa (eco)" : 6.620188916,
-    "longa (eco+regra)" : 6.6464423329999995,
-    "longa (filtro)" : 7.236047167,
-    "longa (regra)" : 6.554973666,
-    "longa (regra-especificacao)" : 6.836126125,
-    "longa-curta (corte)" : 0.736603291,
-    "longa-curta (cru)" : 0.74566275,
-    "longa-curta (eco)" : 0.72962125,
-    "longa-curta (eco+regra)" : 0.737816958,
-    "longa-curta (filtro)" : 0.724948792,
-    "longa-curta (regra)" : 0.73811075,
-    "longa-curta (regra-especificacao)" : 0.72511875,
-    "misto (corte)" : 0.502596,
-    "misto (cru)" : 0.54233475,
-    "misto (eco)" : 0.511371875,
-    "misto (eco+regra)" : 0.504814292,
-    "misto (filtro)" : 0.513990542,
-    "misto (regra)" : 0.511815667,
-    "misto (regra-especificacao)" : 0.513115834,
-    "numeros (corte)" : 0.603116625,
-    "numeros (cru)" : 0.58840025,
-    "numeros (eco)" : 0.612530167,
-    "numeros (eco+regra)" : 0.600646416,
-    "numeros (filtro)" : 0.604859542,
-    "numeros (regra)" : 0.632023,
-    "numeros (regra-especificacao)" : 0.599676042,
-    "sem-fones (corte)" : 0.786442292,
-    "sem-fones (cru)" : 0.820193125,
-    "sem-fones (eco)" : 0.805606708,
-    "sem-fones (eco+regra)" : 0.802550333,
-    "sem-fones (filtro)" : 0.795123667,
-    "sem-fones (regra)" : 0.790353708,
-    "sem-fones (regra-especificacao)" : 0.79430025,
-    "silencio (corte)" : 1.289969167,
-    "silencio (cru)" : 1.282366542,
-    "silencio (eco)" : 2.22493375,
-    "silencio (eco+regra)" : 1.545518667,
-    "silencio (filtro)" : 1.302717583,
-    "silencio (regra)" : 1.332414708,
-    "silencio (regra-especificacao)" : 1.319657917,
-    "silencio-curto (corte)" : 0.569296667,
-    "silencio-curto (cru)" : 0.61751925,
-    "silencio-curto (eco)" : 0.564661459,
-    "silencio-curto (eco+regra)" : 0.5907095,
-    "silencio-curto (filtro)" : 0.621299625,
-    "silencio-curto (regra)" : 0.575414459,
-    "silencio-curto (regra-especificacao)" : 0.597325125,
-    "t31-a (corte)" : 0.628217458,
-    "t31-a (cru)" : 0.645150375,
-    "t31-a (eco)" : 0.634977,
-    "t31-a (eco+regra)" : 0.633432334,
-    "t31-a (filtro)" : 0.628452667,
-    "t31-a (regra)" : 0.625428625,
-    "t31-a (regra-especificacao)" : 0.619298584,
-    "t31-a-ruido (corte)" : 0.667225167,
-    "t31-a-ruido (cru)" : 0.626704834,
-    "t31-a-ruido (eco)" : 0.632245625,
-    "t31-a-ruido (eco+regra)" : 0.62622575,
-    "t31-a-ruido (filtro)" : 0.647192792,
-    "t31-a-ruido (regra)" : 0.639661583,
-    "t31-a-ruido (regra-especificacao)" : 0.652121625,
-    "t31-b (corte)" : 0.569121083,
-    "t31-b (cru)" : 0.588703584,
-    "t31-b (eco)" : 0.567050667,
-    "t31-b (eco+regra)" : 0.5685815,
-    "t31-b (filtro)" : 0.561950958,
-    "t31-b (regra)" : 0.565007833,
-    "t31-b (regra-especificacao)" : 0.569748083,
-    "t31-b-ruido (corte)" : 0.594141958,
-    "t31-b-ruido (cru)" : 0.571744834,
-    "t31-b-ruido (eco)" : 0.576577042,
-    "t31-b-ruido (eco+regra)" : 0.5738005,
-    "t31-b-ruido (filtro)" : 0.58633625,
-    "t31-b-ruido (regra)" : 0.588687375,
-    "t31-b-ruido (regra-especificacao)" : 0.587258791,
-    "termos-a (corte)" : 0.535675791,
-    "termos-a (cru)" : 0.60788675,
-    "termos-a (eco)" : 0.542730458,
-    "termos-a (eco+regra)" : 0.536352709,
-    "termos-a (filtro)" : 0.561417916,
-    "termos-a (regra)" : 0.554319875,
-    "termos-a (regra-especificacao)" : 0.544269625,
-    "termos-b (corte)" : 0.476440375,
-    "termos-b (cru)" : 0.463456375,
-    "termos-b (eco)" : 0.479424,
-    "termos-b (eco+regra)" : 0.466744875,
-    "termos-b (filtro)" : 0.483753167,
-    "termos-b (regra)" : 0.491578625,
-    "termos-b (regra-especificacao)" : 0.479245375,
-    "termos-c (corte)" : 0.439446416,
-    "termos-c (cru)" : 0.492517375,
-    "termos-c (eco)" : 0.438355875,
-    "termos-c (eco+regra)" : 0.44338525,
-    "termos-c (filtro)" : 0.43775575,
-    "termos-c (regra)" : 0.438460875,
-    "termos-c (regra-especificacao)" : 0.439496334
+    "a2 (corte)" : 0.605618792,
+    "a2 (cru)" : 0.581423,
+    "a2 (eco)" : 0.591566083,
+    "a2 (eco+regra)" : 0.590939792,
+    "a2 (filtro)" : 0.616456583,
+    "a2 (regra)" : 0.6213,
+    "a2 (regra-especificacao)" : 0.604691584,
+    "degradado (corte)" : 0.788978292,
+    "degradado (cru)" : 0.802804709,
+    "degradado (eco)" : 0.794908542,
+    "degradado (eco+regra)" : 0.794152375,
+    "degradado (filtro)" : 0.809770291,
+    "degradado (regra)" : 0.803704667,
+    "degradado (regra-especificacao)" : 0.779074625,
+    "limpo (corte)" : 0.813533583,
+    "limpo (cru)" : 0.781025083,
+    "limpo (eco)" : 0.825029917,
+    "limpo (eco+regra)" : 0.822214167,
+    "limpo (filtro)" : 0.830096166,
+    "limpo (regra)" : 0.837218833,
+    "limpo (regra-especificacao)" : 0.813038708,
+    "longa (corte)" : 6.201756167,
+    "longa (cru)" : 6.068299208,
+    "longa (eco)" : 6.223044166,
+    "longa (eco+regra)" : 6.221759208,
+    "longa (filtro)" : 6.217348041,
+    "longa (regra)" : 6.317246334,
+    "longa (regra-especificacao)" : 6.384440458,
+    "longa-curta (corte)" : 0.727627417,
+    "longa-curta (cru)" : 0.763717708,
+    "longa-curta (eco)" : 0.730749625,
+    "longa-curta (eco+regra)" : 0.726424041,
+    "longa-curta (filtro)" : 0.7236375,
+    "longa-curta (regra)" : 0.71907175,
+    "longa-curta (regra-especificacao)" : 0.723661083,
+    "misto (corte)" : 0.499755209,
+    "misto (cru)" : 0.543151459,
+    "misto (eco)" : 0.501302166,
+    "misto (eco+regra)" : 0.503671417,
+    "misto (filtro)" : 0.504138125,
+    "misto (regra)" : 0.513025084,
+    "misto (regra-especificacao)" : 0.503873125,
+    "numeros (corte)" : 0.599603917,
+    "numeros (cru)" : 0.5818495,
+    "numeros (eco)" : 0.612754708,
+    "numeros (eco+regra)" : 0.602383,
+    "numeros (filtro)" : 0.608704375,
+    "numeros (regra)" : 0.607383167,
+    "numeros (regra-especificacao)" : 0.606982333,
+    "sem-fones (corte)" : 0.774525333,
+    "sem-fones (cru)" : 0.806287959,
+    "sem-fones (eco)" : 0.782722667,
+    "sem-fones (eco+regra)" : 0.771000209,
+    "sem-fones (filtro)" : 0.774617125,
+    "sem-fones (regra)" : 0.776600709,
+    "sem-fones (regra-especificacao)" : 0.802476625,
+    "silencio (corte)" : 1.275390583,
+    "silencio (cru)" : 1.259547875,
+    "silencio (eco)" : 1.293512875,
+    "silencio (eco+regra)" : 1.30150825,
+    "silencio (filtro)" : 1.347780958,
+    "silencio (regra)" : 1.29572125,
+    "silencio (regra-especificacao)" : 1.29196875,
+    "silencio-curto (corte)" : 0.537377125,
+    "silencio-curto (cru)" : 0.583329208,
+    "silencio-curto (eco)" : 0.538607125,
+    "silencio-curto (eco+regra)" : 0.546408666,
+    "silencio-curto (filtro)" : 0.540904334,
+    "silencio-curto (regra)" : 0.536161875,
+    "silencio-curto (regra-especificacao)" : 0.541376625,
+    "t31-a (corte)" : 0.625914416,
+    "t31-a (cru)" : 0.659623167,
+    "t31-a (eco)" : 0.6262355,
+    "t31-a (eco+regra)" : 0.663459375,
+    "t31-a (filtro)" : 0.616576209,
+    "t31-a (regra)" : 0.625820542,
+    "t31-a (regra-especificacao)" : 0.620130958,
+    "t31-a-ruido (corte)" : 0.641382458,
+    "t31-a-ruido (cru)" : 0.637152625,
+    "t31-a-ruido (eco)" : 0.640931834,
+    "t31-a-ruido (eco+regra)" : 0.63090125,
+    "t31-a-ruido (filtro)" : 0.641463875,
+    "t31-a-ruido (regra)" : 0.634696834,
+    "t31-a-ruido (regra-especificacao)" : 0.645633334,
+    "t31-b (corte)" : 0.565182083,
+    "t31-b (cru)" : 0.582807625,
+    "t31-b (eco)" : 0.55606425,
+    "t31-b (eco+regra)" : 0.574625334,
+    "t31-b (filtro)" : 0.558438792,
+    "t31-b (regra)" : 0.557603833,
+    "t31-b (regra-especificacao)" : 0.563306917,
+    "t31-b-ruido (corte)" : 0.598597917,
+    "t31-b-ruido (cru)" : 0.566364541,
+    "t31-b-ruido (eco)" : 0.608099333,
+    "t31-b-ruido (eco+regra)" : 0.604178416,
+    "t31-b-ruido (filtro)" : 0.58384975,
+    "t31-b-ruido (regra)" : 0.587069875,
+    "t31-b-ruido (regra-especificacao)" : 0.583528,
+    "termos-a (corte)" : 0.534011417,
+    "termos-a (cru)" : 0.576804042,
+    "termos-a (eco)" : 0.534237708,
+    "termos-a (eco+regra)" : 0.542677084,
+    "termos-a (filtro)" : 0.535636,
+    "termos-a (regra)" : 0.544698333,
+    "termos-a (regra-especificacao)" : 0.543721375,
+    "termos-b (corte)" : 0.467186792,
+    "termos-b (cru)" : 0.458610209,
+    "termos-b (eco)" : 0.498614708,
+    "termos-b (eco+regra)" : 0.482642959,
+    "termos-b (filtro)" : 0.484726334,
+    "termos-b (regra)" : 0.477630084,
+    "termos-b (regra-especificacao)" : 0.479113084,
+    "termos-c (corte)" : 0.431240375,
+    "termos-c (cru)" : 0.456768,
+    "termos-c (eco)" : 0.433138334,
+    "termos-c (eco+regra)" : 0.43617575,
+    "termos-c (filtro)" : 0.43194625,
+    "termos-c (regra)" : 0.428121584,
+    "termos-c (regra-especificacao)" : 0.4369125
   }
 }

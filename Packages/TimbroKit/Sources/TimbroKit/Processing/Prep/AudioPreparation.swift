@@ -4,6 +4,8 @@ import Foundation
 public struct PreparationReport: Equatable, Sendable, Codable {
   /// O eco da faixa da reunião saiu do microfone.
   public var echo = false
+  /// Se o som mostrou vazamento da reunião no microfone; `nil` quando não foi conferido.
+  public var leak: Bool?
   /// Passa-altas, nível e limitador.
   public var filter = false
   /// O ganho do nivelamento, em dB.
@@ -64,8 +66,13 @@ public struct AudioPreparation: Sendable {
   public var filter: Bool
   /// Quando há um, as pausas longas saem da cópia.
   public var speechDetector: (any SpeechDetecting)?
-  /// Quando há um e a faixa tem referência, o eco sai da cópia.
+  /// Quando há um, a faixa tem referência e o som mostra vazamento, o eco sai da cópia.
   public var echoCanceller: (any EchoCancelling)?
+  /// Se o microfone ouviu a reunião: com fones não há eco a tirar, e o cancelador não age. O modo
+  /// falso e os testes o trocam.
+  public var detectsLeak:
+    @Sendable (_ microphone: URL, _ reference: URL, _ referenceStart: TimeInterval) async throws
+      -> Bool = { try await EchoLeak.detects(microphone: $0, reference: $1, referenceStart: $2) }
   /// Avisado de cada faixa preparada, com a faixa original: o modo falso e os testes veem o que o
   /// motor vai ler.
   public var onPrepared: (@Sendable (_ track: URL, _ prepared: PreparedTrack) -> Void)?
@@ -96,7 +103,7 @@ public struct AudioPreparation: Sendable {
       let report = prepared.report
       let name = track.deletingPathExtension().lastPathComponent
       Log.session.notice(
-        "Preparo: \(name, privacy: .public), eco \(report.echo, privacy: .public), filtro \(report.filter, privacy: .public), ganho \(report.gain, format: .fixed(precision: 1), privacy: .public) dB, cortados \(report.removedSeconds, format: .fixed(precision: 1), privacy: .public) de \(report.seconds, format: .fixed(precision: 1), privacy: .public) s, sem fala \(report.silent, privacy: .public)"
+        "Preparo: \(name, privacy: .public), vazamento \(report.leak == true, privacy: .public), eco \(report.echo, privacy: .public), filtro \(report.filter, privacy: .public), ganho \(report.gain, format: .fixed(precision: 1), privacy: .public) dB, cortados \(report.removedSeconds, format: .fixed(precision: 1), privacy: .public) de \(report.seconds, format: .fixed(precision: 1), privacy: .public) s, sem fala \(report.silent, privacy: .public)"
       )
     }
     return prepared
@@ -120,10 +127,14 @@ public struct AudioPreparation: Sendable {
       let cleaned = file("eco")
       intermediates.append(cleaned)
       do {
-        try await echoCanceller.cancel(
-          microphone: track, reference: reference.url, referenceStart: reference.start, to: cleaned)
-        current = cleaned
-        result.report.echo = true
+        result.report.leak = try await detectsLeak(track, reference.url, reference.start)
+        if result.report.leak == true {
+          try await echoCanceller.cancel(
+            microphone: track, reference: reference.url, referenceStart: reference.start,
+            to: cleaned)
+          current = cleaned
+          result.report.echo = true
+        }
       } catch {
         try rethrowCancellation(error, step: "eco")
       }

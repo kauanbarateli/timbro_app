@@ -376,7 +376,7 @@ struct SessionLiveTranscriptionTests {
     let fresh = try Bench.reopening(bench)
     defer { fresh.cleanUp() }
     let canceller = CopyingCanceller()
-    fresh.preparation = AudioPreparation(echoCanceller: canceller)
+    fresh.preparation = .cancelling(with: canceller)
 
     let (session, file) = await recover(fresh)
 

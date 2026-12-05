@@ -30,6 +30,15 @@ final class CopyingCanceller: EchoCancelling {
   }
 }
 
+extension AudioPreparation {
+  /// Com o cancelador e a porta aberta: os tons do bench não são eco um do outro.
+  static func cancelling(with canceller: any EchoCancelling) -> AudioPreparation {
+    var preparation = AudioPreparation(echoCanceller: canceller)
+    preparation.detectsLeak = { _, _, _ in true }
+    return preparation
+  }
+}
+
 /// A reunião diz uma frase longa dos 10 aos 20 s; o microfone a repete um décimo depois (sem fones),
 /// ou diz outra coisa.
 private func spoken(_ start: Double, _ end: Double, _ text: String) -> Segment {
@@ -94,7 +103,7 @@ struct SessionEchoTests {
     bench.source = ScriptedSource(pieces: [.tone(from: 0, to: .infinity, amplitude: 0.1)])
     bench.remote = ScriptedSource(pieces: [.tone(from: 0, to: .infinity, amplitude: 0.1)])
     let canceller = CopyingCanceller()
-    bench.preparation = AudioPreparation(echoCanceller: canceller)
+    bench.preparation = .cancelling(with: canceller)
     let session = bench.makeSession()
 
     await session.start(sourceApp: firefox)
@@ -127,7 +136,7 @@ struct SessionEchoTests {
     bench.source = ScriptedSource(pieces: [.tone(from: 0, to: .infinity, amplitude: 0.1)])
     bench.remote = ScriptedSource(pieces: [.tone(from: 0, to: .infinity, amplitude: 0.1)])
     let canceller = CopyingCanceller()
-    bench.preparation = AudioPreparation(echoCanceller: canceller)
+    bench.preparation = .cancelling(with: canceller)
     let session = bench.makeSession()
     await session.start(sourceApp: firefox)
     bench.clock.advance(40)
@@ -151,7 +160,7 @@ struct SessionEchoTests {
     bench.source = ScriptedSource(pieces: [.tone(from: 0, to: .infinity, amplitude: 0.1)])
     bench.remote = ScriptedSource(pieces: [.tone(from: 0, to: .infinity, amplitude: 0)])
     let canceller = CopyingCanceller()
-    bench.preparation = AudioPreparation(echoCanceller: canceller)
+    bench.preparation = .cancelling(with: canceller)
     let session = bench.makeSession()
     await session.start(sourceApp: firefox)
     bench.clock.advance(40)
@@ -169,7 +178,7 @@ struct SessionEchoTests {
     defer { bench.cleanUp() }
     bench.source = ScriptedSource(pieces: [.tone(from: 0, to: .infinity, amplitude: 0.1)])
     let canceller = CopyingCanceller()
-    bench.preparation = AudioPreparation(echoCanceller: canceller)
+    bench.preparation = .cancelling(with: canceller)
     let session = bench.makeSession()
     await session.start(sourceApp: nil)
     bench.clock.advance(40)
@@ -189,7 +198,7 @@ struct SessionEchoTests {
     bench.keepAudio = true
     bench.source = ScriptedSource(pieces: [.tone(from: 0, to: .infinity, amplitude: 0.1)])
     bench.remote = ScriptedSource(pieces: [.tone(from: 0, to: .infinity, amplitude: 0.1)])
-    bench.preparation = AudioPreparation(echoCanceller: CopyingCanceller(fails: true))
+    bench.preparation = .cancelling(with: CopyingCanceller(fails: true))
     let session = bench.makeSession()
     await session.start(sourceApp: firefox)
     bench.clock.advance(40)
@@ -218,7 +227,7 @@ struct SessionEchoTests {
     let bench = try liveBench(microphone: [spoken(10.1, 20.1, echoMeetingText)])
     defer { bench.cleanUp() }
     let canceller = CopyingCanceller()
-    bench.preparation = AudioPreparation(echoCanceller: canceller)
+    bench.preparation = .cancelling(with: canceller)
     let session = bench.makeSession()
     await session.start(sourceApp: firefox)
     bench.clock.tick(40)
@@ -236,7 +245,7 @@ struct SessionEchoTests {
     let bench = try liveBench(microphone: [spoken(25, 30, echoOwnText)])
     defer { bench.cleanUp() }
     let canceller = CopyingCanceller()
-    bench.preparation = AudioPreparation(echoCanceller: canceller)
+    bench.preparation = .cancelling(with: canceller)
     let session = bench.makeSession()
     await session.start(sourceApp: firefox)
     bench.clock.tick(40)

@@ -119,10 +119,13 @@ struct RealEchoTests {
             defer { try? FileManager.default.removeItem(at: folder) }
             var url = track
             if variant != "cru" {
-              let prepared = try await AudioPreparation(
+              // A medida é do cancelador: a porta pelo som não entra.
+              var preparation = AudioPreparation(
                 filter: variant.hasSuffix("+filtro"),
-                echoCanceller: try Self.canceller(variant)
-              ).prepare(track: track, reference: remoteTrack, in: folder)
+                echoCanceller: try Self.canceller(variant))
+              preparation.detectsLeak = { _, _, _ in true }
+              let prepared = try await preparation.prepare(
+                track: track, reference: remoteTrack, in: folder)
               try #require(prepared.report.echo)
               url = try #require(prepared.url)
               #expect(try TrackReader(url: url).length == TrackReader(url: track).length)
@@ -226,6 +229,43 @@ struct RealEchoTests {
       }
     }
     try RealPrep.write(report.joined(separator: "\n"), to: "41/vazamento.md")
+  }
+
+  @Test("a porta pelo som: quanto de vazamento cada gravação mostra, e quanto custa conferir")
+  func gate() async throws {
+    var pairs: [(name: String, microphone: URL, reference: URL)] = []
+    for set in Self.sets {
+      for entry in Self.groups.flatMap(\.cases) {
+        pairs.append(
+          (
+            "\(set)-\(entry)", try RealPrep.track("eco/\(set)-\(entry)"),
+            try RealPrep.track("eco/\(set)-remota")
+          ))
+      }
+    }
+    if let corpus = RealPrep.folder("TIMBRO_EVAL_AUDIO") {
+      for clip in try FileManager.default.contentsOfDirectory(atPath: corpus.path).sorted() {
+        let folder = corpus.appending(path: clip, directoryHint: .isDirectory)
+        let microphone = folder.appending(path: "microphone.caf")
+        guard FileManager.default.fileExists(atPath: microphone.path) else { continue }
+        pairs.append(("corpus \(clip)", microphone, folder.appending(path: "meeting.caf")))
+      }
+    }
+    var report = [
+      "| gravação | duração (s) | vazamento | tempo (s) | s por s de áudio |",
+      "|---|---|---|---|---|",
+    ]
+    for pair in pairs {
+      let seconds = try RealPrep.seconds(of: pair.microphone)
+      let start = ContinuousClock.now
+      let value = try await EchoLeak.score(microphone: pair.microphone, reference: pair.reference)
+      let elapsed = start.duration(to: .now).seconds
+      report.append(
+        "| \(pair.name) | \(Int(seconds)) "
+          + String(format: "| %.4f | %.3f | %.5f |", value, elapsed, elapsed / seconds))
+      print("Porta · \(report.last!)")
+    }
+    try RealPrep.write(report.joined(separator: "\n"), to: "41/porta.md")
   }
 
   @Test("o custo do LocalVQE por arquivo: RTF e CPU, v1.3 e v1.2 intercalados, três vezes")
