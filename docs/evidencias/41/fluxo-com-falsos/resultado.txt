@@ -1,0 +1,27 @@
+Cópia isolada do Timbro com --fake-session e os motores falsos, macOS 27.2.1
+
+== A · sem o modelo do cancelador ==
+  ok      salva
+  ok      o motor lê as faixas gravadas
+  ok      o dump-state diz que está ligado e sem o modelo
+
+== B · com o modelo ==
+  ok      salva
+  ok      o microfone vai ao motor pela cópia sem eco, a reunião pela faixa gravada
+  ok      a cópia some da pasta da sessão
+  ok      o texto tem as duas pessoas
+
+== C · Transcrever de novo, com o modelo ==
+  ok      o Parakeet termina na versão 2
+  ok      lendo a cópia do microfone sem eco
+  ok      as faixas gravadas não mudam, e não sobra cópia
+
+== D · com o modelo, desligado por preferência ==
+  ok      salva
+  ok      o motor lê as faixas gravadas
+
+== E · com o modelo, só o microfone ==
+  ok      salva
+  ok      sem a reunião, o motor lê a faixa gravada
+
+falhas: 0

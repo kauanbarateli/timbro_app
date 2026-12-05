@@ -2,6 +2,8 @@ import Foundation
 
 /// O que foi feito com a cópia de uma faixa antes do motor.
 public struct PreparationReport: Equatable, Sendable, Codable {
+  /// O eco da faixa da reunião saiu do microfone.
+  public var echo = false
   /// Passa-altas, nível e limitador.
   public var filter = false
   /// O ganho do nivelamento, em dB.
@@ -13,9 +15,10 @@ public struct PreparationReport: Equatable, Sendable, Codable {
   public var removedSeconds = 0.0
 
   public init(
-    filter: Bool = false, gain: Double = 0, silent: Bool = false, seconds: Double = 0,
-    removedSeconds: Double = 0
+    echo: Bool = false, filter: Bool = false, gain: Double = 0, silent: Bool = false,
+    seconds: Double = 0, removedSeconds: Double = 0
   ) {
+    self.echo = echo
     self.filter = filter
     self.gain = gain
     self.silent = silent
@@ -51,8 +54,8 @@ public struct PreparedTrack: Equatable, Sendable {
   }
 }
 
-/// Prepara a cópia de uma faixa para o motor (tickets 40 e 39), na ordem
-/// passa-altas → detecção de voz → nível → corte. A faixa gravada nunca muda.
+/// Prepara a cópia de uma faixa para o motor (tickets 40, 39 e 41), na ordem
+/// eco → passa-altas → detecção de voz → nível → corte. A faixa gravada nunca muda.
 ///
 /// Cada passo que falha (modelo ausente, arquivo estranho) é pulado: o motor lê a faixa como antes,
 /// e o processamento não falha por causa do preparo.
@@ -61,33 +64,47 @@ public struct AudioPreparation: Sendable {
   public var filter: Bool
   /// Quando há um, as pausas longas saem da cópia.
   public var speechDetector: (any SpeechDetecting)?
+  /// Quando há um e a faixa tem referência, o eco sai da cópia.
+  public var echoCanceller: (any EchoCancelling)?
   /// Avisado de cada faixa preparada, com a faixa original: o modo falso e os testes veem o que o
   /// motor vai ler.
   public var onPrepared: (@Sendable (_ track: URL, _ prepared: PreparedTrack) -> Void)?
 
-  public init(filter: Bool = false, speechDetector: (any SpeechDetecting)? = nil) {
+  public init(
+    filter: Bool = false, speechDetector: (any SpeechDetecting)? = nil,
+    echoCanceller: (any EchoCancelling)? = nil
+  ) {
     self.filter = filter
     self.speechDetector = speechDetector
+    self.echoCanceller = echoCanceller
   }
 
   /// Nada a fazer com faixa nenhuma.
-  public var isIdle: Bool { !filter && speechDetector == nil }
+  public var isIdle: Bool { !filter && speechDetector == nil && echoCanceller == nil }
 
-  /// Prepara `track` em arquivos ao lado dele em `folder`. Só lança no cancelamento.
-  public func prepare(track: URL, in folder: URL) async throws -> PreparedTrack {
-    let prepared = try await run(track: track, in: folder)
-    if !isIdle {
+  /// Prepara `track` em arquivos ao lado dele em `folder`. `reference` é a faixa da reunião, quando
+  /// `track` é a do microfone (ou o resto dela, que começa em `referenceStart` segundos da reunião).
+  /// Só lança no cancelamento.
+  public func prepare(
+    track: URL, reference: URL? = nil, referenceStart: TimeInterval = 0, in folder: URL
+  ) async throws -> PreparedTrack {
+    let prepared = try await run(
+      track: track, reference: reference.map { ($0, referenceStart) }, in: folder)
+    // Sem referência, o cancelamento não tem o que fazer: nada mudou numa faixa só.
+    if filter || speechDetector != nil || (echoCanceller != nil && reference != nil) {
       onPrepared?(track, prepared)
       let report = prepared.report
       let name = track.deletingPathExtension().lastPathComponent
       Log.session.notice(
-        "Preparo: \(name, privacy: .public), filtro \(report.filter, privacy: .public), ganho \(report.gain, format: .fixed(precision: 1), privacy: .public) dB, cortados \(report.removedSeconds, format: .fixed(precision: 1), privacy: .public) de \(report.seconds, format: .fixed(precision: 1), privacy: .public) s, sem fala \(report.silent, privacy: .public)"
+        "Preparo: \(name, privacy: .public), eco \(report.echo, privacy: .public), filtro \(report.filter, privacy: .public), ganho \(report.gain, format: .fixed(precision: 1), privacy: .public) dB, cortados \(report.removedSeconds, format: .fixed(precision: 1), privacy: .public) de \(report.seconds, format: .fixed(precision: 1), privacy: .public) s, sem fala \(report.silent, privacy: .public)"
       )
     }
     return prepared
   }
 
-  private func run(track: URL, in folder: URL) async throws -> PreparedTrack {
+  private func run(track: URL, reference: (url: URL, start: TimeInterval)?, in folder: URL)
+    async throws -> PreparedTrack
+  {
     var result = PreparedTrack(url: track, report: PreparationReport())
     guard !isIdle, let length = try? TrackReader(url: track).length, length > 0 else {
       return result
@@ -98,13 +115,27 @@ public struct AudioPreparation: Sendable {
     var intermediates: [URL] = []
     defer { for url in intermediates { try? FileManager.default.removeItem(at: url) } }
 
+    var current = track
+    if let echoCanceller, let reference {
+      let cleaned = file("eco")
+      intermediates.append(cleaned)
+      do {
+        try await echoCanceller.cancel(
+          microphone: track, reference: reference.url, referenceStart: reference.start, to: cleaned)
+        current = cleaned
+        result.report.echo = true
+      } catch {
+        try rethrowCancellation(error, step: "eco")
+      }
+    }
+
     var statistics = LevelStatistics()
     var filtered: URL?
     if filter {
       let output = file("filtrada")
       intermediates.append(output)
       do {
-        statistics = try await highPass(track, to: output)
+        statistics = try await highPass(current, to: output)
         filtered = output
         result.report.filter = true
       } catch {
@@ -115,9 +146,9 @@ public struct AudioPreparation: Sendable {
     var plan = SilenceCut.Plan.unchanged
     if let speechDetector {
       do {
-        var speech = try await speechDetector.speech(in: filtered ?? track)
+        var speech = try await speechDetector.speech(in: filtered ?? current)
         // Com o filtro, vale o que se achar no som filtrado ou no original.
-        if filtered != nil { speech += try await speechDetector.speech(in: track) }
+        if filtered != nil { speech += try await speechDetector.speech(in: current) }
         plan = SilenceCut.plan(speech: speech, length: length)
       } catch {
         try rethrowCancellation(error, step: "corte")
@@ -134,12 +165,12 @@ public struct AudioPreparation: Sendable {
     case .unchanged: break
     }
 
-    guard filtered != nil || map != nil else { return result }
+    guard current != track || filtered != nil || map != nil else { return result }
     let copy = file("preparada")
     do {
       let gain = filtered == nil ? 0 : SpeechLeveling.gain(for: statistics)
       try await render(
-        filtered ?? track, to: copy, gain: gain, limits: filtered != nil, map: map)
+        filtered ?? current, to: copy, gain: gain, limits: filtered != nil, map: map)
       result = PreparedTrack(url: copy, map: map, report: result.report, copy: copy)
       result.report.gain = gain
       result.report.removedSeconds = map?.removedSeconds ?? 0

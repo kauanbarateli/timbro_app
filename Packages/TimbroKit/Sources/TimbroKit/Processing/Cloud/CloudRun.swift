@@ -179,7 +179,10 @@ struct CloudRun: Sendable {
     let file = folder.appending(path: CloudAudio.fileName(for: track.role))
     defer { try? FileManager.default.removeItem(at: file) }
     var started = ContinuousClock.now
-    let prepared = try await preparation.prepare(track: track.url, in: folder)
+    // O microfone vai sem o eco da reunião (ticket 41), quando ela teve som.
+    let meeting = tracks.first { $0.role == .remote && $0.hasSound }?.url
+    let prepared = try await preparation.prepare(
+      track: track.url, reference: track.role == .microphone ? meeting : nil, in: folder)
     defer { prepared.discard() }
     guard let audio = prepared.url else { return nil }
     do {

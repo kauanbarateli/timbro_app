@@ -27,8 +27,13 @@ enum TextSimilarity {
 
   // MARK: Palavras
 
+  /// As palavras do texto como são comparadas: minúsculas, sem acento, pontuação nem o "s" do plural.
+  static func words(of text: String) -> [Substring] {
+    normalized(text).split(separator: " ").map(stem)
+  }
+
   private static func wordPairs(of text: String) -> [String: Int] {
-    let words = normalized(text).split(separator: " ").map(stem)
+    let words = words(of: text)
     guard words.count >= 2 else { return [:] }
     var counts: [String: Int] = [:]
     for (first, second) in zip(words, words.dropFirst()) {

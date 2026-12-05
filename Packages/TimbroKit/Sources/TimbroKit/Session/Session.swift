@@ -1688,7 +1688,25 @@ public final class Session {
   {
     var transcripts: [TrackRole: [Segment]] = [:]
     let files = session.trackFiles
+    // A referência do cancelamento de eco: a faixa da reunião, se ela teve som.
+    let meeting =
+      files.first { $0.role == .remote && session.reports[.remote]?.heardSound != false }?.url
+    // Sem fones, o que o microfone ouviu ao vivo tem o eco da reunião.
+    let leaked = leakedWhileRecording(session)
     for (index, file) in files.enumerated() {
+      let reference = file.role == .microphone ? meeting : nil
+      if file.role == .microphone, leaked, meeting != nil {
+        do {
+          transcripts[file.role] = try await transcribe(
+            file.url, reference: reference, trackIndex: index, of: files.count,
+            instructions: session.instructions, using: transcriber)
+          continue
+        } catch {
+          if Task.isCancelled { throw CancellationError() }
+          // Fica o que foi ouvido ao vivo; a regra pelo texto ainda age na montagem.
+          Log.session.error("Microfone sem eco: \(error.localizedDescription, privacy: .private)")
+        }
+      }
       if let saved = session.partial?.tracks[file.role.rawValue] {
         if saved.isComplete {
           // Já transcrita enquanto gravava: não há o que ler do disco.
@@ -1697,25 +1715,39 @@ public final class Session {
           continue
         }
         if let resumed = await resume(
-          file, from: saved, duration: session.reports[file.role]?.duration ?? 0, trackIndex: index,
-          of: files.count, session: session, using: transcriber)
+          file, from: saved, reference: reference,
+          duration: session.reports[file.role]?.duration ?? 0, trackIndex: index, of: files.count,
+          session: session, using: transcriber)
         {
           transcripts[file.role] = resumed
           continue
         }
       }
       transcripts[file.role] = try await transcribe(
-        file.url, trackIndex: index, of: files.count, instructions: session.instructions,
-        using: transcriber)
+        file.url, reference: reference, trackIndex: index, of: files.count,
+        instructions: session.instructions, using: transcriber)
     }
     return transcripts
+  }
+
+  /// Se o que foi ouvido ao vivo mostra que a gravação foi sem fones e há como cancelar o eco: aí a
+  /// faixa do microfone é lida de novo do arquivo, pela cópia sem ele (ticket 41). O ao vivo não
+  /// passa pelo cancelamento.
+  private func leakedWhileRecording(_ session: ActiveSession) -> Bool {
+    guard let partial = session.partial, configuration.preparation().echoCanceller != nil,
+      let microphone = partial.tracks[TrackRole.microphone.rawValue]?.segments,
+      let remote = partial.tracks[TrackRole.remote.rawValue]?.segments
+    else { return false }
+    let leaked = EchoTextRule.suggestsLeakage(microphone: microphone, remote: remote)
+    if leaked { Log.session.notice("Eco no microfone ao vivo: a faixa é lida de novo, sem ele") }
+    return leaked
   }
 
   /// Aproveita a parte salva de uma faixa e transcreve do arquivo só o que falta, da marca ao fim.
   /// `nil` quando não há o que aproveitar ou o resto não sai: aí a faixa inteira é transcrita.
   private func resume(
-    _ file: TrackFile, from saved: PartialTranscript.Track, duration: TimeInterval, trackIndex: Int,
-    of count: Int, session: ActiveSession, using transcriber: any Transcriber
+    _ file: TrackFile, from saved: PartialTranscript.Track, reference: URL?, duration: TimeInterval,
+    trackIndex: Int, of count: Int, session: ActiveSession, using transcriber: any Transcriber
   ) async -> [Segment]? {
     guard saved.covered > 0, duration > 0 else { return nil }
     let start = max(0, saved.covered - configuration.liveLimits.tailLead)
@@ -1725,8 +1757,8 @@ public final class Session {
     do {
       try await TrackTail.write(of: file.url, from: start, to: tail)
       let segments = try await transcribe(
-        tail, trackIndex: trackIndex, of: count, from: saved.covered / duration,
-        instructions: session.instructions, using: transcriber)
+        tail, reference: reference, referenceStart: start, trackIndex: trackIndex, of: count,
+        from: saved.covered / duration, instructions: session.instructions, using: transcriber)
       Log.session.notice(
         "Faixa \(file.role.rawValue, privacy: .public): parte salva até \(saved.covered, privacy: .public) s, o resto do arquivo"
       )
@@ -1740,12 +1772,13 @@ public final class Session {
 
   /// Transcreve uma faixa e leva o progresso real do motor ao estado, em ordem e sem recuar. Com
   /// duas faixas, cada uma ocupa a sua metade da barra. `done` é a fração da faixa que já estava
-  /// pronta, quando só o resto vai ao motor. O motor lê a cópia preparada (tickets 40 e 39),
+  /// pronta, quando só o resto vai ao motor. O motor lê a cópia preparada (tickets 40, 39 e 41),
   /// que some depois, e a faixa gravada não muda: as falas voltam aos instantes dela, e uma faixa
-  /// sem fala nenhuma não vai ao motor.
+  /// sem fala nenhuma não vai ao motor. `reference` é a faixa da reunião, para a do microfone.
   private func transcribe(
-    _ track: URL, trackIndex: Int, of count: Int, from done: Double = 0,
-    instructions: LocalInstructions, using transcriber: any Transcriber
+    _ track: URL, reference: URL? = nil, referenceStart: TimeInterval = 0, trackIndex: Int,
+    of count: Int, from done: Double = 0, instructions: LocalInstructions,
+    using transcriber: any Transcriber
   ) async throws -> [Segment] {
     let (updates, continuation) = AsyncStream<Double>.makeStream()
     let consumer = Task { [weak self] in
@@ -1757,7 +1790,8 @@ public final class Session {
     defer { continuation.finish() }
     do {
       let prepared = try await configuration.preparation().prepare(
-        track: track, in: track.deletingLastPathComponent())
+        track: track, reference: reference, referenceStart: referenceStart,
+        in: track.deletingLastPathComponent())
       defer { prepared.discard() }
       var segments: [Segment] = []
       if let audio = prepared.url {

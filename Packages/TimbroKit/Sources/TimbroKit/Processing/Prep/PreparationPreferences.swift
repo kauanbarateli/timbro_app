@@ -16,6 +16,15 @@ extension Preferences {
         Log.session.notice("preparo: corte pedido, mas o detector de voz não está no disco")
       }
     }
-    return AudioPreparation(filter: audioPrepFilter, speechDetector: detector)
+    var canceller: (any EchoCancelling)?
+    if audioPrepEchoCancel {
+      if models.hasEchoCanceller {
+        canceller = LocalVQECanceller(folder: models.echoCanceller)
+      } else {
+        Log.session.notice("preparo: cancelamento de eco sem o modelo no disco")
+      }
+    }
+    return AudioPreparation(
+      filter: audioPrepFilter, speechDetector: detector, echoCanceller: canceller)
   }
 }

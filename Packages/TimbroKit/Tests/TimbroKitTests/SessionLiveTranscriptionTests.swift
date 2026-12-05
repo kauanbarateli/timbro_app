@@ -369,6 +369,32 @@ struct SessionLiveTranscriptionTests {
     await crashed.stop()
   }
 
+  @Test("na recuperação, o resto do microfone perde o eco com a reunião a partir do mesmo instante")
+  func recoveryCancelsTheEchoOfTheTail() async throws {
+    let (bench, crashed) = try await crashedRecording()
+    defer { bench.cleanUp() }
+    let fresh = try Bench.reopening(bench)
+    defer { fresh.cleanUp() }
+    let canceller = CopyingCanceller()
+    fresh.preparation = AudioPreparation(echoCanceller: canceller)
+
+    let (session, file) = await recover(fresh)
+
+    #expect(session.state.kind == "saved")
+    #expect(
+      file.requests.map(\.name)
+        == ["microfone-restante-preparada.caf", "remota-restante.caf"])
+    let request = try #require(canceller.requests.first)
+    #expect(canceller.requests.count == 1)
+    #expect(request.microphone == "microfone-restante.caf")
+    #expect(request.reference == "remota.caf")
+    // O resto começa um pouco antes da marca (87 s), e a referência, no mesmo instante.
+    #expect(abs(request.referenceStart - 86) < 1.5)
+    let raw = try fresh.rawTranscript()
+    #expect(raw.microphone.count == 7)
+    await crashed.stop()
+  }
+
   @Test("uma parte salva corrompida cai no caminho de antes, a faixa inteira")
   func corruptPartialFallsBackToTheWholeFile() async throws {
     let (bench, crashed) = try await crashedRecording()

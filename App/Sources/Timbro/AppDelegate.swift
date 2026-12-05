@@ -684,6 +684,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       [
         "filter": AppPreferences.shared.audioPrepFilter,
         "silenceCut": AppPreferences.shared.audioPrepSilenceCut,
+        "echoCancel": AppPreferences.shared.audioPrepEchoCancel,
+        "echoModel": DebugFakes.isEnabled && DebugFakes.hasEchoModel,
         "tracks": DebugFakes.preparations.entries,
       ]
     }

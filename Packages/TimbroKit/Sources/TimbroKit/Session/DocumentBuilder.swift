@@ -18,7 +18,9 @@ enum DocumentBuilder {
   ) -> SessionDocument {
     let assembly = VoiceAssembly(rules: rules)
     let you = Speaker.you(name: userName)
-    var utterances = utterances(from: microphone, speaker: you.id)
+    // Sem fones, a voz remota também entra no microfone: o eco sai pelo texto (ticket 41).
+    let own = remote.map { EchoTextRule.cleaned(microphone: microphone, remote: $0) } ?? microphone
+    var utterances = utterances(from: own, speaker: you.id)
     var speakers = [you]
 
     if let remote {
