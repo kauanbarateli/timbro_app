@@ -1,0 +1,36 @@
+{
+  "cleanup": {
+    "failure": "",
+    "fake": {
+      "answered": 8,
+      "calls": 9,
+      "mode": "ok"
+    },
+    "kept": 0,
+    "note": "Limpa no Mac.",
+    "percent": 0,
+    "status": "cleaned"
+  },
+  "controls": {
+    "canRetryOrganization": false,
+    "canReview": true,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "screen": "saved",
+    "title": ""
+  },
+  "savedNote": "Limpa no Mac.\nA reunião anterior foi limpa no Mac.",
+  "session": {
+    "savedVersion": 2,
+    "sessionFolders": [
+      "a283fb01-a0cd-4e3e-947b-be5b7f5b9e14"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "cleanupAvailability": "available",
+    "localCleanup": true,
+    "localCleanupDetail": "Depois de salvar, o modelo da Apple, no próprio Mac, tira hesitações como “hum” e “né” e aplica autocorreções. A fala que mudar além disso fica como foi reconhecida. Nada sai do Mac.",
+    "showsLocalCleanup": true
+  }
+}

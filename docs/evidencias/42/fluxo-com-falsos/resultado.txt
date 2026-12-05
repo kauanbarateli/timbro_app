@@ -1,0 +1,79 @@
+Cópia isolada do Timbro com --fake-session e o modelo falso da limpeza, macOS 27.2.1
+
+  ok      a opção vem desligada e, ligada, fica guardada
+  ok      o VoiceOver lê o interruptor pelo nome, ligado e com a explicação
+== A · salva e limpa ==
+  ok      o VoiceOver lê o andamento no painel, e nenhum controle fica sem nome
+  ok      o painel diz que está limpando no Mac
+  ok      enquanto o modelo trabalha, o arquivo é o da transcrição
+  ok      a pasta da sessão guarda a limpeza pendente, fala por fala
+  ok      o painel diz que limpou, na versão 2
+  ok      o mesmo arquivo foi trocado, sem cópia
+  ok      o front matter marca limpo: true e versao: 2
+  ok      sem hesitações no texto, e o resto das falas intacto
+  ok      cada fala segue com o mesmo horário e o mesmo nome
+  ok      o documento guarda o texto reconhecido e o limpo
+
+== B · salvar a revisão leva o texto limpo ==
+  ok      a revisão não pede nada de novo ao modelo
+  ok      o arquivo revisado segue limpo, com o nome confirmado
+  ok      fechada, sem Manter áudio, a pasta da sessão é apagada
+
+== L · transcrever de novo limpa o texto novo ==
+  ok      o painel diz que transcreveu de novo e limpou, na versão 4
+  ok      o texto novo passou pelo modelo outra vez
+  ok      o mesmo arquivo, limpo e sem hesitações
+
+== C · o que o modelo inventa é recusado ==
+  ok      a conferência recusa tudo, e o painel diz que nada mudou
+  ok      o arquivo continua o da transcrição, sem o que foi inventado
+
+== D · o modelo que falha ==
+  ok      a falha tem nome, e a transcrição está salva
+  ok      o painel continua aberto sozinho, sem tomar o teclado e sem botão novo
+  ok      o .md segue sendo o da transcrição
+
+== E · sem o Apple Intelligence ==
+  ok      o interruptor fica desligado e explicado
+     detalhe: Para usar, ligue o Apple Intelligence em Ajustes do Sistema › Apple Intelligence e Siri.
+  ok      o VoiceOver lê o interruptor desligado, com o motivo
+  ok      uma limpeza pedida ao gravar diz o motivo, sem chamar o modelo
+  ok      com o modelo de volta, a opção volta ligada
+
+== F · desligada, nada é limpo ==
+  ok      desligada, o painel não fala de limpeza
+  ok      nenhuma chamada a mais, e o .md é o da transcrição
+
+== F2 · com o Claude organizando, a limpeza não roda ==
+  ok      com o Claude ligado, o interruptor da limpeza fica desligado e explicado
+  ok      o Claude organiza e a limpeza no Mac não roda
+
+== G · vale o que estava ligado no começo da gravação ==
+  ok      desligada durante a gravação, ela ainda é limpa
+  ok      ligada durante a gravação, só vale para a próxima
+
+== H · gravar outra reunião segura a limpeza da anterior ==
+  ok      gravando, nenhum pedido novo vai ao modelo
+  ok      e a anterior segue pendente
+  ok      as duas saem limpas, e o painel conta a anterior
+  ok      a pasta da sessão fechada sai conforme a retenção
+
+== I · kill -9 no meio da limpeza ==
+  ok      depois do kill -9, o .md da transcrição está inteiro
+  ok      e a limpeza continua pendente, com as duas falas prontas
+  ok      ao reabrir, a limpeza continua só do que faltava
+  ok      no mesmo arquivo, sem hesitações, e a pasta segue guardada (nunca foi fechada)
+
+== K · Configurações e painel desenhados pelo app ==
+  ok      Organização com a limpeza, ligada e indisponível, em claro e escuro
+  ok      o painel limpando, limpo, sem mudança e sem limpar
+
+== J · os logs não levam o texto ==
+  ok      o log do app tem as linhas da limpeza
+  ok      e nenhuma leva fala, nome ou título da reunião
+   1 [com.kauanbarateli.timbro:session] Limpeza concluída: 0 de 4 falas trocadas, 4 mantidas pela conferência, arquivo igual
+   7 [com.kauanbarateli.timbro:session] Limpeza concluída: 4 de 4 falas trocadas, 0 mantidas pela conferência, arquivo novo
+   1 [com.kauanbarateli.timbro:session] Limpeza falhou: indisponível (intelligenceOff)
+   1 [com.kauanbarateli.timbro:session] Limpeza falhou: modelo falhou
+
+Tudo certo.

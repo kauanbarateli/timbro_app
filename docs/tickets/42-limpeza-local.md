@@ -1,6 +1,6 @@
 # 42 · Limpeza local sem o Claude
 
-**Status:** em andamento
+**Status:** feito (a primeira reunião real com a limpeza ligada é do Kauan)
 
 Contexto: [especificação](../ESPECIFICACAO.md) (seções 7, 11 e 11.1) · [estudo do VoxtMini](../estudos/voxtmini.md) (seções 2.6, 2.7 e 4) · [ticket 21](21-modo-api.md) · [ticket 24](24-organizar-com-o-claude.md) · [ticket 26](26-organizacao-de-reunioes-longas.md) · [ticket 29](29-orientacoes-para-o-claude.md) · [ticket 30](30-organizacao-mais-rapida.md) · [backlog](../BACKLOG.md) · [glossário](../../CONTEXT.md) · [regras para agentes](../../AGENTS.md)
 
@@ -31,18 +31,24 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seções 7, 11 e 11.1) · [est
 
 ## Critérios de aceite
 
-- [ ] A medição fica registrada: disponibilidade, conjunto sintético versionado (com o de reserva), checagens, variantes, vazão por hora de reunião, trecho que cabe na janela e a decisão do padrão pela regra.
-- [ ] Em Configurações › Organização, a opção **Limpar a transcrição no Mac** fica desligada e explicada quando o modelo não está disponível, e esmaecida e explicada quando o Claude organiza.
-- [ ] O padrão segue a regra da medição.
-- [ ] A limpeza roda só com a organização pelo Claude desligada, com a escolha congelada no início da gravação, também na recuperação depois de uma queda.
-- [ ] A guarda roda em cada trecho: o que falha fica com o texto original. Com o modelo indisponível ou falhando, o texto original fica e o painel avisa.
-- [ ] **Transcrever de novo** limpa o texto novo, com a escolha da gravação, e não perde a limpeza do anterior se não sai.
-- [ ] Quem fala e os horários ficam. O `documento.json` guarda o original e o limpo, e o `.md` usa o limpo.
-- [ ] O painel salvo mostra **Limpando no Mac…** e o resultado.
-- [ ] Modo falso, `dump-state`, capturas e rótulos de acessibilidade.
-- [ ] `docs/evidencias/42/verificar-fluxo.sh` passa numa cópia isolada do app, com `kill -9` no meio da limpeza.
-- [ ] `make test` e `make lint` passam.
+- [x] A medição fica registrada: disponibilidade, conjunto sintético versionado (com o de reserva), checagens, variantes, vazão por hora de reunião, trecho que cabe na janela e a decisão do padrão pela regra.
+- [x] Em Configurações › Organização, a opção **Limpar a transcrição no Mac** fica desligada e explicada quando o modelo não está disponível, e esmaecida e explicada quando o Claude organiza.
+- [x] O padrão segue a regra da medição.
+- [x] A limpeza roda só com a organização pelo Claude desligada, com a escolha congelada no início da gravação, também na recuperação depois de uma queda.
+- [x] A guarda roda em cada trecho: o que falha fica com o texto original. Com o modelo indisponível ou falhando, o texto original fica e o painel avisa.
+- [x] **Transcrever de novo** limpa o texto novo, com a escolha da gravação, e não perde a limpeza do anterior se não sai.
+- [x] Quem fala e os horários ficam. O `documento.json` guarda o original e o limpo, e o `.md` usa o limpo.
+- [x] O painel salvo mostra **Limpando no Mac…** e o resultado.
+- [x] Modo falso, `dump-state`, capturas e rótulos de acessibilidade.
+- [x] `docs/evidencias/42/verificar-fluxo.sh` passa numa cópia isolada do app, com `kill -9` no meio da limpeza.
+- [x] `make test` e `make lint` passam.
 - [ ] **A primeira reunião real com a limpeza ligada é do Kauan.**
+
+## Resultado (05/12)
+
+- O modelo do Apple Intelligence está disponível neste Mac (M5, macOS 27.2.1).
+- A opção **vem desligada**: no conjunto de 56 falas sintéticas, nada inventado chegou ao arquivo, mas o pedido escolhido falhou em 10 (17,9%) e o melhor, em 7 (12,5%), acima de 1 em 20. A falha mais comum é a autocorreção não aplicada; a escolhida aplica 5 das 12.
+- Uma hora de reunião leva uns 5 minutos para limpar, com o Mac disputado por outras sessões.
 
 ## Evidência
 

@@ -1,0 +1,36 @@
+{
+  "cleanup": {
+    "failure": "",
+    "fake": {
+      "answered": 4,
+      "calls": 4,
+      "mode": "ok"
+    },
+    "kept": 0,
+    "note": "",
+    "percent": 0,
+    "status": "off"
+  },
+  "controls": {
+    "canRetryOrganization": false,
+    "canReview": true,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "screen": "saved",
+    "title": ""
+  },
+  "savedNote": "",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "85ffa8e3-e9d6-44bf-a296-a3a80a57c26a"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "cleanupAvailability": "available",
+    "localCleanup": true,
+    "localCleanupDetail": "Depois de salvar, o modelo da Apple, no próprio Mac, tira hesitações como “hum” e “né” e aplica autocorreções. A fala que mudar além disso fica como foi reconhecida. Nada sai do Mac.",
+    "showsLocalCleanup": true
+  }
+}

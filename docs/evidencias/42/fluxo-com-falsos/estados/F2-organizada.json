@@ -1,0 +1,36 @@
+{
+  "cleanup": {
+    "failure": "",
+    "fake": {
+      "answered": 0,
+      "calls": 0,
+      "mode": "ok"
+    },
+    "kept": 0,
+    "note": "",
+    "percent": 0,
+    "status": "off"
+  },
+  "controls": {
+    "canRetryOrganization": false,
+    "canReview": true,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "screen": "saved",
+    "title": ""
+  },
+  "savedNote": "Organizada pelo Claude.",
+  "session": {
+    "savedVersion": 2,
+    "sessionFolders": [
+      "dd411125-4647-4e27-b0dc-91dc1f5323a5"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "cleanupAvailability": "available",
+    "localCleanup": false,
+    "localCleanupDetail": "Com o Claude organizando, a limpeza já vem dele.",
+    "showsLocalCleanup": false
+  }
+}

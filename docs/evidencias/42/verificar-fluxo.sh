@@ -151,6 +151,25 @@ session_folder() { ls -dt "$fake"/Sessoes/*/ 2>/dev/null | head -1 | sed 's:/$::
 record_stage() { python3 -c "import json; print(json.load(open('$1/limpeza.json'))['stage'])"; }
 record_count() { python3 -c "import json; print(len(json.load(open('$1/limpeza.json'))['utterances']))"; }
 calls() { dump calls; field calls "d['cleanup']['fake']['calls']"; }
+a11y() { # o despejo da árvore de acessibilidade (a que o VoiceOver percorre), em $work/arvore.json
+  rm -f "$work/arvore.json"
+  tool dump-accessibility "$work/arvore.json"
+  wait_file "python3 -c \"import json; json.load(open('$work/arvore.json'))\"" 5
+}
+tree_has() { # tree_has <janela> <expressão python sobre n, um nó da árvore>
+  python3 - "$work/arvore.json" "$1" "$2" <<'PY'
+import json, sys
+def walk(node):
+    yield node
+    for child in node.get("children", []):
+        yield from walk(child)
+nodes = walk(json.load(open(sys.argv[1]))[sys.argv[2]]["content"])
+sys.exit(0 if any(eval(sys.argv[3], {"n": n}) for n in nodes) else 1)
+PY
+}
+toggle() { # toggle <valor> <True|False habilitado>: o interruptor da limpeza, com nome e explicação
+  tree_has settings "n.get('role')=='AXCheckBox' and n.get('label')=='Limpar a transcrição no Mac' and str(n.get('value'))=='$1' and bool(n.get('enabled'))==$2 and bool(n.get('help'))"
+}
 record() { # uma gravação curta, até o arquivo salvo
   tool session start
   wait_state recording 20
@@ -190,12 +209,19 @@ main() {
   dump 0-ligada
   check "a opção vem desligada e, ligada, fica guardada" 0-ligada \
     "d['settings']['model']['localCleanup'] and d['settings']['model']['canUseLocalCleanup'] and d['settings']['stored']['localCleanup']"
+  tool settings offscreen organizacao; sleep 1.2
+  a11y
+  check_file "o VoiceOver lê o interruptor pelo nome, ligado e com a explicação" "toggle 1 True"
+  tool settings close; sleep 0.6
 
   echo "== A · salva e limpa =="
   record
   wait_until "d['cleanup']['status']=='cleaning' and d['cleanup']['fake']['answered']>=2" 20
   sleep 0.5
   dump A1-limpando
+  a11y
+  check_file "o VoiceOver lê o andamento no painel, e nenhum controle fica sem nome" \
+    "tree_has controls \"str(n.get('value','')).startswith('Limpando no Mac…')\" && python3 '$here/../19/arvore.py' unlabeled '$work/arvore.json' controls"
   folder="$(session_folder)"
   first="$(markdown)"
   cp "$first" "$out/A1-transcricao.md"
@@ -292,6 +318,10 @@ main() {
   check "o interruptor fica desligado e explicado" E1-indisponivel \
     "not d['settings']['model']['canUseLocalCleanup'] and not d['settings']['model']['showsLocalCleanup'] and 'Apple Intelligence' in d['settings']['model']['localCleanupDetail']"
   echo "     detalhe: $(field E1-indisponivel "d['settings']['model']['localCleanupDetail']")"
+  tool settings offscreen organizacao; sleep 1.2
+  a11y
+  check_file "o VoiceOver lê o interruptor desligado, com o motivo" "toggle 0 False"
+  tool settings close; sleep 0.6
   record
   wait_cleanup failed 40
   dump E2-aviso

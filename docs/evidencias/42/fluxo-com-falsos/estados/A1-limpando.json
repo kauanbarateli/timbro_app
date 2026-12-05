@@ -1,0 +1,36 @@
+{
+  "cleanup": {
+    "failure": "",
+    "fake": {
+      "answered": 2,
+      "calls": 3,
+      "mode": "slow"
+    },
+    "kept": 0,
+    "note": "Limpando no Mac… 50%",
+    "percent": 50,
+    "status": "cleaning"
+  },
+  "controls": {
+    "canRetryOrganization": false,
+    "canReview": true,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "screen": "saved",
+    "title": ""
+  },
+  "savedNote": "Limpando no Mac… 50%",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "b17250f5-eea9-4feb-904c-d656a70af22e"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "cleanupAvailability": "available",
+    "localCleanup": true,
+    "localCleanupDetail": "Depois de salvar, o modelo da Apple, no próprio Mac, tira hesitações como “hum” e “né” e aplica autocorreções. A fala que mudar além disso fica como foi reconhecida. Nada sai do Mac.",
+    "showsLocalCleanup": true
+  }
+}

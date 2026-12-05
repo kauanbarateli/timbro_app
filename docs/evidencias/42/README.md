@@ -10,8 +10,9 @@ Só material sintético: o conjunto [conjunto.json](conjunto.json), a reunião l
 | A conferência de cada trecho | testes `CleanupGuardTests` |
 | Salvar, limpar, recusar, falhar, indisponível, revisão, transcrever de novo, gravar outra reunião e retomada | testes `SessionCleanupTests` e o roteiro abaixo |
 | Configurações | testes `CleanupSettingsTests`, as capturas e o cenário E |
+| Rótulos para o VoiceOver (o interruptor com nome, estado e explicação; o andamento no painel) | a árvore de acessibilidade, nos cenários de abertura, A e E do roteiro |
 | `.md` e `documento.json` com o original e o limpo | `MarkdownRendererTests`, `SessionCleanupTests`, cenário A ([antes](fluxo-com-falsos/A1-transcricao.md), [depois](fluxo-com-falsos/A2-limpa.md)) |
-| `make test` e `make lint` | [make-test.txt](make-test.txt) e [make-lint.txt](make-lint.txt) |
+| `make test` e `make lint` (1.248 testes Swift, 392 da extensão) | [make-test.txt](make-test.txt) e [make-lint.txt](make-lint.txt) |
 
 ## O fluxo no app, com o modelo falso
 
