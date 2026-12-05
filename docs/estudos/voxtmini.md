@@ -341,3 +341,60 @@ As medições usaram um M5 de 10 núcleos com as quatro sessões medindo ao mesm
 - **Mas não muda nada:** em pt-BR, o `SpeechTranscriber` devolveu o mesmo texto, letra por letra, com 0, 5, 30 e 100 termos, por arquivo e ao vivo. Foram 10 de 115 termos certos em todos os casos.
 - **O `DictationTranscriber`** usa um pouco a lista (de 4 para 6 termos de 50), mas erra muito mais (61% de WER).
 - **Decisão:** não ligado. O app deixou de prometer a lista ao motor da Apple: só o Parakeet Ultra e a nuvem a usam. O teste opcional refaz a medida numa versão nova do macOS.
+
+### 40 · Filtro e nivelamento
+
+[Medições](../evidencias/40/medicoes.md).
+
+- **O quê:** passa-altas, nivelamento da fala (até +12 dB, só com o piso abaixo de −50 dBFS) e limitador, numa cópia que vai ao motor. A faixa gravada não muda.
+- **WER, faixa crua contra o filtro inteiro** (material sintético limpo e degradado: fala baixa, zumbido, ruído):
+
+  | Motor | Limpo | Degradado |
+  |---|---:|---:|
+  | Parakeet Ultra | 3,3% → 4,2% | 5,4% → 5,3% |
+  | Apple | 15,0% → 14,8% | 17,2% → 17,8% |
+
+  O critério pedia 5% relativo de ganho no degradado sem piorar o limpo mais que 0,3 ponto, nos dois motores. Nenhum cumpriu. O nivelamento só agiu nas faixas de fala baixa, e nelas os dois motores ficaram iguais ou piores: já lidam bem com fala baixa em silêncio. A separação de vozes também não mudou.
+- **Custo:** cerca de 0,2 ms por segundo de áudio.
+- **Decisão:** construído e **desligado por padrão** (`processing.audioPrep.filter`).
+
+### 39 · Corte de silêncio
+
+[Medições](../evidencias/39/medicoes.md).
+
+- **O quê:** o Silero VAD acha a fala; pausas maiores que 1 s viram 400 ms; um mapa de tempo devolve cada palavra ao instante verdadeiro.
+- **Faixa sem fala nenhuma não vai ao motor.** Do microfone de quem quase só ouve, sai cerca de 82% do áudio sem perder fala.
+- **Tempo depois de parar, no Ultra:** o microfone de quem quase só ouve cai de cerca de 6 s para 1,3 s (faixa de 9 min). Numa faixa de fala contínua, o tempo **aumenta**: o detector custa cerca de 4 a 5 s por hora de faixa e quase nada sai.
+- **Nuvem:** a AssemblyAI cobra pela duração, então uma hora do microfone de quem só ouve pouparia cerca de US$ 0,13.
+- **O que a medida achou e a construção corrigiu:**
+  - O mapa deixava uma palavra puxada para dentro da pausa saltar até 96 s. Agora cada palavra fica no pedaço em que passa mais tempo.
+  - Sem a pausa, a Apple juntava numa fala só o que se disse antes e depois dela, e a fala levada de volta cobria o que o outro lado disse no meio. Na faixa certa caíam de 575 para 474 de 603 falas. Agora a fala se divide na parte cortada, e são 584.
+- **Critério:** WER sem piorar mais que 0,5 ponto em nenhum conjunto e erro de tempo (percentil 95) até 50 ms. Reprovou nos dois: +0,7 ponto no Ultra limpo, +1,0 ponto na Apple microfone e 80 ms de erro. Os 50 ms estão abaixo do ruído dos próprios motores: só empurrar o áudio 1,28 s, sem cortar, já dá 80 ms no Ultra.
+- **Decisão:** construído e **desligado por padrão** (`processing.audioPrep.silenceCut`).
+
+### 41 · Cancelamento de eco
+
+[Medições](../evidencias/41/medicoes.md) · [a porta pelo som](../evidencias/41/porta.md) · [`make eval` com os preparos](../evidencias/41/eval/resultados.md).
+
+- **Cancelamento (LocalVQE v1.3, a faixa da reunião como referência):** sem fones, tira 98% do vazamento no Ultra e 97% na Apple. A fala própria piora no máximo 0,8 ponto (Ultra, com fones). Custa um RTF de 0,03 (pior caso 0,048). A v1.2, mais barata, reprovou na fala própria com fones (+1,7 ponto). Não foi preciso alinhar a referência: o modelo aguenta até 250 ms de atraso.
+- **A porta pelo som:**
+  - No `make eval`, o cancelador piorava o microfone com fones: +4,6 pontos no Ultra e +5,8 na Apple, no conjunto degradado.
+  - Agora ele só age quando a forma de onda mostra vazamento. Com fones, o maior valor medido é 0,031; sem fones, o menor é 0,071. O limiar ficou em 0,05.
+  - Com a porta, os conjuntos com fones saem com o mesmo texto de sem preparo.
+- **Regra pelo texto:** a da especificação nunca tinha sido implementada.
+  - A regra original (descartar a fala inteira parecida com a remota) piorava a fala própria em até 33 pontos na Apple.
+  - Foi trocada por uma regra **por palavra**, com folga de 1 s. A fala inteira só sai se não sobrarem 3 palavras seguidas fora do eco.
+  - Sozinha, ela tira 88% do vazamento no Ultra e 85% na Apple.
+- **No `make eval`, conjunto sem fones (só o microfone):**
+
+  | Preparo | Ultra | Apple |
+  |---|---:|---:|
+  | Nenhum | 277,9% | 212,8% |
+  | Regra por palavra | 18,6% | 20,9% |
+  | Cancelamento e regra (o padrão do app) | 0,0% | 3,5% |
+
+  O WER do corpus inteiro cai de 11,7% para 9,4% no Ultra e de 22,9% para 21,3% na Apple. Quem falou fica igual.
+- **Decisão:**
+  - **A regra por palavra age sempre.**
+  - **O cancelamento liga por padrão** (`processing.audioPrep.echoCancel`) quando há som nas duas faixas e o modelo está no disco. Os 20 MB do LocalVQE e o 1 MB do Silero vêm do `make modelos-preparo`, que usa a rede e é do Kauan. O processamento nunca baixa nada sozinho.
+  - Ao vivo, o cancelamento não roda. Se a regra pelo texto vê eco no que foi ouvido ao vivo (12 palavras ou mais na faixa), o microfone é lido de novo do arquivo, sem o eco.
