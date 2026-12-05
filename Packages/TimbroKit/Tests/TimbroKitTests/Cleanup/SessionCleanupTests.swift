@@ -185,6 +185,41 @@ struct SessionCleanupTests {
     #expect(record.utterances.isEmpty)
   }
 
+  @Test("depois de uma queda numa nova transcrição, Manter a anterior não regrava o arquivo limpo")
+  func keepThePreviousLeavesTheCleanedFile() async throws {
+    let engine = SecondEngine()
+    let bench = try bench(ScriptedCleanup())
+    bench.parakeet = engine
+    defer { bench.cleanUp() }
+    let old = await record(bench)
+    await finished(old)
+    let before = try bench.exportedText()
+    #expect(before.contains("limpo: true"))
+    engine.held = true
+    Task { await old.retranscribe(with: .parakeet) }
+    await waitUntil { engine.heard == 1 }
+    let reopened = try Bench.reopening(bench)
+    defer { reopened.cleanUp() }
+    reopened.destinationOverride = bench.destination
+    reopened.cleanupModel = ScriptedCleanup()
+    reopened.cleansLocally = true
+    reopened.parakeet = SecondEngine()
+    let session = reopened.makeSession()
+    session.resumePendingSessions()
+    old.cancelRetranscription()
+    engine.held = false
+
+    session.discard()
+
+    #expect(try reopened.exportedText() == before)
+    #expect(session.cleanup == .cleaned(kept: 0))
+    guard case .saved(_, let version, _) = session.state else {
+      Issue.record("a anterior deveria estar salva, está em \(session.state.kind)")
+      return
+    }
+    #expect(version == 2)
+  }
+
   @Test("com a opção desligada ao gravar, nada é limpo")
   func switchedOff() async throws {
     let model = ScriptedCleanup()

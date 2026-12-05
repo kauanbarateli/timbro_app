@@ -1,5 +1,5 @@
 Cópia isolada do Timbro com --fake-session e os motores falsos, macOS 27.2.1
-Carga da máquina:  4.68 7.40 7.96
+Carga da máquina:  13.79 8.06 6.42
 
 == A · onde a ação aparece e quais motores ==
   ok      salva
@@ -73,10 +73,10 @@ Carga da máquina:  4.68 7.40 7.96
   ok      revisão salva
   ok      começa
   ok      o manifesto guarda o pedido
->> kill -9 (PID 37908)
+>> kill -9 (PID 48182)
   ok      ao reabrir, a transcrição interrompida é oferecida
   ok      o painel abre com as duas escolhas
-     O Timbro fechou enquanto transcrevia de novo (Parakeet Ultra) a reunião de 05/12, às 03h42. A transcrição anterior continua salva.
+     O Timbro fechou enquanto transcrevia de novo (Parakeet Ultra) a reunião de 05/12, às 04h39. A transcrição anterior continua salva.
   ok      a mensagem diz o que aconteceu
   ok      nada mudou no arquivo
   ok      Continuar termina na versão 3
@@ -85,7 +85,7 @@ Carga da máquina:  4.68 7.40 7.96
 == I · kill -9 no meio, e Manter a anterior ==
   ok      a Apple termina na versão 4
   ok      começa
->> kill -9 (PID 38253)
+>> kill -9 (PID 48373)
   ok      ao reabrir, a transcrição interrompida é oferecida
   ok      volta ao arquivo salvo, na mesma versão
   ok      o arquivo não muda
@@ -97,7 +97,7 @@ Carga da máquina:  4.68 7.40 7.96
   ok      salva, com a nuvem desligada
   ok      os dois pedidos chegam ao serviço
   ok      o painel está na nuvem
->> kill -9 (PID 38591)
+>> kill -9 (PID 48714)
   ok      ao reabrir, a transcrição interrompida é oferecida
   ok      Continuar termina
   ok      sem envio nem pedido novo
@@ -111,13 +111,24 @@ Carga da máquina:  4.68 7.40 7.96
   ok      com uma chamada nova ao Claude
   ok      o arquivo organizado é o do texto novo
 
+== K2 · numa reunião organizada, kill -9 no meio e Manter a anterior ==
+  ok      salva e organizada
+  ok      começa
+>> kill -9 (PID 49759)
+  ok      ao reabrir, a transcrição interrompida é oferecida
+  ok      volta ao arquivo salvo, na versão organizada
+  ok      o arquivo organizado fica byte a byte como estava
+  ok      é o único na pasta de destino
+  ok      o documento também
+  ok      o painel continua dizendo que o Claude organizou, sem chamá-lo outra vez
+
 == L · nem o log, nem o dump-state, nem os arquivos levam a chave ou o texto ==
    1 [com.kauanbarateli.timbro:session] Transcrever de novo ignorado no estado saved
    1 [com.kauanbarateli.timbro:session] Transcrever de novo: <private>
    1 [com.kauanbarateli.timbro:session] Transcrever de novo: cancelado
    2 [com.kauanbarateli.timbro:session] Transcrever de novo: motor apple
    4 [com.kauanbarateli.timbro:session] Transcrever de novo: motor cloud
-   6 [com.kauanbarateli.timbro:session] Transcrever de novo: motor parakeet
+   7 [com.kauanbarateli.timbro:session] Transcrever de novo: motor parakeet
    7 [com.kauanbarateli.timbro:session] Transcrever de novo: versão N salva
   ok      o log registra a nova transcrição
   ok      nenhuma linha leva a chave
@@ -145,6 +156,7 @@ Carga da máquina:  4.68 7.40 7.96
      D-nuvem-nao-respondeu.png
      H-transcricao-interrompida.png
      J-na-nuvem.png
+     K2-manter-a-anterior.png
   ok      as telas do painel saem do --render-states
   ok      a da revisão sai do --render-review
 

@@ -130,6 +130,19 @@ public struct MarkdownExporter: Sendable {
     }
   }
 
+  /// Desfaz uma escrita que não chegou a valer (a queda no meio de uma **Transcrever de novo**,
+  /// ticket 43). Se `file` ainda é o que o Timbro escreveu (`sha256`), volta a ter `previous`; sem
+  /// `previous`, era um arquivo novo, e sai. Um arquivo editado depois, ou sumido, fica como está.
+  func undoWriting(of file: URL, sha256: String, putting previous: Data?) throws {
+    guard let current = try? Data(contentsOf: file), ExportLedger.hash(of: current) == sha256
+    else { return }
+    if let previous {
+      try write(previous, replacing: file)
+    } else {
+      try FileManager.default.removeItem(at: file)
+    }
+  }
+
   private func nextVersion(
     of document: SessionDocument, sessionFolder: URL, copySuffix: String,
     render: (SessionDocument) -> String
