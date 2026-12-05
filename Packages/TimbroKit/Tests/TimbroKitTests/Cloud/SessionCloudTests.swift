@@ -237,6 +237,25 @@ struct SessionCloudTests {
     try Self.expectCutAtThePause(document)
   }
 
+  @Test("o microfone vai à nuvem sem o eco, com a faixa da reunião de referência")
+  func echoUpload() async throws {
+    let server = FakeAssemblyAI()
+    let bench = try bench(server)
+    let canceller = CopyingCanceller()
+    bench.preparation = .cancelling(with: canceller)
+    bench.keepAudio = true
+    defer { bench.cleanUp() }
+
+    let session = await record(bench)
+
+    #expect(session.state.kind == "saved")
+    #expect(
+      canceller.requests == [
+        .init(microphone: "microfone.caf", reference: "remota.caf", referenceStart: 0)
+      ])
+    #expect(server.uploads.count == 2)
+  }
+
   @Test("uma faixa muda não vai ao serviço")
   func silentTrack() async throws {
     let server = FakeAssemblyAI()

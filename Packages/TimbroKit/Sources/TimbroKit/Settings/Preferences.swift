@@ -23,6 +23,7 @@ public struct Preferences: Sendable {
     static let cloudModel = "processing.cloudModel"
     static let audioPrepFilter = "processing.audioPrep.filter"
     static let audioPrepSilenceCut = "processing.audioPrep.silenceCut"
+    static let audioPrepEchoCancel = "processing.audioPrep.echoCancel"
   }
 
   /// `~/Documents/Reuniões`, a pasta padrão dos arquivos.
@@ -154,6 +155,15 @@ public struct Preferences: Sendable {
   public var audioPrepSilenceCut: Bool {
     get { defaults.object(forKey: Key.audioPrepSilenceCut) as? Bool ?? false }
     nonmutating set { defaults.set(newValue, forKey: Key.audioPrepSilenceCut) }
+  }
+
+  /// Cancelamento do eco da reunião na cópia do microfone que vai ao motor (ticket 41). Ligado por
+  /// padrão (`docs/evidencias/41`), com as duas faixas e o modelo no disco:
+  /// `defaults write com.kauanbarateli.timbro processing.audioPrep.echoCancel -bool false`
+  /// desliga. Lido ao processar uma gravação.
+  public var audioPrepEchoCancel: Bool {
+    get { defaults.object(forKey: Key.audioPrepEchoCancel) as? Bool ?? true }
+    nonmutating set { defaults.set(newValue, forKey: Key.audioPrepEchoCancel) }
   }
 
   /// **Transcrever na nuvem** (ticket 34), em Configurações › Transcrição. Desligado por padrão: o

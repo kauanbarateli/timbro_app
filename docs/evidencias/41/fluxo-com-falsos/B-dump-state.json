@@ -1,0 +1,20 @@
+{
+  "echoCancel": true,
+  "echoLeak": true,
+  "echoModel": true,
+  "filter": false,
+  "silenceCut": false,
+  "tracks": [
+    {
+      "ganho": 0,
+      "poupado": 0,
+      "preparos": [
+        "eco"
+      ],
+      "segundos": 9.5435,
+      "semFala": false,
+      "track": "microfone.caf",
+      "vazamento": true
+    }
+  ]
+}

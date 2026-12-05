@@ -1,9 +1,10 @@
 import FluidAudio
 import Foundation
 
-/// Os pesos dos preparos da cópia que vai ao motor: o detector de voz Silero (ticket 39). Ficam na
-/// pasta `Modelos` do app e só saem da rede por `install`, uma ação explícita; sem eles, o passo é
-/// pulado e o processamento nunca baixa nada (especificação, seção 7, "Modelos").
+/// Os pesos dos preparos da cópia que vai ao motor: o detector de voz Silero (ticket 39) e o
+/// cancelador de eco LocalVQE (ticket 41). Ficam na pasta `Modelos` do app e só saem da rede pelos
+/// `install…`, ações explícitas; sem eles, o passo é pulado e o processamento nunca baixa nada
+/// (especificação, seção 7, "Modelos").
 public struct PreparationModels: Sendable {
   /// A pasta que contém as pastas dos pesos: a mesma `Modelos` dos outros modelos.
   public let directory: URL
@@ -27,6 +28,37 @@ public struct PreparationModels: Sendable {
     ["coremldata.bin", "model.mil", "weights/weight.bin"].allSatisfy {
       FileManager.default.fileExists(atPath: model.appending(path: $0).path)
     }
+  }
+
+  /// A pasta do cancelador de eco, `localvqe/`.
+  public var echoCanceller: URL {
+    directory.appending(path: Repo.localVqe.folderName, directoryHint: .isDirectory)
+  }
+
+  public var hasEchoCanceller: Bool {
+    Self.isComplete(
+      echoCanceller.appending(
+        path: ModelNames.LocalVQE.modelFile(variant: .v13, chunk: .batch256ms),
+        directoryHint: .isDirectory))
+  }
+
+  /// O tamanho do download do cancelador, pela soma dos arquivos (ver `docs/evidencias/41`).
+  public static let echoCancellerDownloadBytes = 19_635_331
+
+  /// **A ação explícita**: baixa o cancelador de eco, só a versão medida.
+  @concurrent
+  public func installEchoCanceller(
+    progress: @escaping @Sendable (Double) -> Void = { _ in }
+  ) async throws {
+    guard !hasEchoCanceller else {
+      progress(1)
+      return
+    }
+    try await download(
+      .localVqe, variant: ModelNames.LocalVQE.variantKey(variant: .v13, chunk: .batch256ms),
+      progress: progress)
+    guard hasEchoCanceller else { throw PreparationModelsError.incomplete }
+    progress(1)
   }
 
   /// **A ação explícita**: baixa o detector de voz. `progress` vai de 0 a 1, em qualquer thread.

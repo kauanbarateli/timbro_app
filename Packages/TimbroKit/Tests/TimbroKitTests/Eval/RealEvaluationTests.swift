@@ -161,6 +161,7 @@ struct RealEvaluationTests {
                 segments[track] = []
               }
             }
+            segments = prepared.finish(segments)
             seconds[engine.id, default: []].append(
               preparing + RealEval.seconds(start.duration(to: .now)))
             rates[engine.id, default: []].append(

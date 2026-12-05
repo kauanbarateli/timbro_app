@@ -51,12 +51,24 @@
     /// O que o preparo fez com cada faixa que foi ao motor (ticket 40).
     nonisolated static let preparations = FakePreparationLog()
 
+    /// Se o modelo falso do cancelador de eco está "no disco" (ticket 41).
+    nonisolated static let echoModel = Mutex(false)
+    nonisolated static var hasEchoModel: Bool { echoModel.withLock { $0 } }
+    /// Se o microfone falso "ouviu a reunião": a porta pelo som é falsa, porque tons não são eco.
+    nonisolated static let echoLeak = Mutex(true)
+    nonisolated static var hasEchoLeak: Bool { echoLeak.withLock { $0 } }
+
     /// O preparo das preferências (`processing.audioPrep.*`), anotando cada faixa preparada. O
-    /// detector de voz é falso (ticket 39): o modo falso não lê os modelos do app.
+    /// detector de voz e o cancelador de eco são falsos (tickets 39 e 41): o modo falso não lê os
+    /// modelos do app. O cancelador só existe depois de `echo-model-present`, como o de verdade só
+    /// com o modelo no disco.
     nonisolated static func preparation(preferences: Preferences) -> AudioPreparation {
       var preparation = AudioPreparation(
         filter: preferences.audioPrepFilter,
-        speechDetector: preferences.audioPrepSilenceCut ? FakeSpeechDetector() : nil)
+        speechDetector: preferences.audioPrepSilenceCut ? FakeSpeechDetector() : nil,
+        echoCanceller: preferences.audioPrepEchoCancel && hasEchoModel
+          ? FakeEchoCanceller() : nil)
+      preparation.detectsLeak = { _, _, _ in hasEchoLeak }
       preparation.onPrepared = { preparations.record(track: $0, prepared: $1) }
       return preparation
     }
@@ -263,6 +275,10 @@
       case "disk-ok": scenario.setFreeBytes(50_000_000_000)
       case "destination-gone": scenario.setDestinationAvailable(false)
       case "destination-back": scenario.setDestinationAvailable(true)
+      case "echo-model-present": echoModel.withLock { $0 = true }
+      case "echo-model-missing": echoModel.withLock { $0 = false }
+      case "echo-leak-present": echoLeak.withLock { $0 = true }
+      case "echo-leak-absent": echoLeak.withLock { $0 = false }
       case "diarization-model-missing":
         voiceModel.setInstalled(false)
         voiceSeparation.refresh()
@@ -523,6 +539,16 @@
     }
   }
 
+  /// O cancelador de eco falso (ticket 41): copia o microfone, que o modo falso faz de tons.
+  nonisolated struct FakeEchoCanceller: EchoCancelling {
+    func cancel(
+      microphone: URL, reference: URL, referenceStart: TimeInterval, to destination: URL
+    ) async throws {
+      try? FileManager.default.removeItem(at: destination)
+      try FileManager.default.copyItem(at: microphone, to: destination)
+    }
+  }
+
   /// O que o preparo fez com cada faixa, para o `dump-state` e o `pedidos-ao-motor.jsonl`.
   nonisolated final class FakePreparationLog: Sendable {
     private struct State {
@@ -537,10 +563,13 @@
       let report = prepared.report
       let cut = prepared.map != nil || report.silent
       var entry: [String: any Sendable] = [
-        "preparos": [report.filter ? "filtro" : nil, cut ? "corte" : nil].compactMap { $0 },
+        "preparos": [
+          report.echo ? "eco" : nil, report.filter ? "filtro" : nil, cut ? "corte" : nil,
+        ].compactMap { $0 },
         "ganho": report.gain, "segundos": report.seconds, "poupado": report.removedSeconds,
         "semFala": report.silent,
       ]
+      if let leak = report.leak { entry["vazamento"] = leak }
       state.withLock {
         if let copy = prepared.url { $0.copies[copy.path] = entry }
         entry["track"] = track.lastPathComponent

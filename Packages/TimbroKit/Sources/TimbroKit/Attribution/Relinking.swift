@@ -19,7 +19,9 @@ enum Relinking {
   ) -> SessionDocument {
     let you = old.speakers.first { $0.kind == .you } ?? .you()
     var speakers = old.speakers.filter { $0.kind != .you }
-    var utterances = microphone.compactMap { segment -> Utterance? in
+    // O eco da reunião sai pelo texto, como na montagem (ticket 41).
+    let own = remote.map { EchoTextRule.cleaned(microphone: microphone, remote: $0) } ?? microphone
+    var utterances = own.compactMap { segment -> Utterance? in
       let text = segment.text.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !text.isEmpty else { return nil }
       return Utterance(start: segment.start, end: segment.end, text: text, speakerID: you.id)

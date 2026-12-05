@@ -78,9 +78,19 @@ struct EvalHighPass: EvalPreparation {
 
 - `EvalPreparedTrack.url == nil` tira a faixa do motor.
 - `restore` devolve os trechos ao tempo da faixa original: é o mapa de tempo de quem corta silêncio.
+- `finish` mexe nos trechos das duas faixas juntas, antes da pontuação: é a regra do eco pelo texto.
 - `diarizesPrepared` faz a separação de vozes ouvir a faixa preparada.
 
-Ponha o tipo em `EvalPreparations.all` e rode:
+Já estão em `EvalPreparations.all`, além do `cru`, os preparos do app (tickets 39 a 41), que usam o
+mesmo `AudioPreparation`: `filtro` (ticket 40), `corte` (39), `eco` (a porta pelo som e, com vazamento, o LocalVQE no microfone),
+`regra` (a regra do eco pelo texto, por palavra), `regra-especificacao` (a da fala inteira parecida,
+para comparar) e `eco+regra` (o padrão do app). `corte`, `eco` e `eco+regra` precisam do detector de
+voz e do cancelador em `TIMBRO_EVAL_MODELS` (`silero-vad/`, `localvqe/`). Compare-os nos motores por
+arquivo: é por onde o preparo passa no app (ao vivo ele não entra, então `apple-vivo` com um preparo
+não corresponde a nada). A coluna **voz** monta o documento pelo `DocumentBuilder`, que já aplica a
+regra do eco pelo texto em todos os preparos; o WER e os termos saem dos trechos como o preparo os deixa.
+
+Para um preparo novo, ponha o tipo em `EvalPreparations.all` e rode:
 
 ```bash
 TIMBRO_EVAL_VARIANTS=cru,passa-alta make eval

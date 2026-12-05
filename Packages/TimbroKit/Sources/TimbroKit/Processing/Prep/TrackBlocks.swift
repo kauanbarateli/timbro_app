@@ -17,6 +17,11 @@ struct TrackReader {
     length = Int(file.length)
   }
 
+  /// Passa a ler a partir do quadro `frame` (ou do fim, se a faixa for mais curta).
+  mutating func seek(to frame: Int) {
+    file.framePosition = AVAudioFramePosition(min(max(0, frame), length))
+  }
+
   /// Os próximos `count` quadros (menos no fim da faixa); `nil` depois do fim.
   mutating func next(_ count: Int = block) throws -> [Float]? {
     guard file.framePosition < file.length else { return nil }
