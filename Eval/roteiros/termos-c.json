@@ -1,0 +1,64 @@
+{
+ "conjunto": "termos",
+ "rapido": false,
+ "semente": 23,
+ "vozes": {
+  "voce": "Shelley (Português (Brasil))",
+  "davi": "Rocko (Português (Brasil))",
+  "eva": "Grandpa (Português (Brasil))"
+ },
+ "falas": [
+  {
+   "quem": "voce",
+   "texto": "Vamos revisar o lançamento do Lumivox e as pendências do Caracará."
+  },
+  {
+   "quem": "davi",
+   "texto": "O Caracará ainda depende da assinatura da Ketlyn Abrantes."
+  },
+  {
+   "quem": "eva",
+   "texto": "O Nimbário está pronto, e o Zéfiro responde em menos de um segundo."
+  },
+  {
+   "quem": "voce",
+   "texto": "A Thaís Vasconcellos vai apresentar o Auralink para a diretoria na quinta."
+  },
+  {
+   "quem": "davi",
+   "texto": "Preciso que o Ubiratã mande os gráficos do Orbitrack até quarta."
+  },
+  {
+   "quem": "eva",
+   "texto": "O Rennan Queiroga pediu acesso ao Prismaflux para testar o novo filtro."
+  },
+  {
+   "quem": "voce",
+   "texto": "Libera o acesso, mas só de leitura."
+  },
+  {
+   "quem": "davi",
+   "texto": "Outra coisa: a Vexora aumentou o preço do Tupilar."
+  },
+  {
+   "quem": "eva",
+   "texto": "O Wanderley Piantino está negociando um desconto."
+  },
+  {
+   "quem": "voce",
+   "texto": "Se não der desconto, avaliamos trocar o Tupilar pelo Quixaba."
+  },
+  {
+   "quem": "davi",
+   "texto": "O Quixaba não tem relatório de auditoria ainda."
+  },
+  {
+   "quem": "eva",
+   "texto": "Terá até o fim do mês, segundo a equipe do Quixaba."
+  },
+  {
+   "quem": "voce",
+   "texto": "Combinado. Fechamos por hoje."
+  }
+ ]
+}

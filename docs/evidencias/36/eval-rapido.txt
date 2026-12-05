@@ -1,0 +1,49 @@
+$ make eval-rapido
+Avaliação · limpo · cru · apple: WER 13,7 %, termos 0/0, voz 26/29, 4.8 s
+Avaliação · limpo · cru · apple-vivo: WER 13,7 %, termos 0/0, voz 26/29, 2.8 s
+Avaliação · limpo · cru · v3: WER 0,9 %, termos 0/0, voz 26/29, 1.2 s
+Avaliação · limpo · cru · ultra: WER 0,6 %, termos 0/0, voz 25/29, 1.3 s
+Avaliação · limpo · cru · ultra-termos: WER 0,6 %, termos 0/0, voz 25/29, 1.9 s
+Avaliação · termos-a · cru · apple: WER 35,9 %, termos 3/28, voz 14/14, 2.4 s
+Avaliação · termos-a · cru · apple-vivo: WER 35,9 %, termos 3/28, voz 14/14, 2.6 s
+Avaliação · termos-a · cru · v3: WER 18,6 %, termos 8/28, voz 14/14, 1.2 s
+Avaliação · termos-a · cru · ultra: WER 18,6 %, termos 7/28, voz 14/14, 1.3 s
+Avaliação · termos-a · cru · ultra-termos: WER 16,2 %, termos 10/28, voz 14/14, 1.8 s
+Avaliação · numeros · cru · apple: WER 10,1 %, termos 0/0, voz 16/16, 2.9 s
+Avaliação · numeros · cru · apple-vivo: WER 10,1 %, termos 0/0, voz 16/16, 1.9 s
+Avaliação · numeros · cru · v3: WER 0,6 %, termos 0/0, voz 16/16, 0.9 s
+Avaliação · numeros · cru · ultra: WER 0,6 %, termos 0/0, voz 15/16, 1.0 s
+Avaliação · numeros · cru · ultra-termos: WER 0,6 %, termos 0/0, voz 15/16, 1.3 s
+Avaliação · misto · cru · apple: WER 58,7 %, termos 0/0, voz 11/14, 2.2 s
+Avaliação · misto · cru · apple-vivo: WER 58,7 %, termos 0/0, voz 11/14, 2.4 s
+Avaliação · misto · cru · v3: WER 33,3 %, termos 0/0, voz 11/14, 1.6 s
+Avaliação · misto · cru · ultra: WER 17,3 %, termos 0/0, voz 11/14, 1.2 s
+Avaliação · misto · cru · ultra-termos: WER 17,3 %, termos 0/0, voz 11/14, 1.7 s
+Avaliação · degradado · cru · apple: WER 22,2 %, termos 0/0, voz 27/29, 4.8 s
+Avaliação · degradado · cru · apple-vivo: WER 22,2 %, termos 0/0, voz 27/29, 4.3 s
+Avaliação · degradado · cru · v3: WER 10,3 %, termos 0/0, voz 26/29, 9.3 s
+Avaliação · degradado · cru · ultra: WER 5,5 %, termos 0/0, voz 26/29, 4.9 s
+Avaliação · degradado · cru · ultra-termos: WER 5,5 %, termos 0/0, voz 26/29, 5.4 s
+Avaliação · sem-fones · cru · apple: WER 68,4 %, termos 0/0, voz 22/29, 3.1 s
+Avaliação · sem-fones · cru · apple-vivo: WER 68,4 %, termos 0/0, voz 22/29, 3.2 s
+Avaliação · sem-fones · cru · v3: WER 73,6 %, termos 0/0, voz 22/29, 1.5 s
+Avaliação · sem-fones · cru · ultra: WER 73,3 %, termos 0/0, voz 22/29, 1.3 s
+Avaliação · sem-fones · cru · ultra-termos: WER 73,3 %, termos 0/0, voz 22/29, 1.9 s
+Avaliação · silencio-curto · cru · apple: WER 14,2 %, termos 0/2, voz 11/11, 1.6 s
+Avaliação · silencio-curto · cru · apple-vivo: WER 14,2 %, termos 0/2, voz 11/11, 1.4 s
+Avaliação · silencio-curto · cru · v3: WER 4,1 %, termos 1/2, voz 11/11, 0.8 s
+Avaliação · silencio-curto · cru · ultra: WER 2,0 %, termos 1/2, voz 11/11, 1.0 s
+Avaliação · silencio-curto · cru · ultra-termos: WER 2,0 %, termos 1/2, voz 11/11, 1.3 s
+Avaliação · longa-curta · cru · apple: WER 19,0 %, termos 0/7, voz 16/24, 2.6 s
+Avaliação · longa-curta · cru · apple-vivo: WER 19,0 %, termos 0/7, voz 16/24, 2.6 s
+Avaliação · longa-curta · cru · v3: WER 7,2 %, termos 1/7, voz 16/24, 1.1 s
+Avaliação · longa-curta · cru · ultra: WER 7,9 %, termos 1/7, voz 16/24, 1.1 s
+Avaliação · longa-curta · cru · ultra-termos: WER 7,9 %, termos 1/7, voz 16/24, 1.8 s
+Avaliação · tabela em build/eval/resultados.md
+✔ Test run with 1 test in 1 suite passed after 114.292 seconds.
+
+$ o mesmo, com um piso impossível para o v3 nos números (o make sai com erro)
+Avaliação · numeros · cru · v3: WER 0,6 %, termos 0/0, voz 16/16, 1.0 s
+Avaliação · piso furado · numeros · v3: WER 0,6 % acima de 0,0 %
+Avaliação · tabela em <pasta temporária>/eval-furado/resultados.md
+✘ Test run with 1 test in 1 suite failed after 4.260 seconds with 1 issue.

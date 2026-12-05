@@ -1,0 +1,32 @@
+{
+ "conjunto": "silencio",
+ "rapido": false,
+ "ruido_mic_dbfs": -65,
+ "vozes": {
+  "voce": "Luciana",
+  "flo": "Flo (Português (Brasil))",
+  "reed": "Reed (Português (Brasil))"
+ },
+ "sorteio": {
+  "semente": 51,
+  "falas": 40,
+  "quem": [
+   "flo",
+   "reed"
+  ]
+ },
+ "depois": [
+  {
+   "quem": "voce",
+   "texto": "Desculpem, eu estava com o microfone fechado. Concordo com o que vocês decidiram."
+  },
+  {
+   "quem": "flo",
+   "texto": "Sem problema. A gente manda o resumo."
+  },
+  {
+   "quem": "voce",
+   "texto": "Ótimo, até a próxima semana."
+  }
+ ]
+}

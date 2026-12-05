@@ -1,0 +1,261 @@
+{
+  "clipes" : {
+    "degradado" : {
+      "apple" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.831,
+        "werMaximo" : 0.242
+      },
+      "apple-vivo" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.831,
+        "werMaximo" : 0.242
+      },
+      "ultra" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.796,
+        "werMaximo" : 0.075
+      },
+      "ultra-termos" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.796,
+        "werMaximo" : 0.075
+      },
+      "v3" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.796,
+        "werMaximo" : 0.124
+      }
+    },
+    "limpo" : {
+      "apple" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.796,
+        "werMaximo" : 0.157
+      },
+      "apple-vivo" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.796,
+        "werMaximo" : 0.157
+      },
+      "ultra" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.762,
+        "werMaximo" : 0.027
+      },
+      "ultra-termos" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.762,
+        "werMaximo" : 0.027
+      },
+      "v3" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.796,
+        "werMaximo" : 0.03
+      }
+    },
+    "longa-curta" : {
+      "apple" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.566,
+        "werMaximo" : 0.21
+      },
+      "apple-vivo" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.566,
+        "werMaximo" : 0.21
+      },
+      "ultra" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.566,
+        "werMaximo" : 0.1
+      },
+      "ultra-termos" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.566,
+        "werMaximo" : 0.1
+      },
+      "v3" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.566,
+        "werMaximo" : 0.093
+      }
+    },
+    "misto" : {
+      "apple" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.685,
+        "werMaximo" : 0.607
+      },
+      "apple-vivo" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.685,
+        "werMaximo" : 0.607
+      },
+      "ultra" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.685,
+        "werMaximo" : 0.194
+      },
+      "ultra-termos" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.685,
+        "werMaximo" : 0.194
+      },
+      "v3" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.685,
+        "werMaximo" : 0.354
+      }
+    },
+    "numeros" : {
+      "apple" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.121
+      },
+      "apple-vivo" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.121
+      },
+      "ultra" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.837,
+        "werMaximo" : 0.027
+      },
+      "ultra-termos" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.837,
+        "werMaximo" : 0.027
+      },
+      "v3" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.027
+      }
+    },
+    "sem-fones" : {
+      "apple" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.658,
+        "werMaximo" : 0.704
+      },
+      "apple-vivo" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.658,
+        "werMaximo" : 0.704
+      },
+      "ultra" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.658,
+        "werMaximo" : 0.753
+      },
+      "ultra-termos" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.658,
+        "werMaximo" : 0.753
+      },
+      "v3" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.658,
+        "werMaximo" : 0.756
+      }
+    },
+    "silencio-curto" : {
+      "apple" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.162
+      },
+      "apple-vivo" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.162
+      },
+      "ultra" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.041
+      },
+      "ultra-termos" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.041
+      },
+      "v3" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.061
+      }
+    },
+    "termos-a" : {
+      "apple" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.38
+      },
+      "apple-vivo" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 0,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.38
+      },
+      "ultra" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 4,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.206
+      },
+      "ultra-termos" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 7,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.182
+      },
+      "v3" : {
+        "sobraMaxima" : 1,
+        "termosMinimo" : 5,
+        "vozMinima" : 0.9,
+        "werMaximo" : 0.206
+      }
+    }
+  },
+  "nota" : "Pisos do make eval-rapido (ticket 36), com folga sobre a linha de base. Refaça com TIMBRO_EVAL_WRITE_FLOORS=1 make eval-rapido quando a linha de base mudar de propósito."
+}

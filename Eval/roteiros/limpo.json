@@ -1,0 +1,131 @@
+{
+ "conjunto": "limpo",
+ "rapido": true,
+ "semente": 11,
+ "vozes": {
+  "voce": "Luciana",
+  "bruno": "Reed (Português (Brasil))",
+  "carla": "Sandy (Português (Brasil))",
+  "davi": "Grandpa (Português (Brasil))"
+ },
+ "falas": [
+  {
+   "quem": "voce",
+   "texto": "Bom dia, pessoal. Vamos começar pela revisão da semana e depois fechar o plano de lançamento."
+  },
+  {
+   "quem": "bruno",
+   "texto": "Bom dia. A parte do servidor está pronta, mas o relatório de erros ainda mostra falhas quando muita gente entra ao mesmo tempo."
+  },
+  {
+   "quem": "carla",
+   "texto": "Eu olhei os registros ontem à noite. A maioria das falhas vem do cadastro, quando a pessoa tenta enviar a foto."
+  },
+  {
+   "quem": "voce",
+   "texto": "Isso é prioridade. Quanto tempo você precisa para corrigir?"
+  },
+  {
+   "quem": "carla",
+   "texto": "Dois dias, se ninguém me puxar para o suporte."
+  },
+  {
+   "quem": "davi",
+   "texto": "Eu cubro o suporte nesses dois dias. Só preciso de uma lista dos clientes que estão esperando resposta."
+  },
+  {
+   "quem": "bruno",
+   "texto": "Mando a lista depois da reunião, com a situação de cada um."
+  },
+  {
+   "quem": "voce",
+   "texto": "Perfeito. E sobre a página nova de preços, alguma novidade?",
+   "sobre": 0.8
+  },
+  {
+   "quem": "davi",
+   "texto": "O texto está aprovado, falta a revisão do jurídico sobre o período de teste gratuito."
+  },
+  {
+   "quem": "carla",
+   "texto": "O jurídico pediu para trocar a palavra gratuito por sem custo, por causa da propaganda."
+  },
+  {
+   "quem": "voce",
+   "texto": "Pode trocar. Não vale a pena discutir isso agora."
+  },
+  {
+   "quem": "bruno",
+   "texto": "Outra coisa: a migração do banco de dados está marcada para sábado de madrugada."
+  },
+  {
+   "quem": "voce",
+   "texto": "Quem fica de plantão?"
+  },
+  {
+   "quem": "bruno",
+   "texto": "Eu fico, e peço para a Carla acompanhar a primeira hora."
+  },
+  {
+   "quem": "carla",
+   "texto": "Combinado. Se a migração passar de duas horas, a gente volta para a versão anterior."
+  },
+  {
+   "quem": "davi",
+   "texto": "Vale avisar os clientes com antecedência, pelo menos um dia antes."
+  },
+  {
+   "quem": "voce",
+   "texto": "Concordo. Eu escrevo o aviso hoje à tarde e mando para você revisar."
+  },
+  {
+   "quem": "davi",
+   "texto": "Fechado."
+  },
+  {
+   "quem": "bruno",
+   "texto": "Também queria falar sobre o aplicativo no celular. A versão nova ficou mais rápida, mas gasta mais bateria."
+  },
+  {
+   "quem": "carla",
+   "texto": "Pode ser a atualização da tela de início, que busca os dados a cada poucos segundos."
+  },
+  {
+   "quem": "voce",
+   "texto": "Então vamos aumentar esse intervalo antes de publicar.",
+   "sobre": 1.0
+  },
+  {
+   "quem": "bruno",
+   "texto": "Faço o teste com um minuto e comparo o consumo."
+  },
+  {
+   "quem": "davi",
+   "texto": "Se der certo, publicamos na terça, depois da reunião de acompanhamento."
+  },
+  {
+   "quem": "voce",
+   "texto": "Ótimo. Mais algum ponto?"
+  },
+  {
+   "quem": "carla",
+   "texto": "Só um: preciso de acesso à conta de pagamentos para conferir as cobranças repetidas."
+  },
+  {
+   "quem": "voce",
+   "texto": "Libero o seu acesso hoje, com permissão apenas de leitura."
+  },
+  {
+   "quem": "carla",
+   "texto": "Obrigada."
+  },
+  {
+   "quem": "davi",
+   "texto": "Da minha parte é isso. Bom trabalho a todos."
+  },
+  {
+   "quem": "voce",
+   "texto": "Obrigado, pessoal. Até terça."
+  }
+ ]
+}

@@ -258,6 +258,7 @@ Regras: os avisos de fonte não trocam o estado. Ficam em `Session.warning` (`So
   - Cada pedido é apagado no serviço (`DELETE /v2/transcript/{id}`) depois de baixado, de falhar ou de a sessão ser descartada. O que não deu para apagar fica em `Sessoes/nuvem-exclusoes.json` e é tentado de novo ao abrir o app e depois de cada reunião.
 - **Transcrição bruta.** Os trechos originais de cada faixa ficam guardados na sessão para reprocessar ou comparar.
 - **Modelos.** Baixados uma vez, por ação explícita, para a pasta do app. Depois disso o modo Local funciona sem rede.
+- **Avaliação (ticket 36).** `make eval` mede os motores locais num corpus sintético em pt-BR de duas faixas (`Eval/`), pelo mesmo caminho do app, com WER normalizado, termos, tempo e falas na faixa e na voz certas; `make eval-rapido` confere um clipe de cada conjunto contra pisos versionados. Os dois ficam fora do `make test`. Linha de base em [docs/evidencias/36](evidencias/36/medicoes.md).
 
 ## 8. Ponte e extensão
 

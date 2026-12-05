@@ -19,7 +19,7 @@ SIGNING   := App/Signing.local.xcconfig
 SWIFT_SRC := $(KIT) App/Sources
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-swift test-ext test-host test-release lint lint-swift lint-ext project build run check-installed-closed ext-run ext-package ext-sign signing seed-kit seed-app derived-dir install uninstall update status release install-host uninstall-host clean
+.PHONY: help test test-swift test-ext test-host test-release eval eval-rapido lint lint-swift lint-ext project build run check-installed-closed ext-run ext-package ext-sign signing seed-kit seed-app derived-dir install uninstall update status release install-host uninstall-host clean
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -46,6 +46,16 @@ lint-swift:
 
 lint-ext: $(EXT)/node_modules
 	pnpm --dir $(EXT) run lint
+
+# --- Avaliação de transcrição (ticket 36) ------------------------------------------------------
+
+# Fora do make test: precisa dos modelos no Mac (cache do FluidAudio e os da Apple) e o completo leva
+# dezenas de minutos. O corpus sintético é gerado fora do git, em ~/TimbroProvas/36. Ver Eval/README.md.
+eval: seed-kit ## Mede os motores no corpus sintético e escreve docs/evidencias/36/resultados.md e .json
+	Eval/rodar.sh completo
+
+eval-rapido: seed-kit ## Um clipe de cada conjunto, uma vez, conferido contra os pisos de Eval/pisos.json
+	Eval/rodar.sh rapido
 
 # --- App -------------------------------------------------------------------------------------
 

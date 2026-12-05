@@ -1,0 +1,68 @@
+{
+ "conjunto": "misto",
+ "rapido": true,
+ "semente": 41,
+ "vozes": {
+  "voce": "Luciana",
+  "sandy": "Sandy (Português (Brasil))",
+  "john": "Samantha"
+ },
+ "falas": [
+  {
+   "quem": "voce",
+   "texto": "Vamos alinhar o roadmap do próximo sprint antes da daily."
+  },
+  {
+   "quem": "sandy",
+   "texto": "O deploy de ontem passou, mas o feature flag do checkout continua desligado."
+  },
+  {
+   "quem": "john",
+   "texto": "I can turn the feature flag on after the smoke tests finish."
+  },
+  {
+   "quem": "voce",
+   "texto": "Ótimo. O John liga a flag e a Sandy acompanha o dashboard."
+  },
+  {
+   "quem": "sandy",
+   "texto": "O pull request do onboarding está esperando review há três dias."
+  },
+  {
+   "quem": "john",
+   "texto": "Sorry about that. I will review the pull request this afternoon."
+  },
+  {
+   "quem": "voce",
+   "texto": "Precisamos de um plano de rollback caso o build quebre em produção."
+  },
+  {
+   "quem": "sandy",
+   "texto": "Já tem. O pipeline faz rollback automático se o health check falhar duas vezes."
+  },
+  {
+   "quem": "john",
+   "texto": "We should also update the release notes before Friday."
+  },
+  {
+   "quem": "voce",
+   "texto": "Concordo. Quem escreve as release notes?"
+  },
+  {
+   "quem": "sandy",
+   "texto": "Eu escrevo, com o resumo dos bugs corrigidos e o changelog."
+  },
+  {
+   "quem": "john",
+   "texto": "The customer support team asked for a short demo of the new dashboard."
+  },
+  {
+   "quem": "voce",
+   "texto": "Marca a demo para segunda, com no máximo quinze minutos."
+  },
+  {
+   "quem": "sandy",
+   "texto": "Fechado. Mando o invite pelo calendário."
+  }
+ ]
+}

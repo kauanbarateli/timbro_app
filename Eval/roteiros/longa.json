@@ -1,0 +1,20 @@
+{
+ "conjunto": "longa",
+ "rapido": false,
+ "vozes": {
+  "voce": "Luciana",
+  "flo": "Flo (Português (Brasil))",
+  "reed": "Reed (Português (Brasil))",
+  "sandy": "Sandy (Português (Brasil))"
+ },
+ "sorteio": {
+  "semente": 61,
+  "falas": 355,
+  "quem": [
+   "voce",
+   "flo",
+   "reed",
+   "sandy"
+  ]
+ }
+}
