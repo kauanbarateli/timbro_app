@@ -1,0 +1,76 @@
+{
+ "conjunto": "numeros",
+ "rapido": true,
+ "semente": 31,
+ "vozes": {
+  "voce": "Luciana",
+  "flo": "Flo (Português (Brasil))",
+  "reed": "Reed (Português (Brasil))"
+ },
+ "falas": [
+  {
+   "quem": "voce",
+   "texto": "O orçamento aprovado para o trimestre é de duzentos e cinquenta mil reais."
+  },
+  {
+   "quem": "flo",
+   "texto": "Já gastamos oitenta e sete mil e quinhentos reais, o que dá trinta e cinco por cento."
+  },
+  {
+   "quem": "reed",
+   "texto": "A reunião com o cliente foi marcada para o dia vinte e três de março de dois mil e vinte e sete, às catorze horas."
+  },
+  {
+   "quem": "voce",
+   "texto": "Quantos usuários ativos temos hoje?"
+  },
+  {
+   "quem": "flo",
+   "texto": "Doze mil trezentos e quarenta, contra nove mil e oitocentos no mês passado."
+  },
+  {
+   "quem": "reed",
+   "texto": "O contrato anual custa um milhão e duzentos mil reais, pagos em doze parcelas."
+  },
+  {
+   "quem": "voce",
+   "texto": "A meta é reduzir o tempo de resposta de quatrocentos milissegundos para cento e cinquenta."
+  },
+  {
+   "quem": "flo",
+   "texto": "Na versão três ponto dois, o tempo caiu dezoito por cento."
+  },
+  {
+   "quem": "reed",
+   "texto": "O prazo final é primeiro de julho. Faltam noventa e seis dias."
+  },
+  {
+   "quem": "voce",
+   "texto": "Vamos contratar duas pessoas até o dia quinze de maio."
+  },
+  {
+   "quem": "flo",
+   "texto": "O salário proposto é de sete mil e quinhentos reais, com reajuste de cinco por cento em janeiro."
+  },
+  {
+   "quem": "reed",
+   "texto": "Também precisamos renovar quarenta e duas licenças, a cento e nove reais cada."
+  },
+  {
+   "quem": "voce",
+   "texto": "Então o total das licenças fica em quatro mil quinhentos e setenta e oito reais."
+  },
+  {
+   "quem": "flo",
+   "texto": "O relatório do ano passado mostrou crescimento de dois vírgula cinco por cento."
+  },
+  {
+   "quem": "reed",
+   "texto": "A próxima revisão é na sexta, dia sete, às nove horas."
+  },
+  {
+   "quem": "voce",
+   "texto": "Anotado. Obrigado a todos."
+  }
+ ]
+}

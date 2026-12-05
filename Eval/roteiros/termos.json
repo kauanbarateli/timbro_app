@@ -1,0 +1,27 @@
+{
+ "_": "Nomes e produtos inventados. 'ditos' aparecem nos roteiros; 'ausentes' entram na lista preferida e ninguém os diz (falso positivo).",
+ "ditos": [
+  "Auralink",
+  "Quixaba",
+  "Vexora",
+  "Tupilar",
+  "Nimbário",
+  "Orbitrack",
+  "Caracará",
+  "Zéfiro",
+  "Lumivox",
+  "Prismaflux",
+  "Rennan Queiroga",
+  "Ketlyn Abrantes",
+  "Thaís Vasconcellos",
+  "Ubiratã",
+  "Wanderley Piantino"
+ ],
+ "ausentes": [
+  "Solstra",
+  "Veridio",
+  "Mandacaru",
+  "Itamaracá",
+  "Jussara Bittencourt"
+ ]
+}

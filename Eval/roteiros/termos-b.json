@@ -1,0 +1,68 @@
+{
+ "conjunto": "termos",
+ "rapido": false,
+ "semente": 22,
+ "vozes": {
+  "voce": "Reed (Português (Brasil))",
+  "ana": "Flo (Português (Brasil))",
+  "leo": "Sandy (Português (Brasil))"
+ },
+ "falas": [
+  {
+   "quem": "voce",
+   "texto": "Pessoal, preciso fechar o orçamento da Vexora antes de sexta."
+  },
+  {
+   "quem": "ana",
+   "texto": "O contrato da Vexora cobre o Tupilar e o Lumivox, mas não cobre o Prismaflux."
+  },
+  {
+   "quem": "leo",
+   "texto": "O Wanderley Piantino disse que o Prismaflux entra num aditivo."
+  },
+  {
+   "quem": "voce",
+   "texto": "Então a Thaís Vasconcellos revisa o aditivo."
+  },
+  {
+   "quem": "ana",
+   "texto": "Posso pedir para a Ketlyn Abrantes juntar os dois documentos."
+  },
+  {
+   "quem": "leo",
+   "texto": "O Ubiratã reclamou que o Auralink mostra o saldo errado depois da meia-noite."
+  },
+  {
+   "quem": "voce",
+   "texto": "Isso é urgente. Quem pega?"
+  },
+  {
+   "quem": "ana",
+   "texto": "O Rennan Queiroga já está olhando. Ele acha que o problema vem do Quixaba."
+  },
+  {
+   "quem": "leo",
+   "texto": "Se for o Quixaba, basta atualizar a tabela de câmbio."
+  },
+  {
+   "quem": "voce",
+   "texto": "Ótimo. E o Caracará, o piloto continua?"
+  },
+  {
+   "quem": "ana",
+   "texto": "Continua com três escritórios. O Zéfiro vai ser o próximo a entrar."
+  },
+  {
+   "quem": "leo",
+   "texto": "O Nimbário precisa de mais espaço antes disso."
+  },
+  {
+   "quem": "voce",
+   "texto": "Eu aprovo o aumento hoje. Mandem o pedido pelo Orbitrack."
+  },
+  {
+   "quem": "ana",
+   "texto": "Mando agora mesmo."
+  }
+ ]
+}

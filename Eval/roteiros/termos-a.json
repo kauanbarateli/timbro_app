@@ -1,0 +1,68 @@
+{
+ "conjunto": "termos",
+ "rapido": true,
+ "semente": 21,
+ "vozes": {
+  "voce": "Luciana",
+  "bruno": "Eddy (Português (Brasil))",
+  "carla": "Grandma (Português (Brasil))"
+ },
+ "falas": [
+  {
+   "quem": "voce",
+   "texto": "Hoje a pauta é o projeto Auralink e a integração com a Vexora."
+  },
+  {
+   "quem": "bruno",
+   "texto": "O Rennan Queiroga entregou o painel do Orbitrack, mas o alerta do Tupilar ainda não chega."
+  },
+  {
+   "quem": "carla",
+   "texto": "A Ketlyn Abrantes pediu para adiar a migração do Nimbário para a semana que vem."
+  },
+  {
+   "quem": "voce",
+   "texto": "O Quixaba entra neste ciclo ou fica para o próximo?"
+  },
+  {
+   "quem": "bruno",
+   "texto": "Fica para o próximo. Primeiro fechamos o Auralink, depois o Quixaba."
+  },
+  {
+   "quem": "carla",
+   "texto": "O Ubiratã vai testar o Caracará com os clientes do plano antigo."
+  },
+  {
+   "quem": "voce",
+   "texto": "E o Zéfiro, alguém conferiu a cobrança?"
+  },
+  {
+   "quem": "bruno",
+   "texto": "A Thaís Vasconcellos conferiu. O Zéfiro está cobrando a taxa duas vezes."
+  },
+  {
+   "quem": "carla",
+   "texto": "Eu abro o chamado com o Wanderley Piantino, que cuida do contrato com eles."
+  },
+  {
+   "quem": "voce",
+   "texto": "O Lumivox continua instável nas gravações?"
+  },
+  {
+   "quem": "bruno",
+   "texto": "Continua. O Prismaflux perde o áudio quando a rede oscila."
+  },
+  {
+   "quem": "carla",
+   "texto": "Combinado. Falo com o Rennan Queiroga e com a Ketlyn depois do almoço."
+  },
+  {
+   "quem": "voce",
+   "texto": "Se o Nimbário não aguentar a carga, voltamos para a Vexora sem perder os dados."
+  },
+  {
+   "quem": "bruno",
+   "texto": "Concordo. O Orbitrack mostra a demora por região, então dá para decidir com números."
+  }
+ ]
+}
