@@ -97,6 +97,7 @@ check-installed-closed:
 
 modelos-preparo: build ## Baixa os pesos dos preparos do áudio para a pasta Modelos do app (é do Kauan: usa a rede)
 	$(APP)/Contents/MacOS/Timbro --baixar-modelos-de-preparo
+	@$(LSREGISTER) -u "$$(cd $(APP) && pwd -P)" 2>/dev/null || true
 
 run: check-installed-closed build ## Compila e abre o Timbro Debug (reinicia o que estiver aberto; recusa com o instalado aberto)
 	$(require_installed_closed)
