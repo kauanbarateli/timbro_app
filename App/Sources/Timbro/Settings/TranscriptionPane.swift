@@ -115,6 +115,9 @@ struct TranscriptionPane: View {
         showsScrollIndicators: false
       )
       .opacity(model.termsAreUsed ? 1 : 0.55)
+      if let warning = model.termsWarning {
+        SettingsNote(text: warning, kind: .warning)
+      }
     }
   }
 }

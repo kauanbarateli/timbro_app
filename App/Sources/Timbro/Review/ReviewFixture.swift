@@ -14,13 +14,26 @@
     /// Um caminho que não existe: a janela só desenha, e o botão de ouvir mostraria a falha.
     static let remoteTrack = URL(fileURLWithPath: "/tmp/timbro-revisao-exemplo/remoto.caf")
 
-    static func context(withTrack hasTrack: Bool = true, withAlternative: Bool = false)
-      -> ReviewContext
-    {
-      ReviewContext(
-        document: document(withAlternative: withAlternative),
-        remoteTrack: hasTrack ? remoteTrack : nil, participants: participants,
+    static func context(
+      withTrack hasTrack: Bool = true, withAlternative: Bool = false,
+      withReplacements: Bool = false
+    ) -> ReviewContext {
+      var document = document(withAlternative: withAlternative)
+      if withReplacements { replaceTerms(in: &document) }
+      return ReviewContext(
+        document: document, remoteTrack: hasTrack ? remoteTrack : nil, participants: participants,
         retranscription: hasTrack ? engines : [])
+    }
+
+    /// O caso do ticket 37: uma fala do grupo 2 em que o **ouvido como** trocou duas grafias.
+    private static func replaceTerms(in document: inout SessionDocument) {
+      guard document.utterances.count > 2 else { return }
+      document.utterances[2].text =
+        "O escopo continua o mesmo que combinamos na terça, com a integração entre o Auralink e a Quixaba e a migração dos dados antigos."
+      document.utterances[2].replacements = [
+        TermReplacement(heard: "Or Link", term: "Auralink"),
+        TermReplacement(heard: "Quixá aba", term: "Quixaba"),
+      ]
     }
 
     /// Os três motores de **Transcrever de novo…** (ticket 43), com as esperas de uma reunião de

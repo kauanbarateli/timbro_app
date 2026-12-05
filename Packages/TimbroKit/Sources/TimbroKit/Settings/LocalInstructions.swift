@@ -100,26 +100,51 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
     return copy
   }
 
-  /// Os termos como o motor os recebe: limpos, sem repetição e dentro dos limites.
-  public var vocabulary: [String] {
-    var seen: Set<String> = []
-    var result: [String] = []
-    for term in terms {
-      let clean = Self.clean(term)
-      guard !clean.isEmpty, seen.insert(clean.lowercased()).inserted else { continue }
-      result.append(clean)
-      if result.count == Self.maximumTerms { break }
+  /// Os termos com o que costuma sair no lugar deles (**ouvido como**, ticket 37): limpos, sem termo
+  /// repetido (as grafias de um termo repetido se juntam) e dentro dos limites.
+  public var preferredTerms: [PreferredTerm] {
+    var result: [PreferredTerm] = []
+    var positions: [String: Int] = [:]
+    for entry in terms {
+      var preferred = PreferredTerm(entry: entry)
+      preferred.term = Self.clean(preferred.term)
+      guard !preferred.term.isEmpty else { continue }
+      preferred.heardAs = preferred.heardAs.map(Self.clean).filter { !$0.isEmpty }
+      let key = preferred.term.lowercased()
+      if let position = positions[key] {
+        result[position].heardAs += preferred.heardAs
+      } else if result.count < Self.maximumTerms {
+        positions[key] = result.count
+        result.append(preferred)
+      }
     }
     return result
   }
+
+  /// Os termos como o motor os recebe: só o termo, sem as grafias do **ouvido como**.
+  public var vocabulary: [String] { preferredTerms.map(\.term) }
 
   /// Os termos como a pessoa os digita: um por linha.
   public var termsText: String { terms.joined(separator: "\n") }
 
   /// Quebra o texto do campo em termos. Vale uma quebra de linha, vírgula ou ponto e vírgula como
-  /// separador.
+  /// separador; dentro de parênteses, só a quebra de linha, para as grafias do **ouvido como**.
   public static func terms(from text: String) -> [String] {
-    text.split(whereSeparator: { $0.isNewline || $0 == "," || $0 == ";" }).map { String($0) }
+    var result: [String] = []
+    var current = ""
+    var depth = 0
+    for character in text {
+      if character.isNewline || (depth == 0 && (character == "," || character == ";")) {
+        result.append(current)
+        current = ""
+        depth = 0
+        continue
+      }
+      if character == "(" { depth += 1 } else if character == ")" { depth = max(0, depth - 1) }
+      current.append(character)
+    }
+    result.append(current)
+    return result.filter { !$0.isEmpty }
   }
 
   private static func clean(_ term: String) -> String {

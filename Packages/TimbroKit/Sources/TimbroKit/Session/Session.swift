@@ -1388,6 +1388,9 @@ public final class Session {
         microphoneGaps: session.reports[.microphone]?.gaps ?? [],
         remoteGaps: session.reports[.remote]?.gaps ?? [], userName: session.instructions.userName,
         remoteName: configuration.otherPersonName())
+      // O **ouvido como** (ticket 37) vale para o texto de qualquer motor, com a lista congelada no
+      // começo. O que o motor devolveu continua no `transcricao-bruta.json`.
+      document = TermAliases(instructions: session.instructions).apply(to: document)
       // O fim por falta de espaço entra no texto como nota, no ponto em que a gravação acabou.
       if stopReason == .diskFull {
         document.gaps.append(Gap(start: duration, end: duration, reason: .diskFull))

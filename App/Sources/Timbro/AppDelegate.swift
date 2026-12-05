@@ -701,6 +701,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "isConfirmingLeave": model.isConfirmingLeave,
         "isChoosingEngine": model.isChoosingEngine,
         "retranscriptionChoices": model.retranscriptionOptions.map(\.accessibilityLabel),
+        // O **ouvido como** (ticket 37): o rodapé e, por fala trocada, o que a linha mostra.
+        "replacementsNote": model.document.replacementsNote ?? "",
+        "replacements": model.document.utterances.filter { !$0.replacements.isEmpty }.map {
+          "\($0.replacements.summary)"
+        },
         "groups": model.groups.map { group in
           [
             "id": group.id.rawValue, "displayName": group.displayName,

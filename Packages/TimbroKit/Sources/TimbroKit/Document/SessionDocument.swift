@@ -175,10 +175,13 @@ public struct Utterance: Equatable, Sendable, Codable {
   public var text: String
   public var speakerID: SpeakerID
   public var flags: Set<Flag>
+  /// O que o **ouvido como** trocou nesta fala (ticket 37), na ordem do texto. O Markdown não
+  /// mostra; a revisão, sim.
+  public var replacements: [TermReplacement]
 
   public init(
     id: UUID = UUID(), start: TimeInterval, end: TimeInterval, text: String, speakerID: SpeakerID,
-    flags: Set<Flag> = []
+    flags: Set<Flag> = [], replacements: [TermReplacement] = []
   ) {
     self.id = id
     self.start = start
@@ -186,6 +189,84 @@ public struct Utterance: Equatable, Sendable, Codable {
     self.text = text
     self.speakerID = speakerID
     self.flags = flags
+    self.replacements = replacements
+  }
+
+  /// Os documentos gravados antes do ticket 37 não têm `replacements`.
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    id = try container.decode(UUID.self, forKey: .id)
+    start = try container.decode(TimeInterval.self, forKey: .start)
+    end = try container.decode(TimeInterval.self, forKey: .end)
+    text = try container.decode(String.self, forKey: .text)
+    speakerID = try container.decode(SpeakerID.self, forKey: .speakerID)
+    flags = try container.decode(Set<Flag>.self, forKey: .flags)
+    replacements =
+      try container.decodeIfPresent([TermReplacement].self, forKey: .replacements) ?? []
+  }
+
+  /// Sem trocas, o campo não aparece no `documento.json`.
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(id, forKey: .id)
+    try container.encode(start, forKey: .start)
+    try container.encode(end, forKey: .end)
+    try container.encode(text, forKey: .text)
+    try container.encode(speakerID, forKey: .speakerID)
+    try container.encode(flags, forKey: .flags)
+    if !replacements.isEmpty { try container.encode(replacements, forKey: .replacements) }
+  }
+
+  private enum CodingKeys: String, CodingKey {
+    case id, start, end, text, speakerID, flags, replacements
+  }
+}
+
+/// Uma troca do **ouvido como** (ticket 37): o que o motor escreveu e o termo que ficou no lugar.
+public struct TermReplacement: Equatable, Sendable, Codable {
+  public var heard: String
+  public var term: String
+
+  public init(heard: String, term: String) {
+    self.heard = heard
+    self.term = term
+  }
+}
+
+extension [TermReplacement] {
+  /// "Or Link → Auralink, aura link → Auralink (2×)": cada troca uma vez, na ordem do texto.
+  public var summary: String { described { "\($0.heard) → \($0.term)" } }
+
+  /// A mesma lista para o VoiceOver, sem a seta: "Or Link trocado por Auralink".
+  public var spokenSummary: String { described { "\($0.heard) trocado por \($0.term)" } }
+
+  private func described(_ pair: (TermReplacement) -> String) -> String {
+    var unique: [(replacement: TermReplacement, count: Int)] = []
+    for replacement in self {
+      if let index = unique.firstIndex(where: { $0.replacement == replacement }) {
+        unique[index].count += 1
+      } else {
+        unique.append((replacement, 1))
+      }
+    }
+    return unique.map {
+      $0.count > 1 ? "\(pair($0.replacement)) (\($0.count)×)" : pair($0.replacement)
+    }
+    .joined(separator: ", ")
+  }
+}
+
+extension SessionDocument {
+  /// Quantas trocas o **ouvido como** fez no texto todo.
+  public var replacementCount: Int { utterances.reduce(0) { $0 + $1.replacements.count } }
+
+  /// O que a revisão diz no rodapé, ou `nil` sem trocas.
+  public var replacementsNote: String? {
+    switch replacementCount {
+    case 0: nil
+    case 1: "1 troca pelos termos preferidos"
+    case let count: "\(count) trocas pelos termos preferidos"
+    }
   }
 }
 

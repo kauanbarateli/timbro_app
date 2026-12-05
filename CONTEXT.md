@@ -19,6 +19,7 @@ Termos do domínio usados na especificação, nos tickets, na interface e no có
 | **Transcrição na nuvem** | `CloudTranscriber` / `CloudRun` | Opcional e desligada por padrão (**Transcrever na nuvem**, em Configurações › Transcrição). Ao parar, as faixas vão à AssemblyAI, compactadas em AAC; o motor local é a reserva. A transcrição é apagada no serviço depois de baixada. |
 | **Pedido na nuvem** | `CloudJob` / `CloudRecord` | O que se pede de uma faixa ao serviço. O envio, o identificador do pedido e o resultado de cada faixa ficam em `transcricao-na-nuvem.json`, para uma queda retomar o mesmo pedido; o que falta apagar lá fica em `nuvem-exclusoes.json` (`CloudDeletions`). |
 | **Fala** | `Utterance` | Trecho contínuo atribuído a um falante. Vira uma linha do Markdown. |
+| **Ouvido como** | `heardAs` / `TermAliases` | Grafias que o motor costuma escrever no lugar de um nome ou termo preferido, como em `Auralink (ouvido como Or Link)`. Depois de qualquer motor, cada uma vira o termo no documento e no `.md`, e a fala guarda a troca (`TermReplacement`). |
 | **Grupo de voz** | `VoiceGroup` | Conjunto de falas da faixa remota que a diarização atribui à mesma voz. |
 | **Rótulo provisório** | `provisionalLabel` | "Participante N", dado a um grupo de voz sem nome confirmado. A numeração segue a ordem da primeira fala. |
 | **Você** | `Speaker.you` | Falante da faixa do microfone. Usa o nome configurado quando existir. |

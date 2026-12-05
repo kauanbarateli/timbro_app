@@ -291,6 +291,11 @@ struct ReviewView: View {
           .frame(width: 184)
           .accessibilityHint("Escolhe outro motor para ouvir a mesma gravação")
       }
+      if let note = model.document.replacementsNote {
+        Text(note)
+          .font(.system(size: 12))
+          .foregroundStyle(Palette.secondaryText)
+      }
       if model.hasChanges {
         Text("Correções por salvar")
           .font(.system(size: 12))
@@ -454,6 +459,12 @@ private struct ReviewUtteranceRow: View {
             .foregroundStyle(.white)
             .lineLimit(3)
             .fixedSize(horizontal: false, vertical: true)
+          if !utterance.replacements.isEmpty {
+            Text("Termos: \(utterance.replacements.summary)")
+              .font(.system(size: 11))
+              .foregroundStyle(Palette.secondaryText)
+              .fixedSize(horizontal: false, vertical: true)
+          }
           if !marks.isEmpty {
             HStack(spacing: 6) {
               ForEach(marks, id: \.self) { mark in
@@ -501,7 +512,9 @@ private struct ReviewUtteranceRow: View {
   private var accessibilityLabel: String {
     let time = ElapsedFormat.hoursMinutesSeconds(utterance.start)
     let flags = marks.isEmpty ? "" : ". \(marks.joined(separator: ", "))"
-    return "\(time), \(speakerName): \(utterance.text)\(flags)"
+    let terms =
+      utterance.replacements.isEmpty ? "" : ". Termos: \(utterance.replacements.spokenSummary)"
+    return "\(time), \(speakerName): \(utterance.text)\(flags)\(terms)"
   }
 
   @ViewBuilder

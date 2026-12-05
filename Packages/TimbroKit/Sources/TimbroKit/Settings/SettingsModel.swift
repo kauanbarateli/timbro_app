@@ -252,10 +252,36 @@ public final class SettingsModel {
       : "Vale só para o motor Apple. O Parakeet reconhece o idioma sozinho."
   }
 
-  /// Os termos preferidos chegam a alguém: ao motor local ou à nuvem.
-  public var termsAreUsed: Bool { termsReachEngine || transcribesInCloud }
+  /// Os termos preferidos chegam a alguém: ao motor local, à nuvem ou ao **ouvido como**, que
+  /// troca as grafias no texto de qualquer motor.
+  public var termsAreUsed: Bool { termsReachEngine || transcribesInCloud || hasTermAliases }
 
+  /// Algum termo tem grafias de **ouvido como** (ticket 37).
+  private var hasTermAliases: Bool {
+    instructions.preferredTerms.contains { !$0.heardAs.isEmpty }
+  }
+
+  /// Quem usa a lista e como escrever o **ouvido como**.
   public var termsNote: String {
+    "\(termsReachNote) Em qualquer motor, Auralink (ouvido como Or Link) troca essa grafia pelo termo."
+  }
+
+  /// A primeira grafia do **ouvido como** que não troca nada, e por quê. `nil` quando todas valem.
+  public var termsWarning: String? {
+    let ignored = TermAliases(instructions: instructions).ignored
+    guard let first = ignored.first else { return nil }
+    let reason =
+      switch first.reason {
+      case .sameAsTerm: "“\(first.alias)” já é o próprio termo e não troca nada."
+      case .anotherTerm(let other): "“\(first.alias)” é o termo \(other), que fica como está."
+      case .takenBy(let owner):
+        "“\(first.alias)” já é de \(owner): em \(first.term) não troca nada."
+      case .commonWord: "“\(first.alias)” é uma palavra comum e não troca nada."
+      }
+    return ignored.count == 1 ? reason : "\(reason) E mais \(ignored.count - 1)."
+  }
+
+  private var termsReachNote: String {
     if termsReachEngine {
       return transcribesInCloud
         ? "Um por linha: pessoas, empresas e termos que o motor e a nuvem devem preferir ao reconhecer."
