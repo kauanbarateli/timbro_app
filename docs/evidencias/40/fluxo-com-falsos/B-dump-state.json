@@ -1,20 +1,28 @@
 {
+  "echoCancel": true,
+  "echoLeak": true,
+  "echoModel": false,
   "filter": true,
+  "silenceCut": false,
   "tracks": [
     {
       "ganho": 0,
+      "poupado": 0,
       "preparos": [
         "filtro"
       ],
-      "segundos": 9.493375,
+      "segundos": 9.5415,
+      "semFala": false,
       "track": "microfone.caf"
     },
     {
       "ganho": 0,
+      "poupado": 0,
       "preparos": [
         "filtro"
       ],
-      "segundos": 9.493375,
+      "segundos": 9.5415,
+      "semFala": false,
       "track": "remota.caf"
     }
   ]
