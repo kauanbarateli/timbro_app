@@ -115,20 +115,43 @@ public struct TimeMap: Equatable, Sendable, Codable {
     return (Double(piece.source) + (frame - Double(piece.output))) / TrackFormat.sampleRate
   }
 
-  /// As falas e palavras que o motor leu na cópia, nos instantes da faixa original.
+  /// As falas e palavras que o motor leu na cópia, nos instantes da faixa original. Sem a pausa,
+  /// o motor junta numa fala o que veio antes e depois dela: com tempo por palavra, ela se divide
+  /// outra vez ali, para não cobrir o que o outro disse no meio.
   public func restore(_ segments: [Segment]) -> [Segment] {
-    segments.map { segment in
-      var restored = segment
-      restored.words = segment.words.map { word in
-        let (start, end) = home(word.start, word.end)
-        return Segment.Word(start: start, end: end, text: word.text)
-      }
-      if let first = restored.words.first, let last = restored.words.last {
-        (restored.start, restored.end) = (first.start, max(first.start, last.end))
-      } else {
+    segments.flatMap { segment -> [Segment] in
+      guard !segment.words.isEmpty else {
+        var restored = segment
         (restored.start, restored.end) = restore(start: segment.start, end: segment.end)
+        return [restored]
       }
-      return restored
+      var parts: [[Segment.Word]] = []
+      var current: Int?
+      for word in segment.words {
+        let place = home(word.start, word.end)
+        var restored = Segment.Word(start: place.start, end: place.end, text: word.text)
+        let spoken = word.text.contains { $0.isLetter || $0.isNumber }
+        if let previous = parts.last?.last, place.piece == current || !spoken {
+          // Uma pontuação solta fica com a palavra anterior, sem esticar a fala até depois do corte.
+          if place.piece != current {
+            (restored.start, restored.end) = (previous.end, previous.end)
+          }
+          parts[parts.count - 1].append(restored)
+        } else {
+          parts.append([restored])
+          current = place.piece
+        }
+      }
+      return parts.compactMap { words in
+        guard let first = words.first, let last = words.last else { return nil }
+        // A fala que não se divide fica com o texto como o motor o escreveu.
+        let text =
+          parts.count == 1
+          ? segment.text
+          : words.map(\.text).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+        return Segment(
+          start: first.start, end: max(first.start, last.end), text: text, words: words)
+      }
     }
   }
 
@@ -148,7 +171,7 @@ public struct TimeMap: Equatable, Sendable, Codable {
   /// Um trecho curto lido na cópia (uma palavra), no pedaço em que passa mais tempo, sem atravessar a
   /// parte cortada: os motores costumam puxar o começo para dentro da pausa, ou esticar o fim.
   private func home(_ start: TimeInterval, _ end: TimeInterval) -> (
-    start: TimeInterval, end: TimeInterval
+    start: TimeInterval, end: TimeInterval, piece: Int
   ) {
     let from = max(0, start * TrackFormat.sampleRate)
     let to = max(from, end * TrackFormat.sampleRate)
@@ -159,12 +182,12 @@ public struct TimeMap: Equatable, Sendable, Codable {
       let overlap = min(to, limit) - max(from, Double(piece.output))
       if overlap >= longest { (chosen, longest) = (index, overlap) }
     }
-    guard pieces.indices.contains(chosen) else { return (start, end) }
+    guard pieces.indices.contains(chosen) else { return (start, end, 0) }
     let piece = pieces[chosen]
     let begin = max(from, Double(piece.output))
     var finish = max(to, begin)
     if chosen < pieces.count - 1 { finish = min(finish, Double(piece.output + piece.length)) }
-    return (restore(begin, in: piece), restore(finish, in: piece))
+    return (restore(begin, in: piece), restore(finish, in: piece), chosen)
   }
 }
 

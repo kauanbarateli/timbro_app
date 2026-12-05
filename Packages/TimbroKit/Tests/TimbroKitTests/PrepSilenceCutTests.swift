@@ -109,22 +109,49 @@ struct PrepSilenceCutTests {
     #expect(map.sourceStart(beyond) == Double(last.source + last.length) / 16_000 + 0.5)
   }
 
-  @Test("falas e palavras voltam ao instante original")
+  @Test("falas e palavras voltam ao instante original, e a fala se divide na parte cortada")
   func segments() throws {
     let map = try map([span(5, 7), span(20, 22)], length: 23)
     let cut = Double(map.pieces[1].output) / 16_000
     let first = Double(map.pieces[0].source) / 16_000
+    let second = Double(map.pieces[1].source) / 16_000
+    // Sem a pausa, o motor junta numa fala só o que se disse antes e depois dela: devolvida inteira,
+    // ela cobriria o que o outro falou no meio.
     let segment = Segment(
-      start: 0.5, end: cut + 1, text: "um dois",
+      start: 0.5, end: cut + 1.4, text: "um dois três.",
       words: [
         .init(start: 0.5, end: 1.5, text: "um "),
-        .init(start: cut + 0.2, end: cut + 1, text: "dois"),
+        .init(start: cut + 0.2, end: cut + 1, text: "dois "),
+        .init(start: cut + 1, end: cut + 1.4, text: "três."),
       ])
-    let restored = try #require(map.restore([segment]).first)
-    #expect(abs(restored.start - (first + 0.5)) < 1e-9)
-    #expect(abs(restored.words[1].start - (Double(map.pieces[1].source) / 16_000 + 0.2)) < 1e-9)
-    #expect(restored.end == restored.words[1].end)
-    #expect(restored.text == "um dois")
+    let restored = map.restore([segment])
+    #expect(restored.map(\.text) == ["um", "dois três."])
+    #expect(restored.map { $0.words.count } == [1, 2])
+    #expect(abs(restored[0].start - (first + 0.5)) < 1e-9)
+    #expect(restored[0].end == restored[0].words[0].end)
+    #expect(abs(restored[1].start - (second + 0.2)) < 1e-9)
+    #expect(restored[1].end == restored[1].words[1].end)
+  }
+
+  @Test("a fala de um pedaço só mantém o texto do motor, e a pontuação solta fica com a palavra")
+  func keptText() throws {
+    let map = try map([span(5, 7), span(20, 22)], length: 23)
+    let cut = Double(map.pieces[1].output) / 16_000
+    let whole = Segment(
+      start: 0.5, end: 1.9, text: "Um, dois",
+      words: [
+        .init(start: 0.5, end: 1.2, text: "um "), .init(start: 1.2, end: 1.9, text: "dois"),
+      ])
+    #expect(map.restore([whole]).map(\.text) == ["Um, dois"])
+    // O ponto que o motor marca depois da emenda não vira uma fala sozinha.
+    let dotted = Segment(
+      start: 0.5, end: cut + 0.3, text: "um.",
+      words: [
+        .init(start: 0.5, end: 1.2, text: "um"), .init(start: cut + 0.2, end: cut + 0.3, text: "."),
+      ])
+    let restored = map.restore([dotted])
+    #expect(restored.map(\.text) == ["um."])
+    #expect(restored[0].end == restored[0].words[0].end)
   }
 
   @Test("a palavra que o motor puxa para dentro da pausa não salta a parte cortada")

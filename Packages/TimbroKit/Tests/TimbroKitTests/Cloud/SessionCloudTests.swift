@@ -211,6 +211,15 @@ struct SessionCloudTests {
     #expect(!(try bench.exportedText()).contains("· Você**"))
   }
 
+  /// A primeira frase do microfone falso atravessa a emenda da cópia: o começo volta aos 12,58 s,
+  /// e o resto, depois da pausa cortada, aos 49,8 s, numa fala à parte.
+  private static func expectCutAtThePause(_ document: SessionDocument) throws {
+    let first = try #require(document.utterances.first { $0.text == "Nuvem: bom dia," })
+    #expect(abs(first.start - 12.58) < 0.001)
+    let rest = try #require(document.utterances.first { $0.text.hasPrefix("vamos começar.") })
+    #expect(abs(rest.start - 49.8) < 0.001)
+  }
+
   @Test("o que a nuvem leu na cópia cortada volta aos instantes da faixa")
   func cutUpload() async throws {
     let server = FakeAssemblyAI()
@@ -225,9 +234,7 @@ struct SessionCloudTests {
 
     #expect(session.state.kind == "saved")
     let document = try savedDocument(in: bench)
-    let mine = try #require(
-      document.utterances.first { $0.text.hasPrefix("Nuvem: bom dia, vamos") })
-    #expect(abs(mine.start - 12.58) < 0.001)
+    try Self.expectCutAtThePause(document)
   }
 
   @Test("uma faixa muda não vai ao serviço")
@@ -458,9 +465,7 @@ struct SessionCloudTests {
     #expect(session.state.kind == "saved")
     #expect(after.uploads.isEmpty)
     let document = try savedDocument(in: fresh)
-    let mine = try #require(
-      document.utterances.first { $0.text.hasPrefix("Nuvem: bom dia, vamos") })
-    #expect(abs(mine.start - 12.58) < 0.001)
+    try Self.expectCutAtThePause(document)
     server.mode = .offline
     await stopping.value
   }
