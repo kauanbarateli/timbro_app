@@ -37,6 +37,12 @@ public final class Session {
 
   /// O andamento da organização pelo Claude da sessão salva que está na tela.
   public private(set) var organization = OrganizationStatus.off
+  /// O andamento da limpeza no Mac (ticket 42) da sessão salva que está na tela.
+  public private(set) var cleanup = CleanupStatus.off
+  /// Das reuniões anteriores, quantas foram limpas no Mac e quantas não desde que a gravação da
+  /// tela começou.
+  private var earlierCleaned = 0
+  private var earlierNotCleaned = 0
   /// As organizações de sessões já fechadas que falharam, a mais antiga primeiro.
   private var organizationProblems: [OrganizationProblem] = []
   /// Quantas reuniões anteriores foram organizadas desde que a gravação da tela começou.
@@ -47,12 +53,14 @@ public final class Session {
     isStarting ? nil : organizationProblems.first
   }
 
-  /// O que o painel de arquivo salvo diz: o andamento da organização, o que houve com as reuniões
-  /// anteriores, o aviso da nuvem, o do motor e o das vozes, um por linha, ou `nil` se não há nada.
+  /// O que o painel de arquivo salvo diz: o andamento da organização ou da limpeza no Mac, o que
+  /// houve com as reuniões anteriores, a nova transcrição e os avisos da nuvem, do motor e das
+  /// vozes, um por linha, ou `nil` se não há nada.
   public var savedNote: String? {
+    let current = [organization.note, cleanup.note]
     let notes =
-      ([organization.note] + earlierNotes
-      + [retranscriptionNote, cloudNote, engineNote, voiceSeparationNote]).compactMap { $0 }
+      (current + earlierNotes + [retranscriptionNote, cloudNote, engineNote, voiceSeparationNote])
+      .compactMap { $0 }
     return notes.isEmpty ? nil : notes.joined(separator: "\n")
   }
 
@@ -72,7 +80,20 @@ public final class Session {
       case 1: "Uma reunião anterior não foi organizada."
       default: "\(organizationProblems.count) reuniões anteriores não foram organizadas."
       }
-    return [organized, failed]
+    let cleaned: String? =
+      switch earlierCleaned {
+      case 0: nil
+      case 1: "A reunião anterior foi limpa no Mac."
+      default: "As \(earlierCleaned) reuniões anteriores foram limpas no Mac."
+      }
+    let notCleaned: String? =
+      switch earlierNotCleaned {
+      case 0: nil
+      case 1: "Uma reunião anterior não foi limpa no Mac. A transcrição está salva."
+      default:
+        "\(earlierNotCleaned) reuniões anteriores não foram limpas no Mac. As transcrições estão salvas."
+      }
+    return [organized, failed, cleaned, notCleaned]
   }
 
   /// A gravação interrompida que o painel oferece processar ou descartar, enquanto o estado é
@@ -94,6 +115,10 @@ public final class Session {
   @ObservationIgnored
   public var onOrganizationChange: (@MainActor () -> Void)?
 
+  /// O mesmo, para o andamento da limpeza no Mac.
+  @ObservationIgnored
+  public var onCleanupChange: (@MainActor () -> Void)?
+
   /// Chamada quando o aviso sobre uma fonte aparece ou some.
   @ObservationIgnored
   public var onWarningChange: (@MainActor (SourceWarning?) -> Void)?
@@ -112,6 +137,8 @@ public final class Session {
   @ObservationIgnored private let configuration: SessionConfiguration
   /// A fila da organização pelo Claude, quando há quem organize.
   @ObservationIgnored private var organizations: OrganizationQueue?
+  /// A fila da limpeza no Mac, quando há um modelo.
+  @ObservationIgnored private var cleanups: CleanupQueue?
   @ObservationIgnored private var active: ActiveSession?
   @ObservationIgnored private var lastMicrophoneUID: String?
   @ObservationIgnored private var lastSourceApp: SourceApp?
@@ -221,6 +248,11 @@ public final class Session {
         isEnabled: configuration.organizesWithClaude)
     }
     organizations?.onEnd = { [weak self] job, end in self?.organizationEnded(job, end) }
+    cleanups = configuration.cleanupModel.map {
+      CleanupQueue(model: $0, exporter: configuration.exporter, timeZone: configuration.timeZone)
+    }
+    cleanups?.onEnd = { [weak self] job, end in self?.cleanupEnded(job, end) }
+    cleanups?.onProgress = { [weak self] job, percent in self?.cleanupAdvanced(job, percent) }
   }
 
   // MARK: Iniciar
@@ -242,6 +274,8 @@ public final class Session {
       return
     }
     earlierOrganized = 0
+    earlierCleaned = 0
+    earlierNotCleaned = 0
     // Quem começa a gravar já seguiu em frente: o aviso da retenção não volta mais.
     retentionNotice = nil
     lastMicrophoneUID = microphone
@@ -580,6 +614,7 @@ public final class Session {
       cloudNote = nil
       retranscriptionNote = nil
       organization = .off
+      cleanup = .off
       finishAndPresentNext()
     default:
       Log.session.notice("Fechar ignorado no estado \(self.state.kind, privacy: .public)")
@@ -614,6 +649,7 @@ public final class Session {
 
     let found = store.sessions()
     resumeOrganizations(found)
+    resumeCleanups(found)
     // As exportações pendentes primeiro: se a pasta voltou, resolvem sem perguntar nada.
     pendingSessions =
       found.filter { $0.fate == .exportPending } + found.filter { $0.fate == .interrupted }
@@ -791,16 +827,24 @@ public final class Session {
   }
 
   /// Encerra a sessão salva: apaga a pasta, salvo com **Manter áudio**, e volta a `ready`, ou
-  /// apresenta a próxima sessão encontrada ao abrir o app. Com o Claude ainda trabalhando nela, ou
-  /// com uma falha a resolver (`problem`), a pasta fica até isso acabar.
+  /// apresenta a próxima sessão encontrada ao abrir o app. Com o Claude ou a limpeza no Mac ainda
+  /// trabalhando nela, ou com uma falha a resolver (`problem`), a pasta fica até isso acabar.
   private func finishSession(keeping problem: OrganizationProblem? = nil) {
     if let active {
-      let isHeld = problem != nil || organizations?.contains(active.id) == true
+      let isHeld =
+        problem != nil || organizations?.contains(active.id) == true
+        || cleanups?.contains(active.id) == true
       if isHeld, var record = OrganizationRecord.read(in: active.folder) {
         record.isClosed = true
         record.write(in: active.folder)
       } else {
         OrganizationRecord.remove(in: active.folder)
+      }
+      if isHeld, var record = CleanupRecord.read(in: active.folder) {
+        record.isClosed = true
+        record.write(in: active.folder)
+      } else {
+        CleanupRecord.remove(in: active.folder)
       }
       if configuration.keepAudio {
         saveManifest(stateName: SessionManifest.keptState)
@@ -815,7 +859,10 @@ public final class Session {
     cloudNote = nil
     retranscriptionNote = nil
     organization = .off
+    cleanup = .off
     earlierOrganized = 0
+    earlierCleaned = 0
+    earlierNotCleaned = 0
     finishAndPresentNext()
   }
 
@@ -845,13 +892,16 @@ public final class Session {
       Log.session.notice("Salvar revisão ignorado no estado \(self.state.kind, privacy: .public)")
       return
     }
-    let document = Review.finalized(draft)
+    // A limpeza que terminou com a revisão aberta não se perde.
+    let document = Review.finalized(draft).takingCleanedText(from: session.document ?? draft)
     session.document = document
     active = session
     retranscriptionNote = nil
-    persist(document, as: "documento.json", in: session.folder)
-    // Uma organização em andamento é da versão com os nomes antigos: não pode escrever mais.
+    Self.persist(document, as: "documento.json", in: session.folder)
+    // Uma organização ou uma limpeza em andamento é da versão com os nomes antigos: não pode
+    // escrever mais.
     forgetOrganization(of: session)
+    cleanups?.cancel(session.id)
     do {
       // O versionamento do ticket 08: substitui o arquivo da última exportação, ou salva ao lado
       // se a pessoa o editou por fora.
@@ -860,7 +910,7 @@ public final class Session {
         timeZone: configuration.timeZone, format: session.instructions.format)
       session.exportedFile = result.url.lastPathComponent
       active = session
-      organize(document, of: session)
+      refine(document, of: session)
       transition(
         to: .saved(
           file: result.url, version: result.version, needsReview: Review.needsReview(document)))
@@ -934,7 +984,7 @@ public final class Session {
     }
     if case .reviewing = state, let draft, draft.sessionID == session.id {
       session.document = draft
-      persist(draft, as: "documento.json", in: session.folder)
+      Self.persist(draft, as: "documento.json", in: session.folder)
     }
     session.retranscription = request
     active = session
@@ -1128,11 +1178,11 @@ public final class Session {
     if let file { session.exportedFile = file.lastPathComponent }
     session.retranscription = nil
     active = session
-    persist(
+    Self.persist(
       RawTranscript(microphone: heard[.microphone] ?? [], remote: heard[.remote]),
       as: "transcricao-bruta.json", in: session.folder)
-    if let turns { persist(turns, as: "turnos-de-voz.json", in: session.folder) }
-    persist(document, as: "documento.json", in: session.folder)
+    if let turns { Self.persist(turns, as: "turnos-de-voz.json", in: session.folder) }
+    Self.persist(document, as: "documento.json", in: session.folder)
   }
 
   /// Volta ao arquivo salvo da sessão da tela, como o exportador o deixou, sem o pedido pendente.
@@ -1193,7 +1243,7 @@ public final class Session {
         active?.document?.version = result.version
         active?.exportedFile = result.url.lastPathComponent
         if let restored = active?.document {
-          persist(restored, as: "documento.json", in: session.folder)
+          Self.persist(restored, as: "documento.json", in: session.folder)
         }
       } catch {
         Log.session.error("Manter a anterior: \(error.localizedDescription, privacy: .private)")
@@ -1234,6 +1284,16 @@ public final class Session {
   /// próxima abertura.
   public func cancelOrganizations() {
     organizations?.cancelAll()
+  }
+
+  /// O que roda depois de salvar: a organização pelo Claude ou, sem ela, a limpeza no Mac.
+  private func refine(_ document: SessionDocument, of session: ActiveSession) {
+    organize(document, of: session)
+    if organization == .organizing {
+      forgetCleanup(of: session)
+    } else if organizations == nil || !configuration.organizesWithClaude() {
+      cleanUp(document, of: session)
+    }
   }
 
   /// Manda a reunião recém-salva ao Claude, se **Organizar com o Claude** está ligado.
@@ -1301,7 +1361,12 @@ public final class Session {
   private func releaseOrganized(_ folder: URL) {
     guard let record = OrganizationRecord.read(in: folder) else { return }
     OrganizationRecord.remove(in: folder)
-    guard record.isClosed else { return }
+    release(folder, ifClosed: record.isClosed)
+  }
+
+  /// A pasta de uma sessão fora da tela, depois do que rodava nela.
+  private func release(_ folder: URL, ifClosed isClosed: Bool) {
+    guard isClosed else { return }
     if configuration.keepAudio {
       SessionManifest.markKept(in: folder)
     } else {
@@ -1331,6 +1396,97 @@ public final class Session {
       } else {
         organizations?.submit(job)
       }
+    }
+  }
+
+  // MARK: Limpeza no Mac (ticket 42)
+
+  /// Ao fechar o app: a limpeza fica pendente e continua na próxima abertura.
+  public func cancelCleanups() {
+    cleanups?.cancelAll()
+  }
+
+  /// Limpa a reunião recém-salva no Mac, se a opção estava ligada ao gravar. Uma limpeza já
+  /// resolvida desta sessão não é refeita (a revisão salva o texto limpo junto).
+  private func cleanUp(_ document: SessionDocument, of session: ActiveSession) {
+    guard let cleanups, session.instructions.localCleanup, !document.utterances.isEmpty else {
+      return
+    }
+    switch cleanup {
+    case .cleaned, .unchanged, .failed: return
+    case .off, .cleaning: break
+    }
+    cleanup = .cleaning(percent: 0)
+    cleanups.submit(cleanupJob(for: document, of: session))
+  }
+
+  private func forgetCleanup(of session: ActiveSession) {
+    cleanups?.cancel(session.id)
+    CleanupRecord.remove(in: session.folder)
+    cleanup = .off
+  }
+
+  private func cleanupJob(for document: SessionDocument, of session: ActiveSession) -> CleanupJob {
+    CleanupJob(
+      sessionID: session.id, folder: session.folder, document: document,
+      instructions: session.instructions)
+  }
+
+  private func cleanupAdvanced(_ job: CleanupJob, _ percent: Int) {
+    guard active?.id == job.sessionID else { return }
+    cleanup = .cleaning(percent: percent)
+    onCleanupChange?()
+  }
+
+  private func cleanupEnded(_ job: CleanupJob, _ end: CleanupEnd) {
+    let isOnScreen = active?.id == job.sessionID
+    switch end {
+    case .cleaned(let document, let export, let kept):
+      if isOnScreen {
+        let onScreen = active?.document
+        active?.document = onScreen?.takingCleanedText(from: document)
+        cleanup = export == nil ? .unchanged : .cleaned(kept: kept)
+        if let export { adopt(export) }
+      } else {
+        earlierCleaned += 1
+        releaseCleaned(job.folder)
+      }
+    case .failed(let failure):
+      if isOnScreen {
+        cleanup = .failed(failure)
+      } else {
+        earlierNotCleaned += 1
+        releaseCleaned(job.folder)
+      }
+    }
+    onCleanupChange?()
+  }
+
+  /// A limpeza de uma sessão fora da tela está resolvida. Se a pessoa já tinha fechado a sessão,
+  /// vale a retenção.
+  private func releaseCleaned(_ folder: URL) {
+    guard let record = CleanupRecord.read(in: folder) else { return }
+    CleanupRecord.remove(in: folder)
+    release(folder, ifClosed: record.isClosed)
+  }
+
+  /// O que ficou de limpeza quando o app fechou continua de onde parou, com as instruções da
+  /// gravação.
+  private func resumeCleanups(_ sessions: [StoredSession]) {
+    guard let cleanups else { return }
+    // Da mais antiga para a mais recente, na ordem em que foram gravadas.
+    for stored in sessions.reversed() where stored.fate == .finished {
+      guard let record = CleanupRecord.read(in: stored.folder) else { continue }
+      guard record.stage == .pending, let instructions = stored.manifest?.instructions,
+        let document = Self.loadDocument(in: stored.folder)
+      else {
+        releaseCleaned(stored.folder)
+        continue
+      }
+      cleanups.submit(
+        CleanupJob(
+          sessionID: stored.id, folder: stored.folder, document: document,
+          instructions: instructions))
     }
   }
 
@@ -1395,11 +1551,11 @@ public final class Session {
       document = suggestNames(for: document, in: session)
       session.document = document
       active = session
-      persist(
+      Self.persist(
         RawTranscript(microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote]),
         as: "transcricao-bruta.json", in: session.folder)
-      if let turns { persist(turns, as: "turnos-de-voz.json", in: session.folder) }
-      persist(document, as: "documento.json", in: session.folder)
+      if let turns { Self.persist(turns, as: "turnos-de-voz.json", in: session.folder) }
+      Self.persist(document, as: "documento.json", in: session.folder)
       // Com o documento no disco, as partes salvas não servem mais. A das vozes guarda as
       // impressões delas, então sai mesmo que não tenha sido aproveitada.
       session.partial = nil
@@ -1453,7 +1609,7 @@ public final class Session {
         format: session.instructions.format)
       session.exportedFile = result.url.lastPathComponent
       active = session
-      organize(document, of: session)
+      refine(document, of: session)
       transition(
         to: .saved(
           file: result.url, version: result.version, needsReview: Review.needsReview(document)))
@@ -2039,6 +2195,11 @@ public final class Session {
 
   private func transition(to newState: SessionState, persist writeManifest: Bool = true) {
     state = newState
+    switch newState {
+    // A limpeza espera enquanto outra reunião grava ou é processada.
+    case .recording, .paused, .processing: cleanups?.isPaused = true
+    default: cleanups?.isPaused = false
+    }
     if writeManifest { saveManifest() }
     link?.sessionDidChange(to: newState, sessionID: active?.id, sourceApp: active?.sourceApp)
     onStateChange?(newState)
@@ -2087,7 +2248,7 @@ public final class Session {
     }
   }
 
-  private func persist<Value: Encodable>(_ value: Value, as name: String, in folder: URL) {
+  static func persist<Value: Encodable>(_ value: Value, as name: String, in folder: URL) {
     let encoder = JSONEncoder()
     encoder.dateEncodingStrategy = .iso8601
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys]

@@ -1,8 +1,9 @@
 import SwiftUI
 import TimbroKit
 
-/// Configurações › Organização (D19): **Organizar com o Claude**, quem organiza — o Claude Code do
-/// Mac ou a Messages API com uma chave (ticket 21) — e o que se pede a ele (ticket 29).
+/// Configurações › Organização (D19): **Organizar com o Claude**, a limpeza no Mac para quem não o
+/// usa (ticket 42), quem organiza — o Claude Code do Mac ou a Messages API com uma chave (ticket
+/// 21) — e o que se pede a ele (ticket 29).
 struct OrganizationPane: View {
   @Bindable var model: SettingsModel
   var navigation: SettingsNavigation
@@ -14,6 +15,12 @@ struct OrganizationPane: View {
       SettingsToggle(
         title: "Organizar com o Claude", detail: model.organizationDetail,
         isOn: $model.organizeWithClaude)
+      SettingsDivider()
+      SettingsToggle(
+        title: "Limpar a transcrição no Mac", detail: model.localCleanupDetail,
+        isOn: $model.showsLocalCleanup
+      )
+      .disabled(!model.canUseLocalCleanup)
       SettingsDivider()
       providerGroup
       SettingsDivider()

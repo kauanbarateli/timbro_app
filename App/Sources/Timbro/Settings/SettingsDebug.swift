@@ -21,6 +21,9 @@
   ///   pessoal descartável do modo falso (`DebugClaudeConnector`): nunca na configuração de verdade.
   ///   Do ticket 24 (Organizar com o Claude): `organize` (on/off, o interruptor) e `organize-refresh`
   ///   (relê o estado do Claude Code, como a abertura da janela).
+  ///   Do ticket 42 (limpeza no Mac): `local-cleanup` (on/off, o interruptor **Limpar a transcrição
+  ///   no Mac**, ignorado quando está desligado e explicado) e `cleanup-refresh` (pergunta de novo
+  ///   se o modelo está disponível, como a abertura da janela).
   ///   Do ticket 21 (modo API): `organize-provider` (value: claude-code ou api, a escolha de quem
   ///   organiza), `api-key` (value: uma chave **de teste**, como **Salvar**) e `api-key-remove`,
   ///   `api-model` e `api-url` (value: o texto do campo) e `api-test` (**Testar conexão**). Os de
@@ -68,6 +71,8 @@
       case "reset-destination": model.restoreDefaultDestination()
       case "keep-audio": model.keepAudio = (value == "on")
       case "organize": model.organizeWithClaude = (value == "on")
+      case "local-cleanup": model.showsLocalCleanup = (value == "on")
+      case "cleanup-refresh": model.refreshCleanupAvailability()
       case "organize-refresh": Task { await model.claudeCode.refresh() }
       case "organize-provider":
         if let provider = OrganizationProvider(rawValue: value) {
@@ -354,6 +359,11 @@
           "destinationLabel": model.destinationLabel,
           "keepAudio": model.keepAudio,
           "organizeWithClaude": model.organizeWithClaude,
+          "localCleanup": model.localCleanup,
+          "showsLocalCleanup": model.showsLocalCleanup,
+          "canUseLocalCleanup": model.canUseLocalCleanup,
+          "cleanupAvailability": model.cleanupAvailability.rawValue,
+          "localCleanupDetail": model.localCleanupDetail,
           "organizationProvider": model.organizationProvider.rawValue,
           "organizationDetail": model.organizationDetail,
           "claudeCode": model.claudeCode.statusText,
@@ -418,6 +428,7 @@
           "guidance": storedInstructions.guidance,
           "extraSections": storedInstructions.extraSections,
           "engine": storedInstructions.engine.rawValue,
+          "localCleanup": storedInstructions.localCleanup,
         ],
         "integrations": [
           // O Firefox, como antes do Chrome; `browsers` tem os três.
@@ -607,7 +618,8 @@
         loginItem: FakeLoginItem = FakeLoginItem(), isInstalled: Bool = true,
         connector: ClaudeConnectorModel? = nil, claude: ClaudeStatus = .ready,
         appBundle: URL? = nil, apiKey: String? = nil, apiFailure: APIFailure? = nil,
-        cloudKey: String? = nil, cloudFailure: CloudError? = nil, browsers: [String] = []
+        cloudKey: String? = nil, cloudFailure: CloudError? = nil, browsers: [String] = [],
+        cleanup: DebugCleanup.Mode = .ok
       ) -> SettingsWindowController {
         UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         let preferences = Preferences(defaults: UserDefaults(suiteName: suite)!)
@@ -646,7 +658,9 @@
             check: { _ in if let apiFailure { throw OrganizationFailure.api(apiFailure) } }),
           cloud: CloudAccessModel(preferences: preferences, vault: MemoryAPIKeyVault(cloudKey)) {
             _ in RenderCloud(failure: cloudFailure)
-          })
+          },
+          // O modelo falso da limpeza, e não o Apple Intelligence deste Mac.
+          cleanupModel: DebugCleanup(mode: cleanup))
         controller.debugAppearance = appearance
         controller.debugRendersOffscreen = true
         return controller
@@ -850,6 +864,13 @@
       warned.model.sectionDraft = "Resumo"
       warned.model.addDraftSection()
       await capture("04i-organizacao-avisos", .organization, warned)
+
+      // A limpeza no Mac (ticket 42): ligada e sem o Apple Intelligence.
+      let cleaning = make()
+      cleaning.model.showsLocalCleanup = true
+      await capture("04j-organizacao-limpeza-ligada", .organization, cleaning)
+      await capture(
+        "04k-organizacao-limpeza-indisponivel", .organization, make(cleanup: .unavailable))
 
       // Integrações: a ponte e o conector.
       await capture("05-integracoes-sem-ponte", .integrations, make())

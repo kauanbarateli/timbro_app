@@ -106,6 +106,18 @@ public struct MarkdownExporter: Sendable {
     }
   }
 
+  /// A versão limpa no Mac (ticket 42) toma o lugar do `.md` da transcrição, pelas regras de
+  /// `exportNextVersion`: um arquivo editado por fora fica, e ela sai em "<Título> (limpo).md".
+  /// A sessão precisa já ter exportado a transcrição.
+  public func exportCleaned(
+    _ document: SessionDocument, sessionFolder: URL, timeZone: TimeZone = .current,
+    format: MarkdownFormat = MarkdownFormat()
+  ) throws -> ExportResult {
+    try nextVersion(of: document, sessionFolder: sessionFolder, copySuffix: "limpo") {
+      MarkdownRenderer.render($0, timeZone: timeZone, format: format)
+    }
+  }
+
   /// A versão organizada pelo Claude toma o lugar do `.md` da transcrição, pelas mesmas regras de
   /// `exportNextVersion`: um arquivo editado por fora fica, e ela sai em "<Título> (organizado).md".
   /// A sessão precisa já ter exportado a transcrição.

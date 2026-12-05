@@ -91,7 +91,10 @@ public final class SettingsModel {
     }
   }
   public var language: String {
-    didSet { saveInstructions() }
+    didSet {
+      saveInstructions()
+      refreshCleanupAvailability()
+    }
   }
   public var ownName: String {
     didSet { saveInstructions() }
@@ -108,6 +111,14 @@ public final class SettingsModel {
   public var guidanceText: String {
     didSet { saveInstructions() }
   }
+  /// **Limpar a transcrição no Mac** (ticket 42), como a pessoa o deixou. O interruptor mostra
+  /// `showsLocalCleanup`.
+  public var localCleanup: Bool {
+    didSet { saveInstructions() }
+  }
+  /// Se o modelo do Mac pode limpar, no idioma escolhido.
+  public private(set) var cleanupAvailability = CleanupAvailability.unavailable
+  @ObservationIgnored private let cleanupModel: (any CleanupModel)?
   /// Os nomes das **Seções extras**, na ordem do arquivo. Só mudam por `addSection` e
   /// `removeSection`.
   public private(set) var extraSections: [String]
@@ -138,11 +149,13 @@ public final class SettingsModel {
   public init(
     preferences: Preferences = Preferences(),
     parakeetModel: ModelInstallation = .parakeet(), claudeCode: ClaudeCodeModel = ClaudeCodeModel(),
-    api: APIAccessModel? = nil, cloud: CloudAccessModel? = nil
+    api: APIAccessModel? = nil, cloud: CloudAccessModel? = nil,
+    cleanupModel: (any CleanupModel)? = nil
   ) {
     self.preferences = preferences
     self.parakeetModel = parakeetModel
     self.claudeCode = claudeCode
+    self.cleanupModel = cleanupModel
     self.api = api ?? APIAccessModel(preferences: preferences, vault: MemoryAPIKeyVault())
     self.cloud =
       cloud
@@ -164,8 +177,47 @@ public final class SettingsModel {
     guidanceText = stored.guidance
     extraSections = OrganizationGuidance.accepted(stored.extraSections)
     engine = stored.engine
+    localCleanup = stored.localCleanup
     iconStyle = preferences.iconStyle
     previewStyle = preferences.iconStyle
+    refreshCleanupAvailability()
+  }
+
+  // MARK: Limpeza no Mac (ticket 42)
+
+  /// Pergunta de novo ao macOS: o Apple Intelligence pode ter sido ligado com a janela fechada.
+  public func refreshCleanupAvailability() {
+    cleanupAvailability =
+      cleanupModel?.availability(for: Locale(identifier: language)) ?? .unavailable
+  }
+
+  /// Dá para escolher a limpeza: o modelo está disponível e o Claude não organiza.
+  public var canUseLocalCleanup: Bool { cleanupAvailability == .available && !organizeWithClaude }
+
+  /// O interruptor: desligado quando não dá para usar, sem esquecer a escolha.
+  public var showsLocalCleanup: Bool {
+    get { canUseLocalCleanup && localCleanup }
+    set { if canUseLocalCleanup { localCleanup = newValue } }
+  }
+
+  /// A explicação embaixo do interruptor.
+  public var localCleanupDetail: String {
+    if organizeWithClaude { return "Com o Claude organizando, a limpeza já vem dele." }
+    switch cleanupAvailability {
+    case .available:
+      return "Depois de salvar, o modelo da Apple, no próprio Mac, tira hesitações como “hum” e "
+        + "“né” e aplica autocorreções. A fala que mudar além disso fica como foi reconhecida. "
+        + "Nada sai do Mac."
+    case .intelligenceOff:
+      return "Para usar, ligue o Apple Intelligence em Ajustes do Sistema › Apple Intelligence "
+        + "e Siri."
+    case .deviceNotEligible: return "Este Mac não tem o Apple Intelligence."
+    case .modelNotReady:
+      return "O macOS ainda está preparando o modelo da Apple. Tente mais tarde."
+    case .languageUnsupported:
+      return "Só para reuniões em português: escolha o idioma em Transcrição."
+    case .unavailable: return "O modelo da Apple não está disponível neste Mac."
+    }
   }
 
   // MARK: Transcrição na nuvem (ticket 34)
@@ -325,7 +377,7 @@ public final class SettingsModel {
     LocalInstructions(
       language: language, ownName: ownName, terms: LocalInstructions.terms(from: termsText),
       format: MarkdownFormat(timestamps: timestamps), engine: engine, guidance: guidanceText,
-      extraSections: extraSections)
+      extraSections: extraSections, localCleanup: localCleanup)
   }
 
   // MARK: Organização pelo Claude (ticket 29)

@@ -141,6 +141,24 @@ struct MarkdownRendererTests {
     #expect(text.contains("\nrevisado: true\nversao: 3\n---\n"))
   }
 
+  @Test("a transcrição limpa no Mac usa o texto limpo e se marca no front matter")
+  func cleanedText() {
+    var doc = document(
+      duration: 30,
+      utterances: [utterance(1, "Hum, vamos começar, né."), utterance(9, "Pronto.")])
+    doc.utterances[0].cleanedText = "Vamos começar."
+
+    let text = MarkdownRenderer.render(doc, timeZone: saoPaulo)
+
+    #expect(text.contains("\nlimpo: true\n---\n"))
+    #expect(text.contains("· Você** Vamos começar.\n"))
+    #expect(text.contains("· Você** Pronto.\n"))
+    #expect(!text.contains("Hum"))
+    #expect(
+      !MarkdownRenderer.render(document(duration: 30, utterances: []), timeZone: saoPaulo)
+        .contains("limpo"))
+  }
+
   @Test("o instante sai no fuso pedido, com o deslocamento")
   func dateUsesTimeZone() {
     let doc = document(duration: 30, utterances: [])

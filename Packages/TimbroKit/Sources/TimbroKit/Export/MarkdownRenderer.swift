@@ -7,7 +7,8 @@ public enum MarkdownRenderer {
     _ document: SessionDocument, timeZone: TimeZone = .current,
     format: MarkdownFormat = MarkdownFormat()
   ) -> String {
-    var lines = frontMatter(of: document, timeZone: timeZone)
+    var lines = frontMatter(
+      of: document, timeZone: timeZone, extra: document.isCleaned ? ["limpo: true"] : [])
     lines.append("")
     lines.append("# \(singleLine(document.title))")
     lines.append("")
@@ -109,7 +110,7 @@ public enum MarkdownRenderer {
   }
 
   private static func body(of utterance: Utterance) -> String {
-    var text = singleLine(utterance.text)
+    var text = singleLine(utterance.cleanedText ?? utterance.text)
     if utterance.flags.contains(.inaudible) {
       text = text.isEmpty ? "[inaudível]" : "\(text) [inaudível]"
     }

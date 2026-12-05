@@ -120,6 +120,23 @@ public struct StateAnnouncement: Equatable, Sendable {
     }
   }
 
+  /// O que mudou na limpeza no Mac da sessão salva (ticket 42). A porcentagem não muda a chave, e
+  /// a falha é um aviso comum: a transcrição está salva.
+  public static func cleanup(_ status: CleanupStatus) -> StateAnnouncement? {
+    switch status {
+    case .off: nil
+    case .cleaning:
+      StateAnnouncement(text: "Timbro, limpando a transcrição no Mac", key: "cleanup.cleaning")
+    case .cleaned:
+      StateAnnouncement(text: "Timbro, transcrição limpa no Mac", key: "cleanup.cleaned")
+    case .unchanged:
+      StateAnnouncement(text: "Timbro, a limpeza não mudou a transcrição", key: "cleanup.unchanged")
+    case .failed:
+      StateAnnouncement(
+        text: "Timbro, não limpei no Mac. A transcrição está salva.", key: "cleanup.failed")
+    }
+  }
+
   /// O aviso de que a retenção apagou gravações antigas: aparece com a sessão em `ready`.
   public static func notice(title: String) -> StateAnnouncement {
     StateAnnouncement(text: "Timbro, \(title.lowercasedFirst)", key: "notice.\(title)")
