@@ -268,3 +268,22 @@ As medições usaram um M5 de 10 núcleos com as quatro sessões medindo ao mesm
   Uma hora de reunião (duas faixas) sai em cerca de 1 min com a Apple e 20 s com o Parakeet.
 - **Vozes:** a separação de vozes não depende do texto. O texto novo é religado aos turnos salvos e herda os nomes dados na revisão. Quem falou fica tão certo quanto antes: 98–100% das palavras com três vozes; 82% com seis, porque a separação juntou duas vozes, o que trocar de motor não muda.
 - **Decisão:** construído e ligado. A ação só aparece com as faixas no disco, e a nuvem só aparece ligada, confirmada e com chave.
+
+### 42 · Limpeza local sem o Claude
+
+[Medições completas](../evidencias/42/medicoes.md).
+
+- **Modelo:** o da Apple (Foundation Models), disponível neste Mac, com janela de 8 192 tokens.
+- **Conjunto e variantes:** 56 falas inventadas, 32 para ajustar e 24 de reserva, testadas com 11 variantes de pedido.
+- **Resultado:**
+
+  | Pedido | Falhas |
+  |---|---:|
+  | Escolhido (instruções estritas, um exemplo como conversa) | 10 de 56 (17,9%) |
+  | Melhor variante | 7 de 56 (12,5%) |
+
+  - A melhor variante reescrevia frases e apagava mais palavras, por isso não foi a escolhida.
+  - A falha que sobra é quase sempre uma autocorreção não aplicada: "doze, quer dizer, treze" fica como foi dito.
+  - Com a conferência por trecho, que é a mesma lista de checagens do VoxtMini, **nenhuma palavra inventada chegou ao arquivo**: a fala recusada fica como foi reconhecida.
+- **Tempo:** limpar uma hora de reunião leva cerca de 5 min (de 4 a 9 com a máquina disputada), depois de o `.md` já estar salvo.
+- **Decisão:** construído e **desligado por padrão**. O critério para vir ligado era no máximo 1 falha em 20 casos, sem nada inventado. A opção fica em Configurações › Organização e só vale com a organização pelo Claude desligada.
