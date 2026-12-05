@@ -42,6 +42,17 @@ struct SettingsModelTests {
           format: MarkdownFormat(timestamps: false)))
   }
 
+  @Test("o campo dos termos avisa quando uma grafia é palavra comum e não troca nada")
+  func commonWordWarning() {
+    defer { store.cleanUp() }
+    let settings = model()
+    settings.termsText = "Auralink (ouvido como Or Link)"
+    #expect(settings.termsWarning == nil)
+
+    settings.termsText = "Caracará (ouvido como cara)"
+    #expect(settings.termsWarning == "“cara” é uma palavra comum e não troca nada.")
+  }
+
   @Test(
     "sem nada guardado: Documentos / Reuniões, áudio descartado, organização desligada, português e horário em cada fala"
   )

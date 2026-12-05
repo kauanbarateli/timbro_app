@@ -14,7 +14,8 @@
   ///   Reduzir Movimento, e uma folha de contato da amplitude simulada por formato (ticket 17), e a
   ///   reunião barulhenta de mentira nos cinco formatos, com os números ao lado (ticket 27).
   /// - `--render-review <pasta>`: desenha a janela **Revisar falantes** com uma reunião inventada,
-  ///   em PNGs, e encerra (ticket 10). `07-alternativa` é o grupo com uma alternativa (ticket 14).
+  ///   em PNGs, e encerra (ticket 10). `07-alternativa` é o grupo com uma alternativa (ticket 14)
+  ///   e `09-trocas-dos-termos`, o de uma fala com o **ouvido como** (ticket 37).
   ///   Com `--review-session <pasta da sessão>`, desenha também cada grupo do `documento.json` dessa
   ///   pasta, com os participantes do `sinais.jsonl`: a revisão do que o fluxo falso gravou.
   /// - `--render-settings <pasta> [escala]`: desenha cada seção da janela de Configurações
@@ -179,6 +180,9 @@
       capture("08-transcrever-de-novo") { $0.askRetranscription() }
       capture("07-alternativa", context: ReviewFixture.context(withAlternative: true)) {
         $0.select("voz-1")
+      }
+      capture("09-trocas-dos-termos", context: ReviewFixture.context(withReplacements: true)) {
+        $0.select("voz-2")
       }
       if let sessionFolder { renderSessionReview(sessionFolder: sessionFolder, capture: capture) }
     }

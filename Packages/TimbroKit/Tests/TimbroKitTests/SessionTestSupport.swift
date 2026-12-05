@@ -346,6 +346,10 @@ final class Bench {
   var otherPersonName: String?
   var attributionRules = AttributionRules()
   var userName: String?
+  /// Os **Nomes e termos preferidos** das instruções congeladas.
+  var terms: [String] = []
+  /// As Configurações que o teste muda no meio; sem elas, as instruções saem dos campos acima.
+  var instructions: (@Sendable () -> LocalInstructions)?
   var keepAudio = false
   /// O Claude da organização (ticket 24). Sem ele, a sessão não organiza.
   var claude: (any ClaudeRunning)?
@@ -417,9 +421,9 @@ final class Bench {
   func makeSession() -> Session {
     let source = source
     let remote = remote
-    var instructions: (@Sendable () -> LocalInstructions)?
-    if engine != .apple || cleansLocally {
-      var frozen = LocalInstructions(language: "pt-BR", ownName: userName ?? "")
+    var instructions = self.instructions
+    if instructions == nil, engine != .apple || !terms.isEmpty || cleansLocally {
+      var frozen = LocalInstructions(language: "pt-BR", ownName: userName ?? "", terms: terms)
       frozen.engine = engine
       frozen.localCleanup = cleansLocally
       instructions = { [frozen] in frozen }

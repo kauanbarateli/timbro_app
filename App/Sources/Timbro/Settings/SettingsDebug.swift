@@ -386,6 +386,10 @@
           "parakeetModel": Self.describe(model.parakeetModel.state),
           "parakeetUsesV3": model.parakeetModel.usesPrevious,
           "termsReachEngine": model.termsReachEngine,
+          // O **ouvido como** (ticket 37): a nota sob o campo e a grafia que não troca nada.
+          "termsNote": model.termsNote,
+          "termsWarning": model.termsWarning ?? "",
+          "termsAreUsed": model.termsAreUsed,
         ],
         // A API (ticket 21): o que vale e se há chave, nunca a chave nem o texto cru dos campos.
         "api": model.api.snapshot.merging([
@@ -424,6 +428,10 @@
           "language": storedInstructions.language,
           "ownName": storedInstructions.ownName,
           "terms": storedInstructions.terms,
+          "vocabulary": storedInstructions.vocabulary,
+          "heardAs": storedInstructions.preferredTerms.filter { !$0.heardAs.isEmpty }.map {
+            "\($0.term): \($0.heardAs.joined(separator: ", "))"
+          },
           "timestamps": storedInstructions.format.timestamps,
           "guidance": storedInstructions.guidance,
           "extraSections": storedInstructions.extraSections,
@@ -801,6 +809,12 @@
       let rejected = make(cloudKey: "chave-inventada", cloudFailure: .unauthorized)
       await rejected.model.cloud.testAccess()
       await capture("02m-nuvem-desligada-chave-recusada", .transcription, rejected)
+
+      // O **ouvido como** (ticket 37), com uma grafia que já é outro termo e por isso avisa.
+      let heardAs = make()
+      heardAs.model.termsText =
+        "Auralink (ouvido como Or Link, Aura Link)\nQuixaba (ouvido como Quicha Ba, Auralink)\nBernardo Almeida"
+      await capture("02n-termos-ouvido-como", .transcription, heardAs)
 
       // Arquivos: a pasta, o horário, **Manter áudio** e o exemplo.
       await capture("03-arquivos", .files, make())

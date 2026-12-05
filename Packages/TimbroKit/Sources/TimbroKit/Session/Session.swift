@@ -1136,6 +1136,8 @@ public final class Session {
     transition(to: .processing(step: .writingMarkdown, progress: 0))
     var document = Relinking.retranscribed(
       old, microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote], turns: turns)
+    // O **ouvido como** vale para o texto novo também (ticket 37), com as grafias da gravação.
+    document = TermAliases(instructions: listening.instructions).apply(to: document)
     document = suggestNames(for: document, in: current)
     // A versão passa à frente também da organizada, que o documento não conta.
     if let last = ExportLedger.read(in: current.folder).last {
@@ -1572,6 +1574,9 @@ public final class Session {
         microphoneGaps: session.reports[.microphone]?.gaps ?? [],
         remoteGaps: session.reports[.remote]?.gaps ?? [], userName: session.instructions.userName,
         remoteName: configuration.otherPersonName())
+      // O **ouvido como** (ticket 37) vale para o texto de qualquer motor, com a lista congelada no
+      // começo. O que o motor devolveu continua no `transcricao-bruta.json`.
+      document = TermAliases(instructions: session.instructions).apply(to: document)
       // O fim por falta de espaço entra no texto como nota, no ponto em que a gravação acabou.
       if stopReason == .diskFull {
         document.gaps.append(Gap(start: duration, end: duration, reason: .diskFull))
