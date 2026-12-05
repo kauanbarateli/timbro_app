@@ -177,6 +177,27 @@ struct SessionCloudTests {
     #expect(cloudFiles(bench).isEmpty)
   }
 
+  @Test("com o preparo ligado, o que sobe é feito das cópias, que depois somem")
+  func preparedCopies() async throws {
+    let server = FakeAssemblyAI()
+    let bench = try bench(server)
+    let log = PreparationLog()
+    bench.preparation = AudioPreparation(filter: true)
+    bench.preparation.onPrepared = { track, prepared in
+      log.record(prepared.url == track ? track : prepared.url)
+    }
+    defer { bench.cleanUp() }
+
+    let session = await record(bench)
+
+    #expect(session.state.kind == "saved")
+    #expect(log.tracks.sorted() == ["microfone-preparada.caf", "remota-preparada.caf"])
+    #expect(server.uploads.count == 2)
+    let files =
+      (try? FileManager.default.contentsOfDirectory(atPath: bench.sessionFolder.path)) ?? []
+    #expect(files.filter { $0.contains("preparada") || $0.contains("filtrada") } == [])
+  }
+
   @Test("uma faixa muda não vai ao serviço")
   func silentTrack() async throws {
     let server = FakeAssemblyAI()

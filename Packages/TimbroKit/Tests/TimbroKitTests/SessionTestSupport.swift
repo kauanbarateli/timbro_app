@@ -365,6 +365,8 @@ final class Bench {
   var cleansLocally = false
   /// A transcrição na nuvem (ticket 34). Sem ela, a sessão é só local.
   var cloud: CloudConfiguration?
+  /// O preparo da cópia que vai ao motor (ticket 40). Desligado por padrão.
+  var preparation = AudioPreparation()
   var levelCheck = LevelCheck()
   /// A vigília de quedas confere de hora em hora, ou seja, nunca: os testes de queda a ligam.
   var stallCheck = StallCheck(pollInterval: .seconds(3_600))
@@ -459,7 +461,8 @@ final class Bench {
           onOrganizesAsked?()
           return organizesWithClaude
         }, cloud: cloud,
-        cleanupModel: cleanupModel))
+        cleanupModel: cleanupModel,
+        preparation: { [preparation] in preparation }))
   }
 
   func sessionFolders() -> [String] {

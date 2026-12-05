@@ -1,0 +1,21 @@
+{
+  "filter": true,
+  "tracks": [
+    {
+      "ganho": 0,
+      "preparos": [
+        "filtro"
+      ],
+      "segundos": 9.493375,
+      "track": "microfone.caf"
+    },
+    {
+      "ganho": 0,
+      "preparos": [
+        "filtro"
+      ],
+      "segundos": 9.493375,
+      "track": "remota.caf"
+    }
+  ]
+}

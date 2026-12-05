@@ -54,7 +54,9 @@ final class RecordingController {
       // **Transcrever na nuvem** (ticket 34), desligado por padrão, com a chave do Keychain.
       cloud: AppCloud.configuration(preferences: preferences),
       // **Limpar a transcrição no Mac** (ticket 42), com o modelo do Apple Intelligence.
-      cleanupModel: AppCleanup.model)
+      cleanupModel: AppCleanup.model,
+      // O preparo da cópia que vai ao motor (ticket 40), pelas preferências `processing.audioPrep.*`.
+      preparation: { preferences.audioPreparation() })
   }
 
   /// O modelo que o Claude Code usa para organizar. Ajustes não tem seletor para isto: a troca
