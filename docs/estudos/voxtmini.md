@@ -245,3 +245,26 @@ O Kauan pediu as oito features, cada uma medida antes de ser feita. Elas viraram
 | Transcrever de novo | 43 |
 
 Cada ticket mede primeiro e registra os números em `docs/evidencias/NN/medicoes.md`. A medição decide se a feature vem ligada por padrão, pelos critérios do ticket. Os resultados entram na seção 7 conforme chegam.
+
+## 7. Medições (05/12)
+
+As medições usaram um M5 de 10 núcleos com as quatro sessões medindo ao mesmo tempo. Os tempos são um teto, não o melhor caso. Todo o material é sintético, e nada saiu do Mac.
+
+### 43 · Transcrever de novo
+
+[Medições completas](../evidencias/43/medicoes.md).
+
+- **Onde fica a ação:** no painel do arquivo salvo e na revisão, que são as telas em que o áudio ainda está no disco e alguém está olhando para a reunião. Uma sessão fechada com **Manter áudio** não tem tela; oferecer a ação ali pediria uma lista de reuniões.
+- **Tempo por hora de áudio, por faixa:**
+
+  | Motor | Tempo |
+  |---|---:|
+  | Apple por arquivo | 33 s |
+  | Parakeet v3 | 9 s |
+  | Parakeet Ultra | 9 s |
+  | Ultra com termos | 14 s |
+  | Separação de vozes | 24 s |
+
+  Uma hora de reunião (duas faixas) sai em cerca de 1 min com a Apple e 20 s com o Parakeet.
+- **Vozes:** a separação de vozes não depende do texto. O texto novo é religado aos turnos salvos e herda os nomes dados na revisão. Quem falou fica tão certo quanto antes: 98–100% das palavras com três vozes; 82% com seis, porque a separação juntou duas vozes, o que trocar de motor não muda.
+- **Decisão:** construído e ligado. A ação só aparece com as faixas no disco, e a nuvem só aparece ligada, confirmada e com chave.
