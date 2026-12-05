@@ -172,13 +172,17 @@ public struct Utterance: Equatable, Sendable, Codable {
   public var id: UUID
   public var start: TimeInterval
   public var end: TimeInterval
+  /// O texto como o motor o reconheceu.
   public var text: String
   public var speakerID: SpeakerID
   public var flags: Set<Flag>
+  /// O texto limpo no Mac (ticket 42). Nulo quando a fala fica como foi reconhecida. O `.md` usa
+  /// este; a revisão mostra o reconhecido.
+  public var cleanedText: String?
 
   public init(
     id: UUID = UUID(), start: TimeInterval, end: TimeInterval, text: String, speakerID: SpeakerID,
-    flags: Set<Flag> = []
+    flags: Set<Flag> = [], cleanedText: String? = nil
   ) {
     self.id = id
     self.start = start
@@ -186,6 +190,29 @@ public struct Utterance: Equatable, Sendable, Codable {
     self.text = text
     self.speakerID = speakerID
     self.flags = flags
+    self.cleanedText = cleanedText
+  }
+}
+
+extension SessionDocument {
+  /// Se alguma fala usa o texto limpo no Mac.
+  public var isCleaned: Bool { utterances.contains { $0.cleanedText != nil } }
+
+  /// O mesmo documento com o texto limpo que `other` tem das falas que continuam iguais. A
+  /// revisão salva a sua cópia sem perder a limpeza que terminou enquanto ela estava aberta.
+  func takingCleanedText(from other: SessionDocument) -> SessionDocument {
+    let cleaned = Dictionary(
+      other.utterances.compactMap { utterance in
+        utterance.cleanedText.map { (utterance.id, (utterance.text, $0)) }
+      }, uniquingKeysWith: { first, _ in first })
+    var copy = self
+    for index in copy.utterances.indices {
+      if let (text, clean) = cleaned[copy.utterances[index].id], text == copy.utterances[index].text
+      {
+        copy.utterances[index].cleanedText = clean
+      }
+    }
+    return copy
   }
 }
 

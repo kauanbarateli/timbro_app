@@ -12,7 +12,8 @@ public struct MarkdownFormat: Codable, Equatable, Sendable {
 }
 
 /// As instruções do modo Local (especificação, seção 7): idioma, nome próprio, nomes e termos
-/// preferidos, formato e o que a pessoa pede ao Claude que organiza (seção 11.1). A sessão congela
+/// preferidos, formato, a limpeza no Mac e o que a pessoa pede ao Claude que organiza (seção 11.1). A
+/// sessão congela
 /// uma cópia no manifesto ao iniciar, então mudar as preferências com uma gravação em andamento só
 /// vale para a próxima.
 public struct LocalInstructions: Codable, Equatable, Sendable {
@@ -40,12 +41,14 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
   public var guidance: String
   /// Os nomes das **Seções extras** do `.md` organizado, na ordem.
   public var extraSections: [String]
+  /// **Limpar a transcrição no Mac** (ticket 42). Só vale quando o Claude não organiza a reunião.
+  public var localCleanup: Bool
 
   public init(
     language: String = LocalInstructions.defaultLanguage, ownName: String = "",
     terms: [String] = [], format: MarkdownFormat = MarkdownFormat(),
     engine: TranscriptionEngine = .default, guidance: String = "", extraSections: [String] = [],
-    parakeetModel: ParakeetVersion? = nil
+    parakeetModel: ParakeetVersion? = nil, localCleanup: Bool = false
   ) {
     self.language = language
     self.ownName = ownName
@@ -55,6 +58,7 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
     self.guidance = guidance
     self.extraSections = extraSections
     self.parakeetModel = parakeetModel
+    self.localCleanup = localCleanup
   }
 
   /// Só as chaves que estiverem no arquivo mudam o padrão: um manifesto gravado antes de um campo
@@ -75,6 +79,7 @@ public struct LocalInstructions: Codable, Equatable, Sendable {
     parakeetModel =
       try container.decodeIfPresent(String.self, forKey: .parakeetModel)
       .flatMap(ParakeetVersion.init(rawValue:))
+    localCleanup = try container.decodeIfPresent(Bool.self, forKey: .localCleanup) ?? false
   }
 
   /// O idioma pedido ao motor de transcrição.

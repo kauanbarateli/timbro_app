@@ -1,0 +1,36 @@
+{
+  "cleanup": {
+    "failure": "indisponível (intelligenceOff)",
+    "fake": {
+      "answered": 16,
+      "calls": 19,
+      "mode": "unavailable"
+    },
+    "kept": 0,
+    "note": "Não limpei no Mac: o Apple Intelligence está desligado. A transcrição está salva.",
+    "percent": 0,
+    "status": "failed"
+  },
+  "controls": {
+    "canRetryOrganization": false,
+    "canReview": true,
+    "isKeyWindow": false,
+    "isOpen": true,
+    "screen": "saved",
+    "title": ""
+  },
+  "savedNote": "Não limpei no Mac: o Apple Intelligence está desligado. A transcrição está salva.",
+  "session": {
+    "savedVersion": 1,
+    "sessionFolders": [
+      "18706ada-ae39-47ab-82f4-4badeffae6a3"
+    ],
+    "state": "saved"
+  },
+  "settings": {
+    "cleanupAvailability": "intelligenceOff",
+    "localCleanup": true,
+    "localCleanupDetail": "Para usar, ligue o Apple Intelligence em Ajustes do Sistema › Apple Intelligence e Siri.",
+    "showsLocalCleanup": false
+  }
+}

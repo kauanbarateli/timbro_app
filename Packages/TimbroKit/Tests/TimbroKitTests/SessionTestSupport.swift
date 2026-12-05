@@ -352,6 +352,10 @@ final class Bench {
   /// Troca o organizador inteiro, como o app faz ao seguir a escolha das Configurações (ticket 21).
   var organizer: MeetingOrganizer?
   var organizesWithClaude = true
+  /// O modelo da limpeza no Mac (ticket 42). Sem ele, a sessão não limpa.
+  var cleanupModel: (any CleanupModel)?
+  /// **Limpar a transcrição no Mac**, congelado no começo de cada gravação.
+  var cleansLocally = false
   /// A transcrição na nuvem (ticket 34). Sem ela, a sessão é só local.
   var cloud: CloudConfiguration?
   var levelCheck = LevelCheck()
@@ -414,9 +418,10 @@ final class Bench {
     let source = source
     let remote = remote
     var instructions: (@Sendable () -> LocalInstructions)?
-    if engine != .apple {
+    if engine != .apple || cleansLocally {
       var frozen = LocalInstructions(language: "pt-BR", ownName: userName ?? "")
       frozen.engine = engine
+      frozen.localCleanup = cleansLocally
       instructions = { [frozen] in frozen }
     }
     return Session(
@@ -443,7 +448,8 @@ final class Bench {
         keepAudio: keepAudio,
         makeID: idGenerator,
         organizer: organizer ?? claude.map { MeetingOrganizer(claude: $0) },
-        organizesWithClaude: { [organizesWithClaude] in organizesWithClaude }, cloud: cloud))
+        organizesWithClaude: { [organizesWithClaude] in organizesWithClaude }, cloud: cloud,
+        cleanupModel: cleanupModel))
   }
 
   func sessionFolders() -> [String] {

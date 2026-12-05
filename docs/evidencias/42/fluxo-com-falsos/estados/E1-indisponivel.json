@@ -1,0 +1,34 @@
+{
+  "cleanup": {
+    "failure": "",
+    "fake": {
+      "answered": 16,
+      "calls": 19,
+      "mode": "unavailable"
+    },
+    "kept": 0,
+    "note": "",
+    "percent": 0,
+    "status": "off"
+  },
+  "controls": {
+    "canRetryOrganization": false,
+    "canReview": false,
+    "isKeyWindow": false,
+    "isOpen": false,
+    "screen": "controls",
+    "title": ""
+  },
+  "savedNote": "",
+  "session": {
+    "savedVersion": 0,
+    "sessionFolders": [],
+    "state": "ready"
+  },
+  "settings": {
+    "cleanupAvailability": "intelligenceOff",
+    "localCleanup": true,
+    "localCleanupDetail": "Para usar, ligue o Apple Intelligence em Ajustes do Sistema › Apple Intelligence e Siri.",
+    "showsLocalCleanup": false
+  }
+}

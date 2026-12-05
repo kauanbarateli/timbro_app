@@ -1,0 +1,4 @@
+   1 [com.kauanbarateli.timbro:session] Limpeza concluída: 0 de 4 falas trocadas, 4 mantidas pela conferência, arquivo igual
+   7 [com.kauanbarateli.timbro:session] Limpeza concluída: 4 de 4 falas trocadas, 0 mantidas pela conferência, arquivo novo
+   1 [com.kauanbarateli.timbro:session] Limpeza falhou: indisponível (intelligenceOff)
+   1 [com.kauanbarateli.timbro:session] Limpeza falhou: modelo falhou

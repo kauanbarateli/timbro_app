@@ -164,7 +164,7 @@ enum PanelScreen: Equatable {
   }
 
   /// `pauseReason` é o motivo da pausa, que o estado `paused` não carrega. `savedNote`,
-  /// `organization` e `hasEarlierNotes` são do painel de arquivo salvo. `recovery` é o
+  /// `organization`, `cleanup` e `hasEarlierNotes` são do painel de arquivo salvo. `recovery` é o
   /// resumo da gravação interrompida (`Session.recovery`). `retentionNotice`, o aviso das sessões
   /// antigas apagadas, e `organizationProblem`, a organização que falhou numa sessão já fechada,
   /// ocupam o painel enquanto a sessão está em `ready`, nesta ordem. `retranscription` diz se o
@@ -173,7 +173,8 @@ enum PanelScreen: Equatable {
   init(
     state: SessionState, pauseReason: PauseReason? = nil, savedNote: String? = nil,
     recovery: RecoverySummary? = nil, retentionNotice: String? = nil,
-    organization: OrganizationStatus = .off, hasEarlierNotes: Bool = false,
+    organization: OrganizationStatus = .off, cleanup: CleanupStatus = .off,
+    hasEarlierNotes: Bool = false,
     organizationProblem: String? = nil, retranscription: RetranscriptionStatus = .none,
     retranscriptionOptions: [RetranscriptionOption] = [], choosingEngine: Bool = false,
     timeZone: TimeZone = .current
@@ -220,7 +221,7 @@ enum PanelScreen: Equatable {
       self = .saved(
         fileName: file.lastPathComponent, folder: FolderLabel.make(forFile: file), note: savedNote,
         canReview: needsReview, canRetryOrganization: failed,
-        offersNewRecording: organization != .off || hasEarlierNotes,
+        offersNewRecording: organization != .off || cleanup != .off || hasEarlierNotes,
         offersRetranscription: !retranscriptionOptions.isEmpty)
     case .failed(let reason, let recoverable):
       let title =

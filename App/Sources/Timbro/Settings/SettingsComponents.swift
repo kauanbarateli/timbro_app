@@ -517,15 +517,17 @@ struct LabeledField<Content: View>: View {
 // MARK: - Interruptor
 
 /// O interruptor das pranchas: o nome e a explicação à esquerda, o botão preto à direita.
+/// Desativado (`.disabled`), o nome e o botão esmaecem; a explicação continua legível.
 struct SettingsToggle: View {
   var title: String
   var detail: String
   @Binding var isOn: Bool
+  @Environment(\.isEnabled) private var isEnabled
 
   var body: some View {
     HStack(alignment: .center, spacing: 16) {
       VStack(alignment: .leading, spacing: 3) {
-        Text(title).font(.system(size: 13, weight: .medium))
+        Text(title).font(.system(size: 13, weight: .medium)).opacity(isEnabled ? 1 : 0.4)
         SettingsNote(text: detail)
       }
       // O interruptor diz o nome e a explicação ao VoiceOver.
@@ -534,6 +536,7 @@ struct SettingsToggle: View {
         .labelsHidden()
         .toggleStyle(.switch)
         .tint(SettingsStyle.switchTint)
+        .opacity(isEnabled ? 1 : 0.4)
         .accessibilityLabel(title)
         .accessibilityHint(detail)
     }

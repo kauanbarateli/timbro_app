@@ -101,6 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       meetingAudio?.warning = warning
     }
     recording.session.onOrganizationChange = { [weak self] in self?.organizationDidChange() }
+    recording.session.onCleanupChange = { [weak self] in self?.cleanupDidChange() }
 
     bridge = BridgeController(session: recording.session)
     controlsController.setLink(bridge.link)
@@ -150,8 +151,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   func applicationWillTerminate(_ notification: Notification) {
-    // Encerra o `claude` em andamento; a organização fica pendente para a próxima abertura.
+    // Encerra o `claude` em andamento; a organização e a limpeza no Mac ficam pendentes para a
+    // próxima abertura.
     recording?.session.cancelOrganizations()
+    recording?.session.cancelCleanups()
     bridge?.stop()
   }
 
@@ -427,7 +430,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       state: session.state, pauseReason: session.pauseReason,
       savedNote: session.savedNote, recovery: session.recovery,
       retentionNotice: session.retentionNotice, organization: session.organization,
-      hasEarlierNotes: session.hasEarlierNotes,
+      cleanup: session.cleanup, hasEarlierNotes: session.hasEarlierNotes,
       organizationProblem: showsControlsOverNotice ? nil : session.organizationProblem?.message,
       retranscription: session.retranscription, retranscriptionOptions: options,
       choosingEngine: isChoosingEngine)
@@ -445,6 +448,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if case .failed = session.organization { failed = true }
     refreshScreen(opening: failed)
     if let announcement = StateAnnouncement.organization(session.organization) {
+      announcer.announce(announcement)
+    }
+  }
+
+  /// A limpeza no Mac avançou sem a sessão mudar de estado. É um aviso discreto: o painel se
+  /// atualiza, sem abrir.
+  private func cleanupDidChange() {
+    refreshScreen(opening: false)
+    if let announcement = StateAnnouncement.cleanup(recording.session.cleanup) {
       announcer.announce(announcement)
     }
   }
@@ -600,6 +612,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       ]
       if DebugFakes.isEnabled { info["claude"] = DebugClaude.shared?.debugInfo ?? ["mode": "off"] }
       if let api = DebugAPI.shared { info["api"] = api.debugInfo }
+      return info
+    }
+
+    /// Ticket 42: o andamento da limpeza no Mac e o que o modelo falso recebeu. Sem texto.
+    private func cleanupDebugInfo() -> [String: Any] {
+      var status = "off"
+      var failure = ""
+      var percent = 0
+      var kept = 0
+      switch recording.session.cleanup {
+      case .off: break
+      case .cleaning(let done):
+        status = "cleaning"
+        percent = done
+      case .cleaned(let rejected):
+        status = "cleaned"
+        kept = rejected
+      case .unchanged: status = "unchanged"
+      case .failed(let reason):
+        status = "failed"
+        failure = reason.logCode
+      }
+      var info: [String: Any] = [
+        "status": status, "failure": failure, "percent": percent, "kept": kept,
+        "note": recording.session.cleanup.note ?? "",
+      ]
+      if DebugFakes.isEnabled { info["fake"] = DebugCleanup.shared.debugInfo }
       return info
     }
 
@@ -794,6 +833,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ],
         "settings": settings.debugInfo,
         "organization": organizationDebugInfo(),
+        "cleanup": cleanupDebugInfo(),
         "cloud": cloudDebugInfo(),
         "fakeWorkFolder": DebugFakes.isEnabled ? DebugFakes.workFolder.path : "",
       ]

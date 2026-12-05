@@ -52,7 +52,9 @@ final class RecordingController {
         claudeCode: { ClaudeCLI(model: claudeCodeModel) }, api: AppAPI.client),
       organizesWithClaude: { preferences.organizeWithClaude },
       // **Transcrever na nuvem** (ticket 34), desligado por padrão, com a chave do Keychain.
-      cloud: AppCloud.configuration(preferences: preferences))
+      cloud: AppCloud.configuration(preferences: preferences),
+      // **Limpar a transcrição no Mac** (ticket 42), com o modelo do Apple Intelligence.
+      cleanupModel: AppCleanup.model)
   }
 
   /// O modelo que o Claude Code usa para organizar. Ajustes não tem seletor para isto: a troca

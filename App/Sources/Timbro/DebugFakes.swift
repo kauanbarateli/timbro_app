@@ -143,7 +143,9 @@
         organizer: organizer(preferences: preferences),
         organizesWithClaude: { preferences.organizeWithClaude },
         // **Transcrever na nuvem** (ticket 34), desligado por padrão; o serviço é o `DebugCloud`.
-        cloud: AppCloud.configuration(preferences: preferences))
+        cloud: AppCloud.configuration(preferences: preferences),
+        // A limpeza no Mac (ticket 42), com o modelo falso: nunca o Apple Intelligence.
+        cleanupModel: AppCleanup.model)
     }
 
     /// Quantas janelas de vozes cada pasta de sessão tem salvas no `vozes-parciais.json`.
@@ -233,6 +235,7 @@
       if DebugClaude.shared?.apply(action) == true { return true }
       if DebugAPI.shared?.apply(action) == true { return true }
       if DebugCloud.shared?.apply(action) == true { return true }
+      if DebugCleanup.shared.apply(action) { return true }
       switch action {
       case "deny-system-audio": scenario.setSystemAudio(.denied)
       case "grant-system-audio": scenario.setSystemAudio(.granted)
@@ -504,9 +507,24 @@
         // Com sinais do Meet na pasta da sessão (`session meet-signals`), a conversa é a de
         // `DebugMeetScript`: três pessoas, falas suficientes para a sugestão de nomes (ticket 14).
         if DebugMeetScript.isActive(forTrack: track) { return DebugMeetScript.segments }
+        // Com `TIMBRO_FAKE_LOCAL_CLEANUP`, a conversa tem hesitações, para a limpeza ter o que
+        // tirar (ticket 42).
+        if DebugCleanup.isRequested {
+          return [
+            Segment(start: 2.4, end: 5.0, text: "Hum, bom dia! Pode falar, né, estamos ouvindo."),
+            Segment(
+              start: 7.8, end: 10.5, text: "Entendido, hum, vou revisar o orçamento até sexta."),
+          ]
+        }
         return [
           Segment(start: 2.4, end: 5.0, text: "Bom dia! Pode falar, estamos ouvindo."),
           Segment(start: 7.8, end: 10.5, text: "Entendido. Vou revisar o orçamento até sexta."),
+        ]
+      }
+      if DebugCleanup.isRequested {
+        return [
+          Segment(start: 1.2, end: 4.0, text: "Bom dia, hum, vamos começar a reunião, né."),
+          Segment(start: 6.5, end: 9.0, text: "Ahn, preciso falar sobre o orçamento de dezembro."),
         ]
       }
       return [

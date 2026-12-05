@@ -274,7 +274,7 @@
               canRetry: false), none
           ),
         ] + recoveryScreens(none: none) + organizationScreens(none: none) + cloudScreens(none: none)
-        + retranscriptionScreens(none: none)
+        + cleanupScreens(none: none) + retranscriptionScreens(none: none)
       for (name, screen, meetingAudio) in screens {
         render(
           screen: screen, to: folder.appending(path: "\(name).png"), scale: scale,
@@ -416,6 +416,43 @@
             fileName: file, folder: folder,
             note: "\(failed)\n\(cloud + CloudError.insufficientFunds.message)\n\(voices)",
             canReview: true, canRetryOrganization: true, offersNewRecording: true), none
+        ),
+      ]
+    }
+
+    /// As telas da limpeza no Mac (ticket 42): o arquivo salvo limpando, limpo, sem mudança e sem o
+    /// modelo, este junto com a revisão e as vozes não separadas.
+    private static func cleanupScreens(none: MeetingAudioChoice) -> [(
+      String, PanelScreen, MeetingAudioChoice
+    )] {
+      let file = "Reunião de 01-12-2026 14h03.md"
+      let folder = "Documentos / Reuniões"
+      let voices = "As vozes não foram separadas: o modelo ainda não foi baixado."
+      let off = CleanupStatus.failed(.unavailable(.intelligenceOff)).note ?? ""
+      return [
+        (
+          "26-salvo-limpando",
+          .saved(
+            fileName: file, folder: folder, note: CleanupStatus.cleaning(percent: 40).note,
+            offersNewRecording: true), none
+        ),
+        (
+          "26b-salvo-limpa",
+          .saved(
+            fileName: file, folder: folder, note: CleanupStatus.cleaned(kept: 3).note,
+            offersNewRecording: true), none
+        ),
+        (
+          "26c-salvo-limpeza-sem-mudanca",
+          .saved(
+            fileName: file, folder: folder, note: CleanupStatus.unchanged.note,
+            offersNewRecording: true), none
+        ),
+        (
+          "26d-salvo-nao-limpou-e-vozes",
+          .saved(
+            fileName: file, folder: folder, note: "\(off)\n\(voices)", canReview: true,
+            offersNewRecording: true), none
         ),
       ]
     }

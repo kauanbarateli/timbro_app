@@ -75,6 +75,9 @@ public struct SessionConfiguration: Sendable {
   public var organizesWithClaude: @Sendable () -> Bool
   /// A transcrição na nuvem (ticket 34). `nil`, ou com ela desligada ao iniciar, é tudo local.
   public var cloud: CloudConfiguration?
+  /// O modelo que limpa a transcrição no Mac (ticket 42), quando a reunião é salva sem a
+  /// organização pelo Claude e a opção estava ligada ao gravar. `nil` não limpa.
+  public var cleanupModel: (any CleanupModel)?
 
   public init(
     clock: any SessionClock = SystemClock(),
@@ -111,7 +114,8 @@ public struct SessionConfiguration: Sendable {
     makeID: @escaping @Sendable () -> UUID = { UUID() },
     organizer: MeetingOrganizer? = nil,
     organizesWithClaude: @escaping @Sendable () -> Bool = { true },
-    cloud: CloudConfiguration? = nil
+    cloud: CloudConfiguration? = nil,
+    cleanupModel: (any CleanupModel)? = nil
   ) {
     self.clock = clock
     self.permissions = permissions
@@ -145,6 +149,7 @@ public struct SessionConfiguration: Sendable {
     self.organizer = organizer
     self.organizesWithClaude = organizesWithClaude
     self.cloud = cloud
+    self.cleanupModel = cleanupModel
   }
 }
 
