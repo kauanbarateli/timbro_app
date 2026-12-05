@@ -28,6 +28,8 @@ actor HeldClaude: ClaudeRunning {
   private var isReleased = false
 
   func release() { isReleased = true }
+  /// Volta a segurar os pedidos que chegarem.
+  func hold() { isReleased = false }
 
   func reply(to request: ClaudeRequest) async throws -> String {
     requests.append(request)

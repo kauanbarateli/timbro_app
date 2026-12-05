@@ -19,6 +19,25 @@ private let ultraRemote = [
   Segment(start: 30.2, end: 33, text: "Ultra: fechado."),
 ]
 
+/// O que a sessão deixou salvo: o `.md`, o documento, o registro das exportações e o da
+/// organização, byte a byte.
+private struct SavedFiles: Equatable {
+  var text: String
+  var document: Data
+  var ledger: ExportLedger
+  var organization: OrganizationRecord?
+
+  @MainActor
+  init(of bench: Bench) throws {
+    text = try String(
+      contentsOf: ExportLedger.read(in: bench.sessionFolder).last?.url
+        ?? bench.destination.appending(path: fileName), encoding: .utf8)
+    document = try Data(contentsOf: bench.sessionFolder.appending(path: "documento.json"))
+    ledger = ExportLedger.read(in: bench.sessionFolder)
+    organization = OrganizationRecord.read(in: bench.sessionFolder)
+  }
+}
+
 /// Um Parakeet falso: segura a resposta enquanto o teste mandar, falha quando mandar, e diz o
 /// modelo congelado no manifesto da sessão que ouviu.
 private final class OtherEngine: ParakeetTranscribing {
@@ -99,6 +118,11 @@ struct SessionRetranscriptionTests {
     return nil
   }
 
+  private func hasBackup(_ bench: Bench) -> Bool {
+    FileManager.default.fileExists(
+      atPath: bench.sessionFolder.appending(path: RetranscriptionBackup.fileName).path)
+  }
+
   private func processing(_ session: Session) -> Bool {
     if case .processing = session.state { return true }
     return false
@@ -176,6 +200,8 @@ struct SessionRetranscriptionTests {
     let manifest = try bench.manifest()
     #expect(manifest.state == "saved")
     #expect(manifest.retranscription == nil)
+    // A cópia do que havia antes só existe durante a escrita.
+    #expect(!hasBackup(bench))
     // A regra do motor congelado fica: as instruções da gravação continuam como estavam.
     #expect(manifest.instructions?.engine == .apple)
   }
@@ -296,6 +322,7 @@ struct SessionRetranscriptionTests {
     await running.value
 
     #expect(session.state.kind == "exportPending")
+    #expect(!hasBackup(bench))
     try FileManager.default.removeItem(at: bench.destination)
     await session.retry()
     #expect(savedVersion(session) == 2)
@@ -371,6 +398,127 @@ struct SessionRetranscriptionTests {
     #expect(try reopened.manifest().state == "saved")
     #expect(try reopened.manifest().retranscription == nil)
     #expect(session.retranscriptionOptions().map(\.choice) == [.apple, .parakeet])
+  }
+
+  // MARK: Manter a anterior numa reunião organizada
+
+  /// Uma reunião gravada e organizada pelo Claude, com o que está no disco dela.
+  private func organizedMeeting(
+    _ bench: Bench, _ claude: HeldClaude
+  ) async throws -> (session: Session, before: SavedFiles) {
+    bench.claude = claude
+    await claude.release()
+    let session = await record(bench)
+    await waitUntil { session.organization == .organized }
+    let before = try SavedFiles(of: bench)
+    #expect(before.text.contains("organizado"))
+    #expect(savedVersion(session) == 2)
+    return (session, before)
+  }
+
+  /// O app aberto de novo sobre `folders`, com a mesma pasta de destino.
+  private func relaunched(_ reopened: Bench, destination: URL) -> Session {
+    reopened.destinationOverride = destination
+    reopened.claude = HeldClaude()
+    reopened.diarizer = ScriptedDiarizer(meetingTurns)
+    reopened.parakeet = OtherEngine()
+    let session = reopened.makeSession()
+    session.resumePendingSessions()
+    return session
+  }
+
+  /// "Derruba" o app depois de o `.md` e o documento novos serem gravados e antes de o manifesto
+  /// saber: a sessão pergunta se o Claude organiza bem nesse ponto.
+  private func crashWhileWriting(_ bench: Bench) async throws -> (Bench, SavedFiles) {
+    let claude = HeldClaude()
+    let reopened = try Bench(transcriber: bench.transcriber)
+    let armed = Mutex(false)
+    let sessions = bench.sessionsFolder
+    let copy = reopened.sessionsFolder
+    bench.onOrganizesAsked = {
+      armed.withLock { isArmed in
+        guard isArmed else { return }
+        isArmed = false
+        try? FileManager.default.copyItem(at: sessions, to: copy)
+      }
+    }
+    let (session, before) = try await organizedMeeting(bench, claude)
+    // O Claude não organiza o texto novo: a sessão que "caiu" não grava mais nada no destino.
+    await claude.hold()
+    armed.withLock { $0 = true }
+    await session.retranscribe(with: .parakeet)
+    session.cancelOrganizations()
+    #expect(try bench.exportedText().contains("Ultra: bom dia, pode falar."))
+    #expect(try reopened.manifest().retranscription?.choice == .parakeet)
+    return (reopened, before)
+  }
+
+  @Test("numa reunião organizada, Manter a anterior deixa o arquivo organizado como estava")
+  func keepThePreviousLeavesTheOrganizedFile() async throws {
+    let engine = OtherEngine()
+    let bench = try makeBench(engine: engine)
+    defer { bench.cleanUp() }
+    let (old, before) = try await organizedMeeting(bench, HeldClaude())
+    engine.held = true
+    Task { await old.retranscribe(with: .parakeet) }
+    await waitUntil { engine.tracks.count == 1 }
+    let reopened = try Bench.reopening(bench)
+    defer { reopened.cleanUp() }
+    let session = relaunched(reopened, destination: bench.destination)
+    old.cancelRetranscription()
+    engine.held = false
+
+    session.discard()
+
+    #expect(try SavedFiles(of: reopened) == before)
+    #expect(reopened.exportedNames() == [fileName])
+    #expect(session.organization == .organized)
+    #expect(savedVersion(session) == 2)
+  }
+
+  @Test(
+    "com o texto novo já gravado, Manter a anterior devolve o organizado byte a byte",
+    arguments: [true, false])
+  func keepThePreviousAfterTheNewFileWasWritten(ledgerWritten: Bool) async throws {
+    let bench = try makeBench()
+    defer { bench.cleanUp() }
+    let (reopened, before) = try await crashWhileWriting(bench)
+    defer { reopened.cleanUp() }
+    if !ledgerWritten {
+      // A queda entre trocar o arquivo e anotar a exportação.
+      var ledger = ExportLedger.read(in: reopened.sessionFolder)
+      ledger.exports.removeLast()
+      try ledger.write(in: reopened.sessionFolder)
+    }
+    let session = relaunched(reopened, destination: bench.destination)
+
+    session.discard()
+
+    #expect(try SavedFiles(of: reopened) == before)
+    #expect(reopened.exportedNames() == [fileName])
+    #expect(session.organization == .organized)
+    #expect(savedVersion(session) == 2)
+    #expect(try reopened.manifest().retranscription == nil)
+  }
+
+  @Test("com o texto novo já gravado, Continuar parte do que era e grava a versão seguinte")
+  func continueAfterTheNewFileWasWritten() async throws {
+    let bench = try makeBench()
+    defer { bench.cleanUp() }
+    let (reopened, _) = try await crashWhileWriting(bench)
+    defer { reopened.cleanUp() }
+    let session = relaunched(reopened, destination: bench.destination)
+    guard case .interrupted(let id) = session.state else {
+      Issue.record("deveria oferecer a interrompida, está em \(session.state.kind)")
+      return
+    }
+
+    await session.recover(id)
+
+    #expect(savedVersion(session) == 3)
+    #expect(reopened.exportedNames() == [fileName])
+    #expect(try reopened.exportedText().contains("Ultra: bom dia, pode falar."))
+    #expect(ExportLedger.read(in: reopened.sessionFolder).exports.map(\.version) == [1, 2, 3])
   }
 
   // MARK: Nuvem

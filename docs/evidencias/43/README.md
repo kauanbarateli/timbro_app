@@ -27,6 +27,7 @@ com 0 falhas:
 | H e I | `kill -9` no meio: **Continuar** termina; **Manter a anterior** volta ao arquivo salvo sem apagar nada. |
 | J | `kill -9` com o pedido na nuvem: **Continuar** consulta o mesmo pedido, sem subir de novo. |
 | K | Com a organização ligada, o Claude organiza o texto novo. |
+| K2 | Numa reunião organizada, `kill -9` no meio e **Manter a anterior**: o `.md` organizado fica byte a byte como estava, sem chamar o Claude de novo. |
 | L | O log, o `dump-state` e os arquivos não levam a chave nem o texto. |
 | M | As capturas. |
 
@@ -48,18 +49,22 @@ Em [telas](telas): as do `--render-states` (`27` a `27i`), a da revisão
 
 ## Testes
 
-[make-test.txt](make-test.txt) e [make-lint.txt](make-lint.txt). Numa rodada com o roteiro e outras
-sessões ocupando a máquina, dois testes de `BridgeServiceTests` (a ponte, que este ticket não toca;
-prazo de 3 s por mensagem) falharam; sozinhos passaram três vezes seguidas, e a suíte inteira passou
-em seguida, que é a saída guardada. Os testes do ticket ficam em
+[make-test.txt](make-test.txt) e [make-lint.txt](make-lint.txt), da última rodada (o conserto de
+**Manter a anterior**). Numa rodada anterior, com o roteiro e outras sessões ocupando a máquina, dois
+testes de `BridgeServiceTests` (a ponte, que este ticket não toca; prazo de 3 s por mensagem)
+falharam; sozinhos passaram três vezes seguidas. Os testes do ticket ficam em
 `Packages/TimbroKit/Tests/TimbroKitTests/SessionRetranscriptionTests.swift` (a sessão: opções,
 próxima versão, vozes e nomes, arquivo editado por fora, falha, cancelar, pasta indisponível, queda,
-nuvem, organização) e `RelinkingTests.swift` (a religação: números trocados, falas movidas, sem
-turnos). `RealRetranscriptionTests.swift` é opcional, com os motores reais.
+**Manter a anterior** numa reunião organizada e depois de o texto novo já estar gravado, nuvem,
+organização), em `Cleanup/SessionCleanupTests.swift` (a anterior limpa no Mac) e em
+`RelinkingTests.swift` (a religação: números trocados, falas movidas, sem turnos).
+`RealRetranscriptionTests.swift` é opcional, com os motores reais.
 
 ## O que não foi verificado
 
 - Nenhuma nova transcrição de uma reunião real, e nenhuma chamada real à nuvem.
+- A queda no meio da escrita do texto novo, que dura milissegundos, só foi verificada nos testes,
+  não com `kill -9` no app.
 - Os motores de verdade só rodaram nas medidas, pelo caminho por arquivo do pacote; no app, o fluxo
   foi verificado com os falsos.
 - Teclado e VoiceOver num Mac de verdade na janela de revisão (um agente não ativa o Timbro, limite

@@ -21,6 +21,8 @@
 #   I  `kill -9` no meio: **Manter a anterior** volta ao arquivo salvo sem apagar nada
 #   J  `kill -9` com o pedido na nuvem: **Continuar** consulta o mesmo pedido, sem subir de novo
 #   K  com a organização ligada, o Claude organiza o texto novo
+#   K2 numa reunião organizada, `kill -9` no meio e **Manter a anterior**: o arquivo organizado fica
+#      como estava
 #   L  nem o log, nem o dump-state, nem os arquivos levam a chave ou o texto
 #   M  as capturas do painel e da revisão
 #
@@ -445,6 +447,33 @@ main() {
   check "o arquivo organizado é o do texto novo" \
     "grep -q 'Resumo inventado' \"\$(md)\" && grep -q 'Bom dia, pessoal' \"\$(md)\" && ! grep -q 'Entendido. Vou revisar o orçamento até sexta\\.' \"\$(md)\""
   cp "$(md)" "$out/K-organizada.md"
+  quit_app
+
+  echo
+  echo "== K2 · numa reunião organizada, kill -9 no meio e Manter a anterior =="
+  fresh
+  defaults write "$suite" files.organizeWithClaude -bool true
+  CLAUDE=ok launch ok
+  tool session parakeet-model-present
+  check "salva e organizada" "record 12 && wait_for \"d['organization']['status']\" organized 40"
+  cp "$(md)" "$work/organizada.md"
+  cp "$(folder)/documento.json" "$work/organizada.json"
+  tool session retranscribe:parakeet
+  check "começa" "wait_state processing 10"
+  sleep 1
+  echo ">> kill -9 (PID $pid)"
+  crash
+  KEEP=1 CLAUDE=ok launch ok
+  check "ao reabrir, a transcrição interrompida é oferecida" "wait_state interrupted 20"
+  press "controls:Manter a anterior"
+  check "volta ao arquivo salvo, na versão organizada" "wait_version 2 15"
+  sleep 3 # uma regravação ou uma chamada atrasada apareceria agora
+  check "o arquivo organizado fica byte a byte como estava" "cmp -s \"\$(md)\" '$work/organizada.md'"
+  check "é o único na pasta de destino" "[[ \$(ls \"$fake\"/Documentos/Reuniões/*.md | wc -l) -eq 1 ]]"
+  check "o documento também" "cmp -s \"\$(folder)/documento.json\" '$work/organizada.json'"
+  check "o painel continua dizendo que o Claude organizou, sem chamá-lo outra vez" \
+    "[[ \$(now \"(d['organization']['status'], d['organization']['claude']['calls'], d['voices']['savedNote'])\") == \"('organized', 0, 'Organizada pelo Claude.')\" ]]"
+  shot controls K2-manter-a-anterior
   quit_app
 
   echo

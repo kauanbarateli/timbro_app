@@ -661,9 +661,17 @@ public final class Session {
   /// durante a gravação do arquivo, não é refeito.
   public func recover(_ id: UUID) async {
     guard case .interrupted(let current) = state, current == id, let stored = offered,
-      stored.id == id, let session = makeActive(from: stored)
+      stored.id == id
     else {
       Log.session.notice("Recuperar ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    // Uma **Transcrever de novo** que caiu ao escrever recomeça do que havia antes dela.
+    if stored.manifest?.retranscription != nil {
+      RetranscriptionBackup.restore(in: stored.folder, exporter: configuration.exporter)
+    }
+    guard let session = makeActive(from: stored) else {
+      Log.session.notice("Recuperar: a pasta da sessão não se lê")
       return
     }
     offered = nil
@@ -990,6 +998,8 @@ public final class Session {
     }
     session.retranscription = request
     active = session
+    // Uma cópia que sobrou de uma passada anterior não vale para esta.
+    RetranscriptionBackup.remove(in: session.folder)
     await runRetranscription()
   }
 
@@ -1144,6 +1154,10 @@ public final class Session {
       document.version = max(document.version, last.version + 1)
     }
     do {
+      // O que há no disco agora: uma queda no meio da escrita volta a isto.
+      let rendered = MarkdownRenderer.render(
+        document, timeZone: configuration.timeZone, format: current.instructions.format)
+      try RetranscriptionBackup.save(in: current.folder, writing: Data(rendered.utf8))
       let result = try configuration.exporter.exportNextVersion(
         of: document, sessionFolder: current.folder, fallbackFolder: configuration.destination(),
         timeZone: configuration.timeZone, format: current.instructions.format)
@@ -1161,6 +1175,8 @@ public final class Session {
       transition(
         to: .saved(
           file: result.url, version: result.version, needsReview: Review.needsReview(document)))
+      // Só depois de o manifesto saber que o pedido foi cumprido.
+      RetranscriptionBackup.remove(in: current.folder)
     } catch let error as ExportError {
       Log.session.error("Exportação: \(String(describing: error), privacy: .private)")
       keep(document, heard: transcripts, turns: turns, file: nil)
@@ -1171,11 +1187,13 @@ public final class Session {
         forgetCleanup(of: pending)
       }
       transition(to: .exportPending(reason: ExportFailure(error)))
+      RetranscriptionBackup.remove(in: current.folder)
     } catch {
       Log.session.error("Exportação: \(error.localizedDescription, privacy: .private)")
       (cloudNote, engineNote, voiceSeparationNote) = notes
       showPreviousTranscript(
         note: "Não transcrevi de novo: \(Self.describe(error)) A anterior continua salva.")
+      RetranscriptionBackup.remove(in: current.folder)
     }
     await finishCloud(of: listening)
   }
@@ -1254,31 +1272,17 @@ public final class Session {
     }
   }
 
-  /// **Manter a anterior**, numa nova transcrição que o app não terminou. Se a queda foi entre
-  /// gravar o `.md` e guardar o documento, o anterior volta por cima, como a próxima versão.
+  /// **Manter a anterior**, numa nova transcrição que o app não terminou: o `.md` e a pasta ficam
+  /// como estavam antes do pedido. Se a queda veio antes da escrita, nada mudou, e nada é gravado.
   private func keepPreviousTranscript(of stored: StoredSession) {
     offered = nil
     recovery = nil
-    guard let session = makeActive(from: stored), let document = session.document else {
+    RetranscriptionBackup.restore(in: stored.folder, exporter: configuration.exporter)
+    guard let session = makeActive(from: stored), session.document != nil else {
       finishAndPresentNext()
       return
     }
     active = session
-    if let last = ExportLedger.read(in: session.folder).last, last.version > document.version {
-      do {
-        let result = try configuration.exporter.exportNextVersion(
-          of: document, sessionFolder: session.folder,
-          fallbackFolder: configuration.destination(), timeZone: configuration.timeZone,
-          format: session.instructions.format)
-        active?.document?.version = result.version
-        active?.exportedFile = result.url.lastPathComponent
-        if let restored = active?.document {
-          Self.persist(restored, as: "documento.json", in: session.folder)
-        }
-      } catch {
-        Log.session.error("Manter a anterior: \(error.localizedDescription, privacy: .private)")
-      }
-    }
     showPreviousTranscript(note: nil)
     Task { await finishCloud(of: session) }
   }

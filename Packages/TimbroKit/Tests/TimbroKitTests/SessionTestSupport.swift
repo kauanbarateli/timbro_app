@@ -356,6 +356,9 @@ final class Bench {
   /// Troca o organizador inteiro, como o app faz ao seguir a escolha das Configurações (ticket 21).
   var organizer: MeetingOrganizer?
   var organizesWithClaude = true
+  /// Chamado quando a sessão pergunta se o Claude organiza: um ponto no meio da escrita do texto
+  /// salvo, para os testes de queda copiarem a pasta como ela está.
+  var onOrganizesAsked: (@Sendable () -> Void)?
   /// O modelo da limpeza no Mac (ticket 42). Sem ele, a sessão não limpa.
   var cleanupModel: (any CleanupModel)?
   /// **Limpar a transcrição no Mac**, congelado no começo de cada gravação.
@@ -452,7 +455,10 @@ final class Bench {
         keepAudio: keepAudio,
         makeID: idGenerator,
         organizer: organizer ?? claude.map { MeetingOrganizer(claude: $0) },
-        organizesWithClaude: { [organizesWithClaude] in organizesWithClaude }, cloud: cloud,
+        organizesWithClaude: { [organizesWithClaude, onOrganizesAsked] in
+          onOrganizesAsked?()
+          return organizesWithClaude
+        }, cloud: cloud,
         cleanupModel: cleanupModel))
   }
 
