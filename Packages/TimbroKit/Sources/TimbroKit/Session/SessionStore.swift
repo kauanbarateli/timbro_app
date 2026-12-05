@@ -120,14 +120,19 @@ public struct RecoverySummary: Equatable, Sendable {
   public let recordedDuration: TimeInterval
   /// O app da faixa remota, ou `nil` se a gravação era só do microfone.
   public let sourceName: String?
+  /// Quando o que parou foi uma **Transcrever de novo** (ticket 43), o motor dela: a transcrição
+  /// anterior continua salva. `nil` numa gravação interrompida.
+  public let retranscription: String?
 
   public init(
-    sessionID: UUID, startedAt: Date, recordedDuration: TimeInterval, sourceName: String?
+    sessionID: UUID, startedAt: Date, recordedDuration: TimeInterval, sourceName: String?,
+    retranscription: String? = nil
   ) {
     self.sessionID = sessionID
     self.startedAt = startedAt
     self.recordedDuration = recordedDuration
     self.sourceName = sourceName
+    self.retranscription = retranscription
   }
 
   /// "O Timbro fechou durante a gravação de 02/12, às 14h03. Há 12 min de áudio para processar."
@@ -136,6 +141,11 @@ public struct RecoverySummary: Equatable, Sendable {
     formatter.locale = Locale(identifier: "pt_BR")
     formatter.timeZone = timeZone
     formatter.dateFormat = "dd/MM, 'às' HH'h'mm"
+    if let retranscription {
+      return
+        "O Timbro fechou enquanto transcrevia de novo (\(retranscription)) a reunião de "
+        + "\(formatter.string(from: startedAt)). A transcrição anterior continua salva."
+    }
     return
       "O Timbro fechou durante a gravação de \(formatter.string(from: startedAt)). "
       + "Há \(Self.spoken(duration: recordedDuration)) de áudio para processar."

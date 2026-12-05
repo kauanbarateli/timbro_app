@@ -1,0 +1,74 @@
+{
+  "controls" : {
+    "content" : {
+      "children" : [
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Transcrevendo de novo",
+          "role" : "AXHeading",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "role" : "AXStaticText",
+          "selected" : false,
+          "value" : "Ouvindo a reunião outra vez: Parakeet Ultra."
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "isElement" : true,
+          "label" : "Progresso da transcrição",
+          "role" : "AXUnknown",
+          "selected" : false
+        },
+        {
+          "class" : "AccessibilityNode",
+          "enabled" : true,
+          "focused" : false,
+          "help" : "A transcrição anterior continua salva",
+          "isElement" : true,
+          "label" : "Cancelar a nova transcrição",
+          "role" : "AXButton",
+          "selected" : false
+        }
+      ],
+      "class" : "FirstMouseHostingView<_ConditionalContent<ModifiedContent<ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>, _EnvironmentKeyWritingModifier<Bool>>, ModifiedContent<ModifiedContent<ControlsPanelView, _EnvironmentKeyWritingModifier<Optional<MeetingAudioChoice>>>, _EnvironmentKeyWritingModifier<Optional<VoiceSeparation>>>>>",
+      "enabled" : false,
+      "focused" : false,
+      "isElement" : true,
+      "role" : "AXGroup",
+      "selected" : false,
+      "subrole" : "AXHostingView"
+    },
+    "firstResponder" : "ControlsPanel",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Gravar reunião",
+    "title" : ""
+  },
+  "icon" : {
+    "content" : {
+      "class" : "FloatingIconContainerView",
+      "enabled" : true,
+      "focused" : false,
+      "help" : "Abre os controles de gravação.",
+      "isElement" : true,
+      "label" : "Timbro, processando a gravação",
+      "role" : "AXButton",
+      "selected" : false
+    },
+    "firstResponder" : "FloatingIconPanel",
+    "isKey" : false,
+    "isVisible" : true,
+    "label" : "Timbro",
+    "title" : ""
+  }
+}

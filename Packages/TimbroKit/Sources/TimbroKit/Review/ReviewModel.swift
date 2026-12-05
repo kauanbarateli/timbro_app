@@ -24,6 +24,10 @@ public final class ReviewModel {
   public let original: SessionDocument
   public let remoteTrack: URL?
   public let participants: [String]
+  /// Os motores de **Transcrever de novo…** (ticket 43). Vazio, sem o áudio, esconde a ação.
+  public let retranscriptionOptions: [RetranscriptionOption]
+  /// A escolha do motor está aberta sobre a revisão.
+  public private(set) var isChoosingEngine = false
 
   public private(set) var selectedGroupID: SpeakerID?
   /// O texto do campo de nome do grupo escolhido. Vazio mostra o nome atual como dica.
@@ -39,19 +43,26 @@ public final class ReviewModel {
   @ObservationIgnored private let player: any ReviewAudioPlayer
   @ObservationIgnored private let onSave: @MainActor (SessionDocument) -> Void
   @ObservationIgnored private let onLeave: @MainActor () -> Void
+  @ObservationIgnored private let onRetranscribe:
+    @MainActor (RetranscriptionChoice, SessionDocument) -> Void
 
   public init(
     context: ReviewContext, player: any ReviewAudioPlayer,
     onSave: @escaping @MainActor (SessionDocument) -> Void,
-    onLeave: @escaping @MainActor () -> Void
+    onLeave: @escaping @MainActor () -> Void,
+    onRetranscribe: @escaping @MainActor (RetranscriptionChoice, SessionDocument) -> Void = {
+      _, _ in
+    }
   ) {
     document = context.document
     original = context.document
     remoteTrack = context.remoteTrack
     participants = context.participants
+    retranscriptionOptions = context.retranscription
     self.player = player
     self.onSave = onSave
     self.onLeave = onLeave
+    self.onRetranscribe = onRetranscribe
     player.onFinish = { [weak self] in self?.isPlaying = false }
     selectedGroupID = Review.groups(in: context.document).first?.id
     nameDraft = Self.draft(for: document, group: selectedGroupID)
@@ -208,6 +219,29 @@ public final class ReviewModel {
     guard isPlaying else { return }
     player.stop()
     isPlaying = false
+  }
+
+  // MARK: Transcrever de novo (ticket 43)
+
+  /// **Transcrever de novo…**: abre a escolha do motor sobre a revisão.
+  public func askRetranscription() {
+    guard !retranscriptionOptions.isEmpty else { return }
+    stopPlayback()
+    isChoosingEngine = true
+    announcement = "Escolha o motor para transcrever de novo"
+  }
+
+  /// **Voltar** (Esc): fecha a escolha e continua a revisão.
+  public func cancelRetranscription() { isChoosingEngine = false }
+
+  /// O motor escolhido. As correções feitas até aqui, o nome ainda digitado inclusive, vão junto:
+  /// o texto novo parte delas.
+  public func retranscribe(with choice: RetranscriptionChoice) {
+    guard retranscriptionOptions.contains(where: { $0.choice == choice }) else { return }
+    applyPendingName()
+    stopPlayback()
+    isChoosingEngine = false
+    onRetranscribe(choice, document)
   }
 
   // MARK: Salvar e sair (⌘S, Esc)

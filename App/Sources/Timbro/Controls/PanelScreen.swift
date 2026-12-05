@@ -21,7 +21,8 @@ enum PanelScreen: Equatable {
   /// repouso do Mac.
   case paused(elapsed: TimeInterval, reason: PauseReason)
   /// Prancha 03 · Preparando Markdown. `progress` é o do passo atual, de 0 a 1.
-  case preparing(step: ProcessingStep, progress: Double)
+  /// `retranscribingWith` é o motor de uma **Transcrever de novo** (ticket 43), com **Cancelar**.
+  case preparing(step: ProcessingStep, progress: Double, retranscribingWith: String? = nil)
   /// Prancha 03 · Arquivo salvo. `note` diz o andamento da organização pelo Claude, o motor que fez
   /// o texto e por que as vozes não foram separadas. `canReview` mostra **Revisar falantes**: há
   /// rótulo provisório, sugestão por confirmar ou fala em dúvida (ticket 10).
@@ -30,7 +31,10 @@ enum PanelScreen: Equatable {
   /// próxima sem fechá-la (ticket 26).
   case saved(
     fileName: String, folder: String, note: String? = nil, canReview: Bool = false,
-    canRetryOrganization: Bool = false, offersNewRecording: Bool = false)
+    canRetryOrganization: Bool = false, offersNewRecording: Bool = false,
+    offersRetranscription: Bool = false)
+  /// A escolha do motor de **Transcrever de novo…**, no lugar do arquivo salvo (ticket 43).
+  case retranscriptionChoice(options: [RetranscriptionOption])
   /// Prancha 02 · Permissão de áudio. `missing` diz qual falta: microfone, áudio do sistema ou as
   /// duas.
   case permission(missing: Set<Permission>)
@@ -39,6 +43,9 @@ enum PanelScreen: Equatable {
   /// Ao abrir o app havia uma gravação que parou no meio (ticket 08): **Processar o que foi
   /// gravado** ou **Descartar**. `message` diz quando foi e quanto áudio sobrou.
   case interrupted(message: String)
+  /// O app fechou no meio de uma **Transcrever de novo** (ticket 43): **Continuar** ou **Manter a
+  /// anterior**.
+  case retranscriptionInterrupted(message: String)
   /// A pasta de destino não serve (ticket 08): **Escolher outro local**. A transcrição está
   /// guardada. `message` diz qual pasta falhou.
   case exportPending(message: String)
@@ -52,7 +59,7 @@ enum PanelScreen: Equatable {
   /// diferentes, e não a cada ponto do progresso.
   enum Kind: Hashable {
     case controls, recording, paused, preparing, saved, permission, failure
-    case interrupted, exportPending, notice
+    case interrupted, exportPending, notice, retranscriptionChoice
   }
 
   var kind: Kind {
@@ -64,9 +71,10 @@ enum PanelScreen: Equatable {
     case .saved: .saved
     case .permission: .permission
     case .failure: .failure
-    case .interrupted: .interrupted
+    case .interrupted, .retranscriptionInterrupted: .interrupted
     case .exportPending: .exportPending
     case .notice, .organizationFailed: .notice
+    case .retranscriptionChoice: .retranscriptionChoice
     }
   }
 
@@ -92,14 +100,25 @@ enum PanelScreen: Equatable {
       CGSize(width: Metrics.Panel.width, height: extras.panelHeight)
     case .recording, .paused:
       CGSize(width: Metrics.Status.width, height: Metrics.Status.recordingHeight)
-    case .preparing: CGSize(width: Metrics.Status.width, height: 153)
-    case .saved(_, _, let note, _, let canRetry, let offersNew):
+    case .preparing(_, _, let retranscribing):
       CGSize(
         width: Metrics.Status.width,
-        height: Self.savedHeight(note: note, hasLinks: canRetry || offersNew))
+        height: PreparingScreen.height(retranscribing: retranscribing != nil))
+    case .saved(_, _, let note, _, let canRetry, let offersNew, let offersRetranscription):
+      CGSize(
+        width: Metrics.Status.width,
+        height: Self.savedHeight(
+          note: note,
+          linkRows: Self.savedLinkRows(
+            hasOrganizationLinks: canRetry || offersNew,
+            offersRetranscription: offersRetranscription)))
+    case .retranscriptionChoice(let options):
+      CGSize(
+        width: Metrics.Status.width,
+        height: RetranscriptionChoiceScreen.height(options: options.count))
     case .permission: CGSize(width: Metrics.Panel.width, height: 198)
     case .failure, .notice: CGSize(width: Metrics.Panel.width, height: 190)
-    case .interrupted(let message):
+    case .interrupted(let message), .retranscriptionInterrupted(let message):
       CGSize(width: Metrics.Panel.width, height: NoticeScreen.height(fitting: message))
     case .exportPending: CGSize(width: Metrics.Panel.width, height: 198)
     case .organizationFailed(let message):
@@ -112,17 +131,23 @@ enum PanelScreen: Equatable {
 
   var cornerRadius: CGFloat {
     switch self {
-    case .recording, .paused, .preparing, .saved: Metrics.Status.cornerRadius
+    case .recording, .paused, .preparing, .saved, .retranscriptionChoice:
+      Metrics.Status.cornerRadius
     default: Metrics.Panel.cornerRadius
     }
   }
 
   /// A prancha do arquivo salvo tem 182 pt. A nota soma 34 pt com até duas linhas e 16 pt por
-  /// linha a mais; a linha de **Tentar de novo** e **Nova gravação** soma 24 pt.
-  static func savedHeight(note: String?, hasLinks: Bool = false) -> CGFloat {
-    guard let note else { return 182 }
+  /// linha a mais; cada linha de links (**Tentar de novo** e **Nova gravação**; **Transcrever de
+  /// novo…**) soma 24 pt. Sem nota, o vão do quadro já guarda metade da primeira.
+  static func savedHeight(note: String?, linkRows: Int = 0) -> CGFloat {
+    guard let note else { return linkRows == 0 ? 182 : 170 + CGFloat(linkRows) * 24 }
     let extraLines = max(SavedScreen.noteLines(note) - 2, 0)
-    return 182 + 34 + CGFloat(extraLines) * 16 + (hasLinks ? 24 : 0)
+    return 182 + 34 + CGFloat(extraLines) * 16 + CGFloat(linkRows) * 24
+  }
+
+  static func savedLinkRows(hasOrganizationLinks: Bool, offersRetranscription: Bool) -> Int {
+    (hasOrganizationLinks ? 1 : 0) + (offersRetranscription ? 1 : 0)
   }
 
   /// Progresso total da barra de **Preparando transcrição**: a transcrição ocupa quase tudo, separar
@@ -142,12 +167,16 @@ enum PanelScreen: Equatable {
   /// `organization` e `hasEarlierNotes` são do painel de arquivo salvo. `recovery` é o
   /// resumo da gravação interrompida (`Session.recovery`). `retentionNotice`, o aviso das sessões
   /// antigas apagadas, e `organizationProblem`, a organização que falhou numa sessão já fechada,
-  /// ocupam o painel enquanto a sessão está em `ready`, nesta ordem.
+  /// ocupam o painel enquanto a sessão está em `ready`, nesta ordem. `retranscription` diz se o
+  /// processamento ou a interrupção são de uma **Transcrever de novo**; com `choosingEngine`, o
+  /// arquivo salvo dá lugar à escolha entre as `retranscriptionOptions`.
   init(
     state: SessionState, pauseReason: PauseReason? = nil, savedNote: String? = nil,
     recovery: RecoverySummary? = nil, retentionNotice: String? = nil,
     organization: OrganizationStatus = .off, hasEarlierNotes: Bool = false,
-    organizationProblem: String? = nil, timeZone: TimeZone = .current
+    organizationProblem: String? = nil, retranscription: RetranscriptionStatus = .none,
+    retranscriptionOptions: [RetranscriptionOption] = [], choosingEngine: Bool = false,
+    timeZone: TimeZone = .current
   ) {
     switch state {
     case .ready:
@@ -159,9 +188,12 @@ enum PanelScreen: Equatable {
         self = .controls
       }
     case .interrupted:
-      self = .interrupted(
-        message: recovery?.message(timeZone: timeZone)
-          ?? "O Timbro fechou durante uma gravação. Há áudio para processar.")
+      let message =
+        recovery?.message(timeZone: timeZone)
+        ?? "O Timbro fechou durante uma gravação. Há áudio para processar."
+      self =
+        retranscription == .interrupted
+        ? .retranscriptionInterrupted(message: message) : .interrupted(message: message)
     case .exportPending(let reason):
       self = .exportPending(message: Self.exportPendingMessage(reason))
     case .reviewing:
@@ -175,14 +207,21 @@ enum PanelScreen: Equatable {
     case .paused(let elapsed):
       self = .paused(elapsed: elapsed, reason: pauseReason ?? .user)
     case .processing(let step, let progress):
-      self = .preparing(step: step, progress: progress)
+      var engine: String?
+      if case .running(let name) = retranscription { engine = name }
+      self = .preparing(step: step, progress: progress, retranscribingWith: engine)
     case .saved(let file, _, let needsReview):
+      if choosingEngine, !retranscriptionOptions.isEmpty {
+        self = .retranscriptionChoice(options: retranscriptionOptions)
+        return
+      }
       var failed = false
       if case .failed = organization { failed = true }
       self = .saved(
         fileName: file.lastPathComponent, folder: FolderLabel.make(forFile: file), note: savedNote,
         canReview: needsReview, canRetryOrganization: failed,
-        offersNewRecording: organization != .off || hasEarlierNotes)
+        offersNewRecording: organization != .off || hasEarlierNotes,
+        offersRetranscription: !retranscriptionOptions.isEmpty)
     case .failed(let reason, let recoverable):
       let title =
         switch reason {
@@ -211,7 +250,8 @@ enum PanelScreen: Equatable {
   /// reunião seguiria sem gravar, e a pessoa não saberia.
   var opensItself: Bool {
     switch self {
-    case .saved, .permission, .failure, .interrupted, .exportPending, .notice, .organizationFailed:
+    case .saved, .permission, .failure, .interrupted, .retranscriptionInterrupted, .exportPending,
+      .notice, .organizationFailed:
       true
     case .paused(_, let reason): reason == .systemSleep
     default: false

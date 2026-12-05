@@ -175,6 +175,8 @@
         $0.select("voz-3")
         $0.togglePlayback()
       }
+      // Do ticket 43: a escolha do motor por cima da revisão.
+      capture("08-transcrever-de-novo") { $0.askRetranscription() }
       capture("07-alternativa", context: ReviewFixture.context(withAlternative: true)) {
         $0.select("voz-1")
       }
@@ -272,6 +274,7 @@
               canRetry: false), none
           ),
         ] + recoveryScreens(none: none) + organizationScreens(none: none) + cloudScreens(none: none)
+        + retranscriptionScreens(none: none)
       for (name, screen, meetingAudio) in screens {
         render(
           screen: screen, to: folder.appending(path: "\(name).png"), scale: scale,
@@ -413,6 +416,65 @@
             fileName: file, folder: folder,
             note: "\(failed)\n\(cloud + CloudError.insufficientFunds.message)\n\(voices)",
             canReview: true, canRetryOrganization: true, offersNewRecording: true), none
+        ),
+      ]
+    }
+
+    /// As telas de **Transcrever de novo** (ticket 43): a ação no arquivo salvo, a escolha do
+    /// motor, o andamento com **Cancelar**, a queda no meio e o desfecho.
+    private static func retranscriptionScreens(none: MeetingAudioChoice) -> [(
+      String, PanelScreen, MeetingAudioChoice
+    )] {
+      let file = "Reunião de 01-12-2026 14h03.md"
+      let folder = "Documentos / Reuniões"
+      let summary = RecoverySummary(
+        sessionID: UUID(), startedAt: Date(timeIntervalSince1970: 1_796_144_602),
+        recordedDuration: 12 * 60 + 40, sourceName: DebugFakes.sourceApp.name,
+        retranscription: "Parakeet Ultra")
+      let done = "Transcrito de novo com o Parakeet Ultra."
+      let refused =
+        "Não transcrevi de novo na nuvem: \(CloudError.insufficientFunds.message) "
+        + "A anterior continua salva."
+      let organizing = OrganizationStatus.organizing.note ?? ""
+      let saoPaulo = TimeZone(identifier: "America/Sao_Paulo")!
+      return [
+        (
+          "27-salvo-com-transcrever-de-novo",
+          .saved(fileName: file, folder: folder, canReview: true, offersRetranscription: true), none
+        ),
+        ("27b-escolha-do-motor", .retranscriptionChoice(options: ReviewFixture.engines), none),
+        (
+          "27c-escolha-so-apple",
+          .retranscriptionChoice(options: Array(ReviewFixture.engines.prefix(1))), none
+        ),
+        (
+          "27d-transcrevendo-de-novo",
+          .preparing(step: .transcribing, progress: 0.4, retranscribingWith: "Parakeet Ultra"), none
+        ),
+        (
+          "27e-transcrevendo-de-novo-na-nuvem",
+          .preparing(
+            step: .transcribingInCloud, progress: 0.6, retranscribingWith: "Nuvem (AssemblyAI)"),
+          none
+        ),
+        (
+          "27f-salvando-a-nova-versao",
+          .preparing(step: .writingMarkdown, progress: 0, retranscribingWith: "Parakeet Ultra"),
+          none
+        ),
+        (
+          "27g-transcricao-interrompida",
+          .retranscriptionInterrupted(message: summary.message(timeZone: saoPaulo)), none
+        ),
+        (
+          "27h-salvo-transcrito-de-novo",
+          .saved(
+            fileName: file, folder: folder, note: "\(organizing)\n\(done)", canReview: true,
+            offersNewRecording: true, offersRetranscription: true), none
+        ),
+        (
+          "27i-salvo-nao-transcreveu",
+          .saved(fileName: file, folder: folder, note: refused, offersRetranscription: true), none
         ),
       ]
     }

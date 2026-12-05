@@ -13,6 +13,8 @@ struct SavedScreen: View {
   var canRetryOrganization = false
   /// **Nova gravação**: começa a próxima sem perder o que o Claude está fazendo (ticket 26).
   var offersNewRecording = false
+  /// **Transcrever de novo…**: o áudio ainda está no disco (ticket 43).
+  var offersRetranscription = false
   let actions: ControlsActions
   @FocusState private var primaryFocused: Bool
   @Environment(\.panelKeyboard) private var keyboard
@@ -94,6 +96,12 @@ struct SavedScreen: View {
         .padding(.top, 10)
       }
 
+      if offersRetranscription {
+        link("Transcrever de novo…", systemImage: "waveform", actions.askRetranscription)
+          .accessibilityHint("Escolhe outro motor para ouvir a mesma gravação")
+          .padding(.top, 10)
+      }
+
       Spacer(minLength: 0)
 
       HStack(spacing: PanelStyle.roomy.buttonSpacing) {
@@ -135,7 +143,10 @@ struct SavedScreen: View {
     .frame(
       width: Metrics.Status.width,
       height: PanelScreen.savedHeight(
-        note: note, hasLinks: canRetryOrganization || offersNewRecording),
+        note: note,
+        linkRows: PanelScreen.savedLinkRows(
+          hasOrganizationLinks: canRetryOrganization || offersNewRecording,
+          offersRetranscription: offersRetranscription)),
       alignment: .topLeading
     )
     .environment(\.panelStyle, .roomy)

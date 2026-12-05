@@ -19,8 +19,18 @@
     {
       ReviewContext(
         document: document(withAlternative: withAlternative),
-        remoteTrack: hasTrack ? remoteTrack : nil, participants: participants)
+        remoteTrack: hasTrack ? remoteTrack : nil, participants: participants,
+        retranscription: hasTrack ? engines : [])
     }
+
+    /// Os três motores de **Transcrever de novo…** (ticket 43), com as esperas de uma reunião de
+    /// uma hora.
+    static let engines = [
+      RetranscriptionOption(choice: .apple, name: "Apple", detail: "cerca de 2 min"),
+      RetranscriptionOption(choice: .parakeet, name: "Parakeet Ultra", detail: "menos de 1 min"),
+      RetranscriptionOption(
+        choice: .cloud, name: "Nuvem (AssemblyAI)", detail: "pela sua conta; o áudio sai do Mac"),
+    ]
 
     /// `withAlternative` é o caso do ticket 14: o grupo 2 levou o nome de Bernardo Lima com mais
     /// votos e o recebeu no `.md`, e o grupo 1, que também passou no limiar com esse nome, o guarda

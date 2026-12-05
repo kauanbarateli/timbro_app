@@ -1,0 +1,20 @@
+SONDA | arquivo salvo na tela | sessão=saved | manifesto=saved | microfone.caf remota.caf | outros: documento.json exportacoes.json manifesto.json transcricao-bruta.json turnos-de-voz.json
+SONDA | app fechado com o arquivo salvo na tela, reaberto 1 dias depois | sessão=ready | manifesto=saved | microfone.caf remota.caf | outros: documento.json exportacoes.json manifesto.json transcricao-bruta.json turnos-de-voz.json
+SONDA | app fechado com o arquivo salvo na tela, reaberto 8 dias depois | sessão=ready | manifesto=(sem pasta) | - | outros: -
+SONDA | revisão aberta | sessão=reviewing | manifesto=reviewing | microfone.caf remota.caf | outros: documento.json exportacoes.json manifesto.json transcricao-bruta.json turnos-de-voz.json
+SONDA | revisão salva (painel salvo) | sessão=saved | manifesto=saved | microfone.caf remota.caf | outros: documento.json exportacoes.json manifesto.json transcricao-bruta.json turnos-de-voz.json
+SONDA | painel fechado, sem Manter áudio | sessão=ready | manifesto=(sem pasta) | - | outros: -
+SONDA | painel fechado, com Manter áudio | sessão=ready | manifesto=kept | microfone.caf remota.caf | outros: documento.json exportacoes.json manifesto.json transcricao-bruta.json turnos-de-voz.json
+SONDA | Manter áudio, reaberto 30 dias depois | sessão=ready | manifesto=kept | microfone.caf remota.caf | outros: documento.json exportacoes.json manifesto.json transcricao-bruta.json turnos-de-voz.json
+SONDA | pasta indisponível | sessão=exportPending | manifesto=exportPending | microfone.caf remota.caf | outros: documento.json manifesto.json transcricao-bruta.json turnos-de-voz.json
+SONDA | pasta indisponível, reaberto 8 dias depois | sessão=ready | manifesto=(sem pasta) | - | outros: -
+SONDA | transcrição falhou | sessão=failed | manifesto=failed | microfone.caf remota.caf | outros: manifesto.json
+SONDA | transcrição falhou, reaberto 1 dias depois | sessão=interrupted | manifesto=failed | microfone.caf remota.caf | outros: manifesto.json
+SONDA | transcrição falhou, reaberto 8 dias depois | sessão=ready | manifesto=(sem pasta) | - | outros: -
+SONDA | organização falhou, arquivo na tela | sessão=saved | manifesto=saved | microfone.caf remota.caf | outros: documento.json exportacoes.json manifesto.json organizacao.json transcricao-bruta.json turnos-de-voz.json
+SONDA | organização falhou, painel fechado | sessão=ready | manifesto=saved | microfone.caf remota.caf | outros: documento.json exportacoes.json manifesto.json organizacao.json transcricao-bruta.json turnos-de-voz.json
+SONDA | organização falhou e fechada, reaberto 1 dias depois | sessão=ready | manifesto=saved | microfone.caf remota.caf | outros: documento.json exportacoes.json manifesto.json organizacao.json transcricao-bruta.json turnos-de-voz.json
+SONDA | organização falhou e fechada, reaberto 8 dias depois | sessão=ready | manifesto=(sem pasta) | - | outros: -
+SONDA | gravando | sessão=recording | manifesto=recording | microfone.caf remota.caf | outros: manifesto.json
+SONDA | kill -9 gravando, reaberto 1 dias depois | sessão=interrupted | manifesto=recording | microfone.caf remota.caf | outros: manifesto.json
+SONDA | kill -9 gravando, reaberto 8 dias depois | sessão=ready | manifesto=(sem pasta) | - | outros: -

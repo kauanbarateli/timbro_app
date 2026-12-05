@@ -31,6 +31,9 @@ public final class Session {
   /// Por que a última sessão processada não saiu da nuvem (ticket 34), ou `nil`. O texto saiu do
   /// motor local.
   public private(set) var cloudNote: String?
+  /// O motor que fez a última **Transcrever de novo** (ticket 43), ou por que ela não saiu.
+  public private(set) var retranscriptionNote: String?
+  private var retranscriptionFailed = false
 
   /// O andamento da organização pelo Claude da sessão salva que está na tela.
   public private(set) var organization = OrganizationStatus.off
@@ -47,8 +50,9 @@ public final class Session {
   /// O que o painel de arquivo salvo diz: o andamento da organização, o que houve com as reuniões
   /// anteriores, o aviso da nuvem, o do motor e o das vozes, um por linha, ou `nil` se não há nada.
   public var savedNote: String? {
-    let notes = ([organization.note] + earlierNotes + [cloudNote, engineNote, voiceSeparationNote])
-      .compactMap { $0 }
+    let notes =
+      ([organization.note] + earlierNotes
+      + [retranscriptionNote, cloudNote, engineNote, voiceSeparationNote]).compactMap { $0 }
     return notes.isEmpty ? nil : notes.joined(separator: "\n")
   }
 
@@ -125,6 +129,9 @@ public final class Session {
   @ObservationIgnored private var pendingSessions: [StoredSession] = []
   /// A sessão interrompida que o painel está oferecendo agora.
   @ObservationIgnored private var offered: StoredSession?
+  /// A nova transcrição em andamento: o **Cancelar** a interrompe, e a seguinte espera o motor
+  /// largar o áudio.
+  @ObservationIgnored private var retranscriptionTask: Task<Void, Never>?
   /// O que falta apagar no serviço de transcrição na nuvem, quando há nuvem.
   @ObservationIgnored private let cloudDeletions: CloudDeletions?
 
@@ -153,7 +160,7 @@ public final class Session {
     let sourceApp: SourceApp?
     /// As instruções do modo Local como estavam ao iniciar. Valem a sessão inteira, mesmo que
     /// Configurações mude no meio.
-    let instructions: LocalInstructions
+    var instructions: LocalInstructions
     /// Uma faixa por fonte: o microfone, e a remota quando há uma origem escolhida.
     let tracks: [RecordingTrack]
     var timeline: Timeline
@@ -166,6 +173,8 @@ public final class Session {
     /// transcrever outra vez.
     var document: SessionDocument?
     var exportedFile: String?
+    /// A **Transcrever de novo** pedida e ainda não concluída. Vai no manifesto (ticket 43).
+    var retranscription: RetranscriptionRequest?
     /// Os transcritores ao vivo, um por faixa, enquanto grava e até o processamento pegar o que têm
     /// (ticket 28). Vazio quando a gravação só é transcrita ao parar.
     var live: [TrackRole: LiveTranscriber] = [:]
@@ -569,6 +578,7 @@ public final class Session {
     case .failed, .needsPermission, .exportPending:
       active = nil
       cloudNote = nil
+      retranscriptionNote = nil
       organization = .off
       finishAndPresentNext()
     default:
@@ -625,13 +635,19 @@ public final class Session {
     resetRecordingFeedback()
     stopReason = stored.manifest?.endReason.flatMap(StopReason.init(rawValue:))
     active = session
-    await process()
+    // Uma queda no meio de uma **Transcrever de novo** a retoma; o resto processa a gravação.
+    if session.retranscription != nil { await runRetranscription() } else { await process() }
   }
 
-  /// **Descartar**: apaga a pasta da gravação interrompida.
+  /// **Descartar**: apaga a pasta da gravação interrompida. Numa **Transcrever de novo**
+  /// interrompida é **Manter a anterior**: nada é apagado.
   public func discard() {
     guard case .interrupted(let id) = state, let stored = offered, stored.id == id else {
       Log.session.notice("Descartar ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    if stored.manifest?.retranscription != nil {
+      keepPreviousTranscript(of: stored)
       return
     }
     do {
@@ -692,7 +708,8 @@ public final class Session {
     offered = stored
     recovery = RecoverySummary(
       sessionID: stored.id, startedAt: manifest.startedAt,
-      recordedDuration: Self.recordedDuration(of: stored), sourceName: manifest.sourceApp?.name)
+      recordedDuration: Self.recordedDuration(of: stored), sourceName: manifest.sourceApp?.name,
+      retranscription: manifest.retranscription?.name)
     transition(to: .interrupted(sessionID: stored.id))
     return true
   }
@@ -741,6 +758,7 @@ public final class Session {
     session.duration = Self.recordedDuration(of: stored)
     session.exportedFile = manifest.exportedFile
     session.document = Self.loadDocument(in: stored.folder)
+    session.retranscription = manifest.retranscription
     // A parte que o ao vivo já tinha salvo, só com a Apple congelada e o recurso ligado.
     if configuration.liveTranscriber != nil, configuration.transcribesLive(),
       session.instructions.engine == .apple
@@ -795,6 +813,7 @@ public final class Session {
     voiceSeparationNote = nil
     engineNote = nil
     cloudNote = nil
+    retranscriptionNote = nil
     organization = .off
     earlierOrganized = 0
     finishAndPresentNext()
@@ -809,10 +828,11 @@ public final class Session {
       Log.session.notice("Revisar ignorado no estado \(self.state.kind, privacy: .public)")
       return nil
     }
-    let context = ReviewContext.load(
+    var context = ReviewContext.load(
       document: document,
-      remoteTrack: active.tracks.first { $0.role == .remote }?.recorder.url,
+      remoteTrack: active.trackFiles.first { $0.role == .remote }?.url,
       signalLog: active.folder.appending(path: SignalLog.fileName))
+    context.retranscription = retranscriptionOptions()
     transition(to: .reviewing)
     return context
   }
@@ -828,6 +848,7 @@ public final class Session {
     let document = Review.finalized(draft)
     session.document = document
     active = session
+    retranscriptionNote = nil
     persist(document, as: "documento.json", in: session.folder)
     // Uma organização em andamento é da versão com os nomes antigos: não pode escrever mais.
     forgetOrganization(of: session)
@@ -860,6 +881,326 @@ public final class Session {
       return
     }
     finishSession(keeping: failedOrganization())
+  }
+
+  // MARK: Transcrever de novo (ticket 43)
+
+  /// O que a nova transcrição tem a dizer no estado atual.
+  public var retranscription: RetranscriptionStatus {
+    switch state {
+    case .processing:
+      active?.retranscription.map { .running(engine: $0.name) } ?? .none
+    case .interrupted:
+      recovery?.retranscription == nil ? .none : .interrupted
+    case .saved:
+      retranscriptionNote.map { .finished(note: $0, failed: retranscriptionFailed) } ?? .none
+    default: .none
+    }
+  }
+
+  /// Os motores que podem ouvir de novo a gravação da tela: no arquivo salvo e na revisão, e só com
+  /// as faixas no disco. Vazio quando a ação não existe.
+  public func retranscriptionOptions() -> [RetranscriptionOption] {
+    switch state {
+    case .saved, .reviewing: break
+    default: return []
+    }
+    guard let active, active.document != nil, let audio = Self.audio(of: active) else { return [] }
+    let hasTurns = Self.loadTurns(in: active.folder) != nil
+    let separating = !hasTurns && configuration.diarizer != nil ? audio.remote : 0
+    return retranscriptionRequests().map { request in
+      let time = RetranscriptionEstimate.text(
+        for: request, audio: audio.total, separating: separating,
+        hasTerms: !active.instructions.vocabulary.isEmpty)
+      return RetranscriptionOption(
+        choice: request.choice, name: request.name,
+        detail: time ?? "pela sua conta; o áudio sai do Mac")
+    }
+  }
+
+  /// **Transcrever de novo** com o motor escolhido: o mesmo caminho por arquivo, sobre as mesmas
+  /// vozes e os mesmos nomes, na próxima versão do `.md`. `draft` é o documento da revisão aberta,
+  /// com o que a pessoa já corrigiu: ele fica guardado mesmo que a nova transcrição não saia.
+  public func retranscribe(
+    with choice: RetranscriptionChoice, keeping draft: SessionDocument? = nil
+  ) async {
+    guard !retranscriptionOptions().isEmpty,
+      let request = retranscriptionRequests().first(where: { $0.choice == choice }),
+      var session = active
+    else {
+      Log.session.notice(
+        "Transcrever de novo ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    if case .reviewing = state, let draft, draft.sessionID == session.id {
+      session.document = draft
+      persist(draft, as: "documento.json", in: session.folder)
+    }
+    session.retranscription = request
+    active = session
+    await runRetranscription()
+  }
+
+  /// **Cancelar** a nova transcrição: volta ao arquivo salvo de antes. O motor que ainda estiver
+  /// ouvindo é avisado, e o que ele devolver é ignorado.
+  public func cancelRetranscription() {
+    guard case .processing(let step, _) = state, step != .writingMarkdown,
+      active?.retranscription != nil
+    else {
+      Log.session.notice(
+        "Cancelar a nova transcrição ignorado no estado \(self.state.kind, privacy: .public)")
+      return
+    }
+    retranscriptionTask?.cancel()
+    Log.session.notice("Transcrever de novo: cancelado")
+    showPreviousTranscript(note: nil)
+  }
+
+  /// Os pedidos que podem rodar agora.
+  private func retranscriptionRequests() -> [RetranscriptionRequest] {
+    var requests = [RetranscriptionRequest(choice: .apple)]
+    if let version = (configuration.parakeet as? any ParakeetTranscribing)?.installedVersion {
+      requests.append(RetranscriptionRequest(choice: .parakeet, parakeetModel: version))
+    }
+    if cloudDeletions != nil, let cloud = configuration.cloud, let settings = cloud.settings(),
+      cloud.isReady()
+    {
+      requests.append(RetranscriptionRequest(choice: .cloud, cloud: settings))
+    }
+    return requests
+  }
+
+  /// O que a nova transcrição ouve: o microfone e, se a reunião tinha uma origem, a faixa remota,
+  /// com os segundos de cada uma. `nil` se falta alguma no disco.
+  private static func audio(of session: ActiveSession) -> (
+    total: TimeInterval, remote: TimeInterval
+  )? {
+    var seconds: [TrackRole: TimeInterval] = [:]
+    for file in session.trackFiles where FileManager.default.fileExists(atPath: file.url.path) {
+      let duration = session.reports[file.role]?.duration ?? TrackFileProbe.duration(of: file.url)
+      if duration > 0 { seconds[file.role] = duration }
+    }
+    guard let microphone = seconds[.microphone],
+      session.sourceApp == nil || seconds[.remote] != nil
+    else { return nil }
+    let remote = seconds[.remote] ?? 0
+    return (microphone + remote, remote)
+  }
+
+  private static func loadTurns(in folder: URL) -> [VoiceTurn]? {
+    guard let data = try? Data(contentsOf: folder.appending(path: "turnos-de-voz.json")),
+      let turns = try? JSONDecoder().decode([VoiceTurn].self, from: data), !turns.isEmpty
+    else { return nil }
+    return turns
+  }
+
+  private func runRetranscription() async {
+    guard let session = active, let request = session.retranscription else { return }
+    guard session.document != nil, Self.audio(of: session) != nil else {
+      showPreviousTranscript(note: "Não transcrevi de novo: o áudio não está mais no Mac.")
+      return
+    }
+    retranscriptionNote = nil
+    // A organização do texto de antes não pode gravar por cima do novo: o registro dela fica, e ela
+    // volta se a nova transcrição não sair.
+    organizations?.cancel(session.id)
+    Log.session.notice("Transcrever de novo: motor \(request.choice.rawValue, privacy: .public)")
+    let step: ProcessingStep = request.choice == .cloud ? .transcribingInCloud : .transcribing
+    transition(to: .processing(step: step, progress: 0))
+    let previous = retranscriptionTask
+    let id = session.id
+    let task = Task { [weak self] in
+      // Um motor que não larga o áudio ao ser cancelado não disputa com o seguinte. O progresso
+      // atrasado dele não vale para esta passada.
+      await previous?.value
+      self?.restartProgress(step, of: id)
+      await self?.listenAgain(request, of: id)
+    }
+    retranscriptionTask = task
+    await task.value
+  }
+
+  private func restartProgress(_ step: ProcessingStep, of id: UUID) {
+    guard !Task.isCancelled, active?.id == id, case .processing(step, let progress) = state,
+      progress > 0
+    else { return }
+    transition(to: .processing(step: step, progress: 0), persist: false)
+  }
+
+  /// Ouve as faixas de novo e, com o texto pronto, grava a próxima versão.
+  private func listenAgain(_ request: RetranscriptionRequest, of id: UUID) async {
+    guard !Task.isCancelled, let session = active, session.id == id, let old = session.document
+    else { return }
+    // O mesmo caminho por arquivo da sessão, com o motor do pedido e sem as partes ouvidas ao vivo.
+    var listening = session
+    listening.instructions = request.applied(to: session.instructions)
+    listening.partial = nil
+    listening.voices = nil
+    listening.cloud = request.cloud
+    let notes = (cloudNote, engineNote, voiceSeparationNote)
+    var turns = Self.loadTurns(in: session.folder)
+    let transcripts: [TrackRole: [Segment]]
+    do {
+      if request.choice == .cloud {
+        guard let run = startCloud(of: listening) else { throw CloudError.missingKey }
+        let heard = try await withTaskCancellationHandler {
+          await run.value
+        } onCancel: {
+          run.cancel()
+        }.get()
+        transcripts = heard.mapValues(\.segments)
+        turns = turns ?? heard[.remote].map(\.turns).flatMap { $0.isEmpty ? nil : $0 }
+      } else {
+        guard
+          let engine = request.choice == .parakeet
+            ? configuration.parakeet : configuration.transcriber
+        else { throw TranscriptionError.engineModelMissing(request.name) }
+        transcripts = try await transcribeTracks(of: listening, with: engine)
+      }
+      try Task.checkCancellation()
+    } catch {
+      await finishCloud(of: listening)
+      guard !Task.isCancelled, active?.id == id else { return }
+      Log.session.error("Transcrever de novo: \(error.localizedDescription, privacy: .private)")
+      (cloudNote, engineNote, voiceSeparationNote) = notes
+      let reason = (error as? CloudError)?.message ?? Self.describe(error)
+      showPreviousTranscript(
+        note: "Não transcrevi de novo \(request.phrase): \(reason) A anterior continua salva.")
+      return
+    }
+    // Sem turnos salvos, as vozes são separadas como no processamento normal.
+    var separation: String?
+    if turns == nil {
+      turns = await separateVoices(
+        of: listening, transcript: transcripts[.remote], settling: Task {})
+      separation = voiceSeparationNote
+      // O painel já voltou ao arquivo de antes: o aviso desta separação não é dele.
+      if Task.isCancelled { voiceSeparationNote = notes.2 }
+    }
+    guard !Task.isCancelled, let current = active, current.id == id else {
+      await finishCloud(of: listening)
+      return
+    }
+    transition(to: .processing(step: .writingMarkdown, progress: 0))
+    var document = Relinking.retranscribed(
+      old, microphone: transcripts[.microphone] ?? [], remote: transcripts[.remote], turns: turns)
+    document = suggestNames(for: document, in: current)
+    // A versão passa à frente também da organizada, que o documento não conta.
+    if let last = ExportLedger.read(in: current.folder).last {
+      document.version = max(document.version, last.version + 1)
+    }
+    do {
+      let result = try configuration.exporter.exportNextVersion(
+        of: document, sessionFolder: current.folder, fallbackFolder: configuration.destination(),
+        timeZone: configuration.timeZone, format: current.instructions.format)
+      document.version = result.version
+      keep(document, heard: transcripts, turns: turns, file: result.url)
+      Log.session.notice("Transcrever de novo: versão \(result.version, privacy: .public) salva")
+      retranscriptionNote = "Transcrito de novo \(request.phrase)."
+      retranscriptionFailed = false
+      (cloudNote, engineNote, voiceSeparationNote) = (nil, nil, separation)
+      if let saved = active { organize(document, of: saved) }
+      transition(
+        to: .saved(
+          file: result.url, version: result.version, needsReview: Review.needsReview(document)))
+    } catch let error as ExportError {
+      Log.session.error("Exportação: \(String(describing: error), privacy: .private)")
+      keep(document, heard: transcripts, turns: turns, file: nil)
+      (cloudNote, engineNote, voiceSeparationNote) = (nil, nil, separation)
+      // O que havia de organização era do texto de antes.
+      if let pending = active { forgetOrganization(of: pending) }
+      transition(to: .exportPending(reason: ExportFailure(error)))
+    } catch {
+      Log.session.error("Exportação: \(error.localizedDescription, privacy: .private)")
+      (cloudNote, engineNote, voiceSeparationNote) = notes
+      showPreviousTranscript(
+        note: "Não transcrevi de novo: \(Self.describe(error)) A anterior continua salva.")
+    }
+    await finishCloud(of: listening)
+  }
+
+  /// O texto novo passa a ser o da sessão, e o pedido está cumprido.
+  private func keep(
+    _ document: SessionDocument, heard: [TrackRole: [Segment]], turns: [VoiceTurn]?, file: URL?
+  ) {
+    guard var session = active else { return }
+    session.document = document
+    if let file { session.exportedFile = file.lastPathComponent }
+    session.retranscription = nil
+    active = session
+    persist(
+      RawTranscript(microphone: heard[.microphone] ?? [], remote: heard[.remote]),
+      as: "transcricao-bruta.json", in: session.folder)
+    if let turns { persist(turns, as: "turnos-de-voz.json", in: session.folder) }
+    persist(document, as: "documento.json", in: session.folder)
+  }
+
+  /// Volta ao arquivo salvo da sessão da tela, como o exportador o deixou, sem o pedido pendente.
+  private func showPreviousTranscript(note: String?) {
+    guard var session = active, let document = session.document else {
+      active = nil
+      finishAndPresentNext()
+      return
+    }
+    session.retranscription = nil
+    active = session
+    retranscriptionNote = note
+    // Uma nota aqui é sempre o motivo de não ter saído; cancelar não deixa nota.
+    retranscriptionFailed = note != nil
+    let last = ExportLedger.read(in: session.folder).last
+    let file =
+      last?.url
+      ?? configuration.destination().appending(path: session.exportedFile ?? "\(document.title).md")
+    restoreOrganization(of: session)
+    transition(
+      to: .saved(
+        file: file, version: last?.version ?? document.version,
+        needsReview: Review.needsReview(document)))
+  }
+
+  /// A organização do texto que continua salvo volta a ser o que era: a que a nova transcrição
+  /// interrompeu anda de onde parou, e a que falhou ou ficou pronta continua dita.
+  private func restoreOrganization(of session: ActiveSession) {
+    guard let organizations, let document = session.document,
+      let record = OrganizationRecord.read(in: session.folder)
+    else { return }
+    switch record.stage {
+    case .pending:
+      guard !organizations.contains(session.id) else { return }
+      organization = .organizing
+      organizations.submit(job(for: document, of: session))
+    case .failed: organization = .failed(record.failure ?? .claudeFailed)
+    case .done: organization = .organized
+    }
+  }
+
+  /// **Manter a anterior**, numa nova transcrição que o app não terminou. Se a queda foi entre
+  /// gravar o `.md` e guardar o documento, o anterior volta por cima, como a próxima versão.
+  private func keepPreviousTranscript(of stored: StoredSession) {
+    offered = nil
+    recovery = nil
+    guard let session = makeActive(from: stored), let document = session.document else {
+      finishAndPresentNext()
+      return
+    }
+    active = session
+    if let last = ExportLedger.read(in: session.folder).last, last.version > document.version {
+      do {
+        let result = try configuration.exporter.exportNextVersion(
+          of: document, sessionFolder: session.folder,
+          fallbackFolder: configuration.destination(), timeZone: configuration.timeZone,
+          format: session.instructions.format)
+        active?.document?.version = result.version
+        active?.exportedFile = result.url.lastPathComponent
+        if let restored = active?.document {
+          persist(restored, as: "documento.json", in: session.folder)
+        }
+      } catch {
+        Log.session.error("Manter a anterior: \(error.localizedDescription, privacy: .private)")
+      }
+    }
+    showPreviousTranscript(note: nil)
+    Task { await finishCloud(of: session) }
   }
 
   // MARK: Organização pelo Claude (ticket 24)
@@ -1733,7 +2074,7 @@ public final class Session {
       gaps: Self.manifestGaps(session),
       pauses: Self.manifestPauses(session), endReason: stopReason?.rawValue,
       exportedFile: session.exportedFile, version: session.document?.version,
-      updatedAt: configuration.clock.now())
+      retranscription: session.retranscription, updatedAt: configuration.clock.now())
     switch state {
     case .processing(let step, _): manifest.step = step.rawValue
     case .failed(let reason, _): manifest.failure = reason.kind

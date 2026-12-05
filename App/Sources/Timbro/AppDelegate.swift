@@ -14,6 +14,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// A pessoa pediu **Nova gravação** no painel salvo: os controles passam na frente do aviso de
   /// uma reunião anterior, até a gravação começar ou o painel ser aberto de novo (ticket 26).
   private var showsControlsOverNotice = false
+  /// O painel salvo mostra a escolha do motor de **Transcrever de novo…** (ticket 43).
+  private var isChoosingEngine = false
+  /// A nova transcrição pedida na revisão: o painel abre quando ela começar.
+  private var showsNextProcessing = false
   private var settings: SettingsWindowController!
   /// Diz ao VoiceOver cada transição de estado (ticket 19).
   private let announcer = AccessibilityAnnouncer()
@@ -69,6 +73,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           self?.controlsController.close()
         },
         reviewSpeakers: { [weak self] in self?.openReview() },
+        askRetranscription: { [weak self] in self?.setChoosingEngine(true) },
+        retranscribe: { [weak self] choice in self?.retranscribe(with: choice) },
+        leaveRetranscriptionChoice: { [weak self] in self?.setChoosingEngine(false) },
+        cancelRetranscription: { [weak self] in self?.recording.session.cancelRetranscription() },
         openSettings: actions.openSettings,
         openPrivacy: { [recording] in recording?.openPrivacy($0) }
       ),
@@ -176,8 +184,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Abre o painel junto do ícone. Se o menu da barra abriu o painel, o ícone continua sendo a
   /// âncora, porque ele é quem fica na tela.
   private func toggleControls() {
-    if !controlsController.isOpen { bringNoticeBack() }
+    if !controlsController.isOpen {
+      bringNoticeBack()
+      // Reaberto, o painel volta ao arquivo salvo, não à escolha do motor.
+      if isChoosingEngine { setChoosingEngine(false) }
+    }
     controlsController.toggle(anchoredTo: iconController.iconFrame)
+  }
+
+  // MARK: Transcrever de novo (ticket 43)
+
+  private func setChoosingEngine(_ value: Bool) {
+    isChoosingEngine = value
+    refreshScreen(opening: false)
+  }
+
+  private func retranscribe(with choice: RetranscriptionChoice) {
+    isChoosingEngine = false
+    recording.retranscribe(with: choice)
   }
 
   /// Ao abrir o painel de novo, o aviso que **Nova gravação** deixou para depois volta.
@@ -320,6 +344,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       onLeave: { [weak self] in
         self?.closeReviewWindow()
         self?.recording.session.leaveReview()
+      },
+      onRetranscribe: { [weak self] choice, draft in
+        guard let self else { return }
+        closeReviewWindow()
+        showsNextProcessing = true
+        recording.retranscribe(with: choice, keeping: draft)
       })
     let controller = ReviewWindowController(model: model)
     reviewWindow = controller
@@ -348,6 +378,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   /// Leva cada mudança de estado da sessão à interface: tela do painel, ícone e barra de menus.
   private func sessionDidChange(_ state: SessionState) {
     if state.kind != "ready" { showsControlsOverNotice = false }
+    if state.kind != "saved" { isChoosingEngine = false }
     let screen = refreshScreen()
     // A revisão tem janela própria: o painel sai da frente.
     if state.kind == "reviewing" { controlsController.close() }
@@ -355,7 +386,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if state.kind == "ready" { VoiceSeparation.shared.otherPersonName = "" }
     iconController.setPose(IconPose(state: state))
     if let announcement = StateAnnouncement(
-      state: state, pauseReason: recording.session.pauseReason)
+      state: state, pauseReason: recording.session.pauseReason,
+      retranscription: recording.session.retranscription)
     {
       announcer.announce(announcement)
     }
@@ -363,8 +395,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let isOngoing = state.kind == "recording" || state.kind == "paused"
     meetingAudio.activeApp = isOngoing ? recording.session.sourceApp : nil
     statusItemController.update(state: state)
-    // Fim, falha e falta de permissão aparecem sozinhos: a pessoa pode estar em outro app.
-    if screen.opensItself, !controlsController.isOpen { openControlsForAttention() }
+    // Fim, falha e falta de permissão aparecem sozinhos: a pessoa pode estar em outro app. Também o
+    // andamento de uma nova transcrição pedida na janela de revisão, que acabou de fechar.
+    let followsReview = showsNextProcessing && state.kind == "processing"
+    if followsReview { showsNextProcessing = false }
+    if screen.opensItself || followsReview, !controlsController.isOpen {
+      openControlsForAttention()
+    }
   }
 
   /// Leva o nível do áudio da sessão ao ícone, a cada mudança (até 30 vezes por segundo). Só
@@ -383,12 +420,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   @discardableResult
   private func refreshScreen(opening: Bool = true) -> PanelScreen {
     let session = recording.session
+    // A revisão tem os próprios motores; o painel só os mostra com o arquivo salvo.
+    let options = session.state.kind == "saved" ? session.retranscriptionOptions() : []
+    if options.isEmpty { isChoosingEngine = false }
     let screen = PanelScreen(
       state: session.state, pauseReason: session.pauseReason,
       savedNote: session.savedNote, recovery: session.recovery,
       retentionNotice: session.retentionNotice, organization: session.organization,
       hasEarlierNotes: session.hasEarlierNotes,
-      organizationProblem: showsControlsOverNotice ? nil : session.organizationProblem?.message)
+      organizationProblem: showsControlsOverNotice ? nil : session.organizationProblem?.message,
+      retranscription: session.retranscription, retranscriptionOptions: options,
+      choosingEngine: isChoosingEngine)
     controlsController.show(screen: screen)
     if let title = screen.noticeTitle { announcer.announce(.notice(title: title)) }
     if opening, screen.opensItself, !controlsController.isOpen { openControlsForAttention() }
@@ -473,6 +515,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       case "review-previous": reviewWindow?.model.selectPrevious()
       case "review-confirm": reviewWindow?.model.confirmSelected()
       case "review-play": reviewWindow?.model.togglePlayback()
+      // Do ticket 43: **Transcrever de novo…** e a escolha do motor, na revisão aberta ou no
+      // painel salvo, pelos mesmos métodos dos botões.
+      case "retranscribe-choose":
+        if let model = reviewWindow?.model {
+          model.askRetranscription()
+        } else {
+          if !controlsController.isOpen { openControlsForAttention() }
+          setChoosingEngine(true)
+        }
+      case "retranscribe-back":
+        if let model = reviewWindow?.model {
+          model.cancelRetranscription()
+        } else {
+          setChoosingEngine(false)
+        }
+      case "retranscribe-cancel": recording.session.cancelRetranscription()
+      case _ where action.hasPrefix("retranscribe:"):
+        guard
+          let choice = RetranscriptionChoice(
+            rawValue: String(action.dropFirst("retranscribe:".count)))
+        else {
+          Log.ui.error("Motor desconhecido na ação de depuração")
+          return
+        }
+        if let model = reviewWindow?.model {
+          model.retranscribe(with: choice)
+        } else {
+          retranscribe(with: choice)
+        }
       case "review-save": reviewWindow?.model.save()
       case "review-leave": reviewWindow?.model.requestLeave()
       case "review-leave-confirm": reviewWindow?.model.confirmLeave()
@@ -545,6 +616,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       return info
     }
 
+    /// Ticket 43: os motores oferecidos, o andamento e o desfecho de **Transcrever de novo**.
+    private func retranscriptionDebugInfo() -> [String: Any] {
+      let session = recording.session
+      var status = "none"
+      var engine = ""
+      var note = ""
+      var failed = false
+      switch session.retranscription {
+      case .none: break
+      case .running(let name): (status, engine) = ("running", name)
+      case .interrupted: status = "interrupted"
+      case .finished(let text, let didFail): (status, note, failed) = ("finished", text, didFail)
+      }
+      return [
+        "status": status, "engine": engine, "note": note, "failed": failed,
+        "choosing": isChoosingEngine,
+        "options": session.retranscriptionOptions().map { option in
+          [
+            "choice": option.choice.rawValue, "name": option.name, "detail": option.detail,
+            "label": option.accessibilityLabel,
+          ]
+        },
+      ]
+    }
+
     private func processingStep() -> String {
       if case .processing(let step, _) = recording.session.state { return step.rawValue }
       return ""
@@ -603,6 +699,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "playbackError": model.playbackError ?? "",
         "announcement": model.announcement ?? "",
         "isConfirmingLeave": model.isConfirmingLeave,
+        "isChoosingEngine": model.isChoosingEngine,
+        "retranscriptionChoices": model.retranscriptionOptions.map(\.accessibilityLabel),
         "groups": model.groups.map { group in
           [
             "id": group.id.rawValue, "displayName": group.displayName,
@@ -659,6 +757,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
           "retentionNotice": recording.session.retentionNotice ?? "",
           "sessionFolders": sessionFolderNames(),
           "savedVersion": savedVersion(),
+          "retranscription": retranscriptionDebugInfo(),
           "usingFakes": DebugFakes.isEnabled,
           "missingPermissions": missingPermissions(),
           "meetingAudio": [

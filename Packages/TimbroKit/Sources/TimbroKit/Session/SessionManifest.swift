@@ -42,7 +42,15 @@ struct SessionManifest: Codable, Equatable {
   var version: Int?
   /// Qual etapa falhou: capture, storage, transcription ou export.
   var failure: String?
+  /// A **Transcrever de novo** pedida e ainda não concluída (ticket 43).
+  var retranscription: RetranscriptionRequest?
   var updatedAt: Date
+
+  /// Como o motor deve ouvir o que está nesta pasta agora: as instruções congeladas ou, numa nova
+  /// transcrição em andamento, elas com o motor pedido.
+  var processingInstructions: LocalInstructions? {
+    instructions.map { retranscription?.applied(to: $0) ?? $0 }
+  }
 
   struct Pause: Codable, Equatable {
     /// Onde a pausa começou, em segundos da linha do tempo (sem as pausas anteriores).

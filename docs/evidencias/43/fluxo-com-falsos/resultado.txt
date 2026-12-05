@@ -1,0 +1,151 @@
+Cópia isolada do Timbro com --fake-session e os motores falsos, macOS 27.2.1
+Carga da máquina:  4.68 7.40 7.96
+
+== A · onde a ação aparece e quais motores ==
+  ok      salva
+  ok      o painel salvo oferece Transcrever de novo
+  ok      sem o modelo do Parakeet e com a nuvem desligada, só a Apple
+  ok      com o modelo no disco, o Parakeet entra
+  ok      com o nome do modelo
+  ok      nuvem ligada sem o aviso confirmado não é oferecida
+  ok      confirmada e com a chave guardada, a nuvem entra
+     Transcrever de novo: Apple, menos de 1 min
+     Transcrever de novo: Parakeet Ultra, menos de 1 min
+     Transcrever de novo: Nuvem (AssemblyAI), pela sua conta; o áudio sai do Mac
+  ok      o botão do painel abre a escolha do motor
+  ok      com um botão por motor
+  ok      Voltar volta ao arquivo salvo
+  ok      abrir a escolha não chama motor nem serviço
+
+== B · os nomes dados na revisão passam para o Parakeet, pela janela de revisão ==
+  ok      revisão salva na versão 2
+  ok      o texto da Apple está com os nomes
+  ok      a revisão abre a escolha do motor
+  ok      a nova transcrição começa e o painel mostra o andamento
+  ok      com o motor e o título
+  ok      o painel está aberto no andamento
+  ok      termina na versão 3
+  ok      o painel diz com qual motor
+  ok      o Parakeet ouviu as duas faixas, pelo caminho por arquivo
+  ok      o texto é o do Parakeet
+  ok      os nomes dados continuam
+  ok      o arquivo volta a não revisado, na versão 3
+  ok      o motor congelado na gravação continua a Apple, e o pedido sai do manifesto
+  ok      o VoiceOver ouve o começo e o fim
+
+== C · Cancelar ==
+  ok      começa
+  ok      volta ao arquivo salvo
+  ok      o arquivo não muda
+  ok      sem nota, sem pedido no manifesto
+  ok      e dá para pedir outra vez
+
+== D · a nuvem não responde: nada muda ==
+  ok      termina com a falha dita
+     painel: Não transcrevi de novo na nuvem: A AssemblyAI limitou os pedidos. A anterior continua salva.
+  ok      o motivo está no painel
+  ok      é uma falha
+  ok      o arquivo não muda e a versão fica
+  ok      o motor local não assumiu às escondidas
+
+== E · a nuvem responde ==
+  ok      termina na versão 4
+  ok      o texto veio da nuvem, com os mesmos nomes
+  ok      o painel diz que foi na nuvem
+  ok      dois envios
+  ok      o motor local não foi usado
+  ok      as transcrições são apagadas no serviço
+
+== F · a Apple ouve de novo ==
+  ok      termina na versão 5
+  ok      o painel diz que foi a Apple
+  ok      a Apple ouviu as duas faixas
+  ok      com os mesmos nomes
+
+== G · sem o áudio no disco, a ação some ==
+  ok      nenhum motor é oferecido
+  ok      o painel salvo perde o link
+  ok      e o pedido é ignorado
+  ok      a revisão também não oferece
+
+== H · kill -9 no meio, e Continuar ==
+  ok      salva
+  ok      revisão salva
+  ok      começa
+  ok      o manifesto guarda o pedido
+>> kill -9 (PID 37908)
+  ok      ao reabrir, a transcrição interrompida é oferecida
+  ok      o painel abre com as duas escolhas
+     O Timbro fechou enquanto transcrevia de novo (Parakeet Ultra) a reunião de 05/12, às 03h42. A transcrição anterior continua salva.
+  ok      a mensagem diz o que aconteceu
+  ok      nada mudou no arquivo
+  ok      Continuar termina na versão 3
+  ok      com o texto do Parakeet e os nomes
+
+== I · kill -9 no meio, e Manter a anterior ==
+  ok      a Apple termina na versão 4
+  ok      começa
+>> kill -9 (PID 38253)
+  ok      ao reabrir, a transcrição interrompida é oferecida
+  ok      volta ao arquivo salvo, na mesma versão
+  ok      o arquivo não muda
+  ok      nada é apagado
+  ok      o manifesto volta a salvo, sem pedido
+  ok      e dá para pedir outra vez
+
+== J · kill -9 com o pedido na nuvem, e Continuar ==
+  ok      salva, com a nuvem desligada
+  ok      os dois pedidos chegam ao serviço
+  ok      o painel está na nuvem
+>> kill -9 (PID 38591)
+  ok      ao reabrir, a transcrição interrompida é oferecida
+  ok      Continuar termina
+  ok      sem envio nem pedido novo
+  ok      o arquivo veio da nuvem
+  ok      os pedidos são apagados
+
+== K · com a organização ligada, o Claude organiza o texto novo ==
+  ok      salva e organizada
+  ok      a nova transcrição termina
+  ok      e é organizada de novo
+  ok      com uma chamada nova ao Claude
+  ok      o arquivo organizado é o do texto novo
+
+== L · nem o log, nem o dump-state, nem os arquivos levam a chave ou o texto ==
+   1 [com.kauanbarateli.timbro:session] Transcrever de novo ignorado no estado saved
+   1 [com.kauanbarateli.timbro:session] Transcrever de novo: <private>
+   1 [com.kauanbarateli.timbro:session] Transcrever de novo: cancelado
+   2 [com.kauanbarateli.timbro:session] Transcrever de novo: motor apple
+   4 [com.kauanbarateli.timbro:session] Transcrever de novo: motor cloud
+   6 [com.kauanbarateli.timbro:session] Transcrever de novo: motor parakeet
+   7 [com.kauanbarateli.timbro:session] Transcrever de novo: versão N salva
+  ok      o log registra a nova transcrição
+  ok      nenhuma linha leva a chave
+  ok      nenhuma linha leva o texto das falas nem os nomes
+  ok      nenhum dump-state leva a chave
+  ok      todo controle da escolha e do andamento tem rótulo
+  ok      nenhum arquivo nem preferência leva a chave
+
+== M · capturas ==
+     08-transcrever-de-novo.png
+     27-salvo-com-transcrever-de-novo.png
+     27b-escolha-do-motor.png
+     27c-escolha-so-apple.png
+     27d-transcrevendo-de-novo.png
+     27e-transcrevendo-de-novo-na-nuvem.png
+     27f-salvando-a-nova-versao.png
+     27g-transcricao-interrompida.png
+     27h-salvo-transcrito-de-novo.png
+     27i-salvo-nao-transcreveu.png
+     A-escolha-do-motor.png
+     A-salvo.png
+     B-escolha-na-revisao.png
+     B-salvo-com-o-parakeet.png
+     B-transcrevendo-de-novo.png
+     D-nuvem-nao-respondeu.png
+     H-transcricao-interrompida.png
+     J-na-nuvem.png
+  ok      as telas do painel saem do --render-states
+  ok      a da revisão sai do --render-review
+
+falhas: 0

@@ -8,11 +8,18 @@ public struct ReviewContext: Sendable {
   public var remoteTrack: URL?
   /// Os participantes que a extensão viu na aba do Meet, sem repetir. Vazio sem vínculo.
   public var participants: [String]
+  /// Os motores de **Transcrever de novo…**, com as faixas no disco (ticket 43). Vazio esconde a
+  /// ação.
+  public var retranscription: [RetranscriptionOption]
 
-  public init(document: SessionDocument, remoteTrack: URL?, participants: [String]) {
+  public init(
+    document: SessionDocument, remoteTrack: URL?, participants: [String],
+    retranscription: [RetranscriptionOption] = []
+  ) {
     self.document = document
     self.remoteTrack = remoteTrack
     self.participants = participants
+    self.retranscription = retranscription
   }
 
   /// Lê da pasta da sessão o que a revisão usa. Falta de arquivo não é erro: a janela só perde o

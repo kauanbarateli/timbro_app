@@ -40,6 +40,14 @@ struct ControlsActions {
   var revealDestination: Action = {}
   /// **Revisar falantes**: abre a janela de revisão (ticket 10).
   var reviewSpeakers: Action = {}
+  /// **Transcrever de novo…**: o painel salvo passa à escolha do motor (ticket 43).
+  var askRetranscription: Action = {}
+  /// O motor escolhido.
+  var retranscribe: @MainActor (RetranscriptionChoice) -> Void = { _ in }
+  /// **Voltar**, da escolha do motor ao arquivo salvo.
+  var leaveRetranscriptionChoice: Action = {}
+  /// **Cancelar** a nova transcrição em andamento.
+  var cancelRetranscription: Action = {}
   /// Os Ajustes do Timbro (ticket 18).
   var openSettings: Action = {}
   /// Os Ajustes do Mac, no painel de Privacidade da permissão que falta.
@@ -64,15 +72,20 @@ struct PanelScreenView: View {
         RecordingScreen(elapsed: elapsed, actions: actions)
       case .paused(let elapsed, let reason):
         PausedScreen(elapsed: elapsed, reason: reason, actions: actions)
-      case .preparing(let step, let progress):
-        PreparingScreen(step: step, progress: progress)
+      case .preparing(let step, let progress, let retranscribing):
+        PreparingScreen(
+          step: step, progress: progress, retranscribingWith: retranscribing,
+          cancel: actions.cancelRetranscription)
       case .saved(
         let fileName, let folder, let note, let canReview, let canRetryOrganization,
-        let offersNewRecording):
+        let offersNewRecording, let offersRetranscription):
         SavedScreen(
           fileName: fileName, folder: folder, note: note, canReview: canReview,
           canRetryOrganization: canRetryOrganization, offersNewRecording: offersNewRecording,
-          actions: actions)
+          offersRetranscription: offersRetranscription, actions: actions)
+      case .retranscriptionChoice(let options):
+        RetranscriptionChoiceScreen(
+          options: options, choose: actions.retranscribe, back: actions.leaveRetranscriptionChoice)
       case .permission(let missing):
         NoticeScreen(
           content: .permission(missing: missing), height: screen.size.height,
@@ -89,6 +102,11 @@ struct PanelScreenView: View {
       case .interrupted(let message):
         NoticeScreen(
           content: .interrupted(message: message), height: screen.size.height,
+          primary: actions.recoverInterrupted, secondary: actions.discardInterrupted,
+          close: actions.dismiss, openSystemSettings: {})
+      case .retranscriptionInterrupted(let message):
+        NoticeScreen(
+          content: .retranscriptionInterrupted(message: message), height: screen.size.height,
           primary: actions.recoverInterrupted, secondary: actions.discardInterrupted,
           close: actions.dismiss, openSystemSettings: {})
       case .exportPending(let message):

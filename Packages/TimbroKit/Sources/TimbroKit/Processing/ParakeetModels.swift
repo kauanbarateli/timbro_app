@@ -108,15 +108,14 @@ public struct ParakeetModels: Sendable {
   /// de a gravação virar texto, é ele que a transcreve.
   public var versionForNewRecording: ParakeetVersion { currentVersion ?? .ultra }
 
-  /// O modelo que transcreve uma faixa: o congelado no manifesto da sessão em que ela está, ou o em
-  /// uso, para uma faixa solta. `nil` quando esse modelo não está no disco. Um manifesto de antes
+  /// O modelo que transcreve uma faixa: o congelado no manifesto da sessão em que ela está (ou o da
+  /// nova transcrição pedida, ticket 43), ou o em uso, para uma faixa solta. `nil` quando esse modelo não está no disco. Um manifesto de antes
   /// do ticket 31 não diz o modelo: era o v3.
   public func version(forTrack track: URL) -> ParakeetVersion? {
     let manifest = try? SessionManifest.read(
       from: track.deletingLastPathComponent().appending(path: "manifesto.json"))
-    guard let instructions = manifest?.instructions, instructions.engine == .parakeet else {
-      return currentVersion
-    }
+    guard let instructions = manifest?.processingInstructions, instructions.engine == .parakeet
+    else { return currentVersion }
     let frozen = instructions.parakeetModel ?? .v3
     return has(frozen) ? frozen : nil
   }
@@ -189,7 +188,7 @@ public struct ParakeetModels: Sendable {
 
   private var aRecordingStillNeedsV3: Bool {
     SessionStore(root: sessions).sessions().contains { stored in
-      guard stored.fate == .interrupted, let instructions = stored.manifest?.instructions,
+      guard stored.fate == .interrupted, let instructions = stored.manifest?.processingInstructions,
         instructions.engine == .parakeet
       else { return false }
       return (instructions.parakeetModel ?? .v3) == .v3

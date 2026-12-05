@@ -1,0 +1,4 @@
+Timbro, revisão de falantes aberta
+Timbro, transcrevendo de novo
+Timbro, gerando o Markdown
+Timbro, transcrito de novo com o Parakeet Ultra.
