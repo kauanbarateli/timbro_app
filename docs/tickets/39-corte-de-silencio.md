@@ -14,7 +14,7 @@ Contexto: [especificação](../ESPECIFICACAO.md) (seções 4.1 e 7) · [estudo d
 - **Corte, como o `Compact` do VoxtMini:** 300 ms antes do começo da fala e depois do fim; pausa de mais de 1 s vira 400 ms (200 ms de cada lado); pausa curta fica; rampas de 4 ms em cada emenda; menos de 500 ms de economia no total não corta. Nunca corta perto da fala.
 - **Sem fala nenhuma** (as detecções concordam), a faixa não vai ao motor.
 - **Grade do motor:** as partes removidas são múltiplos de 80 ms, o quadro do Parakeet, para o texto e os tempos saírem como sem corte.
-- **Mapa de tempo:** os pedaços mantidos, em quadros da faixa. Cada palavra fica no pedaço em que passa mais tempo, e o fim não atravessa a parte cortada: o motor puxa o começo de uma palavra para dentro da pausa que sobrou.
+- **Mapa de tempo:** os pedaços mantidos, em quadros da faixa. Cada palavra fica no pedaço em que passa mais tempo, e o fim não atravessa a parte cortada: o motor puxa o começo de uma palavra para dentro da pausa que sobrou. Uma fala que o motor juntou por cima de uma pausa cortada **se divide de volta nela**: sem a pausa, ele escreve numa fala só o que se disse antes e depois; devolvida inteira, ela cobriria o que o outro lado disse no meio.
 - **Onde vale:** no caminho por arquivo (Parakeet, nuvem, o resto depois do ao vivo, a recuperação e **Transcrever de novo**) e na Apple por arquivo. O ao vivo não passa por aqui. A separação de vozes continua na faixa original.
 - **Modelo:** o Silero (1.063.427 bytes) fica na pasta `Modelos` do app, em `silero-vad/`, e só sai da rede por ação explícita. Sem ele, não há corte, e o processamento nunca baixa (veja **O modelo**, abaixo).
 - **Ligação:** `processing.audioPrep.silenceCut` (desligado por padrão).
@@ -41,7 +41,7 @@ Ele compila e roda `Timbro --baixar-modelos-de-preparo`, que baixa o Silero pela
 ## Critérios de aceite
 
 - [x] As medições ficam em [docs/evidencias/39/medicoes.md](../evidencias/39/medicoes.md).
-- [x] O corte e o mapa têm testes: pausas longas e curtas, margens, rampas, economia mínima, faixa sem fala, volta exata à amostra, falas e palavras mapeadas.
+- [x] O corte e o mapa têm testes: pausas longas e curtas, margens, rampas, economia mínima, faixa sem fala, volta exata à amostra, falas e palavras mapeadas, a fala dividida na parte cortada.
 - [x] Parakeet, nuvem, resto depois do ao vivo e recuperação usam o corte quando ligado; vozes na faixa original.
 - [x] Faixa sem fala não vai ao Parakeet nem à nuvem.
 - [x] Sem o modelo, não há corte nem download.
@@ -55,6 +55,7 @@ Ele compila e roda `Timbro --baixar-modelos-de-preparo`, que baixa o Silero pela
 - **Tempo depois de parar (Ultra):** cai de 4 a 8 s para 1,2 a 1,5 s numa faixa de 9 min de microfone quieto; numa de fala contínua, aumenta pelo custo do detector (1 a 1,9 ms por segundo de áudio).
 - **Nuvem (estimativa pela duração, sem chamada):** cerca de US$ 0,13 por hora de microfone de quem só ouve, e US$ 0,16 por hora de faixa calada, que nem sai.
 - **Correção achada pela medida:** o mapa levava para antes da parte cortada a palavra que o motor puxava para dentro da pausa (até 96 s de erro); corrigido, com teste.
+- **Segunda correção, achada pelo `make eval` (ticket 36):** a fala que a Apple juntava por cima de uma pausa cortada voltava inteira, e a voz certa caía de 531 para 436 de 603 falas; dividida na parte cortada, fica em 541. No corpus, o WER total melhora (Apple 22,9 → 21,3; Ultra 11,7 → 10,8), mas há conjuntos que pioram mais que 0,5 ponto (Ultra: misto +1,4, numeros +0,7, limpo e degradado +0,6): **continua desligado** ([números](../evidencias/39/medicoes.md#no-make-eval-corpus-do-ticket-36)).
 - **Faixa calada:** lida inteira, nenhum dos motores inventou palavra neste material; o ganho é de tempo e custo.
 - **Para o `make eval` (ticket 36):** a coluna "com corte" é um `EvalPreparation` que chama `AudioPreparation(speechDetector: SileroSpeechDetector(model:)).prepare(track:in:)` por faixa, entrega `prepared.url` (ou nada, se a faixa não tem fala) e leva as falas de volta com `prepared.restore(_:)`.
 

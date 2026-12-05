@@ -99,6 +99,21 @@ Nenhuma chamada real. A AssemblyAI cobra pela duração do áudio, então a econ
 | faixa da reunião com pausas (`eco/*-remota`) | 34 a 40 % | 20 a 24 min | cerca de US$ 0,06 |
 | fala quase contínua | 1 a 2 % | cerca de 1 min | menos de US$ 0,01 |
 
+## No `make eval` (corpus do ticket 36)
+
+Feito depois da decisão, quando o `make eval` entrou na `main`: a variante `corte` usa o mesmo `AudioPreparation` do app no corpus sintético inteiro (cerca de 57 min de reunião), 1 repetição, Parakeet Ultra e Apple por arquivo, Release. A rodada completa, com todos os preparos, entra com o ticket 41, em `docs/evidencias/41/eval/`.
+
+| | Ultra sem corte | Ultra com corte | Apple sem corte | Apple com corte, antes da correção | Apple com corte |
+|---|---|---|---|---|---|
+| WER das duas faixas (microfone) | 11,7 (18,7) | 10,8 (17,7) | 22,9 (16,3) | 21,3 (15,1) | 21,3 (15,1) |
+| falas na faixa certa, de 603 | 590 | 600 | 575 | **474** | 584 |
+| falas na voz certa, de 603 | 541 | 550 | 531 | **436** | 541 |
+| termos certos, de 347 | 94 | 100 | 37 | 37 | 37 |
+| `longa`: voz certa, de 379 | 343 | 345 | 334 | **261** | 342 |
+
+- **O que a medida achou:** o ticket media o WER e o erro de tempo por palavra, e não a atribuição das falas. Sem a pausa, a Apple escreve numa fala só o que se disse antes e depois dela; levada de volta inteira, a fala cobria o que o outro lado disse no meio. Agora ela se divide na parte cortada, pelo tempo das palavras; a que não atravessa o corte mantém o texto do motor. As palavras e os tempos delas não mudam, e o WER saiu igual.
+- **WER por conjunto, contra sem corte:** pior no Ultra, `misto` +1,4, `numeros` +0,7, `limpo` e `degradado` +0,6; na Apple, `degradado` e `silencio` +0,6. Melhor: Apple, `misto` −7,4, `termos` −6,1, `limpo` −3,7. Pela mesma regra de antes (nenhum conjunto pior que 0,5 ponto), **continua desligado**.
+
 ## Decisão
 
 Regra, fixada antes de medir: liga por padrão se o WER não piora mais que 0,5 ponto em nenhum conjunto **e** o erro de tempo (percentil 95 da diferença de começo) fica em até 50 ms.
