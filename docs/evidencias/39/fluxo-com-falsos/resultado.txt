@@ -1,0 +1,25 @@
+Cópia isolada do Timbro com --fake-session e os motores falsos, macOS 27.2.1
+
+== A · desligado, o padrão ==
+  ok      salva
+  ok      o motor lê as faixas gravadas, sem preparo
+  ok      o dump-state diz que o corte está desligado
+
+== B · ligado, sem pausas ==
+  ok      salva
+  ok      sem pausa a cortar, o motor lê as faixas gravadas
+  ok      o dump-state diz que está ligado, e nada saiu
+
+== C · ligado, com a reunião muda ==
+  ok      salva
+  ok      a faixa sem fala não vai ao motor
+  ok      o preparo diz que ela não tinha fala
+
+== D · ligado, com o microfone caído no meio ==
+  ok      salva
+  ok      o motor lê a cópia do microfone sem a pausa
+  ok      o preparo poupou a maior parte da pausa
+  ok      a fala depois da pausa volta ao instante da gravação
+  ok      a cópia some da pasta da sessão
+
+falhas: 0

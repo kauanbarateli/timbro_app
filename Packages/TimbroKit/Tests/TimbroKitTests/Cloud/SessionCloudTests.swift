@@ -183,9 +183,7 @@ struct SessionCloudTests {
     let bench = try bench(server)
     let log = PreparationLog()
     bench.preparation = AudioPreparation(filter: true)
-    bench.preparation.onPrepared = { track, prepared in
-      log.record(prepared.url == track ? track : prepared.url)
-    }
+    bench.preparation.onPrepared = { track, prepared in log.record(prepared.url ?? track) }
     defer { bench.cleanUp() }
 
     let session = await record(bench)
@@ -196,6 +194,40 @@ struct SessionCloudTests {
     let files =
       (try? FileManager.default.contentsOfDirectory(atPath: bench.sessionFolder.path)) ?? []
     #expect(files.filter { $0.contains("preparada") || $0.contains("filtrada") } == [])
+  }
+
+  @Test("uma faixa sem fala, pelo detector, não sobe à nuvem")
+  func speechlessTrack() async throws {
+    let server = FakeAssemblyAI()
+    let bench = try bench(server)
+    bench.preparation = AudioPreparation(speechDetector: SpeechOnlyIn(tracks: ["remota"]))
+    defer { bench.cleanUp() }
+
+    let session = await record(bench)
+
+    #expect(session.state.kind == "saved")
+    #expect(server.uploads.count == 1)
+    #expect(server.submits.map { $0.json["speaker_labels"] as? Bool } == [true])
+    #expect(!(try bench.exportedText()).contains("· Você**"))
+  }
+
+  @Test("o que a nuvem leu na cópia cortada volta aos instantes da faixa")
+  func cutUpload() async throws {
+    let server = FakeAssemblyAI()
+    let bench = try bench(server)
+    // Fala de 10 a 14 s e de 50 a 60 s, em 65 s: o primeiro pedaço da cópia começa em 9,68 s.
+    bench.preparation = AudioPreparation(
+      speechDetector: FixedSpeech(spans: [160_000..<224_000, 800_000..<960_000]))
+    bench.keepAudio = true
+    defer { bench.cleanUp() }
+
+    let session = await record(bench)
+
+    #expect(session.state.kind == "saved")
+    let document = try savedDocument(in: bench)
+    let mine = try #require(
+      document.utterances.first { $0.text.hasPrefix("Nuvem: bom dia, vamos") })
+    #expect(abs(mine.start - 12.58) < 0.001)
   }
 
   @Test("uma faixa muda não vai ao serviço")
@@ -401,6 +433,36 @@ struct SessionCloudTests {
       settings: { choice.settings },
       makeTranscriber: { settings in server.client(settings: settings) }, limits: limits())
     return fresh
+  }
+
+  @Test("depois de uma queda, o resultado de um envio cortado volta pelo mapa guardado")
+  func recoveryKeepsTheCut() async throws {
+    let server = FakeAssemblyAI(.hold)
+    let bench = try bench(server)
+    bench.keepAudio = true
+    bench.preparation = AudioPreparation(
+      speechDetector: FixedSpeech(spans: [160_000..<224_000, 800_000..<960_000]))
+    defer { bench.cleanUp() }
+    let stopping = await crashWhileWaiting(bench, server)
+    let after = server.forked()
+    let fresh = try reopened(bench, after)
+    fresh.keepAudio = true
+    // Sem o corte agora: o mapa que vale é o do áudio que subiu.
+    fresh.preparation = AudioPreparation()
+    defer { fresh.cleanUp() }
+    let session = fresh.makeSession()
+
+    session.resumePendingSessions()
+    await session.recover(fixedID)
+
+    #expect(session.state.kind == "saved")
+    #expect(after.uploads.isEmpty)
+    let document = try savedDocument(in: fresh)
+    let mine = try #require(
+      document.utterances.first { $0.text.hasPrefix("Nuvem: bom dia, vamos") })
+    #expect(abs(mine.start - 12.58) < 0.001)
+    server.mode = .offline
+    await stopping.value
   }
 
   @Test("depois de uma queda, a recuperação consulta o mesmo pedido, sem subir o áudio de novo")

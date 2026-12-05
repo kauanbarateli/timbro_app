@@ -51,9 +51,12 @@
     /// O que o preparo fez com cada faixa que foi ao motor (ticket 40).
     nonisolated static let preparations = FakePreparationLog()
 
-    /// O preparo das preferências (`processing.audioPrep.*`), anotando cada faixa preparada.
+    /// O preparo das preferências (`processing.audioPrep.*`), anotando cada faixa preparada. O
+    /// detector de voz é falso (ticket 39): o modo falso não lê os modelos do app.
     nonisolated static func preparation(preferences: Preferences) -> AudioPreparation {
-      var preparation = preferences.audioPreparation()
+      var preparation = AudioPreparation(
+        filter: preferences.audioPrepFilter,
+        speechDetector: preferences.audioPrepSilenceCut ? FakeSpeechDetector() : nil)
       preparation.onPrepared = { preparations.record(track: $0, prepared: $1) }
       return preparation
     }
@@ -493,6 +496,33 @@
     }
   }
 
+  /// O detector de voz do modo falso (ticket 39): fala é o que passa de −50 dBFS, em quadros de
+  /// 100 ms. Com o tom constante das fontes falsas, a faixa é toda fala; um microfone que caiu
+  /// (`session mic-drop`) vira uma pausa a cortar, e `session remote-silent`, uma faixa sem fala.
+  nonisolated struct FakeSpeechDetector: SpeechDetecting {
+    @concurrent func speech(in track: URL) async throws -> [Range<Int>] {
+      let file = try AVAudioFile(
+        forReading: track, commonFormat: .pcmFormatFloat32, interleaved: false)
+      let frame = 1_600
+      guard
+        let buffer = AVAudioPCMBuffer(
+          pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(frame))
+      else { return [] }
+      var spans: [Range<Int>] = []
+      var offset = 0
+      while file.framePosition < file.length {
+        try file.read(into: buffer, frameCount: AVAudioFrameCount(frame))
+        let count = Int(buffer.frameLength)
+        guard count > 0, let samples = buffer.floatChannelData?[0] else { break }
+        var energy: Float = 0
+        for index in 0..<count { energy += samples[index] * samples[index] }
+        if (energy / Float(count)).squareRoot() > 0.003 { spans.append(offset..<(offset + count)) }
+        offset += count
+      }
+      return SilenceCut.merged(spans)
+    }
+  }
+
   /// O que o preparo fez com cada faixa, para o `dump-state` e o `pedidos-ao-motor.jsonl`.
   nonisolated final class FakePreparationLog: Sendable {
     private struct State {
@@ -505,12 +535,14 @@
 
     func record(track: URL, prepared: PreparedTrack) {
       let report = prepared.report
+      let cut = prepared.map != nil || report.silent
       var entry: [String: any Sendable] = [
-        "preparos": [report.filter ? "filtro" : nil].compactMap { $0 },
-        "ganho": report.gain, "segundos": report.seconds,
+        "preparos": [report.filter ? "filtro" : nil, cut ? "corte" : nil].compactMap { $0 },
+        "ganho": report.gain, "segundos": report.seconds, "poupado": report.removedSeconds,
+        "semFala": report.silent,
       ]
       state.withLock {
-        $0.copies[prepared.url.path] = entry
+        if let copy = prepared.url { $0.copies[copy.path] = entry }
         entry["track"] = track.lastPathComponent
         $0.entries.append(entry)
       }

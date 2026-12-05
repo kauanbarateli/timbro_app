@@ -683,6 +683,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func preparationDebugInfo() -> [String: Any] {
       [
         "filter": AppPreferences.shared.audioPrepFilter,
+        "silenceCut": AppPreferences.shared.audioPrepSilenceCut,
         "tracks": DebugFakes.preparations.entries,
       ]
     }

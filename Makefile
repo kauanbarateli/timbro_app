@@ -19,7 +19,7 @@ SIGNING   := App/Signing.local.xcconfig
 SWIFT_SRC := $(KIT) App/Sources
 
 .DEFAULT_GOAL := help
-.PHONY: help test test-swift test-ext test-host test-release eval eval-rapido lint lint-swift lint-ext project build run check-installed-closed ext-run ext-package ext-sign signing seed-kit seed-app derived-dir install uninstall update status release install-host uninstall-host clean
+.PHONY: help test test-swift test-ext test-host test-release eval eval-rapido lint lint-swift lint-ext project build run check-installed-closed ext-run ext-package ext-sign signing seed-kit seed-app derived-dir install uninstall update status release install-host uninstall-host modelos-preparo clean
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -94,6 +94,9 @@ endef
 
 check-installed-closed:
 	$(require_installed_closed)
+
+modelos-preparo: build ## Baixa os pesos dos preparos do áudio para a pasta Modelos do app (é do Kauan: usa a rede)
+	$(APP)/Contents/MacOS/Timbro --baixar-modelos-de-preparo
 
 run: check-installed-closed build ## Compila e abre o Timbro Debug (reinicia o que estiver aberto; recusa com o instalado aberto)
 	$(require_installed_closed)
