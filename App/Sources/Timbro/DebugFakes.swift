@@ -48,6 +48,16 @@
 
     static var liveMode: String? { ProcessInfo.processInfo.environment["TIMBRO_FAKE_LIVE"] }
 
+    /// O que o preparo fez com cada faixa que foi ao motor (ticket 40).
+    nonisolated static let preparations = FakePreparationLog()
+
+    /// O preparo das preferências (`processing.audioPrep.*`), anotando cada faixa preparada.
+    nonisolated static func preparation(preferences: Preferences) -> AudioPreparation {
+      var preparation = preferences.audioPreparation()
+      preparation.onPrepared = { preparations.record(track: $0, prepared: $1) }
+      return preparation
+    }
+
     /// O modelo de separação de vozes falso (ticket 09). Sai **sem baixar**, como o modelo de
     /// verdade antes de a pessoa clicar em **Baixar**: a sessão falsa segue com Participante 1 e o
     /// painel diz por quê. `diarization-model-present` e `install-model` mudam isso em tempo real.
@@ -145,7 +155,8 @@
         // **Transcrever na nuvem** (ticket 34), desligado por padrão; o serviço é o `DebugCloud`.
         cloud: AppCloud.configuration(preferences: preferences),
         // A limpeza no Mac (ticket 42), com o modelo falso: nunca o Apple Intelligence.
-        cleanupModel: AppCleanup.model)
+        cleanupModel: AppCleanup.model,
+        preparation: { preparation(preferences: preferences) })
     }
 
     /// Quantas janelas de vozes cada pasta de sessão tem salvas no `vozes-parciais.json`.
@@ -482,6 +493,35 @@
     }
   }
 
+  /// O que o preparo fez com cada faixa, para o `dump-state` e o `pedidos-ao-motor.jsonl`.
+  nonisolated final class FakePreparationLog: Sendable {
+    private struct State {
+      var entries: [[String: any Sendable]] = []
+      var copies: [String: [String: any Sendable]] = [:]
+    }
+    private let state = Mutex(State())
+
+    var entries: [[String: any Sendable]] { state.withLock { $0.entries } }
+
+    func record(track: URL, prepared: PreparedTrack) {
+      let report = prepared.report
+      var entry: [String: any Sendable] = [
+        "preparos": [report.filter ? "filtro" : nil].compactMap { $0 },
+        "ganho": report.gain, "segundos": report.seconds,
+      ]
+      state.withLock {
+        $0.copies[prepared.url.path] = entry
+        entry["track"] = track.lastPathComponent
+        $0.entries.append(entry)
+      }
+    }
+
+    /// O que acrescentar ao pedido que o motor recebeu com a cópia `url`.
+    func details(forCopy url: URL) -> [String: any Sendable] {
+      state.withLock { $0.copies[url.path] ?? [:] }
+    }
+  }
+
   /// Devolve falas combinadas por faixa, com o progresso andando devagar para a barra poder ser
   /// vista. As falas são sintéticas.
   nonisolated struct CannedTranscriber: Transcriber {
@@ -537,10 +577,11 @@
   extension CannedTranscriber {
     fileprivate func log(track: URL, language: Locale, vocabulary: [String]) {
       guard let requestLog else { return }
-      let entry: [String: Any] = [
+      var entry: [String: Any] = [
         "engine": "apple", "track": track.lastPathComponent,
         "language": language.identifier(.bcp47), "vocabulary": vocabulary,
       ]
+      entry.merge(DebugFakes.preparations.details(forCopy: track)) { old, _ in old }
       guard var data = try? JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys])
       else { return }
       data.append(0x0A)
@@ -632,7 +673,7 @@
         progress(Double(step) / 8)
         try await Task.sleep(for: .milliseconds(300))
       }
-      if track.lastPathComponent == "remota.caf" {
+      if track.lastPathComponent.hasPrefix("remota") {
         if DebugMeetScript.isActive(forTrack: track) { return DebugMeetScript.segments }
         return [
           Self.segment(2.4, 5.0, "Bom dia, pessoal. Pode falar, estamos ouvindo."),
@@ -659,10 +700,11 @@
 
     private func log(track: URL, model: ParakeetVersion, vocabulary: [String]) {
       guard let requestLog else { return }
-      let entry: [String: Any] = [
+      var entry: [String: Any] = [
         "engine": "parakeet", "model": model.rawValue, "track": track.lastPathComponent,
         "language": "", "vocabulary": vocabulary,
       ]
+      entry.merge(DebugFakes.preparations.details(forCopy: track)) { old, _ in old }
       guard var data = try? JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys])
       else { return }
       data.append(0x0A)

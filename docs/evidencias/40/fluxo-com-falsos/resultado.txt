@@ -1,0 +1,22 @@
+Cópia isolada do Timbro com --fake-session e os motores falsos, macOS 27.2.1
+
+== A · desligado, o padrão ==
+  ok      salva
+  ok      o motor lê as faixas gravadas, sem preparo
+  ok      o dump-state diz que o filtro está desligado e nada foi preparado
+
+== B · ligado ==
+  ok      salva
+  ok      o motor lê as cópias preparadas, com o filtro no pedido
+  ok      o dump-state diz que está ligado e o que preparou
+  ok      as cópias somem da pasta da sessão
+
+== C · Transcrever de novo, ligado ==
+  ok      a Apple de novo termina na versão 2
+  ok      lendo cópias preparadas
+  ok      o Parakeet termina na versão 3
+  ok      lendo cópias preparadas
+  ok      a fala da reunião continua sendo da reunião
+  ok      as faixas gravadas não mudam, e não sobra cópia
+
+falhas: 0

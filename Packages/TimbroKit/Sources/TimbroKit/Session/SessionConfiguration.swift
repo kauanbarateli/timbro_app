@@ -78,6 +78,9 @@ public struct SessionConfiguration: Sendable {
   /// O modelo que limpa a transcrição no Mac (ticket 42), quando a reunião é salva sem a
   /// organização pelo Claude e a opção estava ligada ao gravar. `nil` não limpa.
   public var cleanupModel: (any CleanupModel)?
+  /// O preparo da cópia de cada faixa que vai ao motor (ticket 40), lido quando uma faixa vai ser
+  /// transcrita. O padrão não faz nada.
+  public var preparation: @Sendable () -> AudioPreparation
 
   public init(
     clock: any SessionClock = SystemClock(),
@@ -115,7 +118,8 @@ public struct SessionConfiguration: Sendable {
     organizer: MeetingOrganizer? = nil,
     organizesWithClaude: @escaping @Sendable () -> Bool = { true },
     cloud: CloudConfiguration? = nil,
-    cleanupModel: (any CleanupModel)? = nil
+    cleanupModel: (any CleanupModel)? = nil,
+    preparation: @escaping @Sendable () -> AudioPreparation = { AudioPreparation() }
   ) {
     self.clock = clock
     self.permissions = permissions
@@ -150,6 +154,7 @@ public struct SessionConfiguration: Sendable {
     self.organizesWithClaude = organizesWithClaude
     self.cloud = cloud
     self.cleanupModel = cleanupModel
+    self.preparation = preparation
   }
 }
 

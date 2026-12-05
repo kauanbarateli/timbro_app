@@ -1740,7 +1740,8 @@ public final class Session {
 
   /// Transcreve uma faixa e leva o progresso real do motor ao estado, em ordem e sem recuar. Com
   /// duas faixas, cada uma ocupa a sua metade da barra. `done` é a fração da faixa que já estava
-  /// pronta, quando só o resto vai ao motor.
+  /// pronta, quando só o resto vai ao motor. O motor lê a cópia preparada (ticket 40),
+  /// que some depois, e a faixa gravada não muda.
   private func transcribe(
     _ track: URL, trackIndex: Int, of count: Int, from done: Double = 0,
     instructions: LocalInstructions, using transcriber: any Transcriber
@@ -1754,8 +1755,11 @@ public final class Session {
     }
     defer { continuation.finish() }
     do {
+      let prepared = try await configuration.preparation().prepare(
+        track: track, in: track.deletingLastPathComponent())
+      defer { prepared.discard() }
       let segments = try await transcriber.transcribe(
-        track: track, language: instructions.locale, vocabulary: instructions.vocabulary,
+        track: prepared.url, language: instructions.locale, vocabulary: instructions.vocabulary,
         progress: { continuation.yield($0) })
       continuation.finish()
       await consumer.value
@@ -1854,7 +1858,7 @@ public final class Session {
         CloudRun.Track(
           role: file.role, url: file.url, duration: session.reports[file.role]?.duration ?? 0,
           hasSound: session.reports[file.role]?.heardSound ?? true)
-      }, configuration: cloud, deletions: cloudDeletions)
+      }, configuration: cloud, deletions: cloudDeletions, preparation: configuration.preparation())
     let (updates, continuation) = AsyncStream<Double>.makeStream()
     return Task { [weak self] in
       let consumer = Task { for await fraction in updates { self?.advanceCloud(to: fraction) } }

@@ -21,6 +21,7 @@ public struct Preferences: Sendable {
     static let cloudPrivacyConfirmed = "processing.cloudPrivacyConfirmed"
     static let cloudRegion = "processing.cloudRegion"
     static let cloudModel = "processing.cloudModel"
+    static let audioPrepFilter = "processing.audioPrep.filter"
   }
 
   /// `~/Documents/Reuniões`, a pasta padrão dos arquivos.
@@ -134,6 +135,15 @@ public struct Preferences: Sendable {
   public var liveTranscription: Bool {
     get { defaults.object(forKey: Key.liveTranscription) as? Bool ?? true }
     nonmutating set { defaults.set(newValue, forKey: Key.liveTranscription) }
+  }
+
+  /// Passa-altas, nivelamento e limitador na cópia que vai ao motor (ticket 40). Desligado por
+  /// padrão, porque não passou na medida (`docs/evidencias/40`), e sem controle em Configurações:
+  /// `defaults write com.kauanbarateli.timbro processing.audioPrep.filter -bool true` liga. Lido ao
+  /// processar uma gravação.
+  public var audioPrepFilter: Bool {
+    get { defaults.object(forKey: Key.audioPrepFilter) as? Bool ?? false }
+    nonmutating set { defaults.set(newValue, forKey: Key.audioPrepFilter) }
   }
 
   /// **Transcrever na nuvem** (ticket 34), em Configurações › Transcrição. Desligado por padrão: o

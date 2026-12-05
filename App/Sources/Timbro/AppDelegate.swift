@@ -680,6 +680,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       ]
     }
 
+    private func preparationDebugInfo() -> [String: Any] {
+      [
+        "filter": AppPreferences.shared.audioPrepFilter,
+        "tracks": DebugFakes.preparations.entries,
+      ]
+    }
+
     private func processingStep() -> String {
       if case .processing(let step, _) = recording.session.state { return step.rawValue }
       return ""
@@ -840,6 +847,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         "organization": organizationDebugInfo(),
         "cleanup": cleanupDebugInfo(),
         "cloud": cloudDebugInfo(),
+        // O preparo da cópia que vai ao motor (ticket 40): o ligado e o que o modo falso preparou.
+        "preparation": preparationDebugInfo(),
         "fakeWorkFolder": DebugFakes.isEnabled ? DebugFakes.workFolder.path : "",
       ]
     }

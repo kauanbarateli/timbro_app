@@ -69,6 +69,8 @@ struct CloudRun: Sendable {
   var tracks: [Track]
   var configuration: CloudConfiguration
   var deletions: CloudDeletions
+  /// O preparo da cópia que vai ao serviço (ticket 40).
+  var preparation = AudioPreparation()
 
   /// Todas as faixas ou nenhuma: se uma falha, a reunião sai do motor local. `progress` vai de 0 a 1.
   @concurrent
@@ -164,8 +166,10 @@ struct CloudRun: Sendable {
     let file = folder.appending(path: CloudAudio.fileName(for: track.role))
     defer { try? FileManager.default.removeItem(at: file) }
     var started = ContinuousClock.now
+    let prepared = try await preparation.prepare(track: track.url, in: folder)
+    defer { prepared.discard() }
     do {
-      try await CloudAudio.compress(track.url, to: file)
+      try await CloudAudio.compress(prepared.url, to: file)
     } catch {
       if Task.isCancelled { throw CancellationError() }
       Log.session.error("Nuvem, envio: \(error.localizedDescription, privacy: .private)")
