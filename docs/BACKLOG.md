@@ -50,6 +50,14 @@
 | [33](tickets/33-separacao-de-vozes-durante-a-gravacao.md) | Separação de vozes durante a gravação | 09, 28 | 1 | AFK + reunião real | 2 | A separação de vozes anda durante a gravação: ao parar uma reunião de 30 min, a espera cai para poucos segundos, com a mesma qualidade. |
 | [34](tickets/34-motor-na-nuvem-opcional.md) | Motor na nuvem, opcional | 31, 33, 35 | 1 | AFK | 2 | Transcrever na nuvem (AssemblyAI), desligado por padrão, com o motor local de reserva e a chave no Keychain. |
 | [35](tickets/35-configuracoes-com-barra-lateral.md) | Configurações com barra lateral | 18, 19, 29 | 3 | AFK + aprovação | 2 | Configurações no padrão dos Ajustes do Sistema, com barra lateral, seções que agrupam o que se configura junto e textos revistos. |
+| [36](tickets/36-avaliacao-de-transcricao.md) | Avaliação de transcrição versionada | 31, 33 | 2 | AFK | 1,5 | `make eval` mede cada motor num conjunto fixo de reuniões sintéticas em pt-BR (erro, termos, tempo) e guarda a tabela; `make eval-rapido` confere pisos. |
+| [37](tickets/37-ouvido-como.md) | "Ouvido como" nos termos preferidos | 36 | 2 | AFK | 1 | Cada termo preferido aceita apelidos, trocados depois de qualquer motor, com a troca à vista na revisão. |
+| [38](tickets/38-termos-no-motor-da-apple.md) | Termos preferidos no motor da Apple | 36 | 2 | AFK | 0,5 | O motor da Apple, ao vivo e por arquivo, recebe os termos preferidos, se a medição mostrar ganho. |
+| [39](tickets/39-corte-de-silencio.md) | Corte de silêncio antes do motor | 36, 40 | 1 | AFK | 1,5 | As pausas longas saem da cópia que vai ao Parakeet e à nuvem, com um mapa de tempo que devolve cada fala ao instante certo. |
+| [40](tickets/40-filtro-e-nivelamento.md) | Filtro e nivelamento | 36 | 1 | AFK | 1 | Passa-altas, nivelamento da fala e limitador na cópia que vai ao motor, ligados por padrão só se a medição mostrar ganho. |
+| [41](tickets/41-cancelamento-de-eco.md) | Cancelamento de eco | 36, 40 | 1 | AFK | 1,5 | Sem fones, a voz remota que vaza no microfone sai do sinal (LocalVQE, com a faixa da reunião de referência) antes do motor. |
+| [42](tickets/42-limpeza-local.md) | Limpeza local sem o Claude | 36 | 3 | AFK | 1,5 | Sem o Claude, o modelo da Apple no Mac tira "hum" e "né" e pontua, trecho a trecho, com guarda contra texto inventado. |
+| [43](tickets/43-transcrever-de-novo.md) | Transcrever de novo com outro motor | 36 | 3 | AFK | 1 | Enquanto o áudio existe, a reunião pode ser transcrita de novo com outro motor. |
 
 ## Dependências e caminho crítico
 
@@ -181,3 +189,11 @@ Cada ticket tem o que entrega, bloqueios, trilha, áreas que toca, critérios de
 - [33 · Separação de vozes durante a gravação](tickets/33-separacao-de-vozes-durante-a-gravacao.md)
 - [34 · Motor na nuvem, opcional](tickets/34-motor-na-nuvem-opcional.md)
 - [35 · Configurações com barra lateral](tickets/35-configuracoes-com-barra-lateral.md)
+- [36 · Avaliação de transcrição versionada](tickets/36-avaliacao-de-transcricao.md)
+- [37 · "Ouvido como" nos termos preferidos](tickets/37-ouvido-como.md)
+- [38 · Termos preferidos no motor da Apple](tickets/38-termos-no-motor-da-apple.md)
+- [39 · Corte de silêncio antes do motor](tickets/39-corte-de-silencio.md)
+- [40 · Filtro e nivelamento](tickets/40-filtro-e-nivelamento.md)
+- [41 · Cancelamento de eco](tickets/41-cancelamento-de-eco.md)
+- [42 · Limpeza local sem o Claude](tickets/42-limpeza-local.md)
+- [43 · Transcrever de novo com outro motor](tickets/43-transcrever-de-novo.md)
